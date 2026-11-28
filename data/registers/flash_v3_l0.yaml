@@ -34,7 +34,7 @@ block/FLASH:
     byte_offset: 28
     access: Read
     fieldset: OPTR
-  - name: WRPROT
+  - name: WRPROT1
     description: Write Protection Register 1
     byte_offset: 32
     access: Read
@@ -43,7 +43,7 @@ block/FLASH:
     description: Write Protection Register 2
     byte_offset: 128
     access: Read
-    fieldset: WRPROT
+    fieldset: WRPROT2
 fieldset/ACR:
   description: Access control register
   fields:
@@ -78,14 +78,44 @@ fieldset/OPTR:
     description: Read protection
     bit_offset: 0
     bit_size: 8
+    enum: RDP
   - name: WPRMOD
     description: Selection of protection mode of WPR bits
     bit_offset: 8
     bit_size: 1
   - name: BOR_LEV
-    description: BOR_LEV
+    description: Brownout reset threshold level
     bit_offset: 16
     bit_size: 4
+    enum: BOR_LEV
+  - name: IWDG_SW
+    description: 'Watchdog selection (0: hardware watchdog, 1: software watchdog). Named WDG_SW in the reference manual'
+    bit_offset: 20
+    bit_size: 1
+  - name: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
+    bit_offset: 21
+    bit_size: 1
+  - name: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
+    bit_offset: 22
+    bit_size: 1
+  - name: BFB2
+    description: 'Boot from bank 2 (0: boot from bank 1 or user flash, 1: boot from system memory). Category 5 devices only'
+    bit_offset: 23
+    bit_size: 1
+  - name: nBOOT_SEL
+    description: 'BOOT0 signal source (0: BOOT0 pin, 1: nBOOT0 option bit). Category 1 devices only'
+    bit_offset: 29
+    bit_size: 1
+  - name: nBOOT0
+    description: nBOOT0 option bit, used when nBOOT_SEL is set. Category 1 devices only
+    bit_offset: 30
+    bit_size: 1
+  - name: nBOOT1
+    description: nBOOT1 option bit (boot mode selection together with BOOT0)
+    bit_offset: 31
+    bit_size: 1
 fieldset/PECR:
   description: Program/erase control register
   fields:
@@ -114,11 +144,11 @@ fieldset/PECR:
     bit_offset: 8
     bit_size: 1
   - name: ERASE
-    description: Page or Double Word erase mode
+    description: Erase operation requested
     bit_offset: 9
     bit_size: 1
   - name: FPRG
-    description: Half Page/Double Word programming mode
+    description: Half Page programming mode
     bit_offset: 10
     bit_size: 1
   - name: PARALLELBANK
@@ -181,11 +211,11 @@ fieldset/SR:
     bit_offset: 13
     bit_size: 1
   - name: NOTZEROERR
-    description: NOTZEROERR
+    description: Write attempted to a not-zero area
     bit_offset: 16
     bit_size: 1
   - name: FWWERR
-    description: FWWERR
+    description: Write/erase aborted to perform a fetch
     bit_offset: 17
     bit_size: 1
 fieldset/WRPROT:
@@ -198,3 +228,46 @@ fieldset/WRPROT:
     array:
       len: 32
       stride: 1
+fieldset/WRPROT2:
+  description: Write Protection Register 2
+  fields:
+  - name: WRPROT
+    description: Write Protection
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
+enum/BOR_LEV:
+  bit_size: 4
+  variants:
+  - name: DISABLE
+    description: BOR off (any value 0xxx)
+    value: 0
+  - name: Level1
+    description: BOR level 1 (around 1.8 V)
+    value: 8
+  - name: Level2
+    description: BOR level 2 (around 2.0 V)
+    value: 9
+  - name: Level3
+    description: BOR level 3 (around 2.5 V)
+    value: 10
+  - name: Level4
+    description: BOR level 4 (around 2.7 V)
+    value: 11
+  - name: Level5
+    description: BOR level 5 (around 3.0 V)
+    value: 12
+enum/RDP:
+  bit_size: 8
+  variants:
+  - name: Level0
+    description: Level 0, no protection
+    value: 170
+  - name: Level1
+    description: Level 1, read protection (any value other than 0xAA and 0xCC)
+    value: 187
+  - name: Level2
+    description: Level 2, chip protection
+    value: 204

@@ -1,0 +1,729 @@
+block/BANK:
+  description: Per-bank registers.
+  items:
+  - name: ACR
+    description: FLASH access control register (the bank B copy is an alias of the bank A register).
+    byte_offset: 0
+    fieldset: ACR
+  - name: KEYR
+    description: FLASH control key register.
+    byte_offset: 4
+    access: Write
+  - name: CR
+    description: FLASH control register.
+    byte_offset: 16
+    fieldset: CR
+  - name: SR
+    description: FLASH status register.
+    byte_offset: 20
+    access: Read
+    fieldset: SR
+  - name: IER
+    description: FLASH interrupt enable register.
+    byte_offset: 32
+    fieldset: IER
+  - name: ISR
+    description: FLASH interrupt status register.
+    byte_offset: 36
+    access: Read
+    fieldset: ISR
+  - name: ICR
+    description: FLASH interrupt clear register.
+    byte_offset: 40
+    access: Write
+    fieldset: ICR
+  - name: CRCCR
+    description: FLASH CRC control register.
+    byte_offset: 48
+    fieldset: CRCCR
+  - name: CRCSADDR
+    description: FLASH CRC start address register.
+    byte_offset: 52
+    fieldset: CRCSADDR
+  - name: CRCEADDR
+    description: FLASH CRC end address register.
+    byte_offset: 56
+    fieldset: CRCEADDR
+  - name: CRCDATAR
+    description: FLASH CRC data register (the bank B copy is an alias of the bank A register).
+    byte_offset: 60
+    access: Read
+    fieldset: CRCDATAR
+  - name: ECCSFADDR
+    description: FLASH ECC single error fail address.
+    byte_offset: 64
+    access: Read
+    fieldset: ECCSFADDR
+  - name: ECCDFADDR
+    description: FLASH ECC double error fail address.
+    byte_offset: 68
+    access: Read
+    fieldset: ECCDFADDR
+  - name: WRPSR
+    description: FLASH write protection status register.
+    byte_offset: 80
+    access: Read
+    fieldset: WRPSR
+  - name: WRPSRP
+    description: FLASH write protection status register programming.
+    byte_offset: 84
+    fieldset: WRPSR
+  - name: HDPSR
+    description: FLASH hide protection status register.
+    byte_offset: 88
+    access: Read
+    fieldset: HDPSR
+  - name: HDPSRP
+    description: FLASH hide protection status register programming.
+    byte_offset: 92
+    fieldset: HDPSR
+  - name: HDPEXTR
+    description: FLASH HDP extension register.
+    byte_offset: 96
+    fieldset: HDPEXTR
+block/FLASH:
+  description: Flash
+  items:
+  - name: BANK
+    description: Per-bank registers (bank A, bank B).
+    array:
+      len: 2
+      stride: 256
+    byte_offset: 0
+    block: BANK
+  - name: OPTKEYR
+    description: FLASH options key register.
+    byte_offset: 512
+    access: Write
+  - name: OPTCR
+    description: FLASH options control register.
+    byte_offset: 516
+    fieldset: OPTCR
+  - name: OPTISR
+    description: FLASH options interrupt status register.
+    byte_offset: 520
+    access: Read
+    fieldset: OPTISR
+  - name: OPTICR
+    description: FLASH options interrupt clear register.
+    byte_offset: 524
+    access: Write
+    fieldset: OPTICR
+  - name: OTPLSR
+    description: FLASH OTP lock status register.
+    byte_offset: 528
+    access: Read
+    fieldset: OTPLSR
+  - name: OTPLSRP
+    description: FLASH OTP lock status register programming.
+    byte_offset: 532
+    fieldset: OTPLSR
+  - name: NVSR
+    description: FLASH non-volatile status register.
+    byte_offset: 544
+    access: Read
+    fieldset: NVSR
+  - name: NVSRP
+    description: FLASH non-volatile status register programming.
+    byte_offset: 548
+    fieldset: NVSR
+  - name: ROTSR
+    description: FLASH RoT status register.
+    byte_offset: 552
+    access: Read
+    fieldset: ROTSR
+  - name: ROTSRP
+    description: FLASH RoT status register programming.
+    byte_offset: 556
+    fieldset: ROTSR
+  - name: OBKCR
+    description: FLASH option byte key control register.
+    byte_offset: 560
+    fieldset: OBKCR
+  - name: OBKCLR
+    description: FLASH option byte key clear register.
+    byte_offset: 564
+    fieldset: OBKCLR
+  - name: OBKDR
+    description: FLASH option bytes key data register.
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 576
+  - name: OBW1SR
+    description: FLASH option byte word 1 status register.
+    byte_offset: 608
+    access: Read
+    fieldset: OBW1SR
+  - name: OBW1SRP
+    description: FLASH option byte word 1 status register programming.
+    byte_offset: 612
+    fieldset: OBW1SR
+fieldset/ACR:
+  description: FLASH access control register.
+  fields:
+  - name: LATENCY
+    description: Read latency (number of wait states).
+    bit_offset: 0
+    bit_size: 4
+  - name: WRHIGHFREQ
+    description: Flash signal delay.
+    bit_offset: 4
+    bit_size: 2
+fieldset/CR:
+  description: FLASH control register.
+  fields:
+  - name: LOCK
+    description: Configuration lock bit.
+    bit_offset: 0
+    bit_size: 1
+  - name: PG
+    description: Internal buffer control bit.
+    bit_offset: 1
+    bit_size: 1
+  - name: PER
+    description: Sector erase request.
+    bit_offset: 2
+    bit_size: 1
+  - name: BER
+    description: Bank erase request.
+    bit_offset: 3
+    bit_size: 1
+  - name: FW
+    description: Force write.
+    bit_offset: 4
+    bit_size: 1
+  - name: STRT
+    description: Erase start control bit.
+    bit_offset: 5
+    bit_size: 1
+  - name: PNB
+    description: Sector erase selection number.
+    bit_offset: 6
+    bit_size: 7
+  - name: PG_OTP
+    description: Program enable for OTP area.
+    bit_offset: 16
+    bit_size: 1
+  - name: CRC_EN
+    description: CRC enable.
+    bit_offset: 17
+    bit_size: 1
+fieldset/CRCCR:
+  description: FLASH CRC control register.
+  fields:
+  - name: CRC_SECT
+    description: CRC sector number.
+    bit_offset: 0
+    bit_size: 7
+  - name: CRC_BY_SECT
+    description: CRC sector mode select bit.
+    bit_offset: 9
+    bit_size: 1
+  - name: ADD_SECT
+    description: CRC sector select bit.
+    bit_offset: 10
+    bit_size: 1
+  - name: CLEAN_SECT
+    description: CRC sector list clear bit.
+    bit_offset: 11
+    bit_size: 1
+  - name: START_CRC
+    description: CRC start bit.
+    bit_offset: 16
+    bit_size: 1
+  - name: CLEAN_CRC
+    description: CRC clear bit.
+    bit_offset: 17
+    bit_size: 1
+  - name: CRC_BURST
+    description: CRC burst size.
+    bit_offset: 20
+    bit_size: 2
+    enum: CRC_BURST
+  - name: ALL_BANK
+    description: All sectors in bank selection.
+    bit_offset: 22
+    bit_size: 1
+fieldset/CRCDATAR:
+  description: FLASH CRC data register.
+  fields:
+  - name: CRC_DATA
+    description: CRC result.
+    bit_offset: 0
+    bit_size: 32
+fieldset/CRCEADDR:
+  description: FLASH CRC end address register.
+  fields:
+  - name: CRC_END_ADDR
+    description: CRC end address.
+    bit_offset: 2
+    bit_size: 18
+fieldset/CRCSADDR:
+  description: FLASH CRC start address register.
+  fields:
+  - name: CRC_START_ADDR
+    description: CRC start address.
+    bit_offset: 2
+    bit_size: 18
+fieldset/ECCDFADDR:
+  description: FLASH ECC double error fail address.
+  fields:
+  - name: DED_FADD
+    description: ECC double error detection fail address.
+    bit_offset: 0
+    bit_size: 32
+fieldset/ECCSFADDR:
+  description: FLASH ECC single error fail address.
+  fields:
+  - name: SEC_FADD
+    description: ECC single error correction fail address.
+    bit_offset: 0
+    bit_size: 32
+fieldset/HDPEXTR:
+  description: FLASH HDP extension register.
+  fields:
+  - name: HDP_AREA_EXT
+    description: HDP extension area end.
+    bit_offset: 0
+    bit_size: 12
+  - name: HDPEXT_ACCDIS
+    description: HDP extension area access disable.
+    bit_offset: 16
+    bit_size: 8
+    enum: HDPEXT_ACCDIS
+fieldset/HDPSR:
+  description: FLASH hide protection status register.
+  fields:
+  - name: HDP_AREA_START
+    description: Hide protection user flash area start.
+    bit_offset: 0
+    bit_size: 12
+  - name: HDP_AREA_END
+    description: Hide protection user flash area end.
+    bit_offset: 16
+    bit_size: 12
+fieldset/ICR:
+  description: FLASH interrupt clear register.
+  fields:
+  - name: CLR_EOP
+    description: End-of-program flag clear.
+    bit_offset: 16
+    bit_size: 1
+  - name: CLR_WRPERR
+    description: Write protection error flag clear.
+    bit_offset: 17
+    bit_size: 1
+  - name: CLR_PGSERR
+    description: Programming sequence error flag clear.
+    bit_offset: 18
+    bit_size: 1
+  - name: CLR_STRBERR
+    description: Strobe error flag clear.
+    bit_offset: 19
+    bit_size: 1
+  - name: CLR_OBLERR
+    description: Option byte loading error flag clear.
+    bit_offset: 20
+    bit_size: 1
+  - name: CLR_INCERR
+    description: Inconsistency error flag clear.
+    bit_offset: 21
+    bit_size: 1
+  - name: CLR_RDSERR
+    description: Read security error flag clear.
+    bit_offset: 24
+    bit_size: 1
+  - name: CLR_SNECCERR
+    description: ECC single error flag clear.
+    bit_offset: 25
+    bit_size: 1
+  - name: CLR_DBECCERR
+    description: ECC double error flag clear.
+    bit_offset: 26
+    bit_size: 1
+  - name: CLR_CRCEND
+    description: CRC end flag clear.
+    bit_offset: 27
+    bit_size: 1
+  - name: CLR_CRCRDERR
+    description: CRC error flag clear.
+    bit_offset: 28
+    bit_size: 1
+fieldset/IER:
+  description: FLASH interrupt enable register.
+  fields:
+  - name: EOPIE
+    description: End-of-program interrupt control bit.
+    bit_offset: 16
+    bit_size: 1
+  - name: WRPERRIE
+    description: Write protection error interrupt enable bit.
+    bit_offset: 17
+    bit_size: 1
+  - name: PGSERRIE
+    description: Programming sequence error interrupt enable bit.
+    bit_offset: 18
+    bit_size: 1
+  - name: STRBERRIE
+    description: Strobe error interrupt enable bit.
+    bit_offset: 19
+    bit_size: 1
+  - name: OBLERRIE
+    description: Option byte loading error interrupt enable bit.
+    bit_offset: 20
+    bit_size: 1
+  - name: INCERRIE
+    description: Inconsistency error interrupt enable bit.
+    bit_offset: 21
+    bit_size: 1
+  - name: RDSERRIE
+    description: Read security error interrupt enable bit.
+    bit_offset: 24
+    bit_size: 1
+  - name: SNECCERRIE
+    description: ECC single correction error interrupt enable bit.
+    bit_offset: 25
+    bit_size: 1
+  - name: DBECCERRIE
+    description: ECC double detection error interrupt enable bit.
+    bit_offset: 26
+    bit_size: 1
+  - name: CRCENDIE
+    description: CRC end of calculation interrupt enable bit.
+    bit_offset: 27
+    bit_size: 1
+  - name: CRCRDERRIE
+    description: CRC read error interrupt enable bit.
+    bit_offset: 28
+    bit_size: 1
+fieldset/ISR:
+  description: FLASH interrupt status register.
+  fields:
+  - name: EOP
+    description: End-of-program flag.
+    bit_offset: 16
+    bit_size: 1
+  - name: WRPERR
+    description: Write protection error flag.
+    bit_offset: 17
+    bit_size: 1
+  - name: PGSERR
+    description: Programming sequence error flag.
+    bit_offset: 18
+    bit_size: 1
+  - name: STRBERR
+    description: Strobe error flag.
+    bit_offset: 19
+    bit_size: 1
+  - name: OBLERR
+    description: Option byte loading error flag.
+    bit_offset: 20
+    bit_size: 1
+  - name: INCERR
+    description: Inconsistency error flag.
+    bit_offset: 21
+    bit_size: 1
+  - name: RDSERR
+    description: Read security error flag.
+    bit_offset: 24
+    bit_size: 1
+  - name: SNECCERR
+    description: ECC single error flag.
+    bit_offset: 25
+    bit_size: 1
+  - name: DBECCERR
+    description: ECC double error flag.
+    bit_offset: 26
+    bit_size: 1
+  - name: CRCEND
+    description: CRC end flag.
+    bit_offset: 27
+    bit_size: 1
+  - name: CRCRDERR
+    description: CRC read error flag.
+    bit_offset: 28
+    bit_size: 1
+fieldset/NVSR:
+  description: FLASH non-volatile status register.
+  fields:
+  - name: NVSTATE
+    description: Non-volatile state.
+    bit_offset: 0
+    bit_size: 8
+    enum: NVSTATE
+fieldset/OBKCLR:
+  description: FLASH option byte key clear register.
+  fields:
+  - name: EKEY
+    description: Erase option byte key n.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+fieldset/OBKCR:
+  description: FLASH option byte key control register.
+  fields:
+  - name: OBKINDEX
+    description: Option byte key index.
+    bit_offset: 0
+    bit_size: 5
+  - name: NEXTKL
+    description: Next key level.
+    bit_offset: 8
+    bit_size: 2
+    enum: NEXTKL
+  - name: KEYERASE
+    description: Key erase.
+    bit_offset: 13
+    bit_size: 1
+  - name: KEYPROG
+    description: Key program.
+    bit_offset: 14
+    bit_size: 1
+  - name: KEYSTART
+    description: Key option start.
+    bit_offset: 15
+    bit_size: 1
+fieldset/OBW1SR:
+  description: FLASH option byte word 1 status register.
+  fields:
+  - name: BOR_LEV
+    description: Brownout level.
+    bit_offset: 2
+    bit_size: 2
+    enum: BOR_LEV
+  - name: IWDG_SW
+    description: 'Independent watchdog control (0: controlled by hardware, 1: controlled by software).'
+    bit_offset: 4
+    bit_size: 1
+  - name: NRST_STOP
+    description: Reset on stop mode.
+    bit_offset: 6
+    bit_size: 1
+  - name: NRST_STBY
+    description: Reset on standby mode.
+    bit_offset: 7
+    bit_size: 1
+  - name: ECC_ON_SRAM
+    description: ECC on SRAM.
+    bit_offset: 10
+    bit_size: 1
+  - name: IWDG_FZ_STOP
+    description: IWDG stop mode freeze.
+    bit_offset: 17
+    bit_size: 1
+  - name: IWDG_FZ_SDBY
+    description: IWDG standby mode freeze.
+    bit_offset: 18
+    bit_size: 1
+  - name: VDDIO_HSLV
+    description: I/O high-speed at low-voltage.
+    bit_offset: 29
+    bit_size: 1
+  - name: SWAP_BANK
+    description: Bank swapping.
+    bit_offset: 31
+    bit_size: 1
+fieldset/OPTCR:
+  description: FLASH options control register.
+  fields:
+  - name: OPTLOCK
+    description: Options lock.
+    bit_offset: 0
+    bit_size: 1
+  - name: OPTSTRT
+    description: Options update start.
+    bit_offset: 1
+    bit_size: 1
+  - name: OBKERRIE
+    description: Option byte key error interrupt enable bit.
+    bit_offset: 27
+    bit_size: 1
+  - name: OPTERRIE
+    description: Option byte change error interrupt enable bit.
+    bit_offset: 30
+    bit_size: 1
+fieldset/OPTICR:
+  description: FLASH options interrupt clear register.
+  fields:
+  - name: CLR_OBKERRF
+    description: Option byte key error flag.
+    bit_offset: 27
+    bit_size: 1
+  - name: CLR_OPTERRF
+    description: Option byte change error flag.
+    bit_offset: 30
+    bit_size: 1
+fieldset/OPTISR:
+  description: FLASH options interrupt status register.
+  fields:
+  - name: OBKERRF
+    description: Option byte key error flag.
+    bit_offset: 27
+    bit_size: 1
+  - name: OPTERRF
+    description: Option byte change error flag.
+    bit_offset: 30
+    bit_size: 1
+fieldset/OTPLSR:
+  description: FLASH OTP lock status register.
+  fields:
+  - name: OTPL
+    description: 'OTP block lock (1: the OTP block is locked against programming).'
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
+fieldset/ROTSR:
+  description: FLASH RoT status register.
+  fields:
+  - name: OEM_PROVD
+    description: OEM provisioned device.
+    bit_offset: 0
+    bit_size: 8
+    enum: OEM_PROVD
+  - name: DBG_AUTH
+    description: Debug authentication method.
+    bit_offset: 8
+    bit_size: 8
+    enum: DBG_AUTH
+  - name: BOOT_LOCK
+    description: boot lock.
+    bit_offset: 24
+    bit_size: 8
+    enum: BOOT_LOCK
+fieldset/SR:
+  description: FLASH status register.
+  fields:
+  - name: BSY
+    description: Busy flag.
+    bit_offset: 0
+    bit_size: 1
+  - name: WBNE
+    description: Write buffer not empty flag.
+    bit_offset: 1
+    bit_size: 1
+  - name: QW
+    description: Wait queue flag.
+    bit_offset: 2
+    bit_size: 1
+  - name: CRC_BUSY
+    description: CRC busy flag.
+    bit_offset: 3
+    bit_size: 1
+  - name: IS_PROGRAM
+    description: Is a program.
+    bit_offset: 4
+    bit_size: 1
+  - name: IS_ERASE
+    description: Is an erase.
+    bit_offset: 5
+    bit_size: 1
+  - name: IS_OPTCHANGE
+    description: Is an option change.
+    bit_offset: 6
+    bit_size: 1
+  - name: SWAP_BANK
+    description: Swapped bank.
+    bit_offset: 31
+    bit_size: 1
+fieldset/WRPSR:
+  description: FLASH write protection status register.
+  fields:
+  - name: WRPSG
+    description: 'Sector group write protection (0: write protected, 1: not write protected).'
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+enum/BOOT_LOCK:
+  bit_size: 8
+  variants:
+  - name: Unlocked
+    description: Change to the SWAP_BANK option bit is allowed.
+    value: 106
+  - name: Locked
+    description: Change to the SWAP_BANK option bit is always ignored (default).
+    value: 180
+enum/BOR_LEV:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: BOR off, POR/PDR reset threshold level is applied.
+    value: 0
+  - name: Level1
+    description: BOR level 1, the threshold level is low (around 2.1 V).
+    value: 1
+  - name: Level2
+    description: BOR level 2, the threshold level is medium (around 2.4 V).
+    value: 2
+  - name: Level3
+    description: BOR level 3, the threshold level is high (around 2.7 V).
+    value: 3
+enum/CRC_BURST:
+  bit_size: 2
+  variants:
+  - name: Word4
+    description: Every burst has a size of 4 flash words.
+    value: 0
+  - name: Word16
+    description: Every burst has a size of 16 flash words.
+    value: 1
+  - name: Word64
+    description: Every burst has a size of 64 flash words.
+    value: 2
+  - name: Word256
+    description: Every burst has a size of 256 flash words.
+    value: 3
+enum/DBG_AUTH:
+  bit_size: 8
+  variants:
+  - name: NoDebugPassword
+    description: No debug out of reset, regression with password (Closed device).
+    value: 111
+  - name: Password
+    description: No debug allowed, regression with password (Closed device).
+    value: 138
+  - name: Locked
+    description: No debug allowed, no regression (Locked device, default).
+    value: 180
+enum/HDPEXT_ACCDIS:
+  bit_size: 8
+  variants:
+  - name: Active
+    description: HDP extension area is active, and can be increased (not decreased) with HDP_AREA_EXT.
+    value: 92
+  - name: Inactive
+    description: HDP extension area is not active and can be configured with HDP_AREA_EXT.
+    value: 163
+enum/NEXTKL:
+  bit_size: 2
+  variants:
+  - name: Plus0
+    description: OBKINDEX represents the index of the option byte key stored for the hide protection level indicated in SBS_HDPLSR.
+    value: 0
+  - name: Plus1
+    description: OBKINDEX represents the index of the option byte key stored for the hide protection level indicated in SBS_HDPLSR plus one.
+    value: 1
+enum/NVSTATE:
+  bit_size: 8
+  variants:
+  - name: Closed
+    description: CLOSED device (default).
+    value: 81
+  - name: Open
+    description: OPEN device.
+    value: 180
+enum/OEM_PROVD:
+  bit_size: 8
+  variants:
+  - name: NotProvisioned
+    description: Device is not provisioned by the OEM (default).
+    value: 106
+  - name: Provisioned
+    description: Device has been provisioned by the OEM.
+    value: 180

@@ -1,5 +1,5 @@
 block/FLASH:
-  description: FLASH address block description
+  description: Flash
   items:
   - name: ACR
     description: FLASH access control register
@@ -8,12 +8,15 @@ block/FLASH:
   - name: NSKEYR
     description: FLASH key register
     byte_offset: 4
+    access: Write
   - name: OPTKEYR
     description: FLASH option key register
     byte_offset: 12
+    access: Write
   - name: OPSR
     description: FLASH operation status register
     byte_offset: 24
+    access: Read
     fieldset: OPSR
   - name: OPTCR
     description: FLASH option control register
@@ -22,11 +25,8 @@ block/FLASH:
   - name: NSSR
     description: FLASH non-secure status register
     byte_offset: 32
+    access: Read
     fieldset: NSSR
-  - name: SECSR
-    description: FLASH secure status register
-    byte_offset: 36
-    fieldset: SECSR
   - name: NSCR
     description: FLASH Non Secure control register
     byte_offset: 40
@@ -34,6 +34,7 @@ block/FLASH:
   - name: NSCCR
     description: FLASH non-secure clear control register
     byte_offset: 48
+    access: Write
     fieldset: NSCCR
   - name: PRIVCFGR
     description: FLASH privilege configuration register
@@ -65,11 +66,11 @@ block/FLASH:
     description: FLASH non-secure unique boot entry register
     byte_offset: 128
     access: Read
-    fieldset: NSBOOTR
+    fieldset: BOOTR
   - name: NSBOOTR_PRG
     description: FLASH non-secure unique boot entry address
     byte_offset: 132
-    fieldset: NSBOOTR
+    fieldset: BOOTR
   - name: OTPBLR_CUR
     description: FLASH non-secure OTP block lock
     byte_offset: 144
@@ -80,15 +81,15 @@ block/FLASH:
     byte_offset: 148
     fieldset: OTPBLR
   - name: PRIVBB1R
-    description: FLASH privilege register for bank 1
+    description: FLASH privilege block-based register for bank 1.
     byte_offset: 192
     fieldset: PRIVBB
-  - name: WRPSGN1R_CUR
+  - name: WRP1R_CUR
     description: FLASH write sector protection for Bank1
     byte_offset: 232
     access: Read
     fieldset: WRP
-  - name: WRPSGN1R_PRG
+  - name: WRP1R_PRG
     description: FLASH write sector protection for Bank1
     byte_offset: 236
     fieldset: WRP
@@ -96,11 +97,11 @@ block/FLASH:
     description: FLASH HDP Bank1 register
     byte_offset: 248
     access: Read
-    fieldset: HDP1R
+    fieldset: HDP
   - name: HDP1R_PRG
     description: FLASH HDP Bank1 register
     byte_offset: 252
-    fieldset: HDP1R
+    fieldset: HDP
   - name: ECCCORR
     description: FLASH Flash ECC correction register
     byte_offset: 256
@@ -112,13 +113,18 @@ block/FLASH:
   - name: ECCDR
     description: FLASH ECC data
     byte_offset: 264
+    access: Read
     fieldset: ECCDR
-  - name: WRPSGN2R_CUR
+  - name: PRIVBB2R
+    description: FLASH privilege block-based register for bank 2.
+    byte_offset: 448
+    fieldset: PRIVBB
+  - name: WRP2R_CUR
     description: FLASH write sector protection for Bank2
     byte_offset: 488
     access: Read
     fieldset: WRP
-  - name: WRPSGN2R_PRG
+  - name: WRP2R_PRG
     description: FLASH write sector protection for Bank2
     byte_offset: 492
     fieldset: WRP
@@ -126,11 +132,11 @@ block/FLASH:
     description: FLASH HDP Bank2 register
     byte_offset: 504
     access: Read
-    fieldset: HDP2R
+    fieldset: HDP
   - name: HDP2R_PRG
     description: FLASH HDP Bank2 register
     byte_offset: 508
-    fieldset: HDP2R
+    fieldset: HDP
 fieldset/ACR:
   description: FLASH access control register
   fields:
@@ -146,12 +152,20 @@ fieldset/ACR:
     description: "Prefetch enable. When bit value is modified, user must read back ACR register to be sure PRFTEN has been taken into account.\r Bits used to control the prefetch."
     bit_offset: 8
     bit_size: 1
-  - name: S_PRFTEN
-    description: "Smart prefetch enable. When bit value is modified, user must read back ACR register to be sure S_PRFTEN has been taken into account.\r Bits used to control the prefetch functionality."
-    bit_offset: 9
-    bit_size: 1
+fieldset/BOOTR:
+  description: FLASH boot register.
+  fields:
+  - name: BOOT_LOCK
+    description: Lock of the boot address and related option settings.
+    bit_offset: 0
+    bit_size: 8
+    enum: BOOT_LOCK
+  - name: BOOTADD
+    description: Unique boot entry address.
+    bit_offset: 8
+    bit_size: 24
 fieldset/ECCCORR:
-  description: FLASH Flash ECC correction register
+  description: FLASH ECC correction register.
   fields:
   - name: ADDR_ECC
     description: "ECC error address\r When an ECC error occurs (for single correction) during a read operation, the ADDR_ECC contains the address that generated the error.\r ADDR_ECC is reset when the flag error is reset.\r The embedded Flash memory programs the address in this register only when no ECC error flags are set. This means that only the first address that generated an ECC error is saved.\r The address in ADDR_ECC is relative to the Flash memory area where the error occurred (user Flash memory, system Flash memory, data area, read-only/OTP area)."
@@ -169,8 +183,8 @@ fieldset/ECCCORR:
     description: "OTP ECC error bit\r This bit is set to 1 when one single ECC correction occurred during the last successful read operation from the read-only/ OTP area. The address of the ECC error is available in ADDR_ECC bitfield."
     bit_offset: 24
     bit_size: 1
-  - name: ECCCIE
-    description: ECC single correction error interrupt enable bit When ECCCIE bit is set to 1, an interrupt is generated when an ECC single correction error occurs during a read operation.
+  - name: ECCIE
+    description: ECC single correction error interrupt enable bit. When ECCIE bit is set to 1, an interrupt is generated when an ECC single correction error occurs during a read operation.
     bit_offset: 25
     bit_size: 1
   - name: ECCC
@@ -207,26 +221,15 @@ fieldset/ECCDR:
     description: "ECC error data\r When an double detection ECC error occurs on special areas with 6-bit ECC on 16-bit of data (data area, read-only/OTP area), the failing data is read to this register.\r By checking if it is possible to determine whether the failure was on a real data, or due to access to uninitialized memory."
     bit_offset: 0
     bit_size: 16
-fieldset/HDP1R:
-  description: FLASH HDP Bank1 register
+fieldset/HDP:
+  description: FLASH HDP bank configuration register.
   fields:
-  - name: HDP1_STRT
-    description: HDPL barrier start set in number of 8 Kbytes sectors
+  - name: STRT
+    description: HDPL barrier start set in number of 8-Kbyte sectors.
     bit_offset: 0
     bit_size: 3
-  - name: HDP1_END
-    description: HDPL barrier end set in number of 8 Kbytes sectors
-    bit_offset: 16
-    bit_size: 3
-fieldset/HDP2R:
-  description: FLASH HDP Bank2 register
-  fields:
-  - name: HDP2_STRT
-    description: Bank 2 HDPL barrier start set in number of 8 Kbytes sectors
-    bit_offset: 0
-    bit_size: 3
-  - name: HDP2_END
-    description: Bank 2 HDPL barrier end set in number of 8 Kbytes sectors
+  - name: END
+    description: HDPL barrier end set in number of 8-Kbyte sectors.
     bit_offset: 16
     bit_size: 3
 fieldset/HDPEXTR:
@@ -240,18 +243,6 @@ fieldset/HDPEXTR:
     description: HDP area extension in 8 Kbytes sectors in Bank2. Extension is added after the HDP2_END sector.
     bit_offset: 16
     bit_size: 3
-fieldset/NSBOOTR:
-  description: FLASH non-secure unique boot entry register
-  fields:
-  - name: NSBOOT_LOCK
-    description: A field locking the values of SWAP_BANK, and NSBOOTADD settings.
-    bit_offset: 0
-    bit_size: 8
-    enum: NSBOOTR_NSBOOT_LOCK
-  - name: NSBOOTADD
-    description: "unique boot entry address\r These bits reflect the UBE address"
-    bit_offset: 8
-    bit_size: 24
 fieldset/NSCCR:
   description: FLASH non-secure clear control register
   fields:
@@ -428,7 +419,7 @@ fieldset/OPTSR:
     description: "Brownout level option status bit\r These bits reflects the power level that generates a system reset."
     bit_offset: 0
     bit_size: 2
-    enum: OPTSR_BOR_LEV
+    enum: BOR_LEV
   - name: BORH_EN
     description: Brownout high enable status bit
     bit_offset: 2
@@ -437,27 +428,20 @@ fieldset/OPTSR:
     description: IWDG control mode option status bit
     bit_offset: 3
     bit_size: 1
-    enum: OPTSR_IWDG_SW
+    enum: IWDG_SW
   - name: WWDG_SW
     description: WWDG control mode option status bit
     bit_offset: 4
     bit_size: 1
-    enum: OPTSR_WWDG_SW
-  - name: NRST_SHDW
-    description: Core domain Shutdown entry reset option status bit
-    bit_offset: 5
-    bit_size: 1
-    enum: OPTSR_NRST_SHDW
+    enum: WWDG_SW
   - name: NRST_STOP
-    description: Core domain Stop entry reset option status bit
+    description: 'Core domain Stop entry reset option status bit (0: reset generated when entering Stop mode, 1: no reset).'
     bit_offset: 6
     bit_size: 1
-    enum: OPTSR_NRST_STOP
   - name: NRST_STDBY
-    description: Core domain Standby entry reset option status bit
+    description: 'Core domain Standby entry reset option status bit (0: reset generated when entering Standby mode, 1: no reset).'
     bit_offset: 7
     bit_size: 1
-    enum: OPTSR_NRST_STDBY
   - name: PRODUCT_STATE
     description: Life state code (based on Hamming 8,4).
     bit_offset: 8
@@ -472,15 +456,13 @@ fieldset/OPTSR:
     bit_offset: 17
     bit_size: 1
   - name: IWDG_STOP
-    description: "IWDG Stop mode freeze option status bit\r When set the independent watchdog IWDG is in system Stop mode."
+    description: 'IWDG Stop mode freeze option status bit (0: IWDG frozen in Stop mode, 1: IWDG running).'
     bit_offset: 20
     bit_size: 1
-    enum: OPTSR_IWDG_STOP
   - name: IWDG_STDBY
-    description: "IWDG Standby mode freeze option status bit\r When set the independent watchdog IWDG is frozen in system Standby mode."
+    description: 'IWDG Standby mode freeze option status bit (0: IWDG frozen in Standby mode, 1: IWDG running).'
     bit_offset: 21
     bit_size: 1
-    enum: OPTSR_IWDG_STDBY
   - name: SWAP_BANK
     description: "Bank swapping option status bit\r SWAP_BANK reflects whether Bank1 and Bank2 are swapped or not.\r SWAP_BANK is loaded to SWAP_BANK of FLASH_OPTCR after a reset."
     bit_offset: 31
@@ -512,17 +494,22 @@ fieldset/OTPBLR:
   description: FLASH non-secure OTP block lock
   fields:
   - name: LOCKBL
-    description: "OTP block lock\r Block n corresponds to OTP 16-bit word 32 x n to 32 x n + 31.\r LOCKBL[n] = 1 indicates that all OTP 16-bit words in OTP Block n are locked and attempt to program them results in WRPERR.\r LOCKBL[n] = 0 indicates that all OTP 16-bit words in OTP Block n are not locked.\r When one block is locked, it is not possible to remove the write protection.\r LOCKBL bits can be set if the corresponding bit in FLASH_OTPBLR_CUR is cleared."
+    description: 'OTP block lock (1: the OTP block is locked against programming).'
     bit_offset: 0
-    bit_size: 32
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/PRIVBB:
-  description: FLASH privilege register for bank 1
+  description: FLASH privilege block-based register.
   fields:
-  - name: PRIVBB
-    description: Privileged / unprivileged 8 Kbytes Flash Bank1 sector attribute (y = 0 to 7)
+  - name: PRIV
+    description: 'Privileged/unprivileged attribute of sector y of the bank (0: unprivileged, 1: privileged).'
     bit_offset: 0
-    bit_size: 8
-    enum: PRIVBB
+    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 fieldset/PRIVCFGR:
   description: FLASH privilege configuration register
   fields:
@@ -531,48 +518,16 @@ fieldset/PRIVCFGR:
     bit_offset: 1
     bit_size: 1
     enum: NSPRIV
-fieldset/SECSR:
-  description: FLASH secure status register
-  fields:
-  - name: SECBSY
-    description: "busy flag\r BSY flag indicates that a FLASH memory is busy by an operation (write, erase, option byte change, OBK operations, PUF operation). It is set at the beginning of a Flash memory operation and cleared when the operation finishes or an error occurs."
-    bit_offset: 0
-    bit_size: 1
-  - name: SECWBNE
-    description: "write buffer not empty flag\r WBNE flag is set when the embedded Flash memory is waiting for new data to complete the write buffer. In this state, the write buffer is not empty. WBNE is reset by hardware each time the write buffer is complete or the write buffer is emptied following one of the event below:\r the application software forces the write operation using FW bit in FLASH_SECCR\r the embedded Flash memory detects an error that involves data loss\r This bit cannot be reset by writing 0 directly by software. To reset it, clear the write buffer by performing any of the above listed actions, or send the missing data."
-    bit_offset: 1
-    bit_size: 1
-  - name: SECDBNE
-    description: "data buffer not empty flag\r DBNE flag is set when the embedded Flash memory interface is processing 6-bits ECC data in dedicated buffer. This bit cannot be set to 0 by software. The hardware resets it once the buffer is free."
-    bit_offset: 3
-    bit_size: 1
-  - name: SECEOP
-    description: "end of operation flag\r EOP flag is set when a operation (program/erase) completes. An interrupt is generated if the EOPIE is set to. It is not necessary to reset EOP before starting a new operation. EOP bit is cleared by writing 1 to CLR_EOP bit in FLASH_SECCCR register."
-    bit_offset: 16
-    bit_size: 1
-  - name: SECWRPERR
-    description: "write protection error flag\r WRPERR flag is raised when a protection error occurs during a program operation. An interrupt is also generated if the WRPERRIE is set to 1. Writing 1 to CLR_WRPERR bit in FLASH_SECCCR register clears WRPERR."
-    bit_offset: 17
-    bit_size: 1
-  - name: SECPGSERR
-    description: "programming sequence error flag\r PGSERR flag is raised when a sequence error occurs. An interrupt is generated if the PGSERRIE bit is set to 1. Writing 1 to CLR_PGSERR bit in FLASH_SECCCR register clears PGSERR."
-    bit_offset: 18
-    bit_size: 1
-  - name: SECSTRBERR
-    description: "strobe error flag\r STRBERR flag is raised when a strobe error occurs (when the master attempts to write several times the same byte in the write buffer). An interrupt is generated if the STRBERRIE bit is set to 1. Writing 1 to CLR_STRBERR bit in FLASH_SECCCR register clears STRBERR."
-    bit_offset: 19
-    bit_size: 1
-  - name: SECINCERR
-    description: "inconsistency error flag\r INCERR flag is raised when a inconsistency error occurs. An interrupt is generated if INCERRIE is set to 1. Writing 1 to CLR_INCERR bit in the FLASH_SECCCR register clears INCERR."
-    bit_offset: 20
-    bit_size: 1
 fieldset/WRP:
-  description: FLASH write sector protection for Bank2
+  description: FLASH write sector protection register.
   fields:
   - name: WRPSG
-    description: "Bank2 sector protection option status byte\r Setting WRPSG2 bits to 0 write protects the corresponding sectors in bank 2 (0: write protected; 1: not write protected)"
+    description: 'Sector write protection (0: write protected, 1: not write protected).'
     bit_offset: 0
-    bit_size: 8
+    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 enum/BKSEL:
   bit_size: 1
   variants:
@@ -582,6 +537,27 @@ enum/BKSEL:
   - name: BANK2
     description: Bank 2 is selected
     value: 1
+enum/BOOT_LOCK:
+  bit_size: 8
+  variants:
+  - name: Locked
+    description: The boot address and the related option settings are frozen.
+    value: 180
+  - name: Unlocked
+    description: The boot address and the related option settings can still be modified following their individual rules.
+    value: 195
+enum/BOR_LEV:
+  bit_size: 2
+  variants:
+  - name: Level1
+    description: BOR level 1, the threshold level is low (around 2.1 V). Value 3 also selects level 1.
+    value: 0
+  - name: Level2
+    description: BOR level 2, the threshold level is medium (around 2.4 V).
+    value: 1
+  - name: Level3
+    description: BOR level 3, the threshold level is high (around 2.7 V).
+    value: 2
 enum/CODE_OP:
   bit_size: 3
   variants:
@@ -603,58 +579,7 @@ enum/CODE_OP:
   - name: OptChangeInt
     description: Option change operation interrupted
     value: 6
-enum/NSBOOTR_NSBOOT_LOCK:
-  bit_size: 8
-  variants:
-  - name: Locked
-    description: The NSBOOTADD and SWAP_BANK are frozen.
-    value: 180
-  - name: Unlocked
-    description: The SWAP_BANK and NSBOOTADD can still be modified following their individual rules.
-    value: 195
-enum/NSPRIV:
-  bit_size: 1
-  variants:
-  - name: Any
-    description: access to non secure registers is always granted
-    value: 0
-  - name: Privileged
-    description: access to non secure registers is denied in case of non privileged access.
-    value: 1
-enum/OPTSR_BOR_LEV:
-  bit_size: 2
-  variants:
-  - name: Disabled
-    description: BOR OFF, POR/PDR reset threshold level is applied
-    value: 0
-  - name: Level1
-    description: BOR Level 1, the threshold level is low (around 2.1 V)
-    value: 1
-  - name: Level2
-    description: BOR Level 2, the threshold level is medium (around 2.4 V)
-    value: 2
-  - name: Level3
-    description: BOR Level 3, the threshold level is high (around 2.7 V)
-    value: 3
-enum/OPTSR_IWDG_STDBY:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in Standby mode
-    value: 0
-  - name: Running
-    description: Independent watchdog keep running in Standby mode.
-    value: 1
-enum/OPTSR_IWDG_STOP:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in system Stop mode
-    value: 0
-  - name: Running
-    description: Independent watchdog keep running in system Stop mode.
-    value: 1
-enum/OPTSR_IWDG_SW:
+enum/IWDG_SW:
   bit_size: 1
   variants:
   - name: Hardware
@@ -663,50 +588,14 @@ enum/OPTSR_IWDG_SW:
   - name: Software
     description: IWDG watchdog is controlled by software
     value: 1
-enum/OPTSR_NRST_SHDW:
+enum/NSPRIV:
   bit_size: 1
   variants:
-  - name: Reset
-    description: a reset is generated when entering Shutdown mode on core domain
-    value: 0
-  - name: NoReset
-    description: no reset generated when entering Shutdown mode on core domain.
-    value: 1
-enum/OPTSR_NRST_STDBY:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: a reset is generated when entering Standby mode on core domain
-    value: 0
-  - name: NoReset
-    description: no reset generated when entering Standby mode on core domain.
-    value: 1
-enum/OPTSR_NRST_STOP:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: a reset is generated when entering Stop mode on core domain
-    value: 0
-  - name: NoReset
-    description: no reset generated when entering Stop mode on core domain.
-    value: 1
-enum/OPTSR_WWDG_SW:
-  bit_size: 1
-  variants:
-  - name: Hardware
-    description: WWDG watchdog is controlled by hardware
-    value: 0
-  - name: Software
-    description: WWDG watchdog is controlled by software
-    value: 1
-enum/PRIVBB:
-  bit_size: 8
-  variants:
-  - name: Unprivileged
-    description: sectors y in bank 1 is non privileged
+  - name: Any
+    description: access to non secure registers is always granted
     value: 0
   - name: Privileged
-    description: sector y in bank 1 is privileged
+    description: access to non secure registers is denied in case of non privileged access.
     value: 1
 enum/PRODUCT_STATE:
   bit_size: 8
@@ -729,3 +618,12 @@ enum/PRODUCT_STATE:
   - name: OPEN
     description: Open
     value: 237
+enum/WWDG_SW:
+  bit_size: 1
+  variants:
+  - name: Hardware
+    description: WWDG watchdog is controlled by hardware
+    value: 0
+  - name: Software
+    description: WWDG watchdog is controlled by software
+    value: 1

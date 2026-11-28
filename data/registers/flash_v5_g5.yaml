@@ -1,15 +1,15 @@
 block/FLASH:
-  description: FLASH address block description.
+  description: Flash
   items:
   - name: ACR
     description: FLASH access control register.
     byte_offset: 0
     fieldset: ACR
-  - name: KEYR
+  - name: NSKEYR
     description: FLASH non-secure key register.
     byte_offset: 4
     access: Write
-  - name: SKEYR
+  - name: SECKEYR
     description: FLASH secure key register.
     byte_offset: 8
     access: Write
@@ -17,11 +17,11 @@ block/FLASH:
     description: FLASH option key register.
     byte_offset: 12
     access: Write
-  - name: OBKKEYR
+  - name: NSOBKKEYR
     description: FLASH non-secure OBK key register.
     byte_offset: 16
     access: Write
-  - name: SOBKKEYR
+  - name: SECOBKKEYR
     description: FLASH secure OBK key register.
     byte_offset: 20
     access: Write
@@ -34,43 +34,43 @@ block/FLASH:
     description: FLASH option control register.
     byte_offset: 28
     fieldset: OPTCR
-  - name: SR
+  - name: NSSR
     description: FLASH non-secure status register.
     byte_offset: 32
     access: Read
-    fieldset: SR
-  - name: SSR
+    fieldset: NSSR
+  - name: SECSR
     description: FLASH secure status register.
     byte_offset: 36
     access: Read
-    fieldset: SSR
-  - name: CR
+    fieldset: SECSR
+  - name: NSCR
     description: FLASH non-secure control register.
     byte_offset: 40
-    fieldset: CR
-  - name: SCR
+    fieldset: NSCR
+  - name: SECCR
     description: FLASH secure control register.
     byte_offset: 44
-    fieldset: SCR
-  - name: CCR
+    fieldset: SECCR
+  - name: NSCCR
     description: FLASH non-secure clear control register.
     byte_offset: 48
     access: Write
-    fieldset: CCR
-  - name: SCCR
+    fieldset: NSCCR
+  - name: SECCCR
     description: FLASH secure clear control register.
     byte_offset: 52
     access: Write
-    fieldset: SCCR
+    fieldset: SECCCR
   - name: PRIVCFGR
     description: FLASH privilege configuration register.
     byte_offset: 60
     fieldset: PRIVCFGR
-  - name: OBKCFGR
+  - name: NSOBKCFGR
     description: FLASH non-secure OBK configuration register.
     byte_offset: 64
     fieldset: OBKCFGR
-  - name: SOBKCFGR
+  - name: SECOBKCFGR
     description: FLASH secure OBK configuration register.
     byte_offset: 68
     fieldset: OBKCFGR
@@ -87,21 +87,21 @@ block/FLASH:
     description: FLASH option status register.
     byte_offset: 84
     fieldset: OPTSR
-  - name: EPOCHR_CUR
+  - name: NSEPOCHR_CUR
     description: FLASH non-secure EPOCH register.
     byte_offset: 96
     access: Read
     fieldset: EPOCHR
-  - name: EPOCHR_PRG
+  - name: NSEPOCHR_PRG
     description: FLASH non-secure EPOCH register.
     byte_offset: 100
     fieldset: EPOCHR
-  - name: SEPOCHR_CUR
+  - name: SECEPOCHR_CUR
     description: FLASH secure EPOCH register.
     byte_offset: 104
     access: Read
     fieldset: EPOCHR
-  - name: SEPOCHR_PRG
+  - name: SECEPOCHR_PRG
     description: FLASH secure EPOCH register.
     byte_offset: 108
     fieldset: EPOCHR
@@ -123,24 +123,24 @@ block/FLASH:
     description: FLASH option status register 3.
     byte_offset: 124
     fieldset: OPTSR3
-  - name: BOOTR_CUR
+  - name: NSBOOTR_CUR
     description: FLASH non-secure boot register.
     byte_offset: 128
     access: Read
     fieldset: BOOTR
-  - name: BOOTR_PRG
+  - name: NSBOOTR_PRG
     description: FLASH non-secure boot register.
     byte_offset: 132
     fieldset: BOOTR
-  - name: SBOOTR_CUR
+  - name: SECBOOTR_CUR
     description: FLASH secure boot register.
     byte_offset: 136
     access: Read
-    fieldset: SBOOTR
-  - name: SBOOTR_PRG
+    fieldset: BOOTR
+  - name: SECBOOTR_PRG
     description: FLASH secure boot register.
     byte_offset: 140
-    fieldset: SBOOTR
+    fieldset: BOOTR
   - name: OTPBLR_CUR
     description: FLASH non-secure OTP block lock.
     byte_offset: 144
@@ -275,7 +275,7 @@ fieldset/ACR:
     description: Prefetch enable.
     bit_offset: 8
     bit_size: 1
-  - name: ACR_SEC_EN
+  - name: SEC_EN
     description: Restrict FLASH_ACR from non-secure write access.
     bit_offset: 16
     bit_size: 1
@@ -298,117 +298,6 @@ fieldset/BOOTR:
     description: Non-secure unique boot entry address.
     bit_offset: 8
     bit_size: 24
-fieldset/CCR:
-  description: FLASH non-secure clear control register.
-  fields:
-  - name: CLR_EOP
-    description: EOP flag clear bit.
-    bit_offset: 16
-    bit_size: 1
-  - name: CLR_WRPERR
-    description: WRPERR flag clear bit.
-    bit_offset: 17
-    bit_size: 1
-  - name: CLR_PGSERR
-    description: PGSERR flag clear bit.
-    bit_offset: 18
-    bit_size: 1
-  - name: CLR_STRBERR
-    description: STRBERR flag clear bit.
-    bit_offset: 19
-    bit_size: 1
-  - name: CLR_INCERR
-    description: INCERR flag clear bit.
-    bit_offset: 20
-    bit_size: 1
-  - name: CLR_OBKERR
-    description: OBKERR flag clear bit.
-    bit_offset: 21
-    bit_size: 1
-  - name: CLR_OBKWERR
-    description: OBKWERR flag clear bit.
-    bit_offset: 22
-    bit_size: 1
-  - name: CLR_OPTCHANGEERR
-    description: OPTCHANGEERR flag clear bit.
-    bit_offset: 23
-    bit_size: 1
-fieldset/CR:
-  description: FLASH non-secure control register.
-  fields:
-  - name: LOCK
-    description: Configuration lock bit.
-    bit_offset: 0
-    bit_size: 1
-  - name: PG
-    description: Programming control bit.
-    bit_offset: 1
-    bit_size: 1
-  - name: PER
-    description: Page erase request.
-    bit_offset: 2
-    bit_size: 1
-  - name: BER
-    description: Bank erase request.
-    bit_offset: 3
-    bit_size: 1
-  - name: FW
-    description: Write forcing control bit.
-    bit_offset: 4
-    bit_size: 1
-  - name: STRT
-    description: Erase start control bit.
-    bit_offset: 5
-    bit_size: 1
-  - name: PNB
-    description: Page erase selection number.
-    bit_offset: 6
-    bit_size: 5
-  - name: PUF_LAUNCH
-    description: PUF preparation start control bit.
-    bit_offset: 13
-    bit_size: 1
-  - name: MER
-    description: Mass erase request.
-    bit_offset: 15
-    bit_size: 1
-  - name: EOPIE
-    description: End of operation interrupt enable.
-    bit_offset: 16
-    bit_size: 1
-  - name: WRPERRIE
-    description: Write protection error interrupt enable.
-    bit_offset: 17
-    bit_size: 1
-  - name: PGSERRIE
-    description: Programming sequence error interrupt enable.
-    bit_offset: 18
-    bit_size: 1
-  - name: STRBERRIE
-    description: Strobe error interrupt enable.
-    bit_offset: 19
-    bit_size: 1
-  - name: INCERRIE
-    description: Inconsistency error interrupt enable.
-    bit_offset: 20
-    bit_size: 1
-  - name: OBKERRIE
-    description: OBK general error interrupt enable.
-    bit_offset: 21
-    bit_size: 1
-  - name: OBKWERRIE
-    description: OBK write error interrupt enable.
-    bit_offset: 22
-    bit_size: 1
-  - name: OPTCHANGEERRIE
-    description: Option byte change error interrupt enable.
-    bit_offset: 23
-    bit_size: 1
-  - name: BKSEL
-    description: Bank selector bit.
-    bit_offset: 31
-    bit_size: 1
-    enum: BKSEL
 fieldset/ECCCORR:
   description: FLASH ECC correction register.
   fields:
@@ -436,7 +325,7 @@ fieldset/ECCCORR:
     description: OTP ECC error bit.
     bit_offset: 24
     bit_size: 1
-  - name: ECCCIE
+  - name: ECCIE
     description: ECC single correction error interrupt enable bit.
     bit_offset: 25
     bit_size: 1
@@ -522,6 +411,168 @@ fieldset/HDPEXTR:
     description: HDP area extension in 8-Kbyte pages in Bank 2.
     bit_offset: 16
     bit_size: 5
+fieldset/NSCCR:
+  description: FLASH non-secure clear control register.
+  fields:
+  - name: CLR_EOP
+    description: EOP flag clear bit.
+    bit_offset: 16
+    bit_size: 1
+  - name: CLR_WRPERR
+    description: WRPERR flag clear bit.
+    bit_offset: 17
+    bit_size: 1
+  - name: CLR_PGSERR
+    description: PGSERR flag clear bit.
+    bit_offset: 18
+    bit_size: 1
+  - name: CLR_STRBERR
+    description: STRBERR flag clear bit.
+    bit_offset: 19
+    bit_size: 1
+  - name: CLR_INCERR
+    description: INCERR flag clear bit.
+    bit_offset: 20
+    bit_size: 1
+  - name: CLR_OBKERR
+    description: OBKERR flag clear bit.
+    bit_offset: 21
+    bit_size: 1
+  - name: CLR_OBKWERR
+    description: OBKWERR flag clear bit.
+    bit_offset: 22
+    bit_size: 1
+  - name: CLR_OPTCHANGEERR
+    description: OPTCHANGEERR flag clear bit.
+    bit_offset: 23
+    bit_size: 1
+fieldset/NSCR:
+  description: FLASH non-secure control register.
+  fields:
+  - name: LOCK
+    description: Configuration lock bit.
+    bit_offset: 0
+    bit_size: 1
+  - name: PG
+    description: Programming control bit.
+    bit_offset: 1
+    bit_size: 1
+  - name: PER
+    description: Page erase request.
+    bit_offset: 2
+    bit_size: 1
+  - name: BER
+    description: Bank erase request.
+    bit_offset: 3
+    bit_size: 1
+  - name: FW
+    description: Write forcing control bit.
+    bit_offset: 4
+    bit_size: 1
+  - name: STRT
+    description: Erase start control bit.
+    bit_offset: 5
+    bit_size: 1
+  - name: PNB
+    description: Page erase selection number.
+    bit_offset: 6
+    bit_size: 5
+  - name: PUF_LAUNCH
+    description: PUF preparation start control bit.
+    bit_offset: 13
+    bit_size: 1
+  - name: MER
+    description: Mass erase request.
+    bit_offset: 15
+    bit_size: 1
+  - name: EOPIE
+    description: End of operation interrupt enable.
+    bit_offset: 16
+    bit_size: 1
+  - name: WRPERRIE
+    description: Write protection error interrupt enable.
+    bit_offset: 17
+    bit_size: 1
+  - name: PGSERRIE
+    description: Programming sequence error interrupt enable.
+    bit_offset: 18
+    bit_size: 1
+  - name: STRBERRIE
+    description: Strobe error interrupt enable.
+    bit_offset: 19
+    bit_size: 1
+  - name: INCERRIE
+    description: Inconsistency error interrupt enable.
+    bit_offset: 20
+    bit_size: 1
+  - name: OBKERRIE
+    description: OBK general error interrupt enable.
+    bit_offset: 21
+    bit_size: 1
+  - name: OBKWERRIE
+    description: OBK write error interrupt enable.
+    bit_offset: 22
+    bit_size: 1
+  - name: OPTCHANGEERRIE
+    description: Option byte change error interrupt enable.
+    bit_offset: 23
+    bit_size: 1
+  - name: BKSEL
+    description: Bank selector bit.
+    bit_offset: 31
+    bit_size: 1
+    enum: BKSEL
+fieldset/NSSR:
+  description: FLASH non-secure status register.
+  fields:
+  - name: BSY
+    description: Busy flag.
+    bit_offset: 0
+    bit_size: 1
+  - name: WBNE
+    description: Write buffer not empty flag.
+    bit_offset: 1
+    bit_size: 1
+  - name: PUF_STATE
+    description: PUF readiness.
+    bit_offset: 2
+    bit_size: 1
+  - name: DBNE
+    description: Data buffer not empty flag.
+    bit_offset: 3
+    bit_size: 1
+  - name: EOP
+    description: End of operation flag.
+    bit_offset: 16
+    bit_size: 1
+  - name: WRPERR
+    description: Write protection error flag.
+    bit_offset: 17
+    bit_size: 1
+  - name: PGSERR
+    description: Programming sequence error flag.
+    bit_offset: 18
+    bit_size: 1
+  - name: STRBERR
+    description: Strobe error flag.
+    bit_offset: 19
+    bit_size: 1
+  - name: INCERR
+    description: Inconsistency error flag.
+    bit_offset: 20
+    bit_size: 1
+  - name: OBKERR
+    description: OBK general error flag.
+    bit_offset: 21
+    bit_size: 1
+  - name: OBKWERR
+    description: OBK write error flag.
+    bit_offset: 22
+    bit_size: 1
+  - name: OPTCHANGEERR
+    description: Option byte change error flag.
+    bit_offset: 23
+    bit_size: 1
 fieldset/OBKCFGR:
   description: FLASH OBK configuration register.
   fields:
@@ -591,41 +642,38 @@ fieldset/OPTSR:
     description: IWDG control mode option status bit.
     bit_offset: 3
     bit_size: 1
-    enum: OPTSR_IWDG_SW
+    enum: IWDG_SW
   - name: WWDG_SW
     description: WWDG control mode option status bit.
     bit_offset: 4
     bit_size: 1
-    enum: OPTSR_WWDG_SW
+    enum: WWDG_SW
   - name: NRST_STOP
-    description: Core domain Stop entry reset option status bit.
+    description: 'Core domain Stop entry reset option status bit (0: reset generated when entering Stop mode, 1: no reset).'
     bit_offset: 6
     bit_size: 1
-    enum: OPTSR_NRST_STOP
   - name: NRST_STDBY
-    description: Core domain Standby entry reset option status bit.
+    description: 'Core domain Standby entry reset option status bit (0: reset generated when entering Standby mode, 1: no reset).'
     bit_offset: 7
     bit_size: 1
-    enum: OPTSR_NRST_STDBY
   - name: PRODUCT_STATE
     description: Life state code (based on Hamming 8,4).
     bit_offset: 8
     bit_size: 8
+    enum: PRODUCT_STATE
   - name: IWDG_STOP
-    description: IWDG Stop mode freeze option status bit.
+    description: 'IWDG Stop mode freeze option status bit (0: IWDG frozen in Stop mode, 1: IWDG running).'
     bit_offset: 20
     bit_size: 1
-    enum: OPTSR_IWDG_STOP
   - name: IWDG_STDBY
-    description: IWDG Standby mode freeze option status bit.
+    description: 'IWDG Standby mode freeze option status bit (0: IWDG frozen in Standby mode, 1: IWDG running).'
     bit_offset: 21
     bit_size: 1
-    enum: OPTSR_IWDG_STDBY
   - name: BOOT_UBE
     description: Unique boot entry control, selects either ST or OEM iRoT for secure boot.
     bit_offset: 22
     bit_size: 8
-    enum: OPTSR_BOOT_UBE
+    enum: BOOT_UBE
 fieldset/OPTSR2:
   description: FLASH option status register 2.
   fields:
@@ -638,7 +686,7 @@ fieldset/OPTSR2:
     bit_offset: 3
     bit_size: 1
   - name: SRAM3_RST
-    description: SRAM3 erase upon system reset.
+    description: SRAM3 erase upon system reset (not available on STM32G534/G544).
     bit_offset: 4
     bit_size: 1
   - name: SRAM1_ECC
@@ -650,14 +698,14 @@ fieldset/OPTSR2:
     bit_offset: 6
     bit_size: 1
   - name: SRAM3_ECC
-    description: SRAM3 ECC detection and correction disable.
+    description: SRAM3 ECC detection and correction disable (not available on STM32G534/G544).
     bit_offset: 7
     bit_size: 1
   - name: TZEN
     description: TrustZone enable configuration bits.
     bit_offset: 24
     bit_size: 8
-    enum: OPTSR_TZEN
+    enum: TZEN
 fieldset/OPTSR3:
   description: FLASH option status register 3.
   fields:
@@ -699,24 +747,22 @@ fieldset/PRIVCFGR:
     bit_offset: 0
     bit_size: 1
     enum: SPRIV
-  - name: PRIV
+  - name: NSPRIV
     description: Privilege attribute for non-secure registers.
     bit_offset: 1
     bit_size: 1
     enum: NSPRIV
-fieldset/SBOOTR:
-  description: FLASH secure boot register.
+fieldset/SECBB:
+  description: FLASH secure block-based register.
   fields:
-  - name: SBOOT_LOCK
-    description: Field locking the values of BOOT_UBE and SBOOTADD.
+  - name: SEC
+    description: Secure 8-Kbyte flash page attribute.
     bit_offset: 0
-    bit_size: 8
-    enum: BOOT_LOCK
-  - name: SBOOTADD
-    description: Secure unique boot entry address.
-    bit_offset: 8
-    bit_size: 24
-fieldset/SCCR:
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+fieldset/SECCCR:
   description: FLASH secure clear control register.
   fields:
   - name: CLR_EOP
@@ -747,7 +793,7 @@ fieldset/SCCR:
     description: OBKWERR flag clear bit.
     bit_offset: 22
     bit_size: 1
-fieldset/SCR:
+fieldset/SECCR:
   description: FLASH secure control register.
   fields:
   - name: LOCK
@@ -823,79 +869,7 @@ fieldset/SCR:
     bit_offset: 31
     bit_size: 1
     enum: BKSEL
-fieldset/SECBB:
-  description: FLASH secure block-based register.
-  fields:
-  - name: SEC
-    description: Secure 8-Kbyte flash page attribute.
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
-fieldset/SECWM:
-  description: FLASH security watermark register.
-  fields:
-  - name: STRT
-    description: Bank security watermark area start page.
-    bit_offset: 0
-    bit_size: 5
-  - name: END
-    description: Bank security watermark area end page.
-    bit_offset: 16
-    bit_size: 5
-fieldset/SR:
-  description: FLASH non-secure status register.
-  fields:
-  - name: BSY
-    description: Busy flag.
-    bit_offset: 0
-    bit_size: 1
-  - name: WBNE
-    description: Write buffer not empty flag.
-    bit_offset: 1
-    bit_size: 1
-  - name: PUF_STATE
-    description: PUF readiness.
-    bit_offset: 2
-    bit_size: 1
-  - name: DBNE
-    description: Data buffer not empty flag.
-    bit_offset: 3
-    bit_size: 1
-  - name: EOP
-    description: End of operation flag.
-    bit_offset: 16
-    bit_size: 1
-  - name: WRPERR
-    description: Write protection error flag.
-    bit_offset: 17
-    bit_size: 1
-  - name: PGSERR
-    description: Programming sequence error flag.
-    bit_offset: 18
-    bit_size: 1
-  - name: STRBERR
-    description: Strobe error flag.
-    bit_offset: 19
-    bit_size: 1
-  - name: INCERR
-    description: Inconsistency error flag.
-    bit_offset: 20
-    bit_size: 1
-  - name: OBKERR
-    description: OBK general error flag.
-    bit_offset: 21
-    bit_size: 1
-  - name: OBKWERR
-    description: OBK write error flag.
-    bit_offset: 22
-    bit_size: 1
-  - name: OPTCHANGEERR
-    description: Option byte change error flag.
-    bit_offset: 23
-    bit_size: 1
-fieldset/SSR:
+fieldset/SECSR:
   description: FLASH secure status register.
   fields:
   - name: BSY
@@ -942,13 +916,27 @@ fieldset/SSR:
     description: OBK write error flag.
     bit_offset: 22
     bit_size: 1
+fieldset/SECWM:
+  description: FLASH security watermark register.
+  fields:
+  - name: STRT
+    description: Bank security watermark area start page.
+    bit_offset: 0
+    bit_size: 5
+  - name: END
+    description: Bank security watermark area end page.
+    bit_offset: 16
+    bit_size: 5
 fieldset/WRP:
   description: FLASH write page group protection register.
   fields:
-  - name: WRPG
-    description: Bank page group protection option status byte.
+  - name: WRPSG
+    description: 'Sector group write protection (0: write protected, 1: not write protected).'
     bit_offset: 0
-    bit_size: 8
+    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 enum/BKSEL:
   bit_size: 1
   variants:
@@ -966,6 +954,15 @@ enum/BOOT_LOCK:
     value: 180
   - name: Unlocked
     description: Boot address can still be modified following its individual rules
+    value: 195
+enum/BOOT_UBE:
+  bit_size: 8
+  variants:
+  - name: OEM_IROT
+    description: OEM-iRoT (user flash) selected
+    value: 180
+  - name: ST_IROT
+    description: ST-iRoT (system flash) selected
     value: 195
 enum/CODE_OP:
   bit_size: 3
@@ -994,6 +991,15 @@ enum/CODE_OP:
   - name: ObkSwapPageRequest
     description: OBK swap page request
     value: 7
+enum/IWDG_SW:
+  bit_size: 1
+  variants:
+  - name: Hardware
+    description: IWDG watchdog is controlled by hardware
+    value: 0
+  - name: Software
+    description: IWDG watchdog is controlled by software
+    value: 1
 enum/NSPRIV:
   bit_size: 1
   variants:
@@ -1003,78 +1009,33 @@ enum/NSPRIV:
   - name: Privileged
     description: Access to non-secure registers is denied for unprivileged access
     value: 1
-enum/OPTSR_BOOT_UBE:
+enum/PRODUCT_STATE:
   bit_size: 8
   variants:
-  - name: OEM_IROT
-    description: OEM-iRoT (user flash) selected
-    value: 180
-  - name: ST_IROT
-    description: ST-iRoT (system flash) selected
-    value: 195
-enum/OPTSR_IWDG_STDBY:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in Standby mode
-    value: 0
-  - name: Running
-    description: Independent watchdog keeps running in Standby mode
-    value: 1
-enum/OPTSR_IWDG_STOP:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in Stop mode
-    value: 0
-  - name: Running
-    description: Independent watchdog keeps running in Stop mode
-    value: 1
-enum/OPTSR_IWDG_SW:
-  bit_size: 1
-  variants:
-  - name: Hardware
-    description: IWDG watchdog is controlled by hardware
-    value: 0
-  - name: Software
-    description: IWDG watchdog is controlled by software
-    value: 1
-enum/OPTSR_NRST_STDBY:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: A reset is generated when entering Standby mode
-    value: 0
-  - name: NoReset
-    description: No reset generated when entering Standby mode
-    value: 1
-enum/OPTSR_NRST_STOP:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: A reset is generated when entering Stop mode
-    value: 0
-  - name: NoReset
-    description: No reset generated when entering Stop mode
-    value: 1
-enum/OPTSR_TZEN:
-  bit_size: 8
-  variants:
-  - name: Enabled
-    description: TrustZone enabled
-    value: 180
-  - name: Disabled
-    description: TrustZone disabled
-    value: 195
-enum/OPTSR_WWDG_SW:
-  bit_size: 1
-  variants:
-  - name: Hardware
-    description: WWDG watchdog is controlled by hardware
-    value: 0
-  - name: Software
-    description: WWDG watchdog is controlled by software
-    value: 1
+  - name: OPEN
+    description: 'Open: user flash open, debug enabled (~RDP 0).'
+    value: 237
+  - name: PROVISIONING
+    description: 'Provisioning: the immutable root of trust is being installed.'
+    value: 23
+  - name: IROT_PROVISIONED
+    description: 'iRoT-Provisioned: the immutable root of trust is installed (~RDP 0.5).'
+    value: 46
+  - name: TZ_CLOSED
+    description: 'TZ-Closed: debug restricted to the nonsecure domain.'
+    value: 198
+  - name: CLOSED
+    description: 'Closed: debug disabled, regression is possible.'
+    value: 114
+  - name: LOCKED
+    description: 'Locked: no transition, policy change or debug permitted.'
+    value: 92
+  - name: REGRESSION
+    description: 'Regression: temporary state in transition to Open.'
+    value: 154
+  - name: NS_REGRESSION
+    description: 'NS-Regression: temporary state in transition to TZ-Closed.'
+    value: 163
 enum/SPRIV:
   bit_size: 1
   variants:
@@ -1102,3 +1063,21 @@ enum/SWAP_LOCKOUT:
   - name: Permitted
     description: Swapping permitted
     value: 195
+enum/TZEN:
+  bit_size: 8
+  variants:
+  - name: Enabled
+    description: TrustZone enabled
+    value: 180
+  - name: Disabled
+    description: TrustZone disabled
+    value: 195
+enum/WWDG_SW:
+  bit_size: 1
+  variants:
+  - name: Hardware
+    description: WWDG watchdog is controlled by hardware
+    value: 0
+  - name: Software
+    description: WWDG watchdog is controlled by software
+    value: 1

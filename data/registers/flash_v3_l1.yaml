@@ -35,17 +35,25 @@ block/FLASH:
     access: Read
     fieldset: OBR
   - name: WRPR1
-    description: Write protection register
+    description: Write protection register 1
     byte_offset: 32
-    fieldset: WRPR1
+    access: Read
+    fieldset: WRPR
   - name: WRPR2
-    description: Write protection register
+    description: Write protection register 2 (Cat.3, Cat.4, Cat.5 and Cat.6 devices only)
     byte_offset: 128
-    fieldset: WRPR2
+    access: Read
+    fieldset: WRPR
   - name: WRPR3
-    description: Write protection register
+    description: Write protection register 3 (Cat.4, Cat.5 and Cat.6 devices only)
     byte_offset: 132
-    fieldset: WRPR3
+    access: Read
+    fieldset: WRPR
+  - name: WRPR4
+    description: Write protection register 4 (Cat.5 devices only)
+    byte_offset: 136
+    access: Read
+    fieldset: WRPR
 fieldset/ACR:
   description: Access control register
   fields:
@@ -76,24 +84,30 @@ fieldset/OBR:
     description: Read protection
     bit_offset: 0
     bit_size: 8
+    enum: RDP
+  - name: SPRMOD
+    description: 'Sector protection mode selection (0: WRP bits define write protection, 1: WRP bits cleared define write and read (PCROP) protection)'
+    bit_offset: 8
+    bit_size: 1
   - name: BOR_LEV
-    description: BOR_LEV
+    description: Brownout reset threshold level
     bit_offset: 16
     bit_size: 4
+    enum: BOR_LEV
   - name: IWDG_SW
-    description: IWDG_SW
+    description: 'Independent watchdog selection (0: hardware, 1: software)'
     bit_offset: 20
     bit_size: 1
-  - name: nRTS_STOP
-    description: nRTS_STOP
+  - name: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 21
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 22
     bit_size: 1
-  - name: BFB2
-    description: Boot From Bank 2
+  - name: nBFB2
+    description: 'Boot from bank 2, active low (0: system bootloader boots from bank 2 or bank 1, 1: boot space selected by BOOT0/BOOT1 pins). Cat.4, Cat.5 and Cat.6 devices only'
     bit_offset: 23
     bit_size: 1
 fieldset/PECR:
@@ -190,24 +204,46 @@ fieldset/SR:
     description: Read protection error (PCROP)
     bit_offset: 13
     bit_size: 1
-fieldset/WRPR1:
+fieldset/WRPR:
   description: Write protection register
   fields:
-  - name: WRP1
-    description: Write protection
+  - name: WRP
+    description: Write protection of sector n (inverted when SPRMOD is set)
     bit_offset: 0
-    bit_size: 32
-fieldset/WRPR2:
-  description: Write protection register
-  fields:
-  - name: WRP2
-    description: WRP2
-    bit_offset: 0
-    bit_size: 32
-fieldset/WRPR3:
-  description: Write protection register
-  fields:
-  - name: WRP3
-    description: WRP3
-    bit_offset: 0
-    bit_size: 32
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+enum/BOR_LEV:
+  bit_size: 4
+  variants:
+  - name: DISABLE
+    description: BOR off (any value 0xxx)
+    value: 0
+  - name: Level1
+    description: BOR level 1 (1.69 V - 1.8 V)
+    value: 8
+  - name: Level2
+    description: BOR level 2 (1.94 V - 2.1 V)
+    value: 9
+  - name: Level3
+    description: BOR level 3 (2.3 V - 2.49 V)
+    value: 10
+  - name: Level4
+    description: BOR level 4 (2.54 V - 2.74 V)
+    value: 11
+  - name: Level5
+    description: BOR level 5 (2.77 V - 3.0 V)
+    value: 12
+enum/RDP:
+  bit_size: 8
+  variants:
+  - name: Level0
+    description: Level 0, no protection
+    value: 170
+  - name: Level1
+    description: Level 1, read protection (any value other than 0xAA and 0xCC)
+    value: 187
+  - name: Level2
+    description: Level 2, chip protection
+    value: 204

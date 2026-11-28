@@ -40,7 +40,7 @@ fieldset/ACR:
   description: Flash access control register
   fields:
   - name: LATENCY
-    description: Latency
+    description: Latency (not available on STM32F100)
     bit_offset: 0
     bit_size: 3
     enum: LATENCY
@@ -49,11 +49,11 @@ fieldset/ACR:
     bit_offset: 3
     bit_size: 1
   - name: PRFTBE
-    description: Prefetch buffer enable
+    description: Prefetch buffer enable (not available on STM32F100)
     bit_offset: 4
     bit_size: 1
   - name: PRFTBS
-    description: Prefetch buffer status
+    description: Prefetch buffer status (not available on STM32F100)
     bit_offset: 5
     bit_size: 1
 fieldset/AR:
@@ -118,23 +118,24 @@ fieldset/OBR:
     bit_offset: 1
     bit_size: 1
   - name: WDG_SW
-    description: WDG_SW
+    description: Watchdog hardware/software selection
     bit_offset: 2
     bit_size: 1
+    enum: WDG_SW
   - name: nRST_STOP
-    description: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 3
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 4
     bit_size: 1
-  - name: Data0
-    description: Data0
+  - name: DATA0
+    description: User data byte 0
     bit_offset: 10
     bit_size: 8
-  - name: Data1
-    description: Data1
+  - name: DATA1
+    description: User data byte 1
     bit_offset: 18
     bit_size: 8
 fieldset/SR:
@@ -175,3 +176,12 @@ enum/LATENCY:
   - name: WS2
     description: Two wait states, if 48 MHz < SYSCLK ≤ 72 MHz
     value: 2
+enum/WDG_SW:
+  bit_size: 1
+  variants:
+  - name: Hardware
+    description: Hardware watchdog
+    value: 0
+  - name: Software
+    description: Software watchdog
+    value: 1

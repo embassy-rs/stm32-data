@@ -1,84 +1,74 @@
 block/FLASH:
-  description: 4kb addressable space.
+  description: Flash controller.
   items:
   - name: COMMAND
-    description: COMMAND register.
+    description: Command register.
     byte_offset: 0
     fieldset: COMMAND
   - name: CONFIG
-    description: CONFIG register.
+    description: Configuration register.
     byte_offset: 4
     fieldset: CONFIG
   - name: IRQSTAT
-    description: IRQSTAT register.
+    description: Interrupt status register (masked).
     byte_offset: 8
     fieldset: IRQSTAT
   - name: IRQMASK
-    description: IRQMASK register.
+    description: Interrupt mask register.
     byte_offset: 12
     fieldset: IRQMASK
   - name: IRQRAW
-    description: IRQRAW register.
+    description: Raw interrupt status register.
     byte_offset: 16
     fieldset: IRQRAW
   - name: SIZE
-    description: SIZE register.
+    description: Flash and RAM size register.
     byte_offset: 20
     access: Read
     fieldset: SIZE
   - name: ADDRESS
-    description: ADDRESS register.
+    description: Address register.
     byte_offset: 24
     fieldset: ADDRESS
   - name: LFSRVAL
-    description: LFSRVAL register.
+    description: Mass-read LFSR signature register.
     byte_offset: 36
     access: Read
     fieldset: LFSRVAL
-  - name: PAGEPROT0
-    description: PAGEPROT0 register.
+  - name: PAGEPROT
+    description: Main flash page write protection register.
+    array:
+      len: 2
+      stride: 4
     byte_offset: 52
-    fieldset: PAGEPROT0
-  - name: PAGEPROT1
-    description: PAGEPROT1 register.
-    byte_offset: 56
-    fieldset: PAGEPROT1
-  - name: DATA0
-    description: DATA0 register.
+    fieldset: PAGEPROT
+  - name: DATA
+    description: Program data register.
+    array:
+      len: 4
+      stride: 4
     byte_offset: 64
-    fieldset: DATA0
-  - name: DATA1
-    description: DATA1 register.
-    byte_offset: 68
-    fieldset: DATA1
-  - name: DATA2
-    description: DATA2 register.
-    byte_offset: 72
-    fieldset: DATA2
-  - name: DATA3
-    description: DATA3 register.
-    byte_offset: 76
-    fieldset: DATA3
 fieldset/ADDRESS:
-  description: ADDRESS register.
+  description: Address register.
   fields:
   - name: YADDR
     description: Flash column address offset to be used with some COMMAND.
     bit_offset: 0
     bit_size: 6
   - name: XADDR
-    description: Flash row address offset to be used with some COMMAND.
+    description: 'Flash row address (XADDR[10:3]: page number, XADDR[2:0]: row number). Bit 10 only on STM32WB09.'
     bit_offset: 6
-    bit_size: 10
+    bit_size: 11
 fieldset/COMMAND:
-  description: COMMAND register.
+  description: Command register.
   fields:
   - name: COMMAND
-    description: 'Macro commands for flash operations (may require DATA0...DATA3 to be set): - 0x11 : ERASE - 0x22 : MASSERASE - 0x33 : WRITE - 0x55 : MASSREAD - 0xAA : SLEEP - 0xBB : WAKEUP - 0xCC : BURSTWRITE - 0xEE : OTPWRITE - 0xFF : KEYWRITE.'
+    description: Command opcode to launch an operation on the flash memory (may require ADDRESS and DATA to be set).
     bit_offset: 0
     bit_size: 8
+    enum: COMMAND
 fieldset/CONFIG:
-  description: CONFIG register.
+  description: Configuration register.
   fields:
   - name: REMAP
     description: Bit to redirect boot area on SRAM0.
@@ -92,36 +82,8 @@ fieldset/CONFIG:
     description: Number of wait states to be inserted on Flash read (AHB accesses).
     bit_offset: 4
     bit_size: 2
-fieldset/DATA0:
-  description: DATA0 register.
-  fields:
-  - name: DATA0
-    description: Value to be used as DATA for any COMMAND of type WRITE and compare value for MASSREAD.
-    bit_offset: 0
-    bit_size: 32
-fieldset/DATA1:
-  description: DATA1 register.
-  fields:
-  - name: DATA1
-    description: Value to be used as DATA for any COMMAND of type WRITE.
-    bit_offset: 0
-    bit_size: 32
-fieldset/DATA2:
-  description: DATA2 register.
-  fields:
-  - name: DATA2
-    description: Value to be used as DATA for any COMMAND of type WRITE.
-    bit_offset: 0
-    bit_size: 32
-fieldset/DATA3:
-  description: DATA3 register.
-  fields:
-  - name: DATA3
-    description: Value to be used as DATA for any COMMAND of type WRITE.
-    bit_offset: 0
-    bit_size: 32
 fieldset/IRQMASK:
-  description: IRQMASK register.
+  description: Interrupt mask register.
   fields:
   - name: CMDDONEM
     description: Command done mask.
@@ -143,12 +105,8 @@ fieldset/IRQMASK:
     description: Mass read OK mask.
     bit_offset: 4
     bit_size: 1
-  - name: FNREADYM
-    description: '(1: mask, 0: inactive) FNREADY_MIS mask.'
-    bit_offset: 5
-    bit_size: 1
 fieldset/IRQRAW:
-  description: IRQRAW register.
+  description: Raw interrupt status register.
   fields:
   - name: CMDDONE_RIS
     description: Command done raw/unmasked interrupt status. This it is set once the requested command execution is completed. Cleared by writing 1.
@@ -170,12 +128,8 @@ fieldset/IRQRAW:
     description: Mass read OK raw/unmasked interrupt status.
     bit_offset: 4
     bit_size: 1
-  - name: CMDSLEEPERR_RIS
-    description: '(1: active, 0: inactive) COMMAND issued while flash in sleep-mode (SLM=1).'
-    bit_offset: 5
-    bit_size: 1
 fieldset/IRQSTAT:
-  description: IRQSTAT register.
+  description: Interrupt status register (masked).
   fields:
   - name: CMDDONE_MIS
     description: Command done masked interrupt status.
@@ -197,46 +151,37 @@ fieldset/IRQSTAT:
     description: Mass read OK masked interrupt status.
     bit_offset: 4
     bit_size: 1
-  - name: FNREADY_MIS
-    description: '(1: clear, 0: inactive) FNREADY_MIS flag.'
-    bit_offset: 5
-    bit_size: 1
 fieldset/LFSRVAL:
-  description: LFSRVAL register.
+  description: Mass-read LFSR signature register.
   fields:
   - name: LFSRVAL
     description: Flash read data CRC signature.
     bit_offset: 0
     bit_size: 32
-fieldset/PAGEPROT0:
-  description: PAGEPROT0 register.
+fieldset/PAGEPROT:
+  description: Main flash page write protection register (two segments per register).
   fields:
-  - name: SEG0
-    description: First segment definition.
+  - name: SIZE
+    description: 'Segment size: number of 2-Kbyte pages to protect, including the starting page. Bit 7 only on STM32WB09.'
     bit_offset: 0
-    bit_size: 16
-  - name: SEG1
-    description: Second segment definition. See SEG0 description for details on SEG1[31:16] content.
-    bit_offset: 16
-    bit_size: 16
-fieldset/PAGEPROT1:
-  description: PAGEPROT1 register.
-  fields:
-  - name: SEG2
-    description: Third segment definition. See PAGEPROT0 SEG0 description for details on SEG2[15:0] content.
-    bit_offset: 0
-    bit_size: 16
-  - name: SEG3
-    description: Fourth segment definition. See PAGEPROT0 SEG0 description for details on SEG3[15:0] content.
-    bit_offset: 16
-    bit_size: 16
+    bit_size: 8
+    array:
+      len: 2
+      stride: 16
+  - name: OFFSET
+    description: 'Segment offset: page number to start the write protection. Bit 15 only on STM32WB09.'
+    bit_offset: 8
+    bit_size: 8
+    array:
+      len: 2
+      stride: 16
 fieldset/SIZE:
-  description: SIZE register.
+  description: Flash and RAM size register.
   fields:
   - name: FLASH_SIZE
-    description: 'Maximum valid address for flash memory: - 00 : 0x0BFFF (192kb) - 01 : 0x0FFFF (256kb) - 10 : 0x17FFF (384kb) - 11 : 0x1FFFF (512kb).'
+    description: Last usable main flash address in flash component (32-bit word) address format, e.g. 0xBFFF = 192 Kbytes, 0xFFFF = 256 Kbytes, 0x17FFF = 384 Kbytes, 0x1FFFF = 512 Kbytes. Bit 16 only on STM32WB09.
     bit_offset: 0
-    bit_size: 16
+    bit_size: 17
   - name: RAM_SIZE
     description: 'RAM memory size selection: - 00 : 32kb - 01 : 32kb - 10 : 48kb - 11 : 64kb.'
     bit_offset: 17
@@ -249,7 +194,33 @@ fieldset/SIZE:
     description: 'Flash+SWD protection: 0: No SWD protection (refer to FLASH_SECURE) 1: Flash and SWD protected.'
     bit_offset: 20
     bit_size: 1
-  - name: PACKAGE_SIZE
-    description: 'Package selection: - 0- : CSP - 10 : 32pins - 11 : 48pins.'
-    bit_offset: 21
-    bit_size: 2
+enum/COMMAND:
+  bit_size: 8
+  variants:
+  - name: ERASE
+    description: Erase the page defined by ADDRESS.
+    value: 17
+  - name: MASSERASE
+    description: Mass erase of the main flash memory.
+    value: 34
+  - name: WRITE
+    description: Program one location (defined by DATA0 and ADDRESS).
+    value: 51
+  - name: MASSREAD
+    description: Read all locations and compare with DATA0 or produce the LFSR signature.
+    value: 85
+  - name: SLEEP
+    description: Put the flash in sleep mode.
+    value: 170
+  - name: WAKEUP
+    description: Get the flash out of sleep mode.
+    value: 187
+  - name: BURSTWRITE
+    description: Program 4 locations (ADDRESS to ADDRESS+3) with DATA0 to DATA3.
+    value: 204
+  - name: OTPWRITE
+    description: Program the user OTP area.
+    value: 238
+  - name: KEYWRITE
+    description: Write the customer key used to protect the main flash.
+    value: 255

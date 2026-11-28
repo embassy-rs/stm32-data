@@ -8,18 +8,23 @@ block/FLASH:
   - name: NSKEYR
     description: key register
     byte_offset: 8
+    access: Write
   - name: SECKEYR
     description: secure key register
     byte_offset: 12
+    access: Write
   - name: OPTKEYR
     description: option key register
     byte_offset: 16
+    access: Write
   - name: PDKEY1R
     description: Flash Bank 1 power-down key register
     byte_offset: 24
+    access: Write
   - name: PDKEY2R
     description: Flash Bank 2 power-down key register
     byte_offset: 28
+    access: Write
   - name: NSSR
     description: status register
     byte_offset: 32
@@ -100,32 +105,34 @@ block/FLASH:
     description: Flash WRP bank 2 area B address register
     byte_offset: 108
     fieldset: WRP2BR
-  - name: OEM1KEYR1
-    description: OEM1 key register 1
+  - name: OEM1KEYR
+    description: OEM1 key register (OEM1KEY[63:0], 32 bits per register). Not available on STM32WBA2x, which has 128-bit OEM keys at 0x110/0x120 (not modeled)
+    array:
+      len: 2
+      stride: 4
     byte_offset: 112
-  - name: OEM1KEYR2
-    description: OEM1 key register 2
-    byte_offset: 116
-  - name: OEM2KEYR1
-    description: OEM2 key register 1
+    access: Write
+  - name: OEM2KEYR
+    description: OEM2 key register (OEM2KEY[63:0], 32 bits per register). Not available on STM32WBA2x, which has 128-bit OEM keys at 0x110/0x120 (not modeled)
+    array:
+      len: 2
+      stride: 4
     byte_offset: 120
-  - name: OEM2KEYR2
-    description: OEM2 key register 2
-    byte_offset: 124
+    access: Write
   - name: SECBB1R
-    description: Flash bank 1 secure block based register 1
+    description: Flash bank 1 secure block based register
     array:
       len: 4
       stride: 4
     byte_offset: 128
-    fieldset: BBR
+    fieldset: SECBBR
   - name: SECBB2R
-    description: Flash bank 2 secure block based register 1
+    description: Flash bank 2 secure block based register
     array:
       len: 4
       stride: 4
     byte_offset: 160
-    fieldset: BBR
+    fieldset: SECBBR
   - name: SECHDPCR
     description: secure HDP control register
     byte_offset: 192
@@ -134,20 +141,29 @@ block/FLASH:
     description: privilege configuration register
     byte_offset: 196
     fieldset: PRIVCFGR
+  - name: SECHDPEXTR
+    description: Secure HDP extension register (only on STM32WBA2x)
+    byte_offset: 200
+    fieldset: SECHDPEXTR
   - name: PRIVBB1R
-    description: Flash bank 1 privilege block based register 1
+    description: Flash bank 1 privilege block based register
     array:
       len: 4
       stride: 4
     byte_offset: 208
-    fieldset: BBR
+    fieldset: PRIVBBR
   - name: PRIVBB2R
-    description: Flash bank 2 privilege block based register 1
+    description: Flash bank 2 privilege block based register
     array:
       len: 4
       stride: 4
     byte_offset: 240
-    fieldset: BBR
+    fieldset: PRIVBBR
+  - name: OEMKEYSR
+    description: OEM key status register (only on STM32WBA2x)
+    byte_offset: 304
+    access: Read
+    fieldset: OEMKEYSR
 fieldset/ACR:
   description: FLASH access control register
   fields:
@@ -175,15 +191,6 @@ fieldset/ACR:
     description: "memory power-down mode during Sleep mode\r This bit determines whether the memory is in power-down mode or Idle mode when the device is in Sleep mode.\r Access to the bit can be secured by PWR LPMSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV.\r The must not be put in power-down while a program or an erase operation is ongoing."
     bit_offset: 14
     bit_size: 1
-fieldset/BBR:
-  description: block based register
-  fields:
-  - name: BLOCK
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
 fieldset/ECCR:
   description: FLASH ECC register
   fields:
@@ -243,7 +250,7 @@ fieldset/NSCR:
   - name: PNB
     description: "Non-secure page number selection\r These bits select the page to erase.\r ..."
     bit_offset: 3
-    bit_size: 8
+    bit_size: 7
   - name: BKER
     description: Non-secure bank selection for page erase
     bit_offset: 11
@@ -288,12 +295,22 @@ fieldset/NSCR2:
   description: control 2 register
   fields:
   - name: PS
-    description: Program suspend request
+    description: 'Program suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 0
     bit_size: 1
+    array:
+      len: 2
+      stride: 16
   - name: ES
-    description: Erase suspend request
+    description: 'Erase suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 1
+    bit_size: 1
+    array:
+      len: 2
+      stride: 16
+  - name: OPA
+    description: Flash operation abort (only on STM32WBA2x)
+    bit_offset: 8
     bit_size: 1
 fieldset/NSSR:
   description: FLASH non-secure status register
@@ -354,6 +371,21 @@ fieldset/NSSR:
     description: "Bank 2 in power-down mode\r This bit indicates that the Flash memory bank 2 is in power-down state. It is reset when bank 2 is in normal mode or being awaken."
     bit_offset: 21
     bit_size: 1
+  - name: OPBRK
+    description: Nonsecure flash operation aborted (only on STM32WBA2x)
+    bit_offset: 26
+    bit_size: 1
+fieldset/OEMKEYSR:
+  description: OEM key status register
+  fields:
+  - name: OEM1KEYCRC
+    description: OEM1 key CRC value
+    bit_offset: 0
+    bit_size: 8
+  - name: OEM2KEYCRC
+    description: OEM2 key CRC value
+    bit_offset: 16
+    bit_size: 8
 fieldset/OPSR:
   description: FLASH operation status register
   fields:
@@ -369,6 +401,10 @@ fieldset/OPSR:
     description: "Operation in system memory interrupted\r This bit indicates that the reset occurred during an operation in the system memory."
     bit_offset: 22
     bit_size: 1
+  - name: ET_OP
+    description: Elapsed erase time or burst programmed double-words before interruption (only on STM32WBA2x)
+    bit_offset: 23
+    bit_size: 6
   - name: CODE_OP
     description: "memory operation code\r This field indicates which memory operation has been interrupted by a system reset:"
     bit_offset: 29
@@ -395,10 +431,6 @@ fieldset/OPTR:
     description: Reset generation in Standby mode
     bit_offset: 13
     bit_size: 1
-  - name: nRST_SHDW
-    description: Reset generation in Shutdown mode
-    bit_offset: 14
-    bit_size: 1
   - name: SRAM1_RST
     description: SRAM1 erase upon system reset
     bit_offset: 15
@@ -416,7 +448,7 @@ fieldset/OPTR:
     bit_offset: 18
     bit_size: 1
   - name: WWDG_SW
-    description: Window watchdog selection
+    description: Window watchdog selection (not available on STM32WBA2x)
     bit_offset: 19
     bit_size: 1
   - name: SWAP_BANK
@@ -424,7 +456,7 @@ fieldset/OPTR:
     bit_offset: 20
     bit_size: 1
   - name: DUALBANK
-    description: Dual-bank on 1-Mbyte and 512-Kbyte Flash memory devices
+    description: Dual-bank on 1-Mbyte flash memory (only on STM32WBA6x)
     bit_offset: 21
     bit_size: 1
   - name: SRAM2_PE
@@ -455,6 +487,16 @@ fieldset/OPTR:
     description: Global TrustZone security enable
     bit_offset: 31
     bit_size: 1
+fieldset/PRIVBBR:
+  description: Flash privilege block based register
+  fields:
+  - name: PRIV
+    description: Page privileged/unprivileged attribution
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/PRIVCFGR:
   description: FLASH privilege configuration register
   fields:
@@ -466,6 +508,16 @@ fieldset/PRIVCFGR:
     description: Privileged protection for non-secure registers
     bit_offset: 1
     bit_size: 1
+fieldset/SECBBR:
+  description: Flash secure block based register
+  fields:
+  - name: SEC
+    description: Page secure/nonsecure attribution
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/SECBOOTADD0R:
   description: FLASH secure boot address 0 register
   fields:
@@ -495,7 +547,7 @@ fieldset/SECCR:
   - name: PNB
     description: "Secure page number selection\r These bits select the page to erase:\r ..."
     bit_offset: 3
-    bit_size: 8
+    bit_size: 7
   - name: BKER
     description: Secure bank selection for page erase
     bit_offset: 11
@@ -520,10 +572,6 @@ fieldset/SECCR:
     description: Secure error interrupt enable
     bit_offset: 25
     bit_size: 1
-  - name: RDERRIE
-    description: Secure PCROP read error interrupt enable
-    bit_offset: 26
-    bit_size: 1
   - name: INV
     description: "Flash memory security state invert\r This bit inverts the Flash memory security state."
     bit_offset: 29
@@ -536,24 +584,45 @@ fieldset/SECCR2:
   description: secure control 2 register
   fields:
   - name: PS
-    description: Program suspend request
+    description: 'Program suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 0
     bit_size: 1
+    array:
+      len: 2
+      stride: 16
   - name: ES
-    description: Erase suspend request
+    description: 'Erase suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 1
+    bit_size: 1
+    array:
+      len: 2
+      stride: 16
+  - name: OPA
+    description: Flash operation abort (only on STM32WBA2x)
+    bit_offset: 8
     bit_size: 1
 fieldset/SECHDPCR:
   description: FLASH secure HDP control register
   fields:
   - name: HDP1_ACCDIS
-    description: "HDP1 area access disable\r When set, this bit is only cleared by a system reset."
+    description: 'HDP1 area access disable. When set, this bit is only cleared by a system reset. On STM32WBA2x this is HDP_ACCDIS[7:0] in bits 7:0 (0xA3: access granted), not modeled'
     bit_offset: 0
     bit_size: 1
   - name: HDP2_ACCDIS
-    description: "HDP2 area access disable\r When set, this bit is only cleared by a system reset."
+    description: HDP2 area access disable (only on STM32WBA6x)
     bit_offset: 1
     bit_size: 1
+  - name: HDP1EXT_ACCDIS
+    description: 'HDP extension area access disable. 0xA3: access granted, 0x5C: access denied but HDP1_EXT can be incremented, others: access denied (only on STM32WBA2x)'
+    bit_offset: 16
+    bit_size: 8
+fieldset/SECHDPEXTR:
+  description: Secure HDP extension register
+  fields:
+  - name: HDP1_EXT
+    description: Number of secure HDP extension area pages
+    bit_offset: 0
+    bit_size: 7
 fieldset/SECSR:
   description: FLASH secure status register
   fields:
@@ -593,6 +662,10 @@ fieldset/SECSR:
     description: "Secure wait data to write\r This bit indicates that the memory write buffer has been written by a secure or non-secure operation. It is set when the first data is stored in the buffer and cleared when the write is performed in the memory."
     bit_offset: 17
     bit_size: 1
+  - name: OPBRK
+    description: Secure flash operation aborted (only on STM32WBA2x)
+    bit_offset: 26
+    bit_size: 1
 fieldset/SECWM1R1:
   description: FLASH secure watermark1 register 1
   fields:
@@ -612,14 +685,14 @@ fieldset/SECWM1R2:
     bit_offset: 16
     bit_size: 7
   - name: HDP1EN
-    description: Hide protection first area enable
+    description: 'Hide protection first area enable. On STM32WBA2x this is HDPEN[7:0] in bits 31:24 (0xB4: no HDP area), not modeled'
     bit_offset: 31
     bit_size: 1
 fieldset/SECWM2R1:
   description: FLASH secure watermark2 register 1
   fields:
   - name: SECWM2_PSTRT
-    description: "WRP area B start page\r This field contains the first page of the secure area in bank 2."
+    description: Start page of bank 2 secure area
     bit_offset: 0
     bit_size: 7
   - name: SECWM2_PEND
@@ -748,6 +821,9 @@ enum/RDP:
   - name: Level0
     description: Level 0 (readout protection not active)
     value: 170
+  - name: Level1
+    description: Level 1 (memories readout protection active). Any value other than 0xAA and 0xCC also selects level 1
+    value: 187
   - name: Level2
     description: Level 2 (chip readout protection active)
     value: 204
