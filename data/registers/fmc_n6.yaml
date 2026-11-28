@@ -1,204 +1,190 @@
-block/BCH:
-  description: BCH error correction code.
-  items:
-  - name: IER
-    description: BCH interrupt enable register.
-    byte_offset: 0
-    fieldset: BCHIER
-  - name: ISR
-    description: BCH interrupt status register.
-    byte_offset: 4
-    fieldset: BCHISR
-  - name: ICR
-    description: BCH interrupt clear register.
-    byte_offset: 8
-    fieldset: BCHICR
-  - name: PBR
-    description: BCH parity bits registers.
-    array:
-      len: 4
-      stride: 4
-    byte_offset: 16
-    fieldset: BCHPBR
-  - name: DSR0
-    description: BCH decoder status register 0.
-    byte_offset: 44
-    fieldset: BCHDSR0
-  - name: DSR1
-    description: BCH decoder status register 1.
-    byte_offset: 48
-    fieldset: BCHDSR1
-  - name: DSR2
-    description: BCH decoder status register 2.
-    byte_offset: 52
-    fieldset: BCHDSR2
-  - name: DSR3
-    description: BCH decoder status register 3.
-    byte_offset: 56
-    fieldset: BCHDSR3
-  - name: DSR4
-    description: BCH decoder status register 4.
-    byte_offset: 60
-    fieldset: BCHDSR4
-block/CSQ:
-  description: NAND Command Sequencer.
-  items:
-  - name: CR
-    description: Command Sequencer control register.
-    byte_offset: 0
-    fieldset: CSQCR
-  - name: CFGR1
-    description: Command Sequencer configuration register 1.
-    byte_offset: 4
-    fieldset: CSQCFGR1
-  - name: CFGR2
-    description: Command Sequencer configuration register 2.
-    byte_offset: 8
-    fieldset: CSQCFGR2
-  - name: CFGR3
-    description: Command Sequencer configuration register 3.
-    byte_offset: 12
-    fieldset: CSQCFGR3
-  - name: AR1
-    description: Command Sequencer address register 1.
-    byte_offset: 16
-    fieldset: CSQAR1
-  - name: AR2
-    description: Command Sequencer address register 2.
-    byte_offset: 20
-    fieldset: CSQAR2
-  - name: IER
-    description: Command Sequencer interrupt enable register.
-    byte_offset: 32
-    fieldset: CSQIER
-  - name: ISR
-    description: Command Sequencer interrupt status register.
-    byte_offset: 36
-    fieldset: CSQISR
-  - name: ICR
-    description: Command Sequencer interrupt clear register.
-    byte_offset: 40
-    fieldset: CSQICR
-  - name: EMSR
-    description: Command Sequencer error mapping status register.
-    byte_offset: 48
-    fieldset: CSQEMSR
 block/FMC:
-  description: Flexible memory controller (N6 with BCH ECC and Command Sequencer).
-  items:
-  - name: NOR_PSRAM
-    byte_offset: 0
-    block: NOR_PSRAM
-  - name: NAND
-    byte_offset: 128
-    block: NAND
-  - name: SDRAM
-    byte_offset: 320
-    block: SDRAM
-  - name: NAND_EXT
-    byte_offset: 384
-    block: NAND_EXT
-  - name: CSQ
-    byte_offset: 512
-    block: CSQ
-  - name: BCH
-    byte_offset: 592
-    block: BCH
-block/NAND:
-  items:
-  - name: PCR
-    description: NAND Flash control registers.
-    byte_offset: 0
-    fieldset: PCR
-  - name: SR
-    description: FIFO status and interrupt register.
-    byte_offset: 4
-    fieldset: SR
-  - name: PMEM
-    description: Common memory space timing register.
-    byte_offset: 8
-    fieldset: PMEM
-  - name: PATT
-    description: Attribute memory space timing register.
-    byte_offset: 12
-    fieldset: PATT
-  - name: ECCR
-    description: ECC result registers.
-    byte_offset: 20
-block/NAND_EXT:
-  description: NAND extended interrupt registers.
-  items:
-  - name: IER
-    description: NAND interrupt enable register.
-    byte_offset: 0
-    fieldset: NAND_IER
-  - name: ISR
-    description: NAND interrupt status register.
-    byte_offset: 4
-    fieldset: NAND_ISR
-  - name: ICR
-    description: NAND interrupt clear register.
-    byte_offset: 8
-    fieldset: NAND_ICR
-block/NOR_PSRAM:
+  description: Flexible memory controller
   items:
   - name: BCR1
-    description: SRAM/NOR-Flash chip-select control register for bank 1.
+    description: SRAM/NOR-Flash chip-select control register 1
     byte_offset: 0
-    fieldset: BCR1
+    fieldset: BCR
   - name: BTR
-    description: SRAM/NOR-Flash chip-select timing register for bank 1.
+    description: SRAM/NOR-Flash chip-select timing registers 1-4
     array:
       len: 4
       stride: 8
     byte_offset: 4
     fieldset: BTR
   - name: BCR
-    description: SRAM/NOR-Flash chip-select control register for bank 2.
+    description: SRAM/NOR-Flash chip-select control registers 2-4
     array:
       len: 3
       stride: 8
     byte_offset: 8
     fieldset: BCR
-  - name: PCSCNTR
-    description: PSRAM chip select counter register.
+  - name: CFGR
+    description: FMC common configuration register
     byte_offset: 32
-    fieldset: PCSCNTR
+    fieldset: CFGR
+  - name: PCR
+    description: NAND Flash control register
+    byte_offset: 128
+    fieldset: PCR
+  - name: SR
+    description: FMC status register
+    byte_offset: 132
+    fieldset: SR
+    access: Read
+  - name: PMEM
+    description: Common memory space timing register.
+    byte_offset: 136
+    fieldset: PMEM
+  - name: PATT
+    description: Attribute memory space timing register.
+    byte_offset: 140
+    fieldset: PATT
+  - name: HPR
+    description: Hamming parity result register
+    byte_offset: 144
+    access: Read
+    fieldset: HPR
+  - name: ECCR
+    description: Hamming ECC result register (HECCR in the reference manual)
+    byte_offset: 148
+    access: Read
+    fieldset: ECCR
   - name: BWTR
-    description: SRAM/NOR-Flash write timing registers 1.
+    description: SRAM/NOR-Flash write timing registers 1-4
     array:
       len: 4
       stride: 8
     byte_offset: 260
     fieldset: BWTR
-block/SDRAM:
-  items:
   - name: SDCR
-    description: SDRAM control registers 1.
+    description: SDRAM control registers 1-2
     array:
       len: 2
       stride: 4
-    byte_offset: 0
+    byte_offset: 320
     fieldset: SDCR
   - name: SDTR
-    description: SDRAM timing registers 1.
-    array:
-      len: 2
-      stride: 4
-    byte_offset: 8
+    description: SDRAM timing register (common to both SDRAM devices)
+    byte_offset: 328
     fieldset: SDTR
   - name: SDCMR
     description: SDRAM Command Mode register.
-    byte_offset: 16
+    byte_offset: 336
     fieldset: SDCMR
   - name: SDRTR
     description: SDRAM refresh timer register.
-    byte_offset: 20
+    byte_offset: 340
     fieldset: SDRTR
   - name: SDSR
     description: SDRAM status register.
-    byte_offset: 24
+    byte_offset: 344
     fieldset: SDSR
+    access: Read
+  - name: IER
+    description: NAND interrupt enable register
+    byte_offset: 384
+    fieldset: IER
+  - name: ISR
+    description: NAND interrupt status register
+    byte_offset: 388
+    access: Read
+    fieldset: ISR
+  - name: ICR
+    description: NAND interrupt clear register
+    byte_offset: 392
+    access: Write
+    fieldset: ICR
+  - name: CSQCR
+    description: Command Sequencer control register.
+    byte_offset: 512
+    access: Write
+    fieldset: CSQCR
+  - name: CSQCFGR1
+    description: Command Sequencer configuration register 1.
+    byte_offset: 516
+    fieldset: CSQCFGR1
+  - name: CSQCFGR2
+    description: Command Sequencer configuration register 2.
+    byte_offset: 520
+    fieldset: CSQCFGR2
+  - name: CSQCFGR3
+    description: Command Sequencer configuration register 3.
+    byte_offset: 524
+    fieldset: CSQCFGR3
+  - name: CSQAR1
+    description: Command Sequencer address register 1.
+    byte_offset: 528
+    fieldset: CSQAR1
+  - name: CSQAR2
+    description: Command Sequencer address register 2.
+    byte_offset: 532
+    fieldset: CSQAR2
+  - name: CSQIER
+    description: Command Sequencer interrupt enable register.
+    byte_offset: 544
+    fieldset: CSQIER
+  - name: CSQISR
+    description: Command Sequencer interrupt status register.
+    byte_offset: 548
+    fieldset: CSQISR
+  - name: CSQICR
+    description: Command Sequencer interrupt clear register.
+    byte_offset: 552
+    access: Write
+    fieldset: CSQICR
+  - name: CSQEMSR
+    description: Command Sequencer error mapping status register.
+    byte_offset: 560
+    access: Read
+    fieldset: CSQEMSR
+  - name: BCHIER
+    description: BCH interrupt enable register.
+    byte_offset: 592
+    fieldset: BCHIER
+  - name: BCHISR
+    description: BCH interrupt status register.
+    byte_offset: 596
+    access: Read
+    fieldset: BCHISR
+  - name: BCHICR
+    description: BCH interrupt clear register.
+    byte_offset: 600
+    access: Write
+    fieldset: BCHICR
+  - name: BCHPBR
+    description: BCH parity bits registers 1-4 (only bits 7:0 of BCHPBR4 are valid, BCHPB[103:96])
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 608
+    access: Read
+    fieldset: BCHPBR
+  - name: BCHDSR0
+    description: BCH decoder status register 0.
+    byte_offset: 636
+    access: Read
+    fieldset: BCHDSR0
+  - name: BCHDSR1
+    description: BCH decoder status register 1.
+    byte_offset: 640
+    access: Read
+    fieldset: BCHDSR1
+  - name: BCHDSR2
+    description: BCH decoder status register 2.
+    byte_offset: 644
+    access: Read
+    fieldset: BCHDSR2
+  - name: BCHDSR3
+    description: BCH decoder status register 3.
+    byte_offset: 648
+    access: Read
+    fieldset: BCHDSR3
+  - name: BCHDSR4
+    description: BCH decoder status register 4.
+    byte_offset: 652
+    access: Read
+    fieldset: BCHDSR4
 fieldset/BCHDSR0:
   description: BCH decoder status register 0.
   fields:
@@ -335,7 +321,7 @@ fieldset/BCHPBR:
     bit_offset: 0
     bit_size: 32
 fieldset/BCR:
-  description: SRAM/NOR-Flash chip-select control register for bank 4.
+  description: SRAM/NOR-Flash chip-select control register
   fields:
   - name: MBKEN
     description: Memory bank enable bit Enables the memory bank. After reset Bank1 is enabled, all others are disabled. Accessing a disabled bank causes an ERROR on AHB bus.
@@ -355,10 +341,6 @@ fieldset/BCR:
     bit_offset: 4
     bit_size: 2
     enum: MWID
-  - name: FACCEN
-    description: Flash access enable Enables NOR Flash memory access operations.
-    bit_offset: 6
-    bit_size: 1
   - name: BURSTEN
     description: Burst enable bit This bit enables/disables synchronous accesses during read operations. It is valid only for synchronous memories operating in Burst mode.
     bit_offset: 8
@@ -398,38 +380,18 @@ fieldset/BCR:
     description: Write burst enable For PSRAM (CRAM) operating in Burst mode, the bit enables synchronous accesses during write operations. The enable bit for synchronous read accesses is the BURSTEN bit in the FMC_BCRx register.
     bit_offset: 19
     bit_size: 1
-    enum: CBURSTRW
-  - name: CCLKEN
-    description: 'Continuous clock enable This bit enables the FMC_CLK clock output to external memory devices. Note: The CCLKEN bit of the FMC_BCR2..4 registers is don’t care. It is only enabled through the FMC_BCR1 register. Bank 1 must be configured in Synchronous mode to generate the FMC_CLK continuous clock. Note: If CCLKEN bit is set, the FMC_CLK clock ratio is specified by CLKDIV value in the FMC_BTR1 register. CLKDIV in FMC_BWTR1 is don’t care. Note: If the Synchronous mode is used and CCLKEN bit is set, the synchronous memories connected to other banks than Bank 1 are clocked by the same clock (the CLKDIV value in the FMC_BTR2..4 and FMC_BWTR2..4 registers for other banks has no effect.).'
+  - name: CSCOUNT
+    description: Chip select counter. Maximum NEx low duration for PSRAM synchronous mode
     bit_offset: 20
-    bit_size: 1
-  - name: WFDIS
-    description: 'Write FIFO disable This bit disables the Write FIFO used by the FMC controller. Note: The WFDIS bit of the FMC_BCR2..4 registers is don’t care. It is only enabled through the FMC_BCR1 register.'
-    bit_offset: 21
-    bit_size: 1
+    bit_size: 2
+    enum: CSCOUNT
   - name: NBLSET
     description: Byte lane (NBL) setup These bits configure the NBL setup timing from NBLx low to chip select NEx low.
     bit_offset: 22
     bit_size: 2
-  - name: FMCEN
-    description: 'FMC controller enable This bit enables or disables the FMC controller. Note: The FMCEN bit of the FMC_BCR2..4 registers is don’t care. It is only enabled through the FMC_BCR1 register.'
-    bit_offset: 31
-    bit_size: 1
-fieldset/BCR1:
-  extends: BCR
-  description: SRAM/NOR-Flash chip-select control register for bank 1.
-  fields:
-  - name: CCLKEN
-    description: 'Continuous clock enable This bit enables the FMC_CLK clock output to external memory devices. Note: The CCLKEN bit of the FMC_BCR2..4 registers is don’t care. It is only enabled through the FMC_BCR1 register. Bank 1 must be configured in Synchronous mode to generate the FMC_CLK continuous clock. Note: If CCLKEN bit is set, the FMC_CLK clock ratio is specified by CLKDIV value in the FMC_BTR1 register. CLKDIV in FMC_BWTR1 is don’t care. Note: If the Synchronous mode is used and CCLKEN bit is set, the synchronous memories connected to other banks than Bank 1 are clocked by the same clock (the CLKDIV value in the FMC_BTR2..4 and FMC_BWTR2..4 registers for other banks has no effect.).'
-    bit_offset: 20
-    bit_size: 1
-  - name: WFDIS
-    description: 'Write FIFO disable This bit disables the Write FIFO used by the FMC controller. Note: The WFDIS bit of the FMC_BCR2..4 registers is don’t care. It is only enabled through the FMC_BCR1 register.'
-    bit_offset: 21
-    bit_size: 1
 fieldset/BTR:
   extends: BWTR
-  description: SRAM/NOR-Flash chip-select timing register for bank 1.
+  description: SRAM/NOR-Flash chip-select timing register
   fields:
   - name: CLKDIV
     description: 'Clock divide ratio (for FMC_CLK signal) Defines the period of FMC_CLK clock output signal, expressed in number of HCLK cycles: In asynchronous NOR Flash, SRAM or PSRAM accesses, this value is don’t care. Note: Refer to Section 5.6.5: Synchronous transactions for FMC_CLK divider ratio formula).'
@@ -440,7 +402,7 @@ fieldset/BTR:
     bit_offset: 24
     bit_size: 4
 fieldset/BWTR:
-  description: SRAM/NOR-Flash write timing registers 1.
+  description: SRAM/NOR-Flash write timing register
   fields:
   - name: ADDSET
     description: 'Address setup phase duration. These bits are written by software to define the duration of the address setup phase in HCLK cycles (refer to Figure 21 to Figure 33), used in asynchronous accesses: ... Note: In synchronous accesses, this value is not used, the address setup phase is always 1 Flash clock period duration. In muxed mode, the minimum ADDSET value is 1.'
@@ -467,6 +429,26 @@ fieldset/BWTR:
     description: Data hold phase duration These bits are written by software to define the duration of the data hold phase in HCLK cycles (refer to Figure 21 to Figure 33), used in asynchronous write accesses:.
     bit_offset: 30
     bit_size: 2
+fieldset/CFGR:
+  description: FMC common configuration register
+  fields:
+  - name: CLKDIV
+    description: Clock divide ratio for the continuous FMC_CLK output (used when CCLKEN = 1), FMC_CLK period = (CLKDIV + 1) x fmc_ker_ck period
+    bit_offset: 16
+    bit_size: 4
+  - name: CCLKEN
+    description: Continuous clock enable. FMC_CLK is generated continuously during asynchronous and synchronous accesses, with the ratio set by CFGR.CLKDIV
+    bit_offset: 20
+    bit_size: 1
+  - name: BMAP
+    description: FMC memory region mapping. Allows remapping SDRAM device 2 or swapping the NOR/PSRAM and SDRAM memory regions
+    bit_offset: 24
+    bit_size: 2
+    enum: BMAP
+  - name: FMCEN
+    description: FMC enable
+    bit_offset: 31
+    bit_size: 1
 fieldset/CSQAR1:
   description: Command Sequencer address register 1.
   fields:
@@ -555,44 +537,48 @@ fieldset/CSQCFGR2:
     description: Random command 1 timing.
     bit_offset: 24
     bit_size: 1
+  - name: RCMD2T
+    description: Random command 2 timing.
+    bit_offset: 25
+    bit_size: 1
 fieldset/CSQCFGR3:
   description: Command Sequencer configuration register 3.
   fields:
   - name: SNBR
     description: Number of sectors to read/write.
-    bit_offset: 0
+    bit_offset: 8
     bit_size: 6
   - name: AC1T
     description: Address cycle 1 timing.
-    bit_offset: 8
+    bit_offset: 16
     bit_size: 1
   - name: AC2T
     description: Address cycle 2 timing.
-    bit_offset: 9
+    bit_offset: 17
     bit_size: 1
   - name: AC3T
     description: Address cycle 3 timing.
-    bit_offset: 10
+    bit_offset: 18
     bit_size: 1
   - name: AC4T
     description: Address cycle 4 timing.
-    bit_offset: 11
+    bit_offset: 19
     bit_size: 1
   - name: AC5T
     description: Address cycle 5 timing.
-    bit_offset: 12
+    bit_offset: 20
     bit_size: 1
   - name: SDT
     description: Spare data transfer timing.
-    bit_offset: 13
+    bit_offset: 21
     bit_size: 1
   - name: RAC1T
     description: Random address cycle 1 timing.
-    bit_offset: 14
+    bit_offset: 22
     bit_size: 1
   - name: RAC2T
     description: Random address cycle 2 timing.
-    bit_offset: 15
+    bit_offset: 23
     bit_size: 1
 fieldset/CSQCR:
   description: Command Sequencer control register.
@@ -677,54 +663,64 @@ fieldset/CSQISR:
     description: Command transfer complete flag.
     bit_offset: 4
     bit_size: 1
-fieldset/NAND_ICR:
-  description: NAND interrupt clear register.
+fieldset/ECCR:
+  description: Hamming ECC result register
   fields:
-  - name: CIRC
-    description: Clear interrupt rising edge.
+  - name: ECC
+    description: Hamming ECC result (HECC in the reference manual)
+    bit_offset: 0
+    bit_size: 32
+fieldset/HPR:
+  description: Hamming parity result register
+  fields:
+  - name: HPR
+    description: Hamming parity result value
+    bit_offset: 0
+    bit_size: 32
+fieldset/ICR:
+  description: NAND interrupt clear register
+  fields:
+  - name: CIREF
+    description: Clear interrupt rising edge flag
     bit_offset: 0
     bit_size: 1
-  - name: CILC
-    description: Clear interrupt high-level.
+  - name: CIHLF
+    description: Clear interrupt high-level flag
     bit_offset: 1
     bit_size: 1
-  - name: CIFC
-    description: Clear interrupt falling edge.
+  - name: CIFEF
+    description: Clear interrupt falling edge flag
     bit_offset: 2
     bit_size: 1
-fieldset/NAND_IER:
-  description: NAND interrupt enable register.
+fieldset/IER:
+  description: NAND interrupt enable register
   fields:
-  - name: IRSEN
-    description: Interrupt rising edge enable.
+  - name: IREE
+    description: Interrupt rising edge detection enable
     bit_offset: 0
     bit_size: 1
-  - name: ILSEN
-    description: Interrupt high-level enable.
+  - name: IHLE
+    description: Interrupt high-level detection enable
     bit_offset: 1
     bit_size: 1
-  - name: IFSEN
-    description: Interrupt falling edge enable.
+  - name: IFEE
+    description: Interrupt falling edge detection enable
     bit_offset: 2
     bit_size: 1
-fieldset/NAND_ISR:
-  description: NAND interrupt status register.
+fieldset/ISR:
+  description: NAND interrupt status register
   fields:
-  - name: IRS
-    description: Interrupt rising edge status.
+  - name: IREF
+    description: Interrupt rising edge flag
     bit_offset: 0
     bit_size: 1
-  - name: ILS
-    description: Interrupt high-level status.
+  - name: IHLF
+    description: Interrupt high-level flag
     bit_offset: 1
     bit_size: 1
-  - name: IFS
-    description: Interrupt falling edge status.
+  - name: IFEF
+    description: Interrupt falling edge flag
     bit_offset: 2
-    bit_size: 1
-  - name: FEMPT
-    description: FIFO empty.
-    bit_offset: 6
     bit_size: 1
 fieldset/PATT:
   description: Attribute memory space timing register.
@@ -746,7 +742,7 @@ fieldset/PATT:
     bit_offset: 24
     bit_size: 8
 fieldset/PCR:
-  description: NAND Flash control registers.
+  description: NAND Flash control register
   fields:
   - name: PWAITEN
     description: Wait feature enable bit Enables the Wait feature for the NAND Flash memory bank:.
@@ -756,11 +752,6 @@ fieldset/PCR:
     description: NAND Flash memory bank enable bit Enables the memory bank. Accessing a disabled memory bank causes an ERROR on AHB bus.
     bit_offset: 2
     bit_size: 1
-  - name: PTYP
-    description: Memory type Defines the type of device attached to the corresponding memory bank:.
-    bit_offset: 3
-    bit_size: 1
-    enum: PTYP
   - name: PWID
     description: Data bus width Defines the external memory device width.
     bit_offset: 4
@@ -770,37 +761,34 @@ fieldset/PCR:
     description: ECC computation logic enable bit.
     bit_offset: 6
     bit_size: 1
+  - name: ECCALG
+    description: ECC algorithm
+    bit_offset: 8
+    bit_size: 1
+    enum: ECCALG
   - name: TCLR
-    description: 'CLE to RE delay Sets time from CLE low to RE low in number of AHB clock cycles (HCLK). Time is t_clr = (TCLR + SET + 2) � THCLK where THCLK is the HCLK clock period Note: SET is MEMSET or ATTSET according to the addressed space.'
+    description: CLE to RE delay. t_clr <= (TCLR + 1) x t_fmc_ker_ck
     bit_offset: 9
     bit_size: 4
   - name: TAR
-    description: 'ALE to RE delay Sets time from ALE low to RE low in number of AHB clock cycles (HCLK). Time is: t_ar = (TAR + SET + 2) � THCLK where THCLK is the HCLK clock period Note: SET is MEMSET or ATTSET according to the addressed space.'
+    description: ALE to RE delay. t_ar <= (TAR + 1) x t_fmc_ker_ck
     bit_offset: 13
     bit_size: 4
   - name: ECCPS
-    description: ECC page size Defines the page size for the extended ECC:.
+    description: ECC sector size (ECCSS in the reference manual)
     bit_offset: 17
     bit_size: 3
     enum: ECCPS
   - name: BCHECC
-    description: BCH error correction capability enable. Enables the BCH error correction engine.
+    description: BCH error correction capability
     bit_offset: 24
     bit_size: 1
-fieldset/PCSCNTR:
-  description: PSRAM chip select counter register.
-  fields:
-  - name: CSCOUNT
-    description: Chip select counter. These bits are written by software to define the maximum chip select low pulse duration. It is expressed in FMC_CLK cycles for synchronous accesses and in HCLK cycles for asynchronous accesses. The counter is disabled if the programmed value is 0.
-    bit_offset: 0
-    bit_size: 16
-  - name: CNTBEN
-    description: Counter Bank 1 enable This bit enables the chip select counter for PSRAM/NOR Bank 1.
-    bit_offset: 16
+    enum: BCHECC
+  - name: WEN
+    description: Write enable. Selects read or write access for the command sequencer / BCH ECC. Only modifiable when ECCEN is 0.
+    bit_offset: 25
     bit_size: 1
-    array:
-      len: 4
-      stride: 1
+    enum: WEN
 fieldset/PMEM:
   description: Common memory space timing register.
   fields:
@@ -828,23 +816,24 @@ fieldset/SDCMR:
     bit_offset: 0
     bit_size: 3
     enum: MODE
-  - name: CTB
-    description: Command Target Bank 2 This bit indicates whether the command will be issued to SDRAM Bank 2 or not.
+  - name: CTB2
+    description: Command target bank 2 (DS2 in the reference manual)
     bit_offset: 3
     bit_size: 1
-    array:
-      len: 2
-      stride: 1
+  - name: CTB1
+    description: Command target bank 1 (DS1 in the reference manual)
+    bit_offset: 4
+    bit_size: 1
   - name: NRFS
     description: Number of Auto-refresh These bits define the number of consecutive Auto-refresh commands issued when MODE = ‘011’. ....
     bit_offset: 5
     bit_size: 4
   - name: MRD
-    description: Mode Register definition This 13-bit field defines the SDRAM Mode Register content. The Mode Register is programmed using the Load Mode Register command.
+    description: Mode register definition. Bits 13:12 are applied to BA[1:0], bits 11:0 to A[11:0]
     bit_offset: 9
-    bit_size: 13
+    bit_size: 14
 fieldset/SDCR:
-  description: SDRAM control registers 1.
+  description: SDRAM control register
   fields:
   - name: NC
     description: Number of column address bits These bits define the number of bits of a column address.
@@ -880,15 +869,19 @@ fieldset/SDCR:
     bit_offset: 10
     bit_size: 2
     enum: SDCLK
-  - name: RBURST
-    description: 'Burst read This bit enables Burst read mode. The SDRAM controller anticipates the next read commands during the CAS latency and stores data in the Read FIFO. Note: The corresponding bit in the FMC_SDCR2 register is don’t care.'
-    bit_offset: 12
-    bit_size: 1
   - name: RPIPE
     description: 'Read pipe These bits define the delay, in clock cycles, for reading data after CAS latency. Note: The corresponding bits in the FMC_SDCR2 register is read only.'
     bit_offset: 13
     bit_size: 2
     enum: RPIPE
+  - name: SDEN
+    description: SDRAM device enable
+    bit_offset: 16
+    bit_size: 1
+  - name: SDINIT
+    description: 'SDRAM device initialization. 1: initialization is complete and the device is ready to be accessed; 0: AXI accesses are rejected with a slave error'
+    bit_offset: 17
+    bit_size: 1
 fieldset/SDRTR:
   description: SDRAM refresh timer register.
   fields:
@@ -911,20 +904,22 @@ fieldset/SDSR:
     description: Refresh error flag An interrupt is generated if REIE = 1 and RE = 1.
     bit_offset: 0
     bit_size: 1
-  - name: MODES
-    description: Status Mode for Bank 1 This bit defines the Status Mode of SDRAM Bank 1.
+  - name: MODES1
+    description: Status mode for bank 1
     bit_offset: 1
     bit_size: 2
-    array:
-      len: 2
-      stride: 2
     enum: MODES
-  - name: BUSY
-    description: Busy status This bit defines the status of the SDRAM controller after a Command Mode request 1; SDRAM Controller is not ready to accept a new request.
-    bit_offset: 5
+  - name: MODES2
+    description: Status mode for bank 2
+    bit_offset: 3
+    bit_size: 2
+    enum: MODES
+  - name: CMDOK
+    description: 'Previous command status. 1: command complete in the SDRAM clock domain'
+    bit_offset: 15
     bit_size: 1
 fieldset/SDTR:
-  description: SDRAM timing registers 1.
+  description: SDRAM timing register
   fields:
   - name: TMRD
     description: Load Mode Register to Active These bits define the delay between a Load Mode Register command and an Active or Refresh command in number of memory clock cycles. ....
@@ -955,34 +950,19 @@ fieldset/SDTR:
     bit_offset: 24
     bit_size: 4
 fieldset/SR:
-  description: FIFO status and interrupt register.
+  description: FMC status register
   fields:
-  - name: IRS
-    description: 'Interrupt rising edge status The flag is set by hardware and reset by software. Note: If this bit is written by software to 1 it is set.'
+  - name: ISOST
+    description: FMC isolation state with respect to the AXI interface
     bit_offset: 0
-    bit_size: 1
-  - name: ILS
-    description: Interrupt high-level status The flag is set by hardware and reset by software.
-    bit_offset: 1
-    bit_size: 1
-  - name: IFS
-    description: 'Interrupt falling edge status The flag is set by hardware and reset by software. Note: If this bit is written by software to 1 it is set.'
-    bit_offset: 2
-    bit_size: 1
-  - name: IREN
-    description: Interrupt rising edge detection enable bit.
-    bit_offset: 3
-    bit_size: 1
-  - name: ILEN
-    description: Interrupt high-level detection enable bit.
+    bit_size: 2
+    enum: ISOST
+  - name: PEF
+    description: Pipe empty flag
     bit_offset: 4
     bit_size: 1
-  - name: IFEN
-    description: Interrupt falling edge detection enable bit.
-    bit_offset: 5
-    bit_size: 1
-  - name: FEMPT
-    description: FIFO empty Read-only bit that provides the status of the FIFO.
+  - name: NWRF
+    description: 'NAND write request flag (1: no NAND flash write requests pending)'
     bit_offset: 6
     bit_size: 1
 enum/ACCMOD:
@@ -1000,6 +980,30 @@ enum/ACCMOD:
   - name: D
     description: Access mode D
     value: 3
+enum/BCHECC:
+  bit_size: 1
+  variants:
+  - name: Bch4
+    description: 4-bit BCH (4-bit error correction and 8-bit error detection per 512 bytes)
+    value: 0
+  - name: Bch8
+    description: 8-bit BCH (8-bit error correction and 16-bit error detection per 512 bytes)
+    value: 1
+enum/BMAP:
+  bit_size: 2
+  variants:
+  - name: Default
+    description: Default mapping
+    value: 0
+  - name: SwapNorSdram
+    description: Devices are remapped (NOR/PSRAM and SDRAM device 1 regions swapped)
+    value: 1
+  - name: RemapSdramBank2
+    description: Devices are remapped
+    value: 2
+  - name: DISABLE
+    description: All memory region accesses are ignored, a bus error is generated
+    value: 3
 enum/CAS:
   bit_size: 2
   variants:
@@ -1012,15 +1016,6 @@ enum/CAS:
   - name: Clocks3
     description: 3 cycles
     value: 3
-enum/CBURSTRW:
-  bit_size: 1
-  variants:
-  - name: Asynchronous
-    description: Write operations are always performed in Asynchronous mode.
-    value: 0
-  - name: Synchronous
-    description: Write operations are performed in Synchronous mode.
-    value: 1
 enum/CPSIZE:
   bit_size: 3
   variants:
@@ -1039,36 +1034,69 @@ enum/CPSIZE:
   - name: Bytes1024
     description: 1024 bytes CRAM page size
     value: 4
+enum/CSCOUNT:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Counter disabled
+    value: 0
+  - name: Cycles1
+    description: NEx deasserted after 1 fmc_ker_ck clock cycle
+    value: 1
+  - name: Cycles64
+    description: NEx deasserted after 64 fmc_ker_ck clock cycles
+    value: 2
+  - name: Cycles256
+    description: NEx deasserted after 256 fmc_ker_ck clock cycles
+    value: 3
+enum/ECCALG:
+  bit_size: 1
+  variants:
+  - name: Hamming
+    description: Hamming algorithm
+    value: 0
+  - name: BCH
+    description: BCH algorithm
+    value: 1
 enum/ECCPS:
   bit_size: 3
   variants:
   - name: Bytes256
-    description: ECC page size 256 bytes
+    description: ECC sector size 256 bytes
     value: 0
   - name: Bytes512
-    description: ECC page size 512 bytes
+    description: ECC sector size 512 bytes
     value: 1
   - name: Bytes1024
-    description: ECC page size 1024 bytes
+    description: ECC sector size 1024 bytes
     value: 2
   - name: Bytes2048
-    description: ECC page size 2048 bytes
+    description: ECC sector size 2048 bytes
     value: 3
   - name: Bytes4096
-    description: ECC page size 4096 bytes
+    description: ECC sector size 4096 bytes
     value: 4
-  - name: Bytes8192
-    description: ECC page size 8192 bytes
-    value: 5
+enum/ISOST:
+  bit_size: 2
+  variants:
+  - name: NotIsolated
+    description: FMC is not isolated, AXI transactions are handled
+    value: 0
+  - name: Enabling
+    description: FMC has been enabled (FMCEN = 1) and waits for the end of pending AXI transactions before going to non-isolated state
+    value: 1
+  - name: Disabling
+    description: FMC has been disabled (FMCEN = 0) and waits for the end of pending AXI transactions before going to isolated state
+    value: 2
+  - name: Isolated
+    description: FMC is isolated from its AXI interface, all AXI requests lead to error responses
+    value: 3
 enum/MODE:
   bit_size: 3
   variants:
   - name: Normal
     description: Normal Mode
     value: 0
-  - name: ClockConfigurationEnable
-    description: Clock Configuration Enable
-    value: 1
   - name: PALL
     description: PALL (All Bank Precharge) command
     value: 2
@@ -1076,7 +1104,7 @@ enum/MODE:
     description: Auto-refresh command
     value: 3
   - name: LoadModeRegister
-    description: Load Mode Resgier
+    description: Load Mode Register
     value: 4
   - name: SelfRefreshCommand
     description: Self-refresh command
@@ -1156,12 +1184,6 @@ enum/NR:
   - name: Bits13
     description: 13 bits
     value: 2
-enum/PTYP:
-  bit_size: 1
-  variants:
-  - name: NAND
-    description: NAND flash
-    value: 1
 enum/PWID:
   bit_size: 2
   variants:
@@ -1186,14 +1208,17 @@ enum/RPIPE:
 enum/SDCLK:
   bit_size: 2
   variants:
-  - name: Disabled
+  - name: DISABLE
     description: SDCLK clock disabled
     value: 0
+  - name: Div1
+    description: SDCLK period = 1 x fmc_ker_ck period
+    value: 1
   - name: Div2
-    description: SDCLK period = 2 x HCLK period
+    description: SDCLK period = 2 x fmc_ker_ck period
     value: 2
   - name: Div3
-    description: SDCLK period = 3 x HCLK period
+    description: SDCLK period = 3 x fmc_ker_ck period
     value: 3
 enum/WAITCFG:
   bit_size: 1
@@ -1212,4 +1237,13 @@ enum/WAITPOL:
     value: 0
   - name: ActiveHigh
     description: NWAIT active high
+    value: 1
+enum/WEN:
+  bit_size: 1
+  variants:
+  - name: Read
+    description: Read access enabled
+    value: 0
+  - name: Write
+    description: Write access enabled
     value: 1
