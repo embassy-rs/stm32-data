@@ -10,7 +10,7 @@ block/ETH:
     byte_offset: 1792
     block: ETHERNET_PTP
   - name: ETHERNET_DMA
-    description: 'Ethernet: DMA mode register (DMA)'
+    description: 'Ethernet: DMA controller'
     byte_offset: 4096
     block: ETHERNET_DMA
 block/ETHERNET_DMA:
@@ -25,7 +25,7 @@ block/ETHERNET_DMA:
     byte_offset: 4
     fieldset: DMATPDR
   - name: DMARPDR
-    description: EHERNET DMA receive poll demand register
+    description: Ethernet DMA receive poll demand register
     byte_offset: 8
     fieldset: DMARPDR
   - name: DMARDLAR
@@ -114,11 +114,6 @@ block/ETHERNET_MAC:
     description: Ethernet MAC PMT control and status register
     byte_offset: 44
     fieldset: MACPMTCSR
-  - name: MACDBGR
-    description: Ethernet MAC debug register
-    byte_offset: 52
-    access: Read
-    fieldset: MACDBGR
   - name: MACSR
     description: Ethernet MAC interrupt status register
     byte_offset: 56
@@ -136,14 +131,14 @@ block/ETHERNET_MAC:
     byte_offset: 68
     fieldset: MACA0LR
   - name: MACAHR
-    description: Ethernet MAC address 1/2/3 high register
+    description: Ethernet MAC address 1/2/3 high register (index 0 = ETH_MACA1HR)
     array:
       len: 3
       stride: 8
     byte_offset: 72
     fieldset: MACAHR
   - name: MACALR
-    description: Ethernet MAC address 1/2/3 low register
+    description: Ethernet MAC address 1/2/3 low register (index 0 = ETH_MACA1LR)
     array:
       len: 3
       stride: 8
@@ -156,6 +151,7 @@ block/ETHERNET_MAC:
   - name: MMCRIR
     description: Ethernet MMC receive interrupt register
     byte_offset: 260
+    access: Read
     fieldset: MMCRIR
   - name: MMCTIR
     description: Ethernet MMC transmit interrupt register
@@ -241,16 +237,6 @@ block/ETHERNET_PTP:
     description: Ethernet PTP target time low register
     byte_offset: 32
     fieldset: PTPTTLR
-  - name: PTPTSSR
-    description: Ethernet PTP time stamp status register
-    byte_offset: 40
-    access: Read
-    fieldset: PTPTSSR
-  - name: PTPPPSCR
-    description: Ethernet PTP PPS control register
-    byte_offset: 44
-    access: Read
-    fieldset: PTPPPSCR
 fieldset/DMABMR:
   description: Ethernet DMA bus mode register
   fields:
@@ -276,7 +262,7 @@ fieldset/DMABMR:
     description: Rx-Tx priority ratio
     bit_offset: 14
     bit_size: 2
-    enum: PriorityRxOverTx
+    enum: PM
   - name: FB
     description: Fixed burst
     bit_offset: 16
@@ -418,7 +404,6 @@ fieldset/DMAOMR:
     description: Start/stop receive
     bit_offset: 1
     bit_size: 1
-    enum: DMAOMR_SR
   - name: OSF
     description: Operate on second frame
     bit_offset: 2
@@ -432,17 +417,14 @@ fieldset/DMAOMR:
     description: Forward undersized good frames
     bit_offset: 6
     bit_size: 1
-    enum: FUGF
   - name: FEF
     description: Forward error frames
     bit_offset: 7
     bit_size: 1
-    enum: FEF
   - name: ST
     description: Start/stop transmission
     bit_offset: 13
     bit_size: 1
-    enum: ST
   - name: TTC
     description: Transmit threshold control
     bit_offset: 14
@@ -452,7 +434,6 @@ fieldset/DMAOMR:
     description: Flush transmit FIFO
     bit_offset: 20
     bit_size: 1
-    enum: FTF
   - name: TSF
     description: Transmit store and forward
     bit_offset: 21
@@ -485,7 +466,6 @@ fieldset/DMARPDR:
     description: Receive poll demand
     bit_offset: 0
     bit_size: 32
-    enum: RPD
 fieldset/DMASR:
   description: Ethernet DMA status register
   fields:
@@ -525,8 +505,8 @@ fieldset/DMASR:
     description: Receive process stopped status
     bit_offset: 8
     bit_size: 1
-  - name: PWTS
-    description: PWTS
+  - name: RWTS
+    description: Receive watchdog timeout status
     bit_offset: 9
     bit_size: 1
   - name: ETS
@@ -589,7 +569,6 @@ fieldset/DMATPDR:
     description: Transmit poll demand
     bit_offset: 0
     bit_size: 32
-    enum: TPD
 fieldset/MACA0HR:
   description: Ethernet MAC address 0 high register
   fields:
@@ -616,16 +595,16 @@ fieldset/MACAHR:
     bit_offset: 0
     bit_size: 16
   - name: MBC
-    description: MBC
+    description: Mask byte control
     bit_offset: 24
     bit_size: 6
   - name: SA
-    description: SA
+    description: Source address
     bit_offset: 30
     bit_size: 1
     enum: MACAHR_SA
   - name: AE
-    description: AE
+    description: Address enable
     bit_offset: 31
     bit_size: 1
 fieldset/MACALR:
@@ -659,7 +638,6 @@ fieldset/MACCR:
     description: Automatic pad/CRC stripping
     bit_offset: 7
     bit_size: 1
-    enum: APCS
   - name: RD
     description: Retry disable
     bit_offset: 9
@@ -668,7 +646,6 @@ fieldset/MACCR:
     description: IPv4 checksum offload
     bit_offset: 10
     bit_size: 1
-    enum: IPCO
   - name: DM
     description: Duplex mode
     bit_offset: 11
@@ -678,7 +655,6 @@ fieldset/MACCR:
     description: Loopback mode
     bit_offset: 12
     bit_size: 1
-    enum: LM
   - name: ROD
     description: Receive own disable
     bit_offset: 13
@@ -705,57 +681,6 @@ fieldset/MACCR:
     description: Watchdog disable
     bit_offset: 23
     bit_size: 1
-fieldset/MACDBGR:
-  description: Ethernet MAC debug register
-  fields:
-  - name: MMRPEA
-    description: MAC MII receive protocol engine active
-    bit_offset: 0
-    bit_size: 1
-  - name: MSFRWCS
-    description: MAC small FIFO read/write controllers status
-    bit_offset: 1
-    bit_size: 2
-  - name: RFWRA
-    description: Rx FIFO write controller active
-    bit_offset: 4
-    bit_size: 1
-  - name: RFRCS
-    description: Rx FIFO read controller status
-    bit_offset: 5
-    bit_size: 2
-  - name: RFFL
-    description: Rx FIFO fill level
-    bit_offset: 8
-    bit_size: 2
-  - name: MMTEA
-    description: MAC MII transmit engine active
-    bit_offset: 16
-    bit_size: 1
-  - name: MTFCS
-    description: MAC transmit frame controller status
-    bit_offset: 17
-    bit_size: 2
-  - name: MTP
-    description: MAC transmitter in pause
-    bit_offset: 19
-    bit_size: 1
-  - name: TFRS
-    description: Tx FIFO read status
-    bit_offset: 20
-    bit_size: 2
-  - name: TFWA
-    description: Tx FIFO write active
-    bit_offset: 22
-    bit_size: 1
-  - name: TFNE
-    description: Tx FIFO not empty
-    bit_offset: 24
-    bit_size: 1
-  - name: TFF
-    description: Tx FIFO full
-    bit_offset: 25
-    bit_size: 1
 fieldset/MACFCR:
   description: Ethernet MAC flow control register
   fields:
@@ -763,7 +688,6 @@ fieldset/MACFCR:
     description: Flow control busy/back pressure activate
     bit_offset: 0
     bit_size: 1
-    enum: FCB
   - name: TFCE
     description: Transmit flow control enable
     bit_offset: 1
@@ -810,7 +734,6 @@ fieldset/MACFFR:
     description: Destination address unique filtering
     bit_offset: 3
     bit_size: 1
-    enum: DAIF
   - name: PAM
     description: Pass all multicast
     bit_offset: 4
@@ -826,16 +749,15 @@ fieldset/MACFFR:
     enum: PCF
   - name: SAIF
     description: Source address inverse filtering
-    bit_offset: 7
+    bit_offset: 8
     bit_size: 1
-    enum: SAIF
   - name: SAF
     description: Source address filter
-    bit_offset: 8
+    bit_offset: 9
     bit_size: 1
   - name: HPF
     description: Hash or perfect filter
-    bit_offset: 9
+    bit_offset: 10
     bit_size: 1
     enum: HPF
   - name: RA
@@ -863,12 +785,10 @@ fieldset/MACIMR:
     description: PMT interrupt mask
     bit_offset: 3
     bit_size: 1
-    enum: PMTIM
   - name: TSTIM
     description: Time stamp trigger interrupt mask
     bit_offset: 9
     bit_size: 1
-    enum: TSTIM
 fieldset/MACMIIAR:
   description: Ethernet MAC MII address register
   fields:
@@ -876,7 +796,6 @@ fieldset/MACMIIAR:
     description: MII busy
     bit_offset: 0
     bit_size: 1
-    enum: MB_progress
   - name: MW
     description: MII write
     bit_offset: 1
@@ -909,7 +828,6 @@ fieldset/MACPMTCSR:
     description: Power down
     bit_offset: 0
     bit_size: 1
-    enum: PD
   - name: MPE
     description: Magic packet enable
     bit_offset: 1
@@ -934,7 +852,6 @@ fieldset/MACPMTCSR:
     description: Wakeup frame filter register pointer reset
     bit_offset: 31
     bit_size: 1
-    enum: WFFRPR
 fieldset/MACSR:
   description: Ethernet MAC interrupt status register
   fields:
@@ -977,12 +894,10 @@ fieldset/MMCCR:
     description: Counter reset
     bit_offset: 0
     bit_size: 1
-    enum: CounterReset
   - name: CSR
     description: Counter stop rollover
     bit_offset: 1
     bit_size: 1
-    enum: CSR
   - name: ROR
     description: Reset on read
     bit_offset: 2
@@ -995,21 +910,21 @@ fieldset/MMCRFAECR:
   description: Ethernet MMC received frames with alignment error counter register
   fields:
   - name: RFAEC
-    description: RFAEC
+    description: Received frames alignment error counter
     bit_offset: 0
     bit_size: 32
 fieldset/MMCRFCECR:
   description: Ethernet MMC received frames with CRC error counter register
   fields:
-  - name: RFCFC
-    description: RFCFC
+  - name: RFCEC
+    description: Received frames CRC error counter
     bit_offset: 0
     bit_size: 32
 fieldset/MMCRGUFCR:
   description: MMC received good unicast frames counter register
   fields:
   - name: RGUFC
-    description: RGUFC
+    description: Received good unicast frames counter
     bit_offset: 0
     bit_size: 32
 fieldset/MMCRIMR:
@@ -1019,17 +934,14 @@ fieldset/MMCRIMR:
     description: Received frame CRC error mask
     bit_offset: 5
     bit_size: 1
-    enum: RFCEM
   - name: RFAEM
     description: Received frames alignment error mask
     bit_offset: 6
     bit_size: 1
-    enum: RFAEM
   - name: RGUFM
     description: Received good Unicast frames mask
     bit_offset: 17
     bit_size: 1
-    enum: RGUFM
 fieldset/MMCRIR:
   description: Ethernet MMC receive interrupt register
   fields:
@@ -1049,14 +961,14 @@ fieldset/MMCTGFCR:
   description: Ethernet MMC transmitted good frames counter register
   fields:
   - name: TGFC
-    description: HTL
+    description: Transmitted good frames counter
     bit_offset: 0
     bit_size: 32
 fieldset/MMCTGFMSCCR:
   description: Ethernet MMC transmitted good frames after more than a single collision
   fields:
   - name: TGFMSCC
-    description: TGFMSCC
+    description: Transmitted good frames more than single collision counter
     bit_offset: 0
     bit_size: 32
 fieldset/MMCTGFSCCR:
@@ -1073,17 +985,14 @@ fieldset/MMCTIMR:
     description: Transmitted good frames single collision mask
     bit_offset: 14
     bit_size: 1
-    enum: TGFSCM
   - name: TGFMSCM
     description: Transmitted good frames more than single collision mask
     bit_offset: 15
     bit_size: 1
-    enum: TGFMSCM
   - name: TGFM
     description: Transmitted good frames mask
-    bit_offset: 16
+    bit_offset: 21
     bit_size: 1
-    enum: TGFM
 fieldset/MMCTIR:
   description: Ethernet MMC transmit interrupt register
   fields:
@@ -1099,168 +1008,97 @@ fieldset/MMCTIR:
     description: Transmitted good frames status
     bit_offset: 21
     bit_size: 1
-fieldset/PTPPPSCR:
-  description: Ethernet PTP PPS control register
-  fields:
-  - name: TSSO
-    description: TSSO
-    bit_offset: 0
-    bit_size: 1
-  - name: TSTTR
-    description: TSTTR
-    bit_offset: 1
-    bit_size: 1
 fieldset/PTPSSIR:
   description: Ethernet PTP subsecond increment register
   fields:
   - name: STSSI
-    description: STSSI
+    description: System time subsecond increment
     bit_offset: 0
     bit_size: 8
 fieldset/PTPTSAR:
   description: Ethernet PTP time stamp addend register
   fields:
   - name: TSA
-    description: TSA
+    description: Time stamp addend
     bit_offset: 0
     bit_size: 32
 fieldset/PTPTSCR:
   description: Ethernet PTP time stamp control register
   fields:
   - name: TSE
-    description: TSE
+    description: Time stamp enable
     bit_offset: 0
     bit_size: 1
   - name: TSFCU
-    description: TSFCU
+    description: Time stamp fine or coarse update
     bit_offset: 1
     bit_size: 1
   - name: TSSTI
-    description: TSSTI
+    description: Time stamp system time initialize
     bit_offset: 2
     bit_size: 1
   - name: TSSTU
-    description: TSSTU
+    description: Time stamp system time update
     bit_offset: 3
     bit_size: 1
   - name: TSITE
-    description: TSITE
+    description: Time stamp interrupt trigger enable
     bit_offset: 4
     bit_size: 1
   - name: TTSARU
-    description: TTSARU
+    description: Time stamp addend register update
     bit_offset: 5
-    bit_size: 1
-  - name: TSSARFE
-    description: TSSARFE
-    bit_offset: 8
-    bit_size: 1
-  - name: TSSSR
-    description: TSSSR
-    bit_offset: 9
-    bit_size: 1
-  - name: TSPTPPSV2E
-    description: TSPTPPSV2E
-    bit_offset: 10
-    bit_size: 1
-  - name: TSSPTPOEFE
-    description: TSSPTPOEFE
-    bit_offset: 11
-    bit_size: 1
-  - name: TSSIPV6FE
-    description: TSSIPV6FE
-    bit_offset: 12
-    bit_size: 1
-  - name: TSSIPV4FE
-    description: TSSIPV4FE
-    bit_offset: 13
-    bit_size: 1
-  - name: TSSEME
-    description: TSSEME
-    bit_offset: 14
-    bit_size: 1
-  - name: TSSMRME
-    description: TSSMRME
-    bit_offset: 15
-    bit_size: 1
-  - name: TSCNT
-    description: TSCNT
-    bit_offset: 16
-    bit_size: 2
-  - name: TSPFFMAE
-    description: TSPFFMAE
-    bit_offset: 18
     bit_size: 1
 fieldset/PTPTSHR:
   description: Ethernet PTP time stamp high register
   fields:
   - name: STS
-    description: STS
+    description: System time second
     bit_offset: 0
     bit_size: 32
 fieldset/PTPTSHUR:
   description: Ethernet PTP time stamp high update register
   fields:
   - name: TSUS
-    description: TSUS
+    description: Time stamp update second
     bit_offset: 0
     bit_size: 32
 fieldset/PTPTSLR:
   description: Ethernet PTP time stamp low register
   fields:
   - name: STSS
-    description: STSS
+    description: System time subseconds
     bit_offset: 0
     bit_size: 31
   - name: STPNS
-    description: STPNS
+    description: System time positive or negative sign
     bit_offset: 31
     bit_size: 1
 fieldset/PTPTSLUR:
   description: Ethernet PTP time stamp low update register
   fields:
   - name: TSUSS
-    description: TSUSS
+    description: Time stamp update subseconds
     bit_offset: 0
     bit_size: 31
   - name: TSUPNS
-    description: TSUPNS
+    description: Time stamp update positive or negative sign
     bit_offset: 31
-    bit_size: 1
-fieldset/PTPTSSR:
-  description: Ethernet PTP time stamp status register
-  fields:
-  - name: TSSO
-    description: TSSO
-    bit_offset: 0
-    bit_size: 1
-  - name: TSTTR
-    description: TSSO
-    bit_offset: 1
     bit_size: 1
 fieldset/PTPTTHR:
   description: Ethernet PTP target time high register
   fields:
   - name: TTSH
-    description: '0'
+    description: Target time stamp high
     bit_offset: 0
     bit_size: 32
 fieldset/PTPTTLR:
   description: Ethernet PTP target time low register
   fields:
   - name: TTSL
-    description: TTSL
+    description: Target time stamp low
     bit_offset: 0
     bit_size: 32
-enum/APCS:
-  bit_size: 1
-  variants:
-  - name: Disabled
-    description: MAC passes all incoming frames unmodified
-    value: 0
-  - name: Strip
-    description: MAC strips the Pad/FCS field on incoming frames only for lengths less than or equal to 1500 bytes
-    value: 1
 enum/BL:
   bit_size: 2
   variants:
@@ -1280,35 +1118,20 @@ enum/CR:
   bit_size: 3
   variants:
   - name: Div42
-    description: 60-100MHz HCLK/42
+    description: 60-72 MHz HCLK/42
     value: 0
   - name: Div62
-    description: 100-150 MHz HCLK/62
+    description: HCLK/62 (reserved on STM32F107)
     value: 1
   - name: Div16
-    description: 20-35MHz HCLK/16
+    description: 20-35 MHz HCLK/16
     value: 2
   - name: Div26
-    description: 35-60MHz HCLK/26
+    description: 35-60 MHz HCLK/26
     value: 3
   - name: Div102
-    description: 150-168MHz HCLK/102
+    description: HCLK/102 (reserved on STM32F107)
     value: 4
-enum/CSR:
-  bit_size: 1
-  variants:
-  - name: Rollover
-    description: Counters roll over to zero after reaching the maximum value
-    value: 0
-  - name: NotRollover
-    description: Counters do not roll over to zero after reaching the maximum value
-    value: 1
-enum/CounterReset:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: Reset all counters. Cleared automatically
-    value: 1
 enum/DA:
   bit_size: 1
   variants:
@@ -1317,15 +1140,6 @@ enum/DA:
     value: 0
   - name: RxPriority
     description: Rx has priority over Tx
-    value: 1
-enum/DAIF:
-  bit_size: 1
-  variants:
-  - name: Normal
-    description: Normal filtering of frames
-    value: 0
-  - name: Invert
-    description: Address check block operates in inverse filtering mode for the DA address comparison
     value: 1
 enum/DM:
   bit_size: 1
@@ -1336,15 +1150,6 @@ enum/DM:
   - name: FullDuplex
     description: MAC operates in full-duplex mode
     value: 1
-enum/DMAOMR_SR:
-  bit_size: 1
-  variants:
-  - name: Stopped
-    description: Reception is stopped after transfer of the current frame
-    value: 0
-  - name: Started
-    description: Reception is placed in the Running state
-    value: 1
 enum/FB:
   bit_size: 1
   variants:
@@ -1353,24 +1158,6 @@ enum/FB:
     value: 0
   - name: Fixed
     description: AHB uses only fixed burst transfers
-    value: 1
-enum/FCB:
-  bit_size: 1
-  variants:
-  - name: DisableBackPressure
-    description: In half duplex only, deasserts back pressure
-    value: 0
-  - name: PauseOrBackPressure
-    description: In full duplex, initiate a Pause control frame. In half duplex, assert back pressure
-    value: 1
-enum/FEF:
-  bit_size: 1
-  variants:
-  - name: Drop
-    description: Rx FIFO drops frames with error status
-    value: 0
-  - name: Forward
-    description: All frames except runt error frames are forwarded to the DMA
     value: 1
 enum/FES:
   bit_size: 1
@@ -1389,21 +1176,6 @@ enum/FPM:
     value: 0
   - name: x4
     description: PBL values multiplied by 4
-    value: 1
-enum/FTF:
-  bit_size: 1
-  variants:
-  - name: Flush
-    description: Transmit FIFO controller logic is reset to its default values. Cleared automatically
-    value: 1
-enum/FUGF:
-  bit_size: 1
-  variants:
-  - name: Drop
-    description: Rx FIFO drops all frames of less than 64 bytes
-    value: 0
-  - name: Forward
-    description: Rx FIFO forwards undersized frames
     value: 1
 enum/HM:
   bit_size: 1
@@ -1459,24 +1231,6 @@ enum/IFG:
   - name: IFG40
     description: 40 bit times
     value: 7
-enum/IPCO:
-  bit_size: 1
-  variants:
-  - name: Disabled
-    description: IPv4 checksum offload disabled
-    value: 0
-  - name: Offload
-    description: IPv4 checksums are checked in received frames
-    value: 1
-enum/LM:
-  bit_size: 1
-  variants:
-  - name: Normal
-    description: Normal mode
-    value: 0
-  - name: Loopback
-    description: MAC operates in loopback mode at the MII
-    value: 1
 enum/MACAHR_SA:
   bit_size: 1
   variants:
@@ -1485,12 +1239,6 @@ enum/MACAHR_SA:
     value: 0
   - name: Source
     description: This address is used for comparison with SA fields of received frames
-    value: 1
-enum/MB_progress:
-  bit_size: 1
-  variants:
-  - name: Busy
-    description: This bit is set to 1 by the application to indicate that a read or write access is in progress
     value: 1
 enum/MW:
   bit_size: 1
@@ -1529,7 +1277,7 @@ enum/PCF:
     description: MAC prevents all control frames from reaching the application
     value: 0
   - name: ForwardAllExceptPause
-    description: MAC forwards all control frames to application except Pause
+    description: 'On STM32F107, same as PreventAll: MAC prevents all control frames from reaching the application'
     value: 1
   - name: ForwardAll
     description: MAC forwards all control frames to application even if they fail the address filter
@@ -1537,12 +1285,6 @@ enum/PCF:
   - name: ForwardAllFiltered
     description: MAC forwards control frames that pass the address filter
     value: 3
-enum/PD:
-  bit_size: 1
-  variants:
-  - name: Enabled
-    description: All received frames will be dropped. Cleared automatically when a magic packet or wakeup frame is received
-    value: 1
 enum/PLT:
   bit_size: 2
   variants:
@@ -1558,28 +1300,19 @@ enum/PLT:
   - name: PLT256
     description: Pause time minus 256 slot times
     value: 3
-enum/PMTIM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: PMT Status interrupt generation enabled
-    value: 0
-  - name: Masked
-    description: PMT Status interrupt generation disabled
-    value: 1
-enum/PriorityRxOverTx:
+enum/PM:
   bit_size: 2
   variants:
-  - name: OneToOne
+  - name: Ratio1_1
     description: RxDMA priority over TxDMA is 1:1
     value: 0
-  - name: TwoToOne
+  - name: Ratio2_1
     description: RxDMA priority over TxDMA is 2:1
     value: 1
-  - name: ThreeToOne
+  - name: Ratio3_1
     description: RxDMA priority over TxDMA is 3:1
     value: 2
-  - name: FourToOne
+  - name: Ratio4_1
     description: RxDMA priority over TxDMA is 4:1
     value: 3
 enum/RDP:
@@ -1603,39 +1336,6 @@ enum/RDP:
   - name: RDP32
     description: 32 beats per RxDMA transaction
     value: 32
-enum/RFAEM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Received-alignment-error counter half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Received-alignment-error counter half-full interrupt disabled
-    value: 1
-enum/RFCEM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Received-crc-error counter half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Received-crc-error counter half-full interrupt disabled
-    value: 1
-enum/RGUFM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Received-good-unicast counter half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Received-good-unicast counter half-full interrupt disabled
-    value: 1
-enum/RPD:
-  bit_size: 32
-  variants:
-  - name: Poll
-    description: Poll the receive descriptor list
-    value: 0
 enum/RPS:
   bit_size: 3
   variants:
@@ -1651,6 +1351,9 @@ enum/RPS:
   - name: Suspended
     description: Suspended, receive descriptor unavailable
     value: 4
+  - name: RunningClosing
+    description: 'Running: closing receive descriptor'
+    value: 5
   - name: RunningWriting
     description: Running, writing data to host memory buffer
     value: 7
@@ -1678,57 +1381,6 @@ enum/RTC:
   - name: RTC128
     description: 128 bytes
     value: 3
-enum/SAIF:
-  bit_size: 1
-  variants:
-  - name: Normal
-    description: Source address filter operates normally
-    value: 0
-  - name: Invert
-    description: Source address filter operation inverted
-    value: 1
-enum/ST:
-  bit_size: 1
-  variants:
-  - name: Stopped
-    description: Transmission is placed in the Stopped state
-    value: 0
-  - name: Started
-    description: Transmission is placed in Running state
-    value: 1
-enum/TGFM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Transmitted-good counter half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Transmitted-good counter half-full interrupt disabled
-    value: 1
-enum/TGFMSCM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Transmitted-good-multiple-collision half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Transmitted-good-multiple-collision half-full interrupt disabled
-    value: 1
-enum/TGFSCM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Transmitted-good-single-collision half-full interrupt enabled
-    value: 0
-  - name: Masked
-    description: Transmitted-good-single-collision half-full interrupt disabled
-    value: 1
-enum/TPD:
-  bit_size: 32
-  variants:
-  - name: Poll
-    description: Poll the transmit descriptor list
-    value: 0
 enum/TPS:
   bit_size: 3
   variants:
@@ -1747,7 +1399,7 @@ enum/TPS:
   - name: Suspended
     description: Suspended, transmit descriptor unavailable or transmit buffer underflow
     value: 6
-  - name: Running
+  - name: RunningClosing
     description: Running, closing transmit descriptor
     value: 7
 enum/TSF:
@@ -1758,15 +1410,6 @@ enum/TSF:
     value: 0
   - name: StoreForward
     description: Transmission starts when a full frame is in the Tx FIFO
-    value: 1
-enum/TSTIM:
-  bit_size: 1
-  variants:
-  - name: Unmasked
-    description: Time stamp interrupt generation enabled
-    value: 0
-  - name: Masked
-    description: Time stamp interrupt generation disabled
     value: 1
 enum/TTC:
   bit_size: 3
@@ -1812,10 +1455,4 @@ enum/VLANTC:
     value: 0
   - name: VLANTC12
     description: 12 bit VLAN identifies are used for comparison and filtering
-    value: 1
-enum/WFFRPR:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: Reset wakeup frame filter register point to 0b000. Automatically cleared
     value: 1
