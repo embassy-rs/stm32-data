@@ -32,6 +32,7 @@ block/SPI:
     access: Write
     fieldset: IFCR
   - name: AUTOCR
+    description: Autonomous mode control register
     byte_offset: 28
     fieldset: AUTOCR
   - name: TXDR16
@@ -69,21 +70,23 @@ block/SPI:
   - name: TXCRC
     description: Transmitter CRC Register
     byte_offset: 68
+    access: Read
     fieldset: TXCRC
   - name: RXCRC
     description: Receiver CRC Register
     byte_offset: 72
+    access: Read
     fieldset: RXCRC
   - name: UDRDR
     description: Underrun Data Register
     byte_offset: 76
     fieldset: UDRDR
 fieldset/AUTOCR:
+  description: Autonomous mode control register
   fields:
   - name: TRIGSEL
     description: |-
-      trigger selection (refer ).
-       ...
+      Trigger selection (spi_trgN, see the SPI interconnection table)
        Note: these bits can be written only when SPE = 0.
     bit_offset: 16
     bit_size: 4
@@ -115,7 +118,7 @@ fieldset/CFG1:
   - name: UDRCFG
     description: Behavior of slave transmitter at underrun condition
     bit_offset: 9
-    bit_size: 2
+    bit_size: 1
     enum: UDRCFG
   - name: RXDMAEN
     description: Rx DMA stream enable
@@ -390,7 +393,7 @@ fieldset/SR:
     bit_offset: 4
     bit_size: 1
   - name: UDR
-    description: Underrun at slave transmission mode
+    description: Underrun
     bit_offset: 5
     bit_size: 1
   - name: OVR
@@ -473,10 +476,10 @@ enum/CPOL:
   bit_size: 1
   variants:
   - name: IdleLow
-    description: CK to 0 when idle
+    description: SCK to 0 when idle
     value: 0
   - name: IdleHigh
-    description: CK to 1 when idle
+    description: SCK to 1 when idle
     value: 1
 enum/FTHLV:
   bit_size: 4
@@ -629,10 +632,10 @@ enum/RXWNE:
   bit_size: 1
   variants:
   - name: LessThan32
-    description: Less than 32-bit data frame received
+    description: Less than four bytes of RxFIFO space is occupied by data
     value: 0
   - name: AtLeast32
-    description: At least 32-bit data frame received
+    description: At least four bytes of RxFIFO space is occupied by data
     value: 1
 enum/SP:
   bit_size: 3
@@ -680,7 +683,7 @@ enum/TRIGPOL:
     description: trigger is active on falling edge
     value: 1
 enum/UDRCFG:
-  bit_size: 2
+  bit_size: 1
   variants:
   - name: Constant
     description: Slave sends a constant underrun pattern
@@ -688,6 +691,3 @@ enum/UDRCFG:
   - name: RepeatReceived
     description: Slave repeats last received data frame from master
     value: 1
-  - name: RepeatTransmitted
-    description: Slave repeats last transmitted data frame
-    value: 2
