@@ -10,17 +10,31 @@ block/SYSCFG:
     byte_offset: 4
     fieldset: PMC
   - name: EXTICR
-    description: external interrupt configuration register 1
+    description: external interrupt configuration register
     array:
       len: 4
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
+  - name: CFGR2
+    description: Class B register (SYSCFG_CBR, only on STM32F76x/F77x)
+    byte_offset: 28
+    fieldset: CFGR2
   - name: CMPCR
     description: Compensation cell control register
     byte_offset: 32
-    access: Read
     fieldset: CMPCR
+fieldset/CFGR2:
+  description: Class B register
+  fields:
+  - name: CLL
+    description: Core lockup lock. Enables and locks the Cortex-M LOCKUP (HardFault) output connection to the TIM1/8 Break input.
+    bit_offset: 0
+    bit_size: 1
+  - name: PVDL
+    description: PVD lock. Enables and locks the PVD connection to the TIM1/8 Break input, and write-protects the PVDE and PVDS bits of PWR_CR.
+    bit_offset: 2
+    bit_size: 1
 fieldset/CMPCR:
   description: Compensation cell control register
   fields:
@@ -29,14 +43,14 @@ fieldset/CMPCR:
     bit_offset: 0
     bit_size: 1
   - name: READY
-    description: READY
+    description: Compensation cell ready flag
     bit_offset: 8
     bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 1
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI x configuration (x = 0 to 3)
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -46,65 +60,75 @@ fieldset/MEMRMP:
   description: memory remap register
   fields:
   - name: MEM_BOOT
-    description: Memory boot mapping
+    description: 'Memory boot mapping (read-only). 0: boot memory base address defined by the BOOT_ADD0 option byte, 1: defined by BOOT_ADD1.'
     bit_offset: 0
     bit_size: 1
   - name: FB_MODE
-    description: Flash bank mode selection
+    description: Flash bank swap (SWP_FB in the reference manual). Only on dual-bank STM32F76x/F77x.
     bit_offset: 8
     bit_size: 1
   - name: SWP_FMC
     description: FMC memory mapping swap
     bit_offset: 10
     bit_size: 2
+    enum: SWP_FMC
 fieldset/PMC:
   description: peripheral mode configuration register
   fields:
   - name: I2C1_FMP
-    description: I2C1_FMP I2C1 Fast Mode + Enable
+    description: I2C1 Fast Mode + enable
     bit_offset: 0
     bit_size: 1
   - name: I2C2_FMP
-    description: I2C2_FMP I2C2 Fast Mode + Enable
+    description: I2C2 Fast Mode + enable
     bit_offset: 1
     bit_size: 1
   - name: I2C3_FMP
-    description: I2C3_FMP I2C3 Fast Mode + Enable
+    description: I2C3 Fast Mode + enable
     bit_offset: 2
     bit_size: 1
   - name: I2C4_FMP
-    description: I2C4 Fast Mode + Enable
+    description: I2C4 Fast Mode + enable
     bit_offset: 3
     bit_size: 1
   - name: PB6_FMP
-    description: PB6_FMP Fast Mode
+    description: PB6 Fast Mode + enable
     bit_offset: 4
     bit_size: 1
   - name: PB7_FMP
-    description: PB7_FMP Fast Mode + Enable
+    description: PB7 Fast Mode + enable
     bit_offset: 5
     bit_size: 1
   - name: PB8_FMP
-    description: PB8_FMP Fast Mode + Enable
+    description: PB8 Fast Mode + enable
     bit_offset: 6
     bit_size: 1
   - name: PB9_FMP
-    description: Fast Mode + Enable
+    description: PB9 Fast Mode + enable
     bit_offset: 7
     bit_size: 1
   - name: ADC1DC2
-    description: ADC3DC2
+    description: ADC1 DC2 mode. Refer to AN4073 on how to use this bit.
     bit_offset: 16
     bit_size: 1
   - name: ADC2DC2
-    description: ADC2DC2
+    description: ADC2 DC2 mode. Refer to AN4073 on how to use this bit.
     bit_offset: 17
     bit_size: 1
   - name: ADC3DC2
-    description: ADC3DC2
+    description: ADC3 DC2 mode. Refer to AN4073 on how to use this bit.
     bit_offset: 18
     bit_size: 1
   - name: MII_RMII_SEL
     description: Ethernet PHY interface selection
     bit_offset: 23
     bit_size: 1
+enum/SWP_FMC:
+  bit_size: 2
+  variants:
+  - name: NoSwap
+    description: No FMC memory mapping swap
+    value: 0
+  - name: SdramSwap
+    description: SDRAM banks swapped with NOR/PSRAM (F7, F446, F469) or NAND bank 2/PCCARD (F42x/F43x) in the memory map
+    value: 1

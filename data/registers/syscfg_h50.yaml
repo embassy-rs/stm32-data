@@ -8,6 +8,7 @@ block/SYSCFG:
   - name: HDPLSR
     description: SBS temporal isolation status register
     byte_offset: 20
+    access: Read
     fieldset: HDPLSR
   - name: DBGCR
     description: SBS debug control register
@@ -36,6 +37,7 @@ block/SYSCFG:
   - name: CCVALR
     description: SBS compensation cell for I/Os value register
     byte_offset: 276
+    access: Read
     fieldset: CCVALR
   - name: CCSWCR
     description: SBS compensation cell for I/Os software code register
@@ -50,70 +52,74 @@ block/SYSCFG:
     byte_offset: 324
     fieldset: CNSLCKR
   - name: ECCNMIR
-    description: SBS flift ECC NMI mask register
+    description: SBS flash ECC NMI mask register
     byte_offset: 332
     fieldset: ECCNMIR
 fieldset/CCCSR:
   description: SBS compensation cell for I/Os control and status register
   fields:
-  - name: EN
-    description: "enable compensation cell for VDDIO power rail\r This bit enables the I/O compensation cell."
+  - name: EN1
+    description: Enable compensation cell for VDD power rail.
     bit_offset: 0
     bit_size: 1
-    array:
-      len: 2
-      stride: 2
-  - name: CS
-    description: "code selection for VDDIO power rail (reset value set to 1)\r This bit selects the code to be applied for the I/O compensation cell."
+  - name: CS1
+    description: Code selection for VDD power rail (reset value set to 1).
     bit_offset: 1
     bit_size: 1
-    array:
-      len: 2
-      stride: 2
     enum: CS
-  - name: RDY
-    description: "VDDIO compensation cell ready flag\r This bit provides the status of the compensation cell."
+  - name: EN2
+    description: Enable compensation cell for VDDIO2 power rail.
+    bit_offset: 2
+    bit_size: 1
+  - name: CS2
+    description: Code selection for VDDIO2 power rail (reset value set to 1).
+    bit_offset: 3
+    bit_size: 1
+    enum: CS
+  - name: RDY1
+    description: VDD compensation cell ready flag.
     bit_offset: 8
     bit_size: 1
-    array:
-      len: 2
-      stride: 1
+  - name: RDY2
+    description: VDDIO2 compensation cell ready flag.
+    bit_offset: 9
+    bit_size: 1
 fieldset/CCSWCR:
   description: SBS compensation cell for I/Os software code register
   fields:
   - name: SW_ANSRC1
-    description: "NMOS compensation code for VDD power rails\r This bitfield is written by software to define an I/O compensation cell code for NMOS transistors of the VDD power rail. This code is applied to the I/O when CS1 is set in SBS_CCSR."
+    description: NMOS compensation code for the VDD power rail. Applied to the I/Os when CS1 is set in SBS_CCCSR.
     bit_offset: 0
     bit_size: 4
   - name: SW_APSRC1
-    description: "PMOS compensation code for the VDD power rails\r This bitfield is written by software to define an I/O compensation cell code for PMOS transistors of the VDDIO power rail. This code is applied to the I/O when CS1 is set in SBS_CCSR."
+    description: PMOS compensation code for the VDD power rail. Applied to the I/Os when CS1 is set in SBS_CCCSR.
     bit_offset: 4
     bit_size: 4
   - name: SW_ANSRC2
-    description: "NMOS compensation code for VDDIO power rails\r This bitfield is written by software to define an I/O compensation cell code for NMOS transistors of the VDD power rail. This code is applied to the I/O when CS2 is set in SBS_CCSR."
+    description: NMOS compensation code for the VDDIO2 power rail. Applied to the I/Os when CS2 is set in SBS_CCCSR.
     bit_offset: 8
     bit_size: 4
   - name: SW_APSRC2
-    description: "PMOS compensation code for the V<sub>DDIO</sub> power rails\r This bitfield is written by software to define an I/O compensation cell code for PMOS transistors of the VDDIO power rail. This code is applied to the I/O when CS2 is set in SBS_CCSR."
+    description: PMOS compensation code for the VDDIO2 power rail. Applied to the I/Os when CS2 is set in SBS_CCCSR.
     bit_offset: 12
     bit_size: 4
 fieldset/CCVALR:
   description: SBS compensation cell for I/Os value register
   fields:
   - name: ANSRC1
-    description: "compensation value for the NMOS transistor\r This value is provided by the cell and must be interpreted by the processor to compensate the slew rate in the functional range."
+    description: Compensation value for the NMOS transistor of the VDD power rail, provided by the cell.
     bit_offset: 0
     bit_size: 4
   - name: APSRC1
-    description: "compensation value for the PMOS transistor \r This value is provided by the cell and must be interpreted by the processor to compensate the slew rate in the functional range."
+    description: Compensation value for the PMOS transistor of the VDD power rail, provided by the cell.
     bit_offset: 4
     bit_size: 4
   - name: ANSRC2
-    description: "Compensation value for the NMOS transistor \r This value is provided by the cell and must be interpreted by the processor to compensate the slew rate in the functional range."
+    description: Compensation value for the NMOS transistor of the VDDIO2 power rail, provided by the cell.
     bit_offset: 8
     bit_size: 4
   - name: APSRC2
-    description: "compensation value for the PMOS transistor\r This value is provided by the cell and must be interpreted by the processor to compensate the slew rate in the functional range."
+    description: Compensation value for the PMOS transistor of the VDDIO2 power rail, provided by the cell.
     bit_offset: 12
     bit_size: 4
 fieldset/CFGR2:
@@ -143,7 +149,7 @@ fieldset/CNSLCKR:
     bit_offset: 0
     bit_size: 1
   - name: LOCKNSMPU
-    description: "MPU register lock \r This bit is set by software and cleared only by a system reset. When set, this bit disables write access to MPU_CTRL_NS, MPU_RNR_NS and MPU_RBAR_NS registers."
+    description: "MPU register lock\r This bit is set by software and cleared only by a system reset. When set, this bit disables write access to MPU_CTRL_NS, MPU_RNR_NS and MPU_RBAR_NS registers."
     bit_offset: 1
     bit_size: 1
 fieldset/DBGCR:
@@ -171,10 +177,10 @@ fieldset/DBGLOCKR:
     bit_size: 8
     enum: DBGCFG_LOCK
 fieldset/ECCNMIR:
-  description: SBS flift ECC NMI mask register
+  description: SBS flash ECC NMI mask register
   fields:
   - name: ECCNMI_MASK_EN
-    description: NMI behavior setup when a double ECC error occurs on flitf data part
+    description: NMI behavior setup when a double ECC error occurs on flash data part
     bit_offset: 0
     bit_size: 1
 fieldset/FPUIMR:
@@ -204,44 +210,36 @@ fieldset/MESR:
   description: SBS memory erase status register
   fields:
   - name: MCLR
-    description: "erase after reset status\r This bit shows the status of the protection for SRAM2, BKPRAM, ICACHE, ICACHE. It is set by hardware and reset by software"
+    description: Device memories erase status. Set by hardware when SRAM2, BKPSRAM and ICACHE erase is completed after power-on reset, tamper detection or product state regression. Cleared by writing 1.
     bit_offset: 0
     bit_size: 1
   - name: IPMEE
-    description: "end-of-erase status for ICACHE\r This bit shows the status of the protection for ICACHE. It is set by hardware and reset by software."
+    description: ICACHE erase status. Set by hardware when ICACHE erase is completed after tamper detection or product state regression. Cleared by writing 1.
     bit_offset: 16
     bit_size: 1
 fieldset/PMCR:
   description: SBS product mode and configuration register
   fields:
-  - name: BOOSTEN
-    description: "booster enable\r Set this bit to reduce the total harmonic distortion of the analog switch when the processor supply is below 2.7 V. The booster can be activated to guaranty AC performance on analog switch when the supply is below 2.7 V. When the booster is activated, the analog switch performances are the same as with the full voltage range."
-    bit_offset: 8
-    bit_size: 1
-  - name: BOOSTVDDSEL
-    description: "booster V<sub>DD</sub> selection\r Note: Booster must not be used when V<sub>DDA</sub> < 2.7 V, but V<sub>DD</sub> > 2.7 V (add current consumption).\r Note: When both V<sub>DD</sub> < 2.7 V and V<sub>DDA</sub> < 2.7 V, booster is needed to get full AC performances from I/O analog switches."
-    bit_offset: 9
-    bit_size: 1
-  - name: PB6_FMPLUS
-    description: Fast-mode Plus command on PB(6)
+  - name: PB6_FMP
+    description: Fast-mode Plus driving capability activation on PB6
     bit_offset: 16
     bit_size: 1
-  - name: PB7_FMPLUS
-    description: Fast-mode Plus command on PB(7)
+  - name: PB7_FMP
+    description: Fast-mode Plus driving capability activation on PB7
     bit_offset: 17
     bit_size: 1
-  - name: PB8_FMPLUS
-    description: Fast-mode Plus command on PB(8)
+  - name: PB8_FMP
+    description: Fast-mode Plus driving capability activation on PB8
     bit_offset: 18
     bit_size: 1
 enum/CS:
   bit_size: 1
   variants:
   - name: Cell
-    description: Code from the cell (available in SBS_CCVR)
+    description: Code from the cell (available in SBS_CCVALR)
     value: 0
   - name: Software
-    description: Code from SBS_CCCR
+    description: Code from SBS_CCSWCR
     value: 1
 enum/DBGCFG_LOCK:
   bit_size: 8
@@ -249,6 +247,9 @@ enum/DBGCFG_LOCK:
   - name: Allowed
     description: Writes to SBS_DBGCR allowed (default)
     value: 180
+  - name: Locked
+    description: Recommended value to lock the debug configuration (any value other than 0xB4 locks it)
+    value: 195
 enum/DBG_AUTH_HDPL:
   bit_size: 8
   variants:

@@ -10,10 +10,10 @@ block/SYSCFG:
     byte_offset: 20
     access: Read
     fieldset: HDPLSR
-  - name: NEXTTILCR
-    description: SBS next TIL control register.
+  - name: NEXTHDPLCR
+    description: SBS next HDPL control register. Only on STM32C59x/C5Ax.
     byte_offset: 24
-    fieldset: NEXTTILCR
+    fieldset: NEXTHDPLCR
   - name: PMCR
     description: SBS product mode and configuration register.
     byte_offset: 256
@@ -47,10 +47,6 @@ block/SYSCFG:
     description: SBS CPU lock register.
     byte_offset: 324
     fieldset: CLCKR
-  - name: CNSLCKR
-    description: SBS CPU lock register.
-    byte_offset: 324
-    fieldset: CNSLCKR
   - name: ECCNMIR
     description: SBS ECC NMI mask register.
     byte_offset: 332
@@ -66,7 +62,7 @@ fieldset/CCCSR:
     description: Code selection for VDDIO power rail (reset value set to 1).
     bit_offset: 1
     bit_size: 1
-    enum: CS1
+    enum: CS
   - name: RDY1
     description: VDDIO compensation cell ready flag.
     bit_offset: 8
@@ -104,17 +100,14 @@ fieldset/CFGR2:
     description: SRAM ECC error lock.
     bit_offset: 1
     bit_size: 1
-    enum: SEL
   - name: PVDL
     description: PVD lock.
     bit_offset: 2
     bit_size: 1
-    enum: PVDL
   - name: ECCL
     description: ECC lock.
     bit_offset: 3
     bit_size: 1
-    enum: ECCL
 fieldset/CLCKR:
   description: SBS CPU lock register.
   fields:
@@ -126,29 +119,18 @@ fieldset/CLCKR:
     description: MPU register lock.
     bit_offset: 1
     bit_size: 1
-fieldset/CNSLCKR:
-  description: SBS CPU lock register.
-  fields:
-  - name: LOCKNSVTOR
-    description: VTOR_NS register lock.
-    bit_offset: 0
-    bit_size: 1
-  - name: LOCKNSMPU
-    description: MPU register lock.
-    bit_offset: 1
-    bit_size: 1
 fieldset/ECCNMIR:
   description: SBS ECC NMI mask register.
   fields:
   - name: ECCNMI_MASK_EN
-    description: NMI behavior setup when a double ECC error occurs on FLITF data part.
+    description: NMI behavior setup when a double ECC error occurs on flash data part.
     bit_offset: 0
     bit_size: 1
 fieldset/FPUIMR:
   description: SBS FPU interrupt mask register.
   fields:
   - name: FPU_IE
-    description: FPU interrupt enable.
+    description: 'FPU interrupt enable. Bit 5: inexact, bit 4: input abnormal, bit 3: overflow, bit 2: underflow, bit 1: divide-by-zero, bit 0: invalid operation.'
     bit_offset: 0
     bit_size: 6
 fieldset/HDPLCR:
@@ -171,94 +153,65 @@ fieldset/MESR:
   description: SBS memory erase status register.
   fields:
   - name: MCLR
-    description: Device memories erase status.
+    description: Device memories erase status. Set by hardware when SRAM2 and ICACHE erase is completed after power-on reset, tamper detection or product state regression. Cleared by writing 1.
     bit_offset: 0
     bit_size: 1
-    enum: MCLR
   - name: IPMEE
-    description: ICACHE erase status.
+    description: ICACHE erase status. Set by hardware when ICACHE erase is completed after tamper detection or product state regression. Cleared by writing 1.
     bit_offset: 16
     bit_size: 1
-    enum: IPMEE
-fieldset/NEXTTILCR:
-  description: SBS next TIL control register.
+fieldset/NEXTHDPLCR:
+  description: SBS next HDPL control register.
   fields:
-  - name: NEXTTIL
-    description: Next TIL control register.
+  - name: NEXTHDPL
+    description: Index to point to a higher HDPL than the current one (NEXT-HDPL = HDPL + NEXTHDPL).
     bit_offset: 0
     bit_size: 2
-    enum: NEXTTIL
 fieldset/PMCR:
   description: SBS product mode and configuration register.
   fields:
-  - name: PB6_FMPLUS
-    description: Fast-mode Plus command on PB(6).
-    bit_offset: 16
+  - name: ADC1_IN2_REMAP
+    description: 'ADC1 channel IN2 remap. 0: ADC1_IN2 mapped on PA2, 1: ADC1_IN2 mapped on PC4. Only on STM32C53x/C542.'
+    bit_offset: 0
     bit_size: 1
-  - name: PB7_FMPLUS
-    description: Fast-mode Plus command on PB(7).
-    bit_offset: 17
+  - name: ADC1_IN5_REMAP
+    description: 'ADC1 channel IN5 remap. 0: ADC1_IN5 mapped on PA5, 1: ADC1_IN5 mapped on PC5. Only on STM32C53x/C542.'
+    bit_offset: 1
     bit_size: 1
-  - name: PB8_FMPLUS
-    description: Fast-mode Plus command on PB(8).
-    bit_offset: 18
+  - name: ADC1_IN6_REMAP
+    description: 'ADC1 channel IN6 remap. 0: ADC1_IN6 mapped on PA6, 1: ADC1_IN6 mapped on PB0. Only on STM32C53x/C542.'
+    bit_offset: 2
     bit_size: 1
-  - name: PB9_FMPLUS
-    description: Fast-mode Plus command on PB(9).
-    bit_offset: 19
-    bit_size: 1
-  - name: PA11_FMPLUS
-    description: Fast-mode Plus command on PA(11).
-    bit_offset: 20
-    bit_size: 1
-  - name: PA12_FMPLUS
-    description: Fast-mode Plus command on PA(12).
-    bit_offset: 21
-    bit_size: 1
-  - name: PB3_FMPLUS
-    description: Fast-mode Plus command on PB(3).
-    bit_offset: 22
-    bit_size: 1
-  - name: PB4_FMPLUS
-    description: Fast-mode Plus command on PB(4).
-    bit_offset: 23
+  - name: ADC1_IN7_REMAP
+    description: 'ADC1 channel IN7 remap. 0: ADC1_IN7 mapped on PA7, 1: ADC1_IN7 mapped on PB1. Only on STM32C53x/C542.'
+    bit_offset: 3
     bit_size: 1
   - name: ETH_SEL_PHY
-    description: Ethernet PHY interface selection.
+    description: Ethernet PHY interface selection. Only on STM32C59x/C5A3.
     bit_offset: 24
     bit_size: 4
     enum: ETH_SEL_PHY
   - name: ETHINTPOL
-    description: Ethernet external PHY interrupt polarity configuration.
+    description: Ethernet external PHY interrupt polarity configuration. Only on STM32C59x/C5A3.
     bit_offset: 28
     bit_size: 1
     enum: ETHINTPOL
   - name: ETHPDACK
-    description: Ethernet power-down acknowledge.
+    description: Ethernet power-down acknowledge. Only on STM32C59x/C5A3.
     bit_offset: 29
     bit_size: 1
-    enum: ETHPDACK
   - name: ETHTXLPI
-    description: Ethernet TxLPI status.
+    description: Ethernet TxLPI status. Only on STM32C59x/C5A3.
     bit_offset: 30
     bit_size: 1
-enum/CS1:
+enum/CS:
   bit_size: 1
   variants:
   - name: Cell
-    description: Code from the cell (available in the CCVR).
+    description: Code from the cell (available in SBS_CCVALR)
     value: 0
-  - name: CCCR
-    description: Code from CCCR.
-    value: 1
-enum/ECCL:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: Double ECC error flag disconnected to timer break inputs.
-    value: 0
-  - name: Connected
-    description: Double ECC error flag connected to timer break inputs.
+  - name: Software
+    description: Code from SBS_CCSWCR
     value: 1
 enum/ETHINTPOL:
   bit_size: 1
@@ -268,15 +221,6 @@ enum/ETHINTPOL:
     value: 0
   - name: ActiveLow
     description: active low.
-    value: 1
-enum/ETHPDACK:
-  bit_size: 1
-  variants:
-  - name: NotCompleted
-    description: Ethernet functional / power-down sequence not yet completed.
-    value: 0
-  - name: Completed
-    description: Ethernet power-down sequence completed.
     value: 1
 enum/ETH_SEL_PHY:
   bit_size: 4
@@ -308,54 +252,3 @@ enum/INCR_HDPL:
   - name: NoIncrement
     description: No increment.
     value: 180
-enum/IPMEE:
-  bit_size: 1
-  variants:
-  - name: Ongoing
-    description: ICACHE erase ongoing.
-    value: 0
-  - name: Done
-    description: ICACHE erase ended.
-    value: 1
-enum/MCLR:
-  bit_size: 1
-  variants:
-  - name: Ongoing
-    description: Memory erase ongoing if not yet cleared by software.
-    value: 0
-  - name: Done
-    description: Memory erase done.
-    value: 1
-enum/NEXTTIL:
-  bit_size: 2
-  variants:
-  - name: Same
-    description: OBK-TIL = TIL.
-    value: 0
-  - name: Plus1
-    description: OBK-TIL = TIL + 1.
-    value: 1
-  - name: Plus2
-    description: OBK-TIL = TIL + 2.
-    value: 2
-  - name: Plus3
-    description: OBK-TIL = TIL + 3.
-    value: 3
-enum/PVDL:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: PVD interrupt disconnected from timer break inputs.
-    value: 0
-  - name: Connected
-    description: PVD interrupt is connected to timer break inputs.
-    value: 1
-enum/SEL:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: SRAM double ECC error flag disconnected from timer break inputs.
-    value: 0
-  - name: Connected
-    description: SRAM double ECC error flag connected to timer break inputs.
-    value: 1

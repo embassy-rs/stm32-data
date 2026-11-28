@@ -10,17 +10,17 @@ block/SYSCFG:
     byte_offset: 4
     fieldset: PMC
   - name: EXTICR
-    description: external interrupt configuration register 1
+    description: external interrupt configuration register
     array:
       len: 4
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
 fieldset/EXTICR:
-  description: external interrupt configuration register 3
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI x configuration (x = 8 to 11)
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -30,13 +30,15 @@ fieldset/MEMRMP:
   description: memory remap register
   fields:
   - name: MEM_MODE
-    description: MEM_MODE
+    description: Memory mapping selection
     bit_offset: 0
     bit_size: 2
+    enum: MEM_MODE
   - name: BOOT_MODE
-    description: BOOT_MODE
+    description: Boot mode selected by the boot pins (read-only)
     bit_offset: 8
     bit_size: 2
+    enum: BOOT_MODE
 fieldset/PMC:
   description: peripheral mode configuration register
   fields:
@@ -45,6 +47,33 @@ fieldset/PMC:
     bit_offset: 0
     bit_size: 1
   - name: LCD_CAPA
-    description: USB pull-up enable on DP line
+    description: 'LCD decoupling capacitance connection. Bit 1: VLCDrail2 on PB2, bit 2: VLCDrail1 on PB12, bit 3: VLCDrail3 on PB0, bit 4: VLCDrail1 on PE11, bit 5: VLCDrail3 on PE12.'
     bit_offset: 1
     bit_size: 5
+enum/BOOT_MODE:
+  bit_size: 2
+  variants:
+  - name: MainFlash
+    description: Main Flash memory boot mode
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory boot mode
+    value: 1
+  - name: SRAM
+    description: Embedded SRAM boot mode
+    value: 3
+enum/MEM_MODE:
+  bit_size: 2
+  variants:
+  - name: MainFlash
+    description: Main Flash memory mapped at 0x0000 0000
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory mapped at 0x0000 0000
+    value: 1
+  - name: FSMC
+    description: FSMC mapped at 0x0000 0000 (only on devices with FSMC)
+    value: 2
+  - name: SRAM
+    description: SRAM mapped at 0x0000 0000
+    value: 3

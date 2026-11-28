@@ -12,6 +12,10 @@ block/SYSCFG:
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
+  - name: CFGR
+    description: SYSCFG configuration register
+    byte_offset: 24
+    fieldset: CFGR
   - name: CCCSR
     description: compensation cell control/status register
     byte_offset: 32
@@ -29,6 +33,11 @@ block/SYSCFG:
     description: SYSCFG power control register
     byte_offset: 44
     fieldset: PWRCR
+  - name: SR0
+    description: SYSCFG system register (only on dual-core STM32H745/747/755/757)
+    byte_offset: 256
+    access: Read
+    fieldset: SR0
   - name: PKGR
     description: SYSCFG package register
     byte_offset: 292
@@ -39,6 +48,11 @@ block/SYSCFG:
     byte_offset: 768
     access: Read
     fieldset: UR0
+  - name: UR1
+    description: SYSCFG user register 1 (only on dual-core STM32H745/747/755/757)
+    byte_offset: 772
+    access: Read
+    fieldset: UR1
   - name: UR2
     description: SYSCFG user register 2
     byte_offset: 776
@@ -138,7 +152,8 @@ fieldset/CCCSR:
     description: Code selection
     bit_offset: 1
     bit_size: 1
-  - name: RDY
+    enum: CS
+  - name: READY
     description: Compensation cell ready flag
     bit_offset: 8
     bit_size: 1
@@ -157,11 +172,62 @@ fieldset/CCVR:
     description: PMOS compensation value
     bit_offset: 4
     bit_size: 4
+fieldset/CFGR:
+  description: SYSCFG configuration register
+  fields:
+  - name: CM4L
+    description: Cortex-M4 LOCKUP (HardFault) output enable bit (only on dual-core STM32H745/747/755/757)
+    bit_offset: 0
+    bit_size: 1
+  - name: PVDL
+    description: PVD lock enable bit
+    bit_offset: 2
+    bit_size: 1
+  - name: FLASHL
+    description: Flash double ECC error lock bit
+    bit_offset: 3
+    bit_size: 1
+  - name: CM7L
+    description: Cortex-M7 LOCKUP (HardFault) output enable bit
+    bit_offset: 6
+    bit_size: 1
+  - name: BKRAML
+    description: D3 backup SRAM ECC double error lock bit
+    bit_offset: 7
+    bit_size: 1
+  - name: SRAM4L
+    description: D3 SRAM4 ECC double error lock bit
+    bit_offset: 9
+    bit_size: 1
+  - name: SRAM3L
+    description: D2 SRAM3 ECC double error lock bit
+    bit_offset: 10
+    bit_size: 1
+  - name: SRAM2L
+    description: D2 SRAM2 ECC double error lock bit
+    bit_offset: 11
+    bit_size: 1
+  - name: SRAM1L
+    description: D2 SRAM1 ECC double error lock bit
+    bit_offset: 12
+    bit_size: 1
+  - name: DTCML
+    description: DTCM double ECC error lock bit
+    bit_offset: 13
+    bit_size: 1
+  - name: ITCML
+    description: ITCM double ECC error lock bit
+    bit_offset: 14
+    bit_size: 1
+  - name: AXISRAML
+    description: D1 AXI-SRAM double ECC error lock bit
+    bit_offset: 15
+    bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 2
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI x configuration (x = 4 to 7)
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -177,39 +243,39 @@ fieldset/PKGR:
 fieldset/PMCR:
   description: peripheral mode configuration register
   fields:
-  - name: I2C1FMP
+  - name: I2C1_FMP
     description: I2C1 Fm+
     bit_offset: 0
     bit_size: 1
-  - name: I2C2FMP
+  - name: I2C2_FMP
     description: I2C2 Fm+
     bit_offset: 1
     bit_size: 1
-  - name: I2C3FMP
+  - name: I2C3_FMP
     description: I2C3 Fm+
     bit_offset: 2
     bit_size: 1
-  - name: I2C4FMP
+  - name: I2C4_FMP
     description: I2C4 Fm+
     bit_offset: 3
     bit_size: 1
-  - name: PB6FMP
+  - name: I2C_PB6_FMP
     description: PB(6) Fm+
     bit_offset: 4
     bit_size: 1
-  - name: PB7FMP
+  - name: I2C_PB7_FMP
     description: PB(7) Fast Mode Plus
     bit_offset: 5
     bit_size: 1
-  - name: PB8FMP
+  - name: I2C_PB8_FMP
     description: PB(8) Fast Mode Plus
     bit_offset: 6
     bit_size: 1
-  - name: PB9FMP
+  - name: I2C_PB9_FMP
     description: PB(9) Fm+
     bit_offset: 7
     bit_size: 1
-  - name: BOOSTE
+  - name: BOOSTEN
     description: Booster Enable
     bit_offset: 8
     bit_size: 1
@@ -244,7 +310,14 @@ fieldset/PWRCR:
   - name: ODEN
     description: Overdrive enable
     bit_offset: 0
-    bit_size: 4
+    bit_size: 1
+fieldset/SR0:
+  description: SYSCFG system register
+  fields:
+  - name: CM4PRESENT
+    description: Cortex-M4 core present
+    bit_offset: 16
+    bit_size: 1
 fieldset/UR0:
   description: SYSCFG user register 0
   fields:
@@ -253,9 +326,20 @@ fieldset/UR0:
     bit_offset: 0
     bit_size: 1
   - name: RDP
-    description: Readout protection
+    description: 'Readout protection. 0xAA: Level 0, 0xCC: Level 2, other: Level 1.'
     bit_offset: 16
     bit_size: 8
+fieldset/UR1:
+  description: SYSCFG user register 1
+  fields:
+  - name: BCM4
+    description: Boot Cortex-M4
+    bit_offset: 0
+    bit_size: 1
+  - name: BCM7
+    description: Boot Cortex-M7
+    bit_offset: 16
+    bit_size: 1
 fieldset/UR10:
   description: SYSCFG user register 10
   fields:
@@ -281,6 +365,10 @@ fieldset/UR11:
 fieldset/UR12:
   description: SYSCFG user register 12
   fields:
+  - name: IWDG2M
+    description: Independent Watchdog 2 mode (only on dual-core STM32H745/747/755/757)
+    bit_offset: 0
+    bit_size: 1
   - name: SECURE
     description: Secure mode
     bit_offset: 16
@@ -292,6 +380,7 @@ fieldset/UR13:
     description: Secured DTCM RAM Size
     bit_offset: 0
     bit_size: 2
+    enum: SDRS
   - name: D1SBRST
     description: D1 Standby reset
     bit_offset: 16
@@ -303,9 +392,17 @@ fieldset/UR14:
     description: D1 Stop Reset
     bit_offset: 0
     bit_size: 1
+  - name: D2SBRST
+    description: D2 Standby reset (only on dual-core STM32H745/747/755/757)
+    bit_offset: 16
+    bit_size: 1
 fieldset/UR15:
   description: SYSCFG user register 15
   fields:
+  - name: D2STPRST
+    description: D2 Stop Reset (only on dual-core STM32H745/747/755/757)
+    bit_offset: 0
+    bit_size: 1
   - name: FZIWDGSTB
     description: Freeze independent watchdog in Standby mode
     bit_offset: 16
@@ -335,20 +432,29 @@ fieldset/UR2:
     description: BOR_LVL Brownout Reset Threshold Level
     bit_offset: 0
     bit_size: 2
+    enum: BORH
   - name: BOOT_ADD0
-    description: Boot Address 0
+    description: Cortex-M7 boot address 0 (BCM7_ADD0 on dual-core parts)
     bit_offset: 16
     bit_size: 16
 fieldset/UR3:
   description: SYSCFG user register 3
   fields:
   - name: BOOT_ADD1
-    description: Boot Address 1
+    description: Cortex-M7 boot address 1 (BCM7_ADD1 on dual-core parts)
+    bit_offset: 0
+    bit_size: 16
+  - name: BCM4_ADD0
+    description: Cortex-M4 boot address 0 (only on dual-core STM32H745/747/755/757)
     bit_offset: 16
     bit_size: 16
 fieldset/UR4:
   description: SYSCFG user register 4
   fields:
+  - name: BCM4_ADD1
+    description: Cortex-M4 boot address 1 (only on dual-core STM32H745/747/755/757)
+    bit_offset: 0
+    bit_size: 16
   - name: MEPAD_1
     description: Mass Erase Protected Area Disabled for bank 1
     bit_offset: 16
@@ -408,6 +514,30 @@ fieldset/UR9:
     description: Protected area start address for bank 2
     bit_offset: 16
     bit_size: 12
+enum/BORH:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: BOR off
+    value: 0
+  - name: Level1
+    description: BOR level 1
+    value: 1
+  - name: Level2
+    description: BOR level 2
+    value: 2
+  - name: Level3
+    description: BOR level 3
+    value: 3
+enum/CS:
+  bit_size: 1
+  variants:
+  - name: Cell
+    description: Code from the cell (available in SYSCFG_CCVR)
+    value: 0
+  - name: Software
+    description: Code from the SYSCFG compensation cell code register (SYSCFG_CCCR)
+    value: 1
 enum/ETH_SEL_PHY:
   bit_size: 3
   variants:
@@ -417,3 +547,18 @@ enum/ETH_SEL_PHY:
   - name: RMII
     description: RMII
     value: 4
+enum/SDRS:
+  bit_size: 2
+  variants:
+  - name: Kb2
+    description: 2 Kbytes
+    value: 0
+  - name: Kb4
+    description: 4 Kbytes
+    value: 1
+  - name: Kb8
+    description: 8 Kbytes
+    value: 2
+  - name: Kb16
+    description: 16 Kbytes
+    value: 3

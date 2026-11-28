@@ -41,6 +41,10 @@ block/SYSCFG:
     description: SYSCFG potential tamper reset register.
     byte_offset: 36
     fieldset: POTTAMPRSTCR
+  - name: NPUNICQOSCR
+    description: SYSCFG NPUNIC QoS control register.
+    byte_offset: 40
+    fieldset: NPUNICQOSCR
   - name: ICNEWRCR
     description: SYSCFG AHB-AXI bridge early write response control register.
     byte_offset: 52
@@ -49,54 +53,51 @@ block/SYSCFG:
     description: SYSCFG ICN clock gating control register.
     byte_offset: 56
     fieldset: ICNCGCR
-  - name: ICNBWRCR
-    description: SYSCFG ICN bandwidth regulator control register.
-    byte_offset: 60
-    fieldset: ICNBWRCR
-  - name: IOCR
-    description: SYSCFG /O control register.
-    byte_offset: 64
-    fieldset: IOCR
-  - name: VDDIO1CCCR
-    description: SYSCFG VDDIO1 compensation cell control register.
-    byte_offset: 68
-    fieldset: VDDIO1CCCR
-  - name: VDDIO1CCSR
-    description: SYSCFG VDDIO1 compensation cell status register.
-    byte_offset: 72
-    fieldset: VDDIO1CCSR
-  - name: VDDIO2CCCR
-    description: SYSCFG VDDIO2 compensation cell control register.
-    byte_offset: 76
-    fieldset: VDDIO2CCCR
-  - name: VDDIO2CCSR
-    description: SYSCFG VDDIO2 compensation cell status register.
-    byte_offset: 80
-    fieldset: VDDIO2CCSR
-  - name: VDDIO3CCCR
-    description: SYSCFG VDDIO3 compensation cell control register.
-    byte_offset: 84
-    fieldset: VDDIO3CCCR
-  - name: VDDIO3CCSR
-    description: SYSCFG VDDIO3 compensation cell status register.
-    byte_offset: 88
-    fieldset: VDDIO3CCSR
   - name: VDDIO4CCCR
     description: SYSCFG VDDIO4 compensation cell control register.
-    byte_offset: 92
-    fieldset: VDDIO4CCCR
+    byte_offset: 68
+    fieldset: CCCR
   - name: VDDIO4CCSR
     description: SYSCFG VDDIO4 compensation cell status register.
+    byte_offset: 72
+    access: Read
+    fieldset: CCSR
+  - name: VDDIO5CCCR
+    description: SYSCFG VDDIO5 compensation cell control register.
+    byte_offset: 76
+    fieldset: CCCR
+  - name: VDDIO5CCSR
+    description: SYSCFG VDDIO5 compensation cell status register.
+    byte_offset: 80
+    access: Read
+    fieldset: CCSR
+  - name: VDDIO2CCCR
+    description: SYSCFG VDDIO2 compensation cell control register.
+    byte_offset: 84
+    fieldset: CCCR
+  - name: VDDIO2CCSR
+    description: SYSCFG VDDIO2 compensation cell status register.
+    byte_offset: 88
+    access: Read
+    fieldset: CCSR
+  - name: VDDIO3CCCR
+    description: SYSCFG VDDIO3 compensation cell control register.
+    byte_offset: 92
+    fieldset: CCCR
+  - name: VDDIO3CCSR
+    description: SYSCFG VDDIO3 compensation cell status register.
     byte_offset: 96
-    fieldset: VDDIO4CCSR
-  - name: VDDIOCCCR
-    description: SYSCFG VDDIO compensation cell control register.
+    access: Read
+    fieldset: CCSR
+  - name: VDDCCCR
+    description: SYSCFG VDD compensation cell control register.
     byte_offset: 100
-    fieldset: VDDIOCCCR
-  - name: VDDIOCCSR
-    description: SYSCFG VDDIO compensation cell status register.
+    fieldset: CCCR
+  - name: VDDCCSR
+    description: SYSCFG VDD compensation cell status register.
     byte_offset: 104
-    fieldset: VDDIOCCSR
+    access: Read
+    fieldset: CCSR
   - name: CBR
     description: SYSCFG control timer break register.
     byte_offset: 108
@@ -116,19 +117,26 @@ block/SYSCFG:
   - name: BOOTSR
     description: SYSCFG boot pin status register.
     byte_offset: 256
+    access: Read
     fieldset: BOOTSR
   - name: AHBWP_ERROR_SR
     description: SYSCFG AHB write posting address error register.
     byte_offset: 260
+    access: Read
     fieldset: AHBWP_ERROR_SR
   - name: SMPSHDPCR
     description: SYSCFG SMPS observable signals through HDP selection configuration register.
     byte_offset: 1024
     fieldset: SMPSHDPCR
-  - name: NONSEC_AIDCR
-    description: SYSCFG DMA CID non-secure control register.
+  - name: SECPRIV_AIDCR
+    description: SYSCFG DMA CID secure privileged control register.
     byte_offset: 2048
-    fieldset: NONSEC_AIDCR
+    fieldset: SECPRIV_AIDCR
+  - name: DEVICEID
+    description: SYSCFG device ID register.
+    byte_offset: 4080
+    access: Read
+    fieldset: DEVICEID
 fieldset/AHBWP_ERROR_SR:
   description: SYSCFG AHB write posting address error register.
   fields:
@@ -164,39 +172,69 @@ fieldset/CBR:
   description: SYSCFG control timer break register.
   fields:
   - name: CM55L
-    description: CM55 lockup lock enable.
+    description: Cortex-M55 lockup (HardFault) output connection to TIM1/8/15/16/17 break inputs, lock enable.
     bit_offset: 0
     bit_size: 1
-    enum: CM55L
-  - name: PVDL_LOCK
-    description: PVD lock enable.
+  - name: PVDL
+    description: PVD connection to TIM1/8/15/16/17 break input, lock enable. Also locks PVDE in PWR_CR2.
     bit_offset: 2
     bit_size: 1
-    enum: PVDL_LOCK
   - name: BKPRAML
-    description: Backup SRAM double ECC error lock.
-    bit_offset: 3
+    description: Backup SRAM double ECC error signal connection to TIM1/8/15/16/17 break inputs, lock enable.
+    bit_offset: 8
     bit_size: 1
-    enum: BKPRAML
   - name: CM55CACHEL
-    description: CM55 cache double ECC error lock.
-    bit_offset: 5
+    description: Cortex-M55 cache double ECC error signal connection to TIM1/8/15/16/17 break inputs, lock enable.
+    bit_offset: 9
     bit_size: 1
-    enum: CM55CACHEL
   - name: CM55TCML
-    description: CM55 TCM double ECC error lock.
-    bit_offset: 6
+    description: Cortex-M55 TCM double ECC error signal connection to TIM1/8/15/16/17 break inputs, lock enable.
+    bit_offset: 10
     bit_size: 1
-    enum: CM55TCML
+fieldset/CCCR:
+  description: SYSCFG compensation cell control register.
+  fields:
+  - name: RANSRC
+    description: I/O compensation code for NMOS transistors, defined by software. Applied to the I/O compensation cell when CS = 1.
+    bit_offset: 0
+    bit_size: 4
+  - name: RAPSRC
+    description: I/O compensation code for PMOS transistors, defined by software. Applied to the I/O compensation cell when CS = 1.
+    bit_offset: 4
+    bit_size: 4
+  - name: EN
+    description: Enables the compensation cell of the I/Os of this supply.
+    bit_offset: 8
+    bit_size: 1
+  - name: CS
+    description: Selects the code to be applied for the compensation cell of the I/Os of this supply.
+    bit_offset: 9
+    bit_size: 1
+    enum: CS
+fieldset/CCSR:
+  description: SYSCFG compensation cell status register.
+  fields:
+  - name: ANSRC
+    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
+    bit_offset: 0
+    bit_size: 4
+  - name: APSRC
+    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
+    bit_offset: 4
+    bit_size: 4
+  - name: READY
+    description: Compensation cell ready.
+    bit_offset: 8
+    bit_size: 1
 fieldset/CM55CR:
   description: SYSCFG Cortex-M55 control register.
   fields:
-  - name: FPU_IT_EN
-    description: Enable FPU exception.
+  - name: FPU_IE
+    description: 'FPU exception interrupt enable (bit 0: invalid operation, 1: divide-by-zero, 2: overflow, 3: underflow, 4: inexact, 5: input abnormal).'
     bit_offset: 0
     bit_size: 6
   - name: LOCKSVTAIRCR
-    description: Prevent changes to:.
+    description: Prevent changes to the secure vector table base address, handling of secure interrupt priority, and BusFault, HardFault and NMI security target settings.
     bit_offset: 16
     bit_size: 1
   - name: LOCKNSVTOR
@@ -315,6 +353,17 @@ fieldset/CM55TCMCR:
     description: Disable wait-state applied by default on extended DTCM memory.
     bit_offset: 24
     bit_size: 1
+fieldset/DEVICEID:
+  description: SYSCFG device ID register.
+  fields:
+  - name: DEV_ID
+    description: 'Device identifier (0x486: STM32N6x5/x7xx).'
+    bit_offset: 0
+    bit_size: 12
+  - name: REV_ID
+    description: 'Silicon revision (0x1000: revision A, 0x2000: revision B).'
+    bit_offset: 16
+    bit_size: 16
 fieldset/FMC_RETIMECR:
   description: SYSCFG FMC retiming logic control register.
   fields:
@@ -322,48 +371,47 @@ fieldset/FMC_RETIMECR:
     description: Retiming on Rx path.
     bit_offset: 0
     bit_size: 1
-    enum: CFG_RETIME_RX
   - name: CFG_RETIME_TX
     description: Retiming on Tx path.
     bit_offset: 1
     bit_size: 1
-    enum: CFG_RETIME_TX
   - name: SDFBCLK_180
     description: Delay on feedback clock.
     bit_offset: 2
     bit_size: 1
     enum: SDFBCLK_180
-fieldset/ICNBWRCR:
-  description: SYSCFG ICN bandwidth regulator control register.
-  fields:
-  - name: ICNBWRCR
-    description: Bandwidth regulator control bits.
-    bit_offset: 0
-    bit_size: 32
 fieldset/ICNCGCR:
   description: SYSCFG ICN clock gating control register.
   fields:
-  - name: ICNCGCR
-    description: When bit[i] is set to 1, ICN clock gating[i] is OFF.
+  - name: NPU_NOC_CG_DISABLE
+    description: NPU_NOC clock gating disable.
     bit_offset: 0
-    bit_size: 32
+    bit_size: 1
+  - name: CPU_NIC_CG_DISABLE
+    description: CPU_NIC clock gating disable.
+    bit_offset: 1
+    bit_size: 1
+  - name: CPU_NOC_CG_DISABLE
+    description: CPU_NOC clock gating disable.
+    bit_offset: 2
+    bit_size: 1
 fieldset/ICNEWRCR:
   description: SYSCFG AHB-AXI bridge early write response control register.
   fields:
   - name: SDMMC1_EARLY_WR_RSP_ENABLE
-    description: None.
+    description: SDMMC1 AHB-AXI bridge early write response enable.
     bit_offset: 0
     bit_size: 1
   - name: SDMMC2_EARLY_WR_RSP_ENABLE
-    description: None.
+    description: SDMMC2 AHB-AXI bridge early write response enable.
     bit_offset: 1
     bit_size: 1
   - name: USB1_EARLY_WR_RSP_ENABLE
-    description: None.
+    description: USB1 AHB-AXI bridge early write response enable.
     bit_offset: 2
     bit_size: 1
   - name: USB2_EARLY_WR_RSP_ENABLE
-    description: None.
+    description: USB2 AHB-AXI bridge early write response enable.
     bit_offset: 3
     bit_size: 1
 fieldset/INITNSVTORCR:
@@ -380,21 +428,33 @@ fieldset/INITSVTORCR:
     description: Secure vector table base address.
     bit_offset: 7
     bit_size: 25
-fieldset/IOCR:
-  description: SYSCFG /O control register.
+fieldset/NPUNICQOSCR:
+  description: SYSCFG NPUNIC QoS control register.
   fields:
-  - name: IOCR
-    description: Digital or analog pins.
+  - name: NPU1_ARQOS
+    description: NPUNIC read QoS information for NPU1 master port.
     bit_offset: 0
-    bit_size: 32
-    enum: IOCR
-fieldset/NONSEC_AIDCR:
-  description: SYSCFG DMA CID non-secure control register.
-  fields:
-  - name: DMACID_NONSEC
-    description: Non-secure OS allocates specific CID to DMA channel through these bits.
-    bit_offset: 0
-    bit_size: 3
+    bit_size: 4
+  - name: NPU1_AWQOS
+    description: NPUNIC write QoS information for NPU1 master port.
+    bit_offset: 4
+    bit_size: 4
+  - name: NPU2_ARQOS
+    description: NPUNIC read QoS information for NPU2 master port.
+    bit_offset: 8
+    bit_size: 4
+  - name: NPU2_AWQOS
+    description: NPUNIC write QoS information for NPU2 master port.
+    bit_offset: 12
+    bit_size: 4
+  - name: CPUSS_ARQOS
+    description: NPUNIC read QoS information for master port from CPUSS.
+    bit_offset: 16
+    bit_size: 4
+  - name: CPUSS_AWQOS
+    description: NPUNIC write QoS information for master port from CPUSS.
+    bit_offset: 20
+    bit_size: 4
 fieldset/NPU_ICNCR:
   description: SYSCFG NPU RAM interleaving control register.
   fields:
@@ -406,205 +466,32 @@ fieldset/POTTAMPRSTCR:
   description: SYSCFG potential tamper reset register.
   fields:
   - name: POTTAMPERSETMASK
-    description: This bit can be set by software to mask PKA, SAES, CRYP1/2, and HASH reset, in case of potential tamper.
+    description: Mask PKA, SAES, CRYP and HASH reset in case of potential tamper.
     bit_offset: 0
     bit_size: 1
     enum: POTTAMPERSETMASK
+fieldset/SECPRIV_AIDCR:
+  description: SYSCFG DMA CID secure privileged control register.
+  fields:
+  - name: DMACID_SECPRIV
+    description: Secure privileged accesses to the DMA present this programmed CID.
+    bit_offset: 0
+    bit_size: 3
 fieldset/SEC_AIDCR:
   description: SYSCFG DMA CID secure control register.
   fields:
   - name: DMACID_SEC
-    description: Secure OS allocates specific CID to DMA channel through these bits.
+    description: Secure user accesses to the DMA present this programmed CID.
     bit_offset: 0
     bit_size: 3
 fieldset/SMPSHDPCR:
   description: SYSCFG SMPS observable signals through HDP selection configuration register.
   fields:
   - name: SMPSHDPSEL
-    description: 'Others: Reserved.'
+    description: SMPS observable signals through HDP selection.
     bit_offset: 0
     bit_size: 4
     enum: SMPSHDPSEL
-fieldset/VDDIO1CCCR:
-  description: SYSCFG VDDIO1 compensation cell control register.
-  fields:
-  - name: RANSRC
-    description: These bits are written by software to define an I/O compensation code for NMOS transistors. This code is applied to the I/O compensation cell when the CS = 1.
-    bit_offset: 0
-    bit_size: 4
-  - name: RAPSRC
-    description: These bits are written by software to define an I/O compensation code for PMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 4
-    bit_size: 4
-  - name: EN
-    description: Enables the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-  - name: CS
-    description: Selects the code to be applied for the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 9
-    bit_size: 1
-    enum: VDDIOxCCCR_CS
-fieldset/VDDIO1CCSR:
-  description: SYSCFG VDDIO1 compensation cell status register.
-  fields:
-  - name: ANSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
-    bit_offset: 0
-    bit_size: 4
-  - name: APSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
-    bit_offset: 4
-    bit_size: 4
-  - name: READY
-    description: Provides the compensation cell status of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-    enum: VDDIOxCCSR_READY
-fieldset/VDDIO2CCCR:
-  description: SYSCFG VDDIO2 compensation cell control register.
-  fields:
-  - name: RANSRC
-    description: These bits are written by software to define an I/O compensation code for NMOS transistors. This code is applied to the I/O compensation cell when the CS = 1.
-    bit_offset: 0
-    bit_size: 4
-  - name: RAPSRC
-    description: These bits are written by software to define an I/O compensation code for PMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 4
-    bit_size: 4
-  - name: EN
-    description: Enables the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-  - name: CS
-    description: Selects the code to be applied for the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 9
-    bit_size: 1
-    enum: VDDIOxCCCR_CS
-fieldset/VDDIO2CCSR:
-  description: SYSCFG VDDIO2 compensation cell status register.
-  fields:
-  - name: ANSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
-    bit_offset: 0
-    bit_size: 4
-  - name: APSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
-    bit_offset: 4
-    bit_size: 4
-  - name: READY
-    description: Provides the compensation cell status of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-    enum: VDDIOxCCSR_READY
-fieldset/VDDIO3CCCR:
-  description: SYSCFG VDDIO3 compensation cell control register.
-  fields:
-  - name: RANSRC
-    description: These bits are written by software to define an I/O compensation code for NMOS transistors. This code is applied to the I/O compensation cell when the CS = 1.
-    bit_offset: 0
-    bit_size: 4
-  - name: RAPSRC
-    description: These bits are written by software to define an I/O compensation code for PMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 4
-    bit_size: 4
-  - name: EN
-    description: Enables the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-  - name: CS
-    description: Selects the code to be applied for the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 9
-    bit_size: 1
-    enum: VDDIOxCCCR_CS
-fieldset/VDDIO3CCSR:
-  description: SYSCFG VDDIO3 compensation cell status register.
-  fields:
-  - name: ANSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
-    bit_offset: 0
-    bit_size: 4
-  - name: APSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
-    bit_offset: 4
-    bit_size: 4
-  - name: READY
-    description: Provides the compensation cell status of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-    enum: VDDIOxCCSR_READY
-fieldset/VDDIO4CCCR:
-  description: SYSCFG VDDIO4 compensation cell control register.
-  fields:
-  - name: RANSRC
-    description: These bits are written by software to define an I/O compensation code for NMOS transistors. This code is applied to the I/O compensation cell when the CS = 1.
-    bit_offset: 0
-    bit_size: 4
-  - name: RAPSRC
-    description: These bits are written by software to define an I/O compensation code for PMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 4
-    bit_size: 4
-  - name: EN
-    description: Enables the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-  - name: CS
-    description: Selects the code to be applied for the compensation cell of I/Os supplied by VDDIOx.
-    bit_offset: 9
-    bit_size: 1
-    enum: VDDIOxCCCR_CS
-fieldset/VDDIO4CCSR:
-  description: SYSCFG VDDIO4 compensation cell status register.
-  fields:
-  - name: ANSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
-    bit_offset: 0
-    bit_size: 4
-  - name: APSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
-    bit_offset: 4
-    bit_size: 4
-  - name: READY
-    description: Provides the compensation cell status of I/Os supplied by VDDIOx.
-    bit_offset: 8
-    bit_size: 1
-    enum: VDDIOxCCSR_READY
-fieldset/VDDIOCCCR:
-  description: SYSCFG VDDIO compensation cell control register.
-  fields:
-  - name: RANSRC
-    description: These bits are written by software to define an I/O compensation code for NMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 0
-    bit_size: 4
-  - name: RAPSRC
-    description: These bits are written by software to define an I/O compensation code for PMOS transistors. This code is applied to the I/O compensation cell when CS = 1.
-    bit_offset: 4
-    bit_size: 4
-  - name: EN
-    description: Enables the compensation cell of I/Os supplied by VDDIO.
-    bit_offset: 8
-    bit_size: 1
-  - name: CS
-    description: Selects the code to be applied for the compensation cell of I/Os supplied by VDDIO.
-    bit_offset: 9
-    bit_size: 1
-    enum: VDDIOCCCR_CS
-fieldset/VDDIOCCSR:
-  description: SYSCFG VDDIO compensation cell status register.
-  fields:
-  - name: ANSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for NMOS transistors.
-    bit_offset: 0
-    bit_size: 4
-  - name: APSRC
-    description: This value is provided by the cell, and can be used by the CPU to compute an I/O compensation cell code for PMOS transistors.
-    bit_offset: 4
-    bit_size: 4
-  - name: READY
-    description: Provides the compensation cell status of I/Os supplied by VDDIO.
-    bit_offset: 8
-    bit_size: 1
-    enum: VDDIOCCSR_READY
 fieldset/VENCRAMCR:
   description: SYSCFG VENCRAM control register.
   fields:
@@ -612,15 +499,6 @@ fieldset/VENCRAMCR:
     description: VENCRAM allocation VENC if active, or to system (if VENC inactive).
     bit_offset: 0
     bit_size: 1
-enum/BKPRAML:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: Backup SRAM double ECC error signal disconnected from TIM1/8/15/16/17 break inputs.
-    value: 0
-  - name: Connected
-    description: Backup SRAM double ECC error signal connected to TIM1/8/15/16/17 break inputs.
-    value: 1
 enum/BOOT0:
   bit_size: 1
   variants:
@@ -660,51 +538,6 @@ enum/CFGITCMSZ:
   - name: Kbytes256
     description: 256 Kbytes.
     value: 9
-enum/CFG_RETIME_RX:
-  bit_size: 1
-  variants:
-  - name: NoRetiming
-    description: No retiming on Rx path.
-    value: 0
-  - name: Retiming
-    description: Retiming on Rx path.
-    value: 1
-enum/CFG_RETIME_TX:
-  bit_size: 1
-  variants:
-  - name: NoRetiming
-    description: No retiming on Tx path.
-    value: 0
-  - name: Retiming
-    description: Retiming on Tx path.
-    value: 1
-enum/CM55CACHEL:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: Cortex-M55 cache double ECC error signal disconnected from TIM1/8/15/16/17 break inputs.
-    value: 0
-  - name: Connected
-    description: Cortex-M55 cache double ECC error signal connected to TIM1/8/15/16/17 break inputs.
-    value: 1
-enum/CM55L:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: Cortex-M55 lockup output disconnected from TIM1/8/15/16/17 break inputs.
-    value: 0
-  - name: Connected
-    description: Cortex-M55 lockup output disconnected from TIM1/8/15/16/17 break inputs.
-    value: 1
-enum/CM55TCML:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: Cortex-M55 TCM double ECC error signal disconnected from TIM1/8/15/16/17 break inputs.
-    value: 0
-  - name: Connected
-    description: Cortex-M55 TCM double ECC error signal connected to TIM1/8/15/16/17 break inputs.
-    value: 1
 enum/CORE_RESET_TYPE:
   bit_size: 1
   variants:
@@ -714,14 +547,14 @@ enum/CORE_RESET_TYPE:
   - name: PowerOn
     description: Power-on reset.
     value: 1
-enum/IOCR:
-  bit_size: 32
+enum/CS:
+  bit_size: 1
   variants:
-  - name: Disabled
-    description: High-speed mode disabled, or use ADC ANA pin.
+  - name: Cell
+    description: I/O code from the cell (available in the corresponding CCSR register).
     value: 0
-  - name: Enabled
-    description: High-speed mode enabled, or connect internal ADC ANA signal to GPIO.
+  - name: Software
+    description: I/O code from RANSRC[3:0] and RAPSRC[3:0] in the CCCR register.
     value: 1
 enum/LOCKUP_NMI_EN:
   bit_size: 1
@@ -754,19 +587,10 @@ enum/POTTAMPERSETMASK:
   bit_size: 1
   variants:
   - name: Reset
-    description: PKA, SAES, CRYP1/2, and HASH reset in case of potential tamper.
+    description: PKA, SAES, CRYP, and HASH reset in case of potential tamper.
     value: 0
   - name: NoReset
-    description: PKA, SAES, CRYP1/2, and HASH not reset in case of potential tamper.
-    value: 1
-enum/PVDL_LOCK:
-  bit_size: 1
-  variants:
-  - name: Disconnected
-    description: PVD interrupt disconnected from TIM1/8/15/16/17 break input. PVDE bits can be programmed by the application.
-    value: 0
-  - name: Connected
-    description: PVD interrupt connected to TIM1/8/15/16/17 break input. PVDE and bits are read only.
+    description: PKA, SAES, CRYP, and HASH not reset in case of potential tamper.
     value: 1
 enum/RME:
   bit_size: 1
@@ -804,39 +628,3 @@ enum/SMPSHDPSEL:
   - name: FsmMode2
     description: Analyze fsm mode analysis.
     value: 15
-enum/VDDIOxCCCR_CS:
-  bit_size: 1
-  variants:
-  - name: Cell
-    description: VDDIOx I/O code from the cell (available in the VDDIOxCCSR).
-    value: 0
-  - name: CCCR
-    description: VDDIOx I/O code from RANSRC[3:0] and RAPSRC[3:0] in this register.
-    value: 1
-enum/VDDIOxCCSR_READY:
-  bit_size: 1
-  variants:
-  - name: NotReady
-    description: VDDIOx I/O compensation cell not ready.
-    value: 0
-  - name: Ready
-    description: VDDIOx I/O compensation cell ready.
-    value: 1
-enum/VDDIOCCCR_CS:
-  bit_size: 1
-  variants:
-  - name: Cell
-    description: VDDIO I/O code from the cell (available in the VDDIOCCSR).
-    value: 0
-  - name: CCCR
-    description: VDDIO I/O code from RANSRC[3:0] and RAPSRC[3:0].
-    value: 1
-enum/VDDIOCCSR_READY:
-  bit_size: 1
-  variants:
-  - name: NotReady
-    description: VDDIO I/O compensation cell not ready.
-    value: 0
-  - name: Ready
-    description: VDDIO I/O compensation cell ready.
-    value: 1

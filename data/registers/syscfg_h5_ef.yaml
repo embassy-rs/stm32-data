@@ -8,6 +8,7 @@ block/SYSCFG:
   - name: HDPLSR
     description: SBS temporal isolation status register
     byte_offset: 20
+    access: Read
     fieldset: HDPLSR
   - name: NEXTHDPLCR
     description: SBS next HDPL control register
@@ -52,6 +53,7 @@ block/SYSCFG:
   - name: CCVALR
     description: SBS compensation cell for I/Os value register
     byte_offset: 276
+    access: Read
     fieldset: CCVALR
   - name: CCSWCR
     description: SBS compensation cell for I/Os software code register
@@ -74,7 +76,7 @@ block/SYSCFG:
     byte_offset: 332
     fieldset: ECCNMIR
   - name: OTGHSPHYTUNER2
-    description: SBS OTG_HS PHY tune register 2.
+    description: SBS OTG_HS PHY tune register 2 (only on STM32H5E5/H5F5).
     byte_offset: 340
     fieldset: OTGHSPHYTUNER2
 fieldset/CCCSR:
@@ -316,6 +318,7 @@ fieldset/PMCR:
     description: ETH external PHY interrupt polarity configuration.
     bit_offset: 25
     bit_size: 1
+    enum: ETHINTPOL
   - name: ETHPDACK
     description: ETH power-down acknowledge.
     bit_offset: 26
@@ -338,17 +341,14 @@ fieldset/SECCFGR:
     description: SBS clock control, memory-erase status register and compensation cell register security enable
     bit_offset: 0
     bit_size: 1
-    enum: SEC
   - name: CLASSBSEC
     description: ClassB security enable
     bit_offset: 1
     bit_size: 1
-    enum: SEC
   - name: FPUSEC
     description: "FPU security enable\r Note: This bit can only be written through privilege transaction."
     bit_offset: 3
     bit_size: 1
-    enum: SEC
 enum/CS:
   bit_size: 1
   variants:
@@ -361,6 +361,9 @@ enum/CS:
 enum/DBGCFG_LOCK:
   bit_size: 8
   variants:
+  - name: Locked
+    description: Recommended value to lock the debug configuration (any value other than 0xB4 locks it)
+    value: 195
   - name: Allowed
     description: Writes to SBS_DBGCR allowed (default)
     value: 180
@@ -379,27 +382,33 @@ enum/DBG_AUTH_HDPL:
 enum/EPOCH_SEL:
   bit_size: 2
   variants:
+  - name: NS_EPOCH
+    description: NS_EPOCH (non-secure) counter input selected
+    value: 0
   - name: SEC_EPOCH
     description: SEC_EPOCH counter input selected
-    value: 0
-  - name: NS_EPOCH
-    description: NS_EPOCH (non-secure) input selected
     value: 1
+  - name: ZERO
+    description: EPOCH forced to zero (value 3 also forces zero)
+    value: 2
 enum/ETH_SEL_PHY:
   bit_size: 4
   variants:
   - name: MII_GMII
     description: GMII or MII
     value: 0
-  - name: ReservedRGMII
-    description: reserved (RGMII)
-    value: 1
   - name: RMII
     description: RMII
     value: 4
-  - name: T10BT1S
-    description: 10BT1S
-    value: 8
+enum/ETHINTPOL:
+  bit_size: 1
+  variants:
+  - name: ActiveHigh
+    description: active high.
+    value: 0
+  - name: ActiveLow
+    description: active low.
+    value: 1
 enum/HDPL:
   bit_size: 8
   variants:
@@ -424,12 +433,3 @@ enum/INCR_HDPL:
   - name: NoIncrement
     description: no increment
     value: 180
-enum/SEC:
-  bit_size: 1
-  variants:
-  - name: Any
-    description: SBS_CFGR2 register accessible through secure or non-secure transaction
-    value: 0
-  - name: Secure
-    description: SBS_CFGR2 register only accessible through secure transaction
-    value: 1

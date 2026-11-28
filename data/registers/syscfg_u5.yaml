@@ -2,7 +2,7 @@ block/SYSCFG:
   description: System configuration controller
   items:
   - name: SECCFGR
-    description: "SYSCFG secure configuration\r register"
+    description: SYSCFG secure configuration register
     byte_offset: 0
     fieldset: SECCFGR
   - name: CFGR1
@@ -14,13 +14,13 @@ block/SYSCFG:
     byte_offset: 8
     fieldset: FPUIMR
   - name: CNSLCKR
-    description: "SYSCFG CPU non-secure lock\r register"
+    description: SYSCFG CPU non-secure lock register
     byte_offset: 12
     fieldset: CNSLCKR
-  - name: CSLOCKR
-    description: "SYSCFG CPU secure lock\r register"
+  - name: CSLCKR
+    description: SYSCFG CPU secure lock register
     byte_offset: 16
-    fieldset: CSLOCKR
+    fieldset: CSLCKR
   - name: CFGR2
     description: configuration register 2
     byte_offset: 20
@@ -46,115 +46,151 @@ block/SYSCFG:
     description: RSS command register
     byte_offset: 44
     fieldset: RSSCMDR
-  - name: UCPDR
-    description: USB Type C and Power Delivery register
-    byte_offset: 112
-    fieldset: UCPDR
   - name: OTGHSPHYCR
-    description: OTG_HS PHY register
+    description: OTG_HS PHY register (only on STM32U59x/5Ax/5Fx/5Gx)
     byte_offset: 116
     fieldset: OTGHSPHYCR
   - name: OTGHSPHYTUNER2
-    description: OTG_HS PHY tune register 2
+    description: OTG_HS PHY tune register 2 (only on STM32U59x/5Ax/5Fx/5Gx)
     byte_offset: 124
     fieldset: OTGHSPHYTUNER2
 fieldset/CCCR:
   description: compensation cell code register
   fields:
   - name: NCC1
-    description: NCC1
+    description: NMOS compensation code of the I/Os supplied by VDD
     bit_offset: 0
     bit_size: 4
   - name: PCC1
-    description: PCC1
+    description: PMOS compensation code of the I/Os supplied by VDD
     bit_offset: 4
     bit_size: 4
   - name: NCC2
-    description: NCC2
+    description: NMOS compensation code of the I/Os supplied by VDDIO2
     bit_offset: 8
     bit_size: 4
   - name: PCC2
-    description: PCC2
+    description: PMOS compensation code of the I/Os supplied by VDDIO2
     bit_offset: 12
+    bit_size: 4
+  - name: NCC3
+    description: NMOS compensation code of the HSPI I/Os supplied by VDD (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 16
+    bit_size: 4
+  - name: PCC3
+    description: PMOS compensation code of the HSPI I/Os supplied by VDD (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 20
     bit_size: 4
 fieldset/CCCSR:
   description: compensation cell control/status register
   fields:
   - name: EN1
-    description: EN1
+    description: VDD I/O compensation cell enable
     bit_offset: 0
     bit_size: 1
   - name: CS1
-    description: CS1
+    description: VDD I/O code selection
     bit_offset: 1
     bit_size: 1
+    enum: CS
   - name: EN2
-    description: EN2
+    description: VDDIO2 I/O compensation cell enable
     bit_offset: 2
     bit_size: 1
   - name: CS2
-    description: CS2
+    description: VDDIO2 I/O code selection
     bit_offset: 3
     bit_size: 1
+    enum: CS
+  - name: EN3
+    description: HSPI I/O compensation cell enable (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 4
+    bit_size: 1
+  - name: CS3
+    description: HSPI I/O code selection (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 5
+    bit_size: 1
+    enum: CS
   - name: RDY1
-    description: RDY1
+    description: VDD I/O compensation cell ready flag
     bit_offset: 8
     bit_size: 1
   - name: RDY2
-    description: RDY2
+    description: VDDIO2 I/O compensation cell ready flag
     bit_offset: 9
+    bit_size: 1
+  - name: RDY3
+    description: HSPI I/O compensation cell ready flag (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 10
     bit_size: 1
 fieldset/CCVR:
   description: compensation cell value register
   fields:
   - name: NCV1
-    description: NCV1
+    description: NMOS compensation value of the I/Os supplied by VDD
     bit_offset: 0
     bit_size: 4
   - name: PCV1
-    description: PCV1
+    description: PMOS compensation value of the I/Os supplied by VDD
     bit_offset: 4
     bit_size: 4
   - name: NCV2
-    description: NCV2
+    description: NMOS compensation value of the I/Os supplied by VDDIO2
     bit_offset: 8
     bit_size: 4
   - name: PCV2
-    description: PCV2
+    description: PMOS compensation value of the I/Os supplied by VDDIO2
     bit_offset: 12
+    bit_size: 4
+  - name: NCV3
+    description: NMOS compensation value of the HSPI I/Os supplied by VDD (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 16
+    bit_size: 4
+  - name: PCV3
+    description: PMOS compensation value of the HSPI I/Os supplied by VDD (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 20
     bit_size: 4
 fieldset/CFGR1:
   description: configuration register 1
   fields:
   - name: BOOSTEN
-    description: "I/O analog switch voltage booster\r enable"
+    description: I/O analog switch voltage booster enable
     bit_offset: 8
     bit_size: 1
   - name: ANASWVDD
-    description: "GPIO analog switch control voltage\r selection"
+    description: GPIO analog switch control voltage selection
     bit_offset: 9
     bit_size: 1
   - name: PB6_FMP
-    description: PB6_FMP
+    description: Fast-mode Plus driving capability activation on PB6
     bit_offset: 16
     bit_size: 1
   - name: PB7_FMP
-    description: PB7_FMP
+    description: Fast-mode Plus driving capability activation on PB7
     bit_offset: 17
     bit_size: 1
   - name: PB8_FMP
-    description: PB8_FMP
+    description: Fast-mode Plus driving capability activation on PB8
     bit_offset: 18
     bit_size: 1
   - name: PB9_FMP
-    description: PB9_FMP
+    description: Fast-mode Plus driving capability activation on PB9
     bit_offset: 19
+    bit_size: 1
+  - name: ENDCAP
+    description: Enable decoupling capacitance on HSPI supply (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 24
+    bit_size: 2
+    enum: ENDCAP
+  - name: SRAMCACHED
+    description: Enable internal SRAMs cachability by DCACHE2 (only on STM32U59x/5Ax/5Fx/5Gx)
+    bit_offset: 28
     bit_size: 1
 fieldset/CFGR2:
   description: configuration register 2
   fields:
   - name: CLL
-    description: "LOCKUP (hardfault) output enable\r bit"
+    description: Cortex-M33 LOCKUP (HardFault) output enable
     bit_offset: 0
     bit_size: 1
   - name: SPL
@@ -170,81 +206,48 @@ fieldset/CFGR2:
     bit_offset: 3
     bit_size: 1
 fieldset/CNSLCKR:
-  description: "SYSCFG CPU non-secure lock\r register"
+  description: SYSCFG CPU non-secure lock register
   fields:
   - name: LOCKNSVTOR
     description: VTOR_NS register lock
     bit_offset: 0
     bit_size: 1
   - name: LOCKNSMPU
-    description: "Non-secure MPU registers\r lock"
+    description: Non-secure MPU registers lock
     bit_offset: 1
     bit_size: 1
-fieldset/CSLOCKR:
-  description: "SYSCFG CPU secure lock\r register"
+fieldset/CSLCKR:
+  description: SYSCFG CPU secure lock register
   fields:
   - name: LOCKSVTAIRCR
-    description: LOCKSVTAIRCR
+    description: VTOR_S register and AIRCR register bits lock
     bit_offset: 0
     bit_size: 1
   - name: LOCKSMPU
-    description: LOCKSMPU
+    description: Secure MPU registers lock
     bit_offset: 1
     bit_size: 1
   - name: LOCKSAU
-    description: LOCKSAU
+    description: SAU registers lock
     bit_offset: 2
     bit_size: 1
 fieldset/FPUIMR:
   description: FPU interrupt mask register
   fields:
   - name: FPU_IE
-    description: "Floating point unit interrupts enable\r bits"
+    description: Floating point unit interrupts enable bits
     bit_offset: 0
     bit_size: 6
 fieldset/MESR:
   description: memory erase status register
   fields:
   - name: MCLR
-    description: MCLR
+    description: Erase status of device memories
     bit_offset: 0
     bit_size: 1
   - name: IPMEE
-    description: IPMEE
+    description: ICACHE and PKA SRAM erase status
     bit_offset: 16
-    bit_size: 1
-fieldset/RSSCMDR:
-  description: RSS command register
-  fields:
-  - name: RSSCMD
-    description: RSS commands
-    bit_offset: 0
-    bit_size: 16
-fieldset/SECCFGR:
-  description: "SYSCFG secure configuration\r register"
-  fields:
-  - name: SYSCFGSEC
-    description: "SYSCFG clock control\r security"
-    bit_offset: 0
-    bit_size: 1
-  - name: CLASSBSEC
-    description: CLASSBSEC
-    bit_offset: 1
-    bit_size: 1
-  - name: FPUSEC
-    description: FPUSEC
-    bit_offset: 3
-    bit_size: 1
-fieldset/UCPDR:
-  description: USB Type C and Power Delivery register
-  fields:
-  - name: CC1ENRXFILTER
-    description: CC1ENRXFILTER
-    bit_offset: 0
-    bit_size: 1
-  - name: CC2ENRXFILTER
-    description: CC2ENRXFILTER
-    bit_offset: 1
     bit_size: 1
 fieldset/OTGHSPHYCR:
   description: OTG_HS PHY register
@@ -269,14 +272,96 @@ fieldset/OTGHSPHYTUNER2:
     description: Disconnect threshold adjustment
     bit_offset: 0
     bit_size: 3
+    enum: COMPDISTUNE
   - name: SQRXTUNE
     description: Squelch threshold adjustment
     bit_offset: 4
     bit_size: 3
+    enum: SQRXTUNE
   - name: TXPREEMPAMPTUNE
     description: HS transmitter preemphasis current control
     bit_offset: 13
     bit_size: 2
+    enum: TXPREEMPAMPTUNE
+fieldset/RSSCMDR:
+  description: RSS command register
+  fields:
+  - name: RSSCMD
+    description: RSS commands
+    bit_offset: 0
+    bit_size: 16
+fieldset/SECCFGR:
+  description: SYSCFG secure configuration register
+  fields:
+  - name: SYSCFGSEC
+    description: SYSCFG clock control, memory erase status and compensation cell registers security
+    bit_offset: 0
+    bit_size: 1
+  - name: CLASSBSEC
+    description: Class B security
+    bit_offset: 1
+    bit_size: 1
+  - name: FPUSEC
+    description: FPU security
+    bit_offset: 3
+    bit_size: 1
+enum/COMPDISTUNE:
+  bit_size: 3
+  variants:
+  - name: ZeroPercent
+    description: 0% (default value)
+    value: 1
+  - name: Plus5_9Percent
+    description: +5.9% (recommended value)
+    value: 2
+enum/CS:
+  bit_size: 1
+  variants:
+  - name: Cell
+    description: I/O code from the cell (available in SYSCFG_CCVR)
+    value: 0
+  - name: Software
+    description: I/O code from SYSCFG_CCCR
+    value: 1
+enum/ENDCAP:
+  bit_size: 2
+  variants:
+  - name: Disable
+    description: Capacitance OFF
+    value: 0
+  - name: OneThird
+    description: 1/3 capacitance
+    value: 1
+  - name: TwoThirds
+    description: 2/3 capacitance
+    value: 2
+  - name: Full
+    description: Full capacitance
+    value: 3
+enum/SQRXTUNE:
+  bit_size: 3
+  variants:
+  - name: Plus15Percent
+    description: +15% (recommended value)
+    value: 0
+  - name: ZeroPercent
+    description: 0% (default value)
+    value: 3
+enum/TXPREEMPAMPTUNE:
+  bit_size: 2
+  variants:
+  - name: Disable
+    description: HS transmitter preemphasis circuit disabled
+    value: 0
+  - name: X1
+    description: HS transmitter preemphasis circuit sources 1x preemphasis current
+    value: 1
+  - name: X2
+    description: HS transmitter preemphasis circuit sources 2x preemphasis current
+    value: 2
+  - name: X3
+    description: HS transmitter preemphasis circuit sources 3x preemphasis current
+    value: 3
 enum/USBREFCKSEL:
   bit_size: 4
   variants:
@@ -287,10 +372,10 @@ enum/USBREFCKSEL:
     description: The kernel clock frequency provided to the OTG_HS PHY is 19.2 MHz.
     value: 8
   - name: Mhz20
-    description: The kernel clock frequency provided to the OTG_HS PHY is 20MHz.
+    description: The kernel clock frequency provided to the OTG_HS PHY is 20 MHz.
     value: 9
   - name: Mhz24
-    description: The kernel clock frequency provided to the OTG_HS PHY is 24 MHz (default after reset).
+    description: The kernel clock frequency provided to the OTG_HS PHY is 24 MHz.
     value: 10
   - name: Mhz32
     description: The kernel clock frequency provided to the OTG_HS PHY is 32 MHz.

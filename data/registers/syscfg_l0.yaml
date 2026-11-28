@@ -6,7 +6,7 @@ block/SYSCFG:
     byte_offset: 0
     fieldset: CFGR1
   - name: CFGR2
-    description: CFGR2
+    description: SYSCFG peripheral mode configuration register
     byte_offset: 4
     fieldset: CFGR2
   - name: EXTICR
@@ -17,7 +17,7 @@ block/SYSCFG:
     byte_offset: 8
     fieldset: EXTICR
   - name: CFGR3
-    description: CFGR3
+    description: Reference control and status register
     byte_offset: 32
     fieldset: CFGR3
 fieldset/CFGR1:
@@ -27,21 +27,27 @@ fieldset/CFGR1:
     description: Memory mapping selection bits
     bit_offset: 0
     bit_size: 2
+    enum: MEM_MODE
   - name: UFB
     description: User bank swapping
     bit_offset: 3
     bit_size: 1
   - name: BOOT_MODE
-    description: Boot mode selected by the boot pins status bits
+    description: Boot mode selected by the boot pins status bits (read-only)
     bit_offset: 8
     bit_size: 2
+    enum: BOOT_MODE
 fieldset/CFGR2:
-  description: CFGR2
+  description: SYSCFG peripheral mode configuration register
   fields:
   - name: FWDIS
     description: Firewall disable bit
     bit_offset: 0
     bit_size: 1
+  - name: LCD_CAPA
+    description: 'LCD decoupling capacitance connection (only on STM32L0x3). Bit 1: VLCDrail2 on PB2, bit 2: VLCDrail1 on PB12, bit 3: VLCDrail3 on PB0, bit 4: VLCDrail1 on PE11, bit 5: VLCDrail3 on PE12.'
+    bit_offset: 1
+    bit_size: 5
   - name: I2C_PB6_FMP
     description: Fm+ drive capability on PB6 enable bit
     bit_offset: 8
@@ -71,7 +77,7 @@ fieldset/CFGR2:
     bit_offset: 14
     bit_size: 1
 fieldset/CFGR3:
-  description: CFGR3
+  description: Reference control and status register
   fields:
   - name: EN_VREFINT
     description: VREFINT enable and scaler control for COMP2 enable bit
@@ -81,6 +87,7 @@ fieldset/CFGR3:
     description: VREFINT_ADC connection bit
     bit_offset: 4
     bit_size: 2
+    enum: SEL_VREF_OUT
   - name: ENBUF_VREFINT_ADC
     description: VREFINT reference for ADC enable bit
     bit_offset: 8
@@ -98,7 +105,7 @@ fieldset/CFGR3:
     bit_offset: 13
     bit_size: 1
   - name: VREFINT_RDYF
-    description: VREFINT ready flag
+    description: VREFINT ready flag (read-only)
     bit_offset: 30
     bit_size: 1
   - name: REF_LOCK
@@ -106,7 +113,7 @@ fieldset/CFGR3:
     bit_offset: 31
     bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 1-4
+  description: external interrupt configuration register
   fields:
   - name: EXTI
     description: EXTI configuration bits
@@ -115,3 +122,42 @@ fieldset/EXTICR:
     array:
       len: 4
       stride: 4
+enum/BOOT_MODE:
+  bit_size: 2
+  variants:
+  - name: MainFlash
+    description: Main Flash memory boot mode
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory boot mode
+    value: 1
+  - name: SRAM
+    description: Embedded SRAM boot mode
+    value: 3
+enum/MEM_MODE:
+  bit_size: 2
+  variants:
+  - name: MainFlash
+    description: Main Flash memory mapped at 0x0000 0000
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory mapped at 0x0000 0000
+    value: 1
+  - name: SRAM
+    description: SRAM mapped at 0x0000 0000
+    value: 3
+enum/SEL_VREF_OUT:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: No pad connected
+    value: 0
+  - name: PB0
+    description: PB0 connected
+    value: 1
+  - name: PB1
+    description: PB1 connected
+    value: 2
+  - name: PB0_PB1
+    description: PB0 and PB1 connected
+    value: 3

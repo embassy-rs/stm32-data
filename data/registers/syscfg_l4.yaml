@@ -10,30 +10,33 @@ block/SYSCFG:
     byte_offset: 4
     fieldset: CFGR1
   - name: EXTICR
-    description: external interrupt configuration register 1
+    description: external interrupt configuration register
     array:
       len: 4
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
   - name: SCSR
-    description: SCSR
+    description: SRAM2 control and status register
     byte_offset: 24
     fieldset: SCSR
   - name: CFGR2
-    description: CFGR2
+    description: configuration register 2
     byte_offset: 28
     fieldset: CFGR2
   - name: SWPR
-    description: SWPR
+    description: SRAM2 write protection register
     byte_offset: 32
-    access: Write
     fieldset: SWPR
   - name: SKR
-    description: SKR
+    description: SRAM2 key register
     byte_offset: 36
     access: Write
     fieldset: SKR
+  - name: SWPR2
+    description: SRAM2 write protection register 2 (only on STM32L49x/L4Ax and STM32L4+)
+    byte_offset: 40
+    fieldset: SWPR2
 fieldset/CFGR1:
   description: configuration register 1
   fields:
@@ -44,6 +47,10 @@ fieldset/CFGR1:
   - name: BOOSTEN
     description: I/O analog switch voltage booster enable
     bit_offset: 8
+    bit_size: 1
+  - name: ANASWVDD
+    description: GPIO analog switch control voltage selection (only on STM32L4+)
+    bit_offset: 9
     bit_size: 1
   - name: I2C_PB6_FMP
     description: Fast-mode Plus (Fm+) driving capability activation on PB6
@@ -73,12 +80,16 @@ fieldset/CFGR1:
     description: I2C3 Fast-mode Plus driving capability activation
     bit_offset: 22
     bit_size: 1
+  - name: I2C4_FMP
+    description: I2C4 Fast-mode Plus driving capability activation (only on devices with I2C4)
+    bit_offset: 23
+    bit_size: 1
   - name: FPU_IE
     description: Floating Point Unit interrupts enable bits
     bit_offset: 26
     bit_size: 6
 fieldset/CFGR2:
-  description: CFGR2
+  description: configuration register 2
   fields:
   - name: CLL
     description: Cortex LOCKUP (Hardfault) output enable bit
@@ -101,10 +112,10 @@ fieldset/CFGR2:
     bit_offset: 8
     bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 4
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI12 configuration bits
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -117,16 +128,13 @@ fieldset/MEMRMP:
     description: Memory mapping selection
     bit_offset: 0
     bit_size: 3
-  - name: QFS
-    description: QUADSPI memory mapping swap
-    bit_offset: 3
-    bit_size: 1
+    enum: MEM_MODE
   - name: FB_MODE
     description: Flash Bank mode selection
     bit_offset: 8
     bit_size: 1
 fieldset/SCSR:
-  description: SCSR
+  description: SRAM2 control and status register
   fields:
   - name: SRAM2ER
     description: SRAM2 Erase
@@ -137,19 +145,53 @@ fieldset/SCSR:
     bit_offset: 1
     bit_size: 1
 fieldset/SKR:
-  description: SKR
+  description: SRAM2 key register
   fields:
   - name: KEY
     description: SRAM2 write protection key for software erase
     bit_offset: 0
     bit_size: 8
 fieldset/SWPR:
-  description: SWPR
+  description: SRAM2 write protection register
   fields:
   - name: PWP
-    description: SRAWM2 write protection.
+    description: SRAM2 1 Kbyte page x write protection (x = 0 to 31)
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
+fieldset/SWPR2:
+  description: SRAM2 write protection register 2
+  fields:
+  - name: PWP
+    description: SRAM2 1 Kbyte page x write protection (x = 32 to 63)
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+enum/MEM_MODE:
+  bit_size: 3
+  variants:
+  - name: MainFlash
+    description: Main Flash memory mapped at 0x0000 0000
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory mapped at 0x0000 0000
+    value: 1
+  - name: FMC
+    description: FMC bank 1 (NOR/PSRAM 1 and 2) mapped at 0x0000 0000 (only on devices with FMC)
+    value: 2
+  - name: SRAM1
+    description: SRAM1 mapped at 0x0000 0000
+    value: 3
+  - name: OCTOSPI1
+    description: OCTOSPI1 memory mapped at 0x0000 0000 (only on STM32L4+)
+    value: 4
+  - name: OCTOSPI2
+    description: OCTOSPI2 memory mapped at 0x0000 0000 (only on STM32L4+)
+    value: 5
+  - name: QUADSPI
+    description: QUADSPI memory mapped at 0x0000 0000 (only on devices with QUADSPI)
+    value: 6
