@@ -14,11 +14,11 @@ block/RNG:
     byte_offset: 8
     access: Read
   - name: NSCR
-    description: RNG noise source control register.
+    description: noise source control register
     byte_offset: 12
     fieldset: NSCR
   - name: HTCR
-    description: health test control register
+    description: health test control register x. HTCR[0] configures oscillator set 0 (the recommended value applies only to it), HTCR[1..3] configure oscillator sets 1..3
     array:
       len: 4
       stride: 4
@@ -49,7 +49,7 @@ fieldset/CR:
     bit_size: 4
     enum: RNG_CONFIG3
   - name: NISTC
-    description: Non NIST compliant
+    description: NIST custom
     bit_offset: 12
     bit_size: 1
     enum: NISTC
@@ -85,14 +85,14 @@ fieldset/HTCR:
     bit_size: 32
     enum: HTCFG
 fieldset/NSCR:
-  description: RNG noise source control register.
+  description: noise source control register
   fields:
   - name: EN_OSC
-    description: When the RNG is enabled (RNGEN bit set), each bit of this bit field enables one of the three inputs from the oscillator instance number X.
+    description: When the RNG is enabled (RNGEN bit set), each bit of this bitfield enables one of the three inputs from the oscillator instance number x
     bit_offset: 0
     bit_size: 3
     array:
-      len: 6
+      len: 3
       stride: 3
 fieldset/SR:
   description: status register
@@ -184,39 +184,30 @@ enum/NISTC:
 enum/RNG_CONFIG1:
   bit_size: 8
   variants:
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
-    value: 15
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
-    value: 1
+    description: Recommended value for configuration B (NISTC = 1, not NIST certifiable)
+    value: 0x01
   - name: ConfigC
-    description: Recommended value for config C (not NIST certifiable) (0x0000_82)
-    value: 130
+    description: Recommended value for configuration C (NISTC = 0, not NIST certifiable)
+    value: 0x82
 enum/RNG_CONFIG2:
   bit_size: 3
   variants:
-  - name: ConfigA_B
-    description: Recommended value for config A and B
+  - name: ConfigB_C
+    description: Recommended value for configurations B and C
     value: 0
 enum/RNG_CONFIG3:
   bit_size: 4
   variants:
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
-    value: 15
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
-    value: 0
+    description: Recommended value for configuration B (not NIST certifiable), per RM0515 Table 186
+    value: 0x1
+  - name: ConfigC
+    description: Recommended value for configuration C (not NIST certifiable). Ignored by the RNG since configuration C uses NISTC = 0
+    value: 0xF
 enum/HTCFG:
   bit_size: 32
   variants:
-  - name: ConfigA
-    description: Recommended value for RNG certification (0x0000_6688)
-    value: 26248
-  - name: ConfigB_C
-    description: Recommended value for config B and C (not NIST certifiable) (0x0000_AAC7)
-    value: 43727
-  - name: Magic
-    description: Magic number to be written before any write (0x1759_0ABC)
-    value: 391711420
+  - name: Recommended
+    description: Recommended value for HTCR[0] in configuration B (0x0000_AAC7). Configuration C keeps the reset value
+    value: 0xAAC7

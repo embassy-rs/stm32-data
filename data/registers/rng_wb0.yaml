@@ -1,0 +1,41 @@
+block/RNG:
+  description: Random number generator
+  items:
+  - name: CR
+    description: configuration register
+    byte_offset: 0
+    fieldset: CR
+  - name: SR
+    description: status flag register
+    byte_offset: 4
+    fieldset: SR
+  - name: DR
+    description: value register (RNG_VAL). Bits 15:0 hold a 16-bit random value, bits 31:16 are reserved
+    byte_offset: 8
+    access: Read
+fieldset/CR:
+  description: configuration register
+  fields:
+  - name: RNG_DIS
+    description: RNG disable. 0 = RNG enabled (reset value), 1 = RNG disabled and its oscillators powered down
+    bit_offset: 2
+    bit_size: 1
+  - name: TST_CLK
+    description: RNG test clock. Writing 1 starts the detection of the RNG clock, check REVCLK afterwards. Auto-cleared, always reads as 0
+    bit_offset: 3
+    bit_size: 1
+fieldset/SR:
+  description: status flag register
+  fields:
+  - name: DRDY
+    description: New random value ready (RNGRDY)
+    bit_offset: 0
+    bit_size: 1
+  - name: REVCLK
+    description: RNG clock reveal. Set 4 RNG clock cycles after TST_CLK is written if the RNG clock is present
+    bit_offset: 1
+    bit_size: 1
+  - name: FAULT
+    description: Fault reveal. Set when a faulty bit sequence occurs. Write 1 to clear
+    bit_offset: 2
+    bit_size: 1
