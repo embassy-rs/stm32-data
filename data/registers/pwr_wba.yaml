@@ -52,14 +52,17 @@ block/PWR:
   - name: SVMSR
     description: supply voltage monitoring status register
     byte_offset: 60
+    access: Read
     fieldset: SVMSR
   - name: WUSR
     description: wakeup status register
     byte_offset: 68
+    access: Read
     fieldset: WUSR
   - name: WUSCR
     description: wakeup status clear register
     byte_offset: 72
+    access: Write
     fieldset: WUSCR
   - name: IORETENR
     description: port Standby IO retention enable register
@@ -87,13 +90,17 @@ fieldset/CR1:
   description: control register 1.
   fields:
   - name: LPMS
-    description: "Low-power mode selection\r These bits select the low-power mode entered when the CPU enters the SleepDeep mode.\r 10x: Standby mode\r others reserved"
+    description: Low-power mode selection
     bit_offset: 0
     bit_size: 3
     enum: LPMS
   - name: R2RSB1
     description: "SRAM2 retention in Standby mode\r This bit is used to keep the SRAM2 content in Standby retention mode."
     bit_offset: 5
+    bit_size: 1
+  - name: R2RSB2
+    description: SRAM2 page 2 (24 Kbyte) retention in Standby mode. Only on STM32WBA2.
+    bit_offset: 6
     bit_size: 1
   - name: ULPMEN
     description: "BOR0 ultra-low-power mode. \r This bit is used to reduce the consumption by configuring the BOR0 in discontinuous mode for Stop 1 and Standby modes. Discontinuous mode is only available when BOR levels 1 to 4 and PVD are disabled.\r Note: This bit must be set to reach the lowest power consumption in the low-power modes.\r Note: This bit must not be set together with autonomous peripherals using HSI as kernel clock.\r Note: When BOR level 1 to 4 or PVD is enabled continuous mode applies independent from ULPMEN."
@@ -102,6 +109,10 @@ fieldset/CR1:
   - name: RADIORSB
     description: "2.4 GHz RADIO SRAMs (RXTXRAM and Sequence RAM) and Sleep clock retention in Standby mode.\r This bit is used to keep the 2.4 GHz RADIO SRAMs content in Standby retention mode and the 2.4 GHz RADIO sleep timer counter operational."
     bit_offset: 9
+    bit_size: 1
+  - name: RTCRSB
+    description: RTC and TAMP retention in Standby mode. Only on STM32WBA2.
+    bit_offset: 10
     bit_size: 1
   - name: R1RSB567
     description: "SRAM1 192 KB page 5 to 7 retention in Standby mode\r Used to keep SRAM1 page 5 to 7 content in Standby retention mode."
@@ -124,32 +135,37 @@ fieldset/CR2:
     array:
       len: 4
       stride: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: SRAM2PDS1
     description: "SRAM2 power-down in Stop modes (Stop 0, 1)\r Note: The SRAM2 retention in Standby mode is controlled by R2RSB1 bit in CR1."
     bit_offset: 4
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
+  - name: SRAM2PDS2
+    description: SRAM2 page 2 (24 Kbyte) power-down in Stop modes. Only on STM32WBA2.
+    bit_offset: 5
+    bit_size: 1
+    enum: PDS
   - name: SRAM1PDS567
     description: SRAM1 192KB, page 5 to 7 power-down in Stop modes
     bit_offset: 6
     bit_size: 1
-    enum: SRAM1PDS567
+    enum: PDS
   - name: ICRAMPDS
-    description: ICACHE SRAM power-down in Stop modes (Stop 0, 1)
+    description: ICACHE SRAM power-down in Stop modes (Stop 0, 1). Only on STM32WBA5.
     bit_offset: 8
     bit_size: 1
-    enum: ICRAMPDS
+    enum: PDS
   - name: PRAMPDS
     description: OTG SRAM power-down in Stop modes.
     bit_offset: 11
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: PKARAMPDS
     description: PKA SRAM power-down in Stop modes.
     bit_offset: 12
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: FLASHFWU
     description: "Flash memory fast wakeup from Stop modes (Stop 0, 1)\r This bit is used to obtain the best trade-off between low-power consumption and wakeup time when exiting the Stop 0 or Stop 1 modes.\r When this bit is set, the Flash memory remains in normal mode in Stop 0 and Stop 1 modes, which offers a faster startup time with higher consumption."
     bit_offset: 14
@@ -168,15 +184,19 @@ fieldset/CR3:
     bit_offset: 2
     bit_size: 1
   - name: DIVCLP
-    description: "Low power mode regulator clock division.\r 000: Low power regulator clock not divided\r Others: Low power regulator clock divided by 2^DIVCLP"
+    description: "Low power mode regulator clock division.\r 000: Low power regulator clock not divided\r Others: Low power regulator clock divided by 2^DIVCLP. Only on STM32WBA6."
     bit_offset: 4
     bit_size: 3
   - name: SELREP
-    description: Low power mode regulator replica selection.
+    description: 'Low power mode regulator replica selection (index 0: Standby retention mode, 1: Stop 2 mode, 2: Stop 1 mode). Only on STM32WBA6.'
     bit_offset: 8
-    bit_size: 6
+    bit_size: 2
+    array:
+      len: 3
+      stride: 2
+    enum: SELREP
   - name: V11FBSW
-    description: V11 feedback switch enable (non user bit).
+    description: V11 feedback switch enable (non user bit; undocumented in the reference manuals, from the SVD).
     bit_offset: 15
     bit_size: 1
 fieldset/DBPCR:
@@ -218,7 +238,7 @@ fieldset/PRIVCFGR:
     bit_offset: 1
     bit_size: 1
 fieldset/RADIOSCR:
-  description: '2.'
+  description: 2.4 GHz RADIO status and control register.
   fields:
   - name: MODE
     description: "2.4 GHz RADIO operating mode.\r 1x: 2.4 GHz RADIO active mode"
@@ -239,7 +259,7 @@ fieldset/RADIOSCR:
     bit_offset: 8
     bit_size: 5
   - name: REGPARDYV11
-    description: Ready bit for Vless thansub DDHPAless than/sub voltage level when selecting VDD11 input.
+    description: Ready bit for VDDHPA voltage level when selecting VDD11 input (not on STM32WBA2).
     bit_offset: 14
     bit_size: 1
   - name: REGPARDYVDDRFPA
@@ -269,8 +289,8 @@ fieldset/S2RETR:
 fieldset/SECCFGR:
   description: security configuration register.
   fields:
-  - name: WUP1SEC
-    description: WUP1 secure protection
+  - name: WUPSEC
+    description: WUPx secure protection
     bit_offset: 0
     bit_size: 1
     array:
@@ -339,7 +359,6 @@ fieldset/SVMSR:
     description: Programmable voltage detector output
     bit_offset: 4
     bit_size: 1
-    enum: PVDO
   - name: ACTVOSRDY
     description: Voltage level ready for currently used VOS
     bit_offset: 15
@@ -348,7 +367,7 @@ fieldset/SVMSR:
     description: "VOS currently applied to V<sub>CORE</sub>\r This field provides the last VOS value."
     bit_offset: 16
     bit_size: 1
-    enum: ACTVOS
+    enum: VOS
 fieldset/VOSR:
   description: voltage scaling register.
   fields:
@@ -365,7 +384,7 @@ fieldset/VOSR:
     bit_offset: 15
     bit_size: 1
   - name: VOS
-    description: "Voltage scaling range selection\r Set a and cleared by software.\r Cleared by hardware when entering Stop 1 mode.\r Access can be secured by RCC SYSCLKSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV."
+    description: "Voltage scaling range selection\r Set a and cleared by software.\r Cleared by hardware when entering Stop 1 mode.\r Access can be secured by RCC SYSCLKSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV. On STM32WBA2, VOS is bits 17:16 and value 2 selects range 1.5 (not modeled)."
     bit_offset: 16
     bit_size: 1
     enum: VOS
@@ -469,15 +488,6 @@ fieldset/WUSR:
     array:
       len: 8
       stride: 1
-enum/ACTVOS:
-  bit_size: 1
-  variants:
-  - name: Range2
-    description: Range 2 (lowest power)
-    value: 0
-  - name: Range1
-    description: Range 1 (highest frequency)
-    value: 1
 enum/FLASHFWU:
   bit_size: 1
   variants:
@@ -486,15 +496,6 @@ enum/FLASHFWU:
     value: 0
   - name: Normal
     description: Flash memory remains in normal mode in Stop 0 and Stop 1 modes (faster wakeup time).
-    value: 1
-enum/ICRAMPDS:
-  bit_size: 1
-  variants:
-  - name: Retained
-    description: ICACHE SRAM content retained in Stop modes
-    value: 0
-  - name: NotRetained
-    description: ICACHE SRAM content lost in Stop modes
     value: 1
 enum/LPMS:
   bit_size: 3
@@ -506,14 +507,14 @@ enum/LPMS:
     description: Stop 1 mode
     value: 1
   - name: Stop2
-    description: Stop 2 mode
+    description: Stop 2 mode (not on STM32WBA5)
     value: 2
-  - name: Standby0
+  - name: Stop3
+    description: Stop 3 mode (STM32WBA2 only)
+    value: 3
+  - name: Standby
     description: Standby mode
     value: 4
-  - name: Standby1
-    description: Standby mode
-    value: 5
 enum/MODE:
   bit_size: 2
   variants:
@@ -562,18 +563,9 @@ enum/PVDLS:
   - name: V2_9
     description: VPVD6 around 2.9 V
     value: 6
-  - name: pvd_in
-    description: External input analog voltage PVD_IN (compared internally to VREFINT)
+  - name: External
+    description: External input analog voltage PVD_IN (compared internally to VREFINT) (reserved on STM32WBA2)
     value: 7
-enum/PVDO:
-  bit_size: 1
-  variants:
-  - name: AboveOrEqual
-    description: VDD is equal or above the PVD threshold selected by PVDLS[2:0].
-    value: 0
-  - name: Below
-    description: VDD is below the PVD threshold selected by PVDLS[2:0].
-    value: 1
 enum/REGPASEL:
   bit_size: 1
   variants:
@@ -591,24 +583,6 @@ enum/REGSEL:
     value: 0
   - name: SMPS
     description: SMPS selected.
-    value: 1
-enum/SRAM1PDS567:
-  bit_size: 1
-  variants:
-  - name: PoweredOn
-    description: SRAM1 192KB, page 5 to 7 content retained in Stop modes
-    value: 0
-  - name: PoweredOff
-    description: SRAM1 192KB, page 5 to 7 content lost in Stop modes
-    value: 1
-enum/SRAMPDS:
-  bit_size: 1
-  variants:
-  - name: PoweredOn
-    description: SRAM1 content retained in Stop modes
-    value: 0
-  - name: PoweredOff
-    description: SRAM1 content lost in Stop modes
     value: 1
 enum/VOS:
   bit_size: 1
@@ -708,4 +682,28 @@ enum/WUSEL8:
     value: 2
   - name: WKUP8_3
     description: WKUP8_3 (internal source, does not generate a WKUP interrupt)
+    value: 3
+enum/PDS:
+  bit_size: 1
+  variants:
+  - name: Retained
+    description: Content retained in Stop modes
+    value: 0
+  - name: Lost
+    description: Content lost in Stop modes
+    value: 1
+enum/SELREP:
+  bit_size: 2
+  variants:
+  - name: Pct50
+    description: 50% of replica
+    value: 0
+  - name: Pct100
+    description: 100% of replica
+    value: 1
+  - name: Pct150
+    description: 150% of replica
+    value: 2
+  - name: Pct200
+    description: 200% of replica
     value: 3

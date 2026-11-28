@@ -13,14 +13,6 @@ block/PWR:
     description: control register 3
     byte_offset: 8
     fieldset: CR3
-  - name: CR4
-    description: control register 4
-    byte_offset: 0xA8
-    fieldset: CR4
-  - name: CR5
-    description: control register 5
-    byte_offset: 0xAC
-    fieldset: CR5
   - name: VOSR
     description: voltage scaling register
     byte_offset: 12
@@ -71,37 +63,49 @@ block/PWR:
     fieldset: SR
   - name: SVMSR
     byte_offset: 60
+    access: Read
     fieldset: SVMSR
   - name: BDSR
     description: Backup domain status register
     byte_offset: 64
+    access: Read
     fieldset: BDSR
   - name: WUSR
     description: wakeup status register
     byte_offset: 68
+    access: Read
     fieldset: WUSR
   - name: WUSCR
     description: wakeup status clear register
     byte_offset: 72
+    access: Write
     fieldset: WUSCR
   - name: APCR
     description: apply pull configuration register
     byte_offset: 76
     fieldset: APCR
   - name: PUCR
-    description: Power Port pull-up control register
+    description: Power port x pull-up control register (ports A..J; ports I/J only on some devices)
     array:
-      len: 9
+      len: 10
       stride: 8
     byte_offset: 80
     fieldset: PCR
   - name: PDCR
-    description: Power Port pull-down control register
+    description: Power port x pull-down control register (ports A..J; ports I/J only on some devices)
     array:
-      len: 9
+      len: 10
       stride: 8
     byte_offset: 84
     fieldset: PCR
+  - name: CR4
+    description: control register 4
+    byte_offset: 168
+    fieldset: CR4
+  - name: CR5
+    description: control register 5
+    byte_offset: 172
+    fieldset: CR5
 fieldset/APCR:
   description: apply pull configuration register
   fields:
@@ -139,17 +143,14 @@ fieldset/BDSR:
     description: Backup domain voltage level monitoring versus high threshold
     bit_offset: 1
     bit_size: 1
-    enum: VBATH
   - name: TEMPL
     description: Temperature level monitoring versus low threshold
     bit_offset: 2
     bit_size: 1
-    enum: TEMPL
   - name: TEMPH
     description: Temperature level monitoring versus high threshold
     bit_offset: 3
     bit_size: 1
-    enum: TEMPH
 fieldset/CR1:
   description: control register 1
   fields:
@@ -167,7 +168,7 @@ fieldset/CR1:
     bit_offset: 6
     bit_size: 1
   - name: ULPMEN
-    description: "BOR ultra-low power mode\r This bit is used to reduce the consumption by configuring the BOR in discontinuous mode.\r This bit must be set to reach the lowest power consumption in the low-power modes."
+    description: "BOR0 ultra-low power mode (only has effect when BOR level 0 is selected)\r This bit is used to reduce the consumption by configuring the BOR in discontinuous mode.\r This bit must be set to reach the lowest power consumption in the low-power modes."
     bit_offset: 7
     bit_size: 1
   - name: SRAM1PD
@@ -201,7 +202,7 @@ fieldset/CR1:
     bit_size: 1
     enum: SRAMPD
   - name: FORCE_USBPWR
-    description: "OTG_HS PHY power maintained during Stop 2, Stop 3, and Standby low-power modes."
+    description: OTG_HS PHY power maintained during Stop 2, Stop 3, and Standby low-power modes.
     bit_offset: 15
     bit_size: 1
     enum: FORCE_USBPWR
@@ -236,6 +237,11 @@ fieldset/CR2:
   - name: SRAM4PDS
     description: SRAM4 power-down in Stop modes (Stop 0, 1, 2, 3)
     bit_offset: 6
+    bit_size: 1
+    enum: PDS
+  - name: DC2RAMPDS
+    description: DCACHE2 SRAM power-down in all Stop modes. Only available on devices with the associated peripheral.
+    bit_offset: 7
     bit_size: 1
     enum: PDS
   - name: ICRAMPDS
@@ -313,6 +319,21 @@ fieldset/CR2:
     bit_offset: 23
     bit_size: 1
     enum: PDS
+  - name: GPRAMPDS
+    description: Graphic peripherals (LTDC, GFXMMU) SRAM power-down in all Stop modes. Only available on devices with the associated peripheral.
+    bit_offset: 24
+    bit_size: 1
+    enum: PDS
+  - name: DSIRAMPDS
+    description: DSI SRAM power-down in Stop 0/1 modes. Only available on devices with the associated peripheral.
+    bit_offset: 25
+    bit_size: 1
+    enum: PDS
+  - name: JPEGRAMPDS
+    description: JPEG SRAM power-down in Stop 0/1 modes. Only available on devices with the associated peripheral.
+    bit_offset: 26
+    bit_size: 1
+    enum: PDS
   - name: SRDRUN
     description: SmartRun domain in Run mode
     bit_offset: 31
@@ -360,8 +381,8 @@ fieldset/PRIVCFGR:
 fieldset/SECCFGR:
   description: security configuration register
   fields:
-  - name: WUP1SEC
-    description: WUP1 secure protection
+  - name: WUPSEC
+    description: WUPx secure protection
     bit_offset: 0
     bit_size: 1
     array:
@@ -449,7 +470,6 @@ fieldset/SVMSR:
     description: VDD voltage detector output
     bit_offset: 4
     bit_size: 1
-    enum: PVDO
   - name: ACTVOSRDY
     description: Voltage level ready for currently used VOS
     bit_offset: 15
@@ -458,7 +478,7 @@ fieldset/SVMSR:
     description: "VOS currently applied to VCORE\r This field provides the last VOS value."
     bit_offset: 16
     bit_size: 2
-    enum: ACTVOS
+    enum: VOS
   - name: VDDUSBRDY
     description: VDDUSB ready
     bit_offset: 24
@@ -483,7 +503,7 @@ fieldset/UCPDR:
     bit_offset: 0
     bit_size: 1
   - name: UCPD_STBY
-    description: "UCPD Standby mode\r When set, this bit is used to memorize the UCPD configuration in Standby mode.\r This bit must be written to 1 just before entering Standby mode when using UCPD.\r It must be written to 0 after exiting the Standby mode and before writing any UCPD registers."
+    description: "UCPD Stop 3 and Standby modes\r When set, this bit is used to memorize the UCPD configuration in Standby mode.\r This bit must be written to 1 just before entering Standby mode when using UCPD.\r It must be written to 0 after exiting the Standby mode and before writing any UCPD registers."
     bit_offset: 1
     bit_size: 1
 fieldset/VOSR:
@@ -770,88 +790,23 @@ fieldset/WUCR3:
 fieldset/WUSCR:
   description: wakeup status clear register
   fields:
-  - name: CWUF1
-    description: "Wakeup flag 1\r Writing 1 to this bit clears the WUF1 flag in WUSR."
+  - name: CWUF
+    description: Wake-up flag x clear. Writing 1 clears WUFx in PWR_WUSR.
     bit_offset: 0
     bit_size: 1
-  - name: CWUF2
-    description: "Wakeup flag 2\r Writing 1 to this bit clears the WUF2 flag in WUSR."
-    bit_offset: 1
-    bit_size: 1
-  - name: CWUF3
-    description: "Wakeup flag 3\r Writing 1 to this bit clears the WUF3 flag in WUSR."
-    bit_offset: 2
-    bit_size: 1
-  - name: CWUF4
-    description: "Wakeup flag 4\r Writing 1 to this bit clears the WUF4 flag in WUSR."
-    bit_offset: 3
-    bit_size: 1
-  - name: CWUF5
-    description: "Wakeup flag 5\r Writing 1 to this bit clears the WUF5 flag in WUSR."
-    bit_offset: 4
-    bit_size: 1
-  - name: CWUF6
-    description: "Wakeup flag 6\r Writing 1 to this bit clears the WUF6 flag in WUSR."
-    bit_offset: 5
-    bit_size: 1
-  - name: CWUF7
-    description: "Wakeup flag 7\r Writing 1 to this bit clears the WUF7 flag in WUSR."
-    bit_offset: 6
-    bit_size: 1
-  - name: CWUF8
-    description: "Wakeup flag 8\r Writing 1 to this bit clears the WUF8 flag in WUSR."
-    bit_offset: 7
-    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 fieldset/WUSR:
   description: wakeup status register
   fields:
-  - name: WUF1
-    description: "Wakeup flag 1\r This bit is set when a wakeup event is detected on WKUP1 pin. This bit is cleared by writing 1 in the CWUF1 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN1=0."
+  - name: WUF
+    description: Wake-up flag x. Set when a wake-up event is detected on WKUPx; cleared by writing 1 in CWUFx.
     bit_offset: 0
     bit_size: 1
-  - name: WUF2
-    description: "Wakeup flag 2\r This bit is set when a wakeup event is detected on WKUP2 pin. This bit is cleared by writing 1 in the CWUF2 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN2=0."
-    bit_offset: 1
-    bit_size: 1
-  - name: WUF3
-    description: "Wakeup flag 3\r This bit is set when a wakeup event is detected on WKUP3 pin. This bit is cleared by writing 1 in the CWUF3 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN3=0."
-    bit_offset: 2
-    bit_size: 1
-  - name: WUF4
-    description: "Wakeup flag 4\r This bit is set when a wakeup event is detected on WKUP4 pin. This bit is cleared by writing 1 in the CWUF4 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN4=0."
-    bit_offset: 3
-    bit_size: 1
-  - name: WUF5
-    description: "Wakeup flag 5\r This bit is set when a wakeup event is detected on WKUP5 pin. This bit is cleared by writing 1 in the CWUF5 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN5=0."
-    bit_offset: 4
-    bit_size: 1
-  - name: WUF6
-    description: "Wakeup flag 6\r This bit is set when a wakeup event is detected on WKUP6 pin. This bit is cleared by writing 1 in the CWUF6 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN6=0.\r If WUSEL=11, this bit is cleared by hardware when all internal wakeup source are cleared."
-    bit_offset: 5
-    bit_size: 1
-  - name: WUF7
-    description: "Wakeup flag 7\r This bit is set when a wakeup event is detected on WKUP7 pin. This bit is cleared by writing 1 in the CWUF7 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN7=0.\r If WUSEL=11, this bit is cleared by hardware when all internal wakeup source are cleared."
-    bit_offset: 6
-    bit_size: 1
-  - name: WUF8
-    description: "Wakeup flag 8\r This bit is set when a wakeup event is detected on WKUP8 pin. This bit is cleared by writing 1 in the CWUF8 bit of WUSCR when WUSEL ≠ 11, or by hardware when WUPEN8=0.\r If WUSEL=11, this bit is cleared by hardware when all internal wakeup source are cleared."
-    bit_offset: 7
-    bit_size: 1
-enum/ACTVOS:
-  bit_size: 2
-  variants:
-  - name: Range4
-    description: Range 4 (lowest power)
-    value: 0
-  - name: Range3
-    description: Range 3
-    value: 1
-  - name: Range2
-    description: Range 2
-    value: 2
-  - name: Range1
-    description: Range 1 (highest frequency)
-    value: 3
+    array:
+      len: 8
+      stride: 1
 enum/FLASHFWU:
   bit_size: 1
   variants:
@@ -876,6 +831,12 @@ enum/LPMS:
   - name: Stop3
     description: Stop 3 mode
     value: 3
+  - name: Standby
+    description: Standby mode
+    value: 4
+  - name: Shutdown
+    description: Shutdown mode if BREN = 0 in PWR_BDCR1 (Standby mode otherwise)
+    value: 6
 enum/PDS:
   bit_size: 1
   variants:
@@ -909,18 +870,9 @@ enum/PVDLS:
   - name: V2_9
     description: VPVD6 around 2.9 V
     value: 6
-  - name: pvd_in
+  - name: External
     description: External input analog voltage PVD_IN (compared internally to VREFINT)
     value: 7
-enum/PVDO:
-  bit_size: 1
-  variants:
-  - name: AboveOrEqual
-    description: VDD is equal or above the PVD threshold selected by PVDLS[2:0].
-    value: 0
-  - name: Below
-    description: VDD is below the PVD threshold selected by PVDLS[2:0].
-    value: 1
 enum/REGSEL:
   bit_size: 1
   variants:
@@ -943,37 +895,10 @@ enum/SRAMPD:
   bit_size: 1
   variants:
   - name: PoweredOn
-    description: SRAM1 powered on
+    description: SRAM powered on
     value: 0
   - name: PoweredOff
-    description: SRAM1 powered off
-    value: 1
-enum/TEMPH:
-  bit_size: 1
-  variants:
-  - name: Below
-    description: Temperature < high threshold
-    value: 0
-  - name: AboveOrEqual
-    description: Temperature ≥ high threshold
-    value: 1
-enum/TEMPL:
-  bit_size: 1
-  variants:
-  - name: Above
-    description: Temperature > low threshold
-    value: 0
-  - name: BelowOrEqual
-    description: Temperature ≤ low threshold
-    value: 1
-enum/VBATH:
-  bit_size: 1
-  variants:
-  - name: Below
-    description: Backup domain voltage level < high threshold
-    value: 0
-  - name: AboveOrEqual
-    description: Backup domain voltage level ≥ high threshold
+    description: SRAM powered off
     value: 1
 enum/VBRS:
   bit_size: 1
@@ -1020,9 +945,6 @@ enum/WUSEL1:
   - name: PE4
     description: WKUP1 sourced from PE4
     value: 2
-  - name: Reserved
-    description: Reserved
-    value: 3
 enum/WUSEL2:
   bit_size: 2
   variants:
@@ -1035,9 +957,6 @@ enum/WUSEL2:
   - name: PE5
     description: WKUP2 sourced from PE5
     value: 2
-  - name: Reserved
-    description: Reserved
-    value: 3
 enum/WUSEL3:
   bit_size: 2
   variants:
@@ -1050,9 +969,6 @@ enum/WUSEL3:
   - name: PB6
     description: WKUP3 sourced from PB6
     value: 2
-  - name: Reserved
-    description: Reserved
-    value: 3
 enum/WUSEL4:
   bit_size: 2
   variants:
@@ -1065,9 +981,6 @@ enum/WUSEL4:
   - name: PB7
     description: WKUP4 sourced from PB7
     value: 2
-  - name: Reserved
-    description: Reserved
-    value: 3
 enum/WUSEL5:
   bit_size: 2
   variants:

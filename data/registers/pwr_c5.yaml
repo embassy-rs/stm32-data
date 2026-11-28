@@ -49,15 +49,13 @@ fieldset/IORETR:
   description: PWR I/O retention register.
   fields:
   - name: IORETEN
-    description: IO retention enable.
+    description: IO retention enable for all I/Os except the I/Os supporting the Standby functionality and PA13, PA14, PA15, PB4.
     bit_offset: 0
     bit_size: 1
-    enum: RETEN
   - name: JTAGIORETEN
-    description: IO retention enable for JTAG I/Os.
+    description: IO retention enable for JTAG I/Os (PA13, PA14, PA15, PB4).
     bit_offset: 16
     bit_size: 1
-    enum: RETEN
 fieldset/PMCR:
   description: PWR power mode control register.
   fields:
@@ -70,42 +68,31 @@ fieldset/PMCR:
     description: Clear Standby and Stop flags (always read as 0).
     bit_offset: 7
     bit_size: 1
-    enum: CSSF
   - name: FLPS
     description: Flash memory low-power mode in Stop mode.
     bit_offset: 9
     bit_size: 1
-    enum: FLPS
-  - name: SRAM2_3_SO
-    description: AHB SRAM2 block 3 shut-off in Stop mode.
+    enum: PowerModeInStopMode
+  - name: SRAM2PDS3
+    description: AHB SRAM2 block 3 power down in Stop mode (SRAM2 64 to 128 Kbytes, STM32C59x/5A3 only).
     bit_offset: 23
     bit_size: 1
-    enum: SRAM_SO
-  - name: SRAM2_1_SO
-    description: AHB SRAM2 block 1 shut-off in Stop mode.
+    enum: PDS
+  - name: SRAM2PDS1
+    description: AHB SRAM2 block 1 power down in Stop mode (SRAM2 0 to 16 Kbytes).
     bit_offset: 24
     bit_size: 1
-    enum: SRAM_SO
-  - name: SRAM2_LSO
-    description: AHB SRAM2 16-Kbyte shut-off in Stop mode (lower address).
-    bit_offset: 24
-    bit_size: 1
-    enum: SRAM_SO
-  - name: SRAM2_2_SO
-    description: AHB SRAM2 block 2 shut-off in Stop mode.
+    enum: PDS
+  - name: SRAM2PDS2
+    description: AHB SRAM2 block 2 power down in Stop mode (SRAM2 16 to 32 Kbytes on STM32C53x/542, 16 to 64 Kbytes on STM32C55x/562/59x/5A3).
     bit_offset: 25
     bit_size: 1
-    enum: SRAM_SO
-  - name: SRAM2_HSO
-    description: AHB SRAM2 48-Kbyte shut-off in Stop mode (higher address).
-    bit_offset: 25
-    bit_size: 1
-    enum: SRAM_SO
-  - name: SRAM1SO
-    description: AHB SRAM1 block 1shut-off in Stop mode.
+    enum: PDS
+  - name: SRAM1PDS
+    description: AHB SRAM1 block power down in Stop mode.
     bit_offset: 26
     bit_size: 1
-    enum: SRAM_SO
+    enum: PDS
 fieldset/PMSR:
   description: PWR status register.
   fields:
@@ -121,7 +108,7 @@ fieldset/PRIVCFGR:
   description: PWR privilege configuration register.
   fields:
   - name: PRIV
-    description: PWR nonsecure functions privilege configuration.
+    description: PWR functions privilege configuration.
     bit_offset: 1
     bit_size: 1
 fieldset/RTCCR:
@@ -142,274 +129,103 @@ fieldset/VMSR:
   description: PWR voltage monitor status register.
   fields:
   - name: PVDO
-    description: programmable voltage detect output.
+    description: 'programmable voltage detect output (0: VDD is equal or higher than the PVD threshold, 1: VDD is lower than the PVD threshold).'
     bit_offset: 22
     bit_size: 1
-    enum: PVDO
 fieldset/WUCR:
   description: PWR wake-up configuration register.
   fields:
-  - name: WUPEN1
-    description: Enable wake-up pin WKUPx (x=5to1).
+  - name: WUPEN
+    description: Enable wake-up pin WKUPx (x = 7 to 1).
     bit_offset: 0
     bit_size: 1
-    enum: WUPEN
-  - name: WUPEN2
-    description: Enable wake-up pin WKUPx (x=5to1).
-    bit_offset: 1
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPEN3
-    description: Enable wake-up pin WKUPx (x=7to1).
-    bit_offset: 2
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPEN4
-    description: Enable wake-up pin WKUPx (x=5to1).
-    bit_offset: 3
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPEN5
-    description: Enable wake-up pin WKUPx (x=5to1).
-    bit_offset: 4
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPEN6
-    description: Enable wake-up pin WKUPx (x=7to1).
-    bit_offset: 5
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPEN7
-    description: Enable wake-up pin WKUPx (x=7to1).
-    bit_offset: 6
-    bit_size: 1
-    enum: WUPEN
-  - name: WUPP1
-    description: Wake-up pin polarity bit for WKUPx (x=5to1).
+    array:
+      len: 7
+      stride: 1
+  - name: WUPP
+    description: Wake-up pin polarity bit for WKUPx (x = 7 to 1).
     bit_offset: 8
     bit_size: 1
+    array:
+      len: 7
+      stride: 1
     enum: WUPP
-  - name: WUPP2
-    description: Wake-up pin polarity bit for WKUPx (x=5to1).
-    bit_offset: 9
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP3
-    description: Wake-up pin polarity bit for WKUPx (x=7to1).
-    bit_offset: 10
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP4
-    description: Wake-up pin polarity bit for WKUPx (x=5to1).
-    bit_offset: 11
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP5
-    description: Wake-up pin polarity bit for WKUPx (x=5to1).
-    bit_offset: 12
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP6
-    description: Wake-up pin polarity bit for WKUPx (x=7to1).
-    bit_offset: 13
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP7
-    description: Wake-up pin polarity bit for WKUPx (x=7to1).
-    bit_offset: 14
-    bit_size: 1
-    enum: WUPP
-  - name: WUPPUPD1
-    description: Wake-up pin pull configuration for WKUPx (x=5to1).
+  - name: WUPPUPD
+    description: Wake-up pin pull configuration for WKUPx (x = 7 to 1).
     bit_offset: 16
     bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD2
-    description: Wake-up pin pull configuration for WKUPx (x=5to1).
-    bit_offset: 18
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD3
-    description: Wake-up pin pull configuration for WKUPx (x=7to1).
-    bit_offset: 20
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD4
-    description: Wake-up pin pull configuration for WKUPx (x=5to1).
-    bit_offset: 22
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD5
-    description: Wake-up pin pull configuration for WKUPx (x=5to1).
-    bit_offset: 24
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD6
-    description: Wake-up pin pull configuration for WKUPx (x=7to1).
-    bit_offset: 26
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD7
-    description: Wake-up pin pull configuration for WKUPx (x=7to1).
-    bit_offset: 28
-    bit_size: 2
+    array:
+      len: 7
+      stride: 2
     enum: WUPPUPD
 fieldset/WUSCR:
   description: PWR wake-up status clear register.
   fields:
-  - name: CWUF1
-    description: clear wake-up pin flag for WUFx (x=5 to 1).
+  - name: CWUF
+    description: Clear wake-up pin flag for WUFx (x = 7 to 1).
     bit_offset: 0
     bit_size: 1
-    enum: CWUF
-  - name: CWUF2
-    description: clear wake-up pin flag for WUFx (x=5 to 1).
-    bit_offset: 1
-    bit_size: 1
-    enum: CWUF
-  - name: CWUF3
-    description: clear wake-up pin flag for WUFx (x=7 to 1).
-    bit_offset: 2
-    bit_size: 1
-    enum: CWUF
-  - name: CWUF4
-    description: clear wake-up pin flag for WUFx (x=5 to 1).
-    bit_offset: 3
-    bit_size: 1
-    enum: CWUF
-  - name: CWUF5
-    description: clear wake-up pin flag for WUFx (x=5 to 1).
-    bit_offset: 4
-    bit_size: 1
-    enum: CWUF
-  - name: CWUF6
-    description: clear wake-up pin flag for WUFx (x=7 to 1).
-    bit_offset: 5
-    bit_size: 1
-    enum: CWUF
-  - name: CWUF7
-    description: clear wake-up pin flag for WUFx (x=7 to 1).
-    bit_offset: 6
-    bit_size: 1
-    enum: CWUF
+    array:
+      len: 7
+      stride: 1
 fieldset/WUSR:
   description: PWR wake-up status register.
   fields:
-  - name: WUF1
-    description: wake-up pin WUFx flag.
+  - name: WUF
+    description: Wake-up pin WUFx flag (x = 7 to 1).
     bit_offset: 0
     bit_size: 1
-  - name: WUF2
-    description: wake-up pin WUFx flag.
-    bit_offset: 1
-    bit_size: 1
-  - name: WUF3
-    description: wake-up pin WUFx flag.
-    bit_offset: 2
-    bit_size: 1
-  - name: WUF4
-    description: wake-up pin WUFx flag.
-    bit_offset: 3
-    bit_size: 1
-  - name: WUF5
-    description: wake-up pin WUFx flag.
-    bit_offset: 4
-    bit_size: 1
-  - name: WUF6
-    description: wake-up pin WUFx flag.
-    bit_offset: 5
-    bit_size: 1
-  - name: WUF7
-    description: wake-up pin WUFx flag.
-    bit_offset: 6
-    bit_size: 1
-enum/CSSF:
-  bit_size: 1
-  variants:
-  - name: CLEAR
-    description: STOPF and SBF flags cleared.
-    value: 1
-enum/CWUF:
-  bit_size: 1
-  variants:
-  - name: CLEAR
-    description: Writing 1 clears the WUFx wake-up pin flag (bit is cleared to 0 by hardware).
-    value: 1
-enum/FLPS:
-  bit_size: 1
-  variants:
-  - name: NORMAL
-    description: Flash memory remains in normal mode when the system enters Stop mode (quickrestart time).
-    value: 0
-  - name: STOP
-    description: Flash memory enters low-power mode when the system enters Stop mode(low-power consumption).
-    value: 1
+    array:
+      len: 7
+      stride: 1
 enum/LPMS:
   bit_size: 2
   variants:
-  - name: STOP0
+  - name: Stop0
     description: Stop 0 mode when entering DeepSleep.
     value: 0
-  - name: STOP1
-    description: Stop 1mode when entering DeepSleep..
+  - name: Stop1
+    description: Stop 1 mode when entering DeepSleep.
     value: 1
-  - name: STANDBY
+  - name: Standby
     description: Standby mode when entering DeepSleep.
     value: 2
-enum/PVDO:
+enum/PDS:
   bit_size: 1
   variants:
-  - name: ABOVE
-    description: Vless thansub>DDless than/sub> is equal or higher than the PVD threshold.
+  - name: Retained
+    description: RAM block content is kept in Stop mode.
     value: 0
-  - name: BELOW
-    description: Vless thansub>DDless than/sub> is lower than the PVD threshold.
+  - name: Lost
+    description: RAM block content is lost in Stop mode.
     value: 1
-enum/RETEN:
+enum/PowerModeInStopMode:
   bit_size: 1
   variants:
-  - name: DISABLED
-    description: I/O retention mode is disabled.
+  - name: Normal
+    description: Flash memory remains in normal mode when the system enters Stop mode (quick restart time).
     value: 0
-  - name: RETAINED
-    description: I/O retention mode is enabling for all I/Os except the I/O support the standby functionality and PA13, PA14, PA15, and PB4.
-    value: 1
-enum/SRAM_SO:
-  bit_size: 1
-  variants:
-  - name: RETAINED
-    description: RAM content is kept in Stop mode.
-    value: 0
-  - name: DISABLED
-    description: RAM content is lost in Stop mode.
-    value: 1
-enum/WUPEN:
-  bit_size: 1
-  variants:
-  - name: ENABLED
-    description: An event on WUPx pin does not wake-up the system from Standby mode.
-    value: 0
-  - name: DISABLED
-    description: A rising or falling edge on WUPx pin wakes up the system from Standby mode.
+  - name: LowPower
+    description: Flash memory enters low-power mode when the system enters Stop mode (low-power consumption).
     value: 1
 enum/WUPP:
   bit_size: 1
   variants:
-  - name: RISING
+  - name: High
     description: Detection on high level (rising edge).
     value: 0
-  - name: FALLING
+  - name: Low
     description: Detection on low level (falling edge).
     value: 1
 enum/WUPPUPD:
   bit_size: 2
   variants:
-  - name: DISABLED
-    description: No pull-up.
+  - name: NoPull
+    description: No pull-up or pull-down.
     value: 0
-  - name: PULL_UP
+  - name: PullUp
     description: Pull-up.
     value: 1
-  - name: PULL_DOWN
+  - name: PullDown
     description: Pull-down.
     value: 2

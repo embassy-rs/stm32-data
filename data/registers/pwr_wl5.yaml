@@ -67,7 +67,7 @@ block/PWR:
     byte_offset: 140
     fieldset: SECCFGR
   - name: SUBGHZSPICR
-    description: Power SPI3 control register
+    description: PWR sub-GHz SPI control register
     byte_offset: 144
     fieldset: SUBGHZSPICR
   - name: RSSCMDR
@@ -86,12 +86,10 @@ fieldset/C2CR1:
     description: Flash memory power down mode during LPRun for CPU2
     bit_offset: 4
     bit_size: 1
-    enum: FPDR
   - name: FPDS
     description: Flash memory power down mode during LPSleep for CPU2
     bit_offset: 5
     bit_size: 1
-    enum: FPDS
 fieldset/C2CR3:
   description: Power CPU2 control register 3 [dual core device only]
   fields:
@@ -111,11 +109,11 @@ fieldset/C2CR3:
     bit_offset: 10
     bit_size: 1
   - name: EWRFBUSY
-    description: EWRFBUSY
+    description: Radio busy wake-up for CPU2 enable
     bit_offset: 11
     bit_size: 1
   - name: EWRFIRQ
-    description: akeup for CPU2
+    description: Radio IRQ[2:0] wake-up for CPU2 enable
     bit_offset: 13
     bit_size: 1
   - name: EIWUL
@@ -139,12 +137,10 @@ fieldset/CR1:
     description: Flash memory power down mode during LPRun for CPU1
     bit_offset: 4
     bit_size: 1
-    enum: FPDR
   - name: FPDS
     description: Flash memory power down mode during LPSleep for CPU1
     bit_offset: 5
     bit_size: 1
-    enum: FPDS
   - name: DBP
     description: Disable backup domain write protection
     bit_offset: 8
@@ -158,7 +154,6 @@ fieldset/CR1:
     description: Low-power run
     bit_offset: 14
     bit_size: 1
-    enum: LPR
 fieldset/CR2:
   description: Power control register 2
   fields:
@@ -171,7 +166,7 @@ fieldset/CR2:
     bit_offset: 1
     bit_size: 3
     enum: PLS
-  - name: PVME
+  - name: PVME3
     description: 'Peripheral voltage monitoring 3 enable: VDDA vs. 1.62V'
     bit_offset: 6
     bit_size: 1
@@ -185,7 +180,7 @@ fieldset/CR3:
     array:
       len: 3
       stride: 1
-  - name: EULPEN
+  - name: ENULP
     description: Ultra-low-power enable
     bit_offset: 7
     bit_size: 1
@@ -210,7 +205,7 @@ fieldset/CR3:
     bit_offset: 13
     bit_size: 1
   - name: EC2H
-    description: nable CPU2 Hold interrupt for CPU1
+    description: CPU2 hold interrupt for CPU1 enable [dual core device only]
     bit_offset: 14
     bit_size: 1
   - name: EIWUL
@@ -241,8 +236,9 @@ fieldset/CR4:
     description: Wakeup Radio BUSY polarity
     bit_offset: 11
     bit_size: 1
+    enum: WP
   - name: C2BOOT
-    description: oot CPU2 after reset or wakeup from Stop or Standby modes.
+    description: CPU2 boot after reset or wake-up from Stop or Standby mode [dual core device only]
     bit_offset: 15
     bit_size: 1
 fieldset/CR5:
@@ -264,7 +260,7 @@ fieldset/EXTSCR:
     bit_offset: 0
     bit_size: 1
   - name: C2CSSF
-    description: lear CPU2 Stop Standby flags
+    description: Clear CPU2 Stop Standby flags [dual core device only]
     bit_offset: 1
     bit_size: 1
   - name: C1SBF
@@ -280,24 +276,23 @@ fieldset/EXTSCR:
     bit_offset: 10
     bit_size: 1
   - name: C2SBF
-    description: ystem Standby flag for CPU2. (no core states retained)
+    description: System Standby flag for CPU2 (no core states retained) [dual core device only]
     bit_offset: 11
     bit_size: 1
   - name: C2STOP2F
-    description: ystem Stop2 flag for CPU2. (partial core states retained)
+    description: System Stop 2 flag for CPU2 (partial core states retained) [dual core device only]
     bit_offset: 12
     bit_size: 1
   - name: C2STOPF
-    description: ystem Stop0, 1 flag for CPU2. (All core states retained)
+    description: System Stop 0, 1 flag for CPU2 (all core states retained) [dual core device only]
     bit_offset: 13
     bit_size: 1
   - name: C1DS
     description: CPU1 deepsleep mode
     bit_offset: 14
     bit_size: 1
-    enum: CDS
   - name: C2DS
-    description: PU2 deepsleep mode
+    description: CPU2 Deep-Sleep mode [dual core device only]
     bit_offset: 15
     bit_size: 1
 fieldset/PCR:
@@ -336,14 +331,14 @@ fieldset/SCR:
     bit_offset: 11
     bit_size: 1
   - name: CC2HF
-    description: lear CPU2 Hold interrupt flag
+    description: Clear CPU2 hold interrupt flag [dual core device only]
     bit_offset: 14
     bit_size: 1
 fieldset/SECCFGR:
   description: Power security configuration register [dual core device only]
   fields:
   - name: C2EWILA
-    description: wakeup on CPU2 illegal access interrupt enable
+    description: Wake-up on CPU2 illegal access interrupt enable [dual core device only]
     bit_offset: 15
     bit_size: 1
 fieldset/SR1:
@@ -365,7 +360,7 @@ fieldset/SR1:
     bit_offset: 11
     bit_size: 1
   - name: C2HF
-    description: PU2 Hold interrupt flag
+    description: CPU2 hold interrupt flag [dual core device only]
     bit_offset: 14
     bit_size: 1
   - name: WUFI
@@ -376,7 +371,7 @@ fieldset/SR2:
   description: Power status register 2
   fields:
   - name: C2BOOTS
-    description: PU2 boot/wakeup request source information
+    description: CPU2 boot/wake-up request source information [dual core device only]
     bit_offset: 0
     bit_size: 1
   - name: RFBUSYS
@@ -400,7 +395,7 @@ fieldset/SR2:
     bit_offset: 5
     bit_size: 1
   - name: REGMRS
-    description: regulator2 low power flag
+    description: 'Main regulator status. 0: main regulator supplied directly from VDD, 1: main regulator supplied through LDO or SMPS'
     bit_offset: 6
     bit_size: 1
   - name: FLASHRDY
@@ -408,11 +403,11 @@ fieldset/SR2:
     bit_offset: 7
     bit_size: 1
   - name: REGLPS
-    description: regulator1 started
+    description: Low-power regulator started (ready)
     bit_offset: 8
     bit_size: 1
   - name: REGLPF
-    description: regulator1 low power flag
+    description: Low-power regulator flag
     bit_offset: 9
     bit_size: 1
   - name: VOSF
@@ -423,44 +418,17 @@ fieldset/SR2:
     description: Power voltage detector output
     bit_offset: 11
     bit_size: 1
-  - name: PVMO
+  - name: PVMO3
     description: 'Peripheral voltage monitoring output: VDDA vs. 1.62 V'
     bit_offset: 14
     bit_size: 1
 fieldset/SUBGHZSPICR:
-  description: Power SPI3 control register
+  description: PWR sub-GHz SPI control register
   fields:
   - name: NSS
     description: sub-GHz SPI NSS control
     bit_offset: 15
     bit_size: 1
-enum/CDS:
-  bit_size: 1
-  variants:
-  - name: RunningOrSleep
-    description: CPU is running or in sleep
-    value: 0
-  - name: DeepSleep
-    description: CPU is in Deep-Sleep
-    value: 1
-enum/FPDR:
-  bit_size: 1
-  variants:
-  - name: Idle
-    description: Flash memory in Idle mode when system is in LPRun mode
-    value: 0
-  - name: PowerDown
-    description: Flash memory in Power-down mode when system is in LPRun mode
-    value: 1
-enum/FPDS:
-  bit_size: 1
-  variants:
-  - name: Idle
-    description: Flash memory in Idle mode when system is in LPSleep mode
-    value: 0
-  - name: PowerDown
-    description: Flash memory in Power-down mode when system is in LPSleep mode
-    value: 1
 enum/LPMS:
   bit_size: 3
   variants:
@@ -479,15 +447,6 @@ enum/LPMS:
   - name: Shutdown
     description: Shutdown mode
     value: 4
-enum/LPR:
-  bit_size: 1
-  variants:
-  - name: MainMode
-    description: Voltage regulator in Main mode in Low-power run mode
-    value: 0
-  - name: LowPowerMode
-    description: Voltage regulator in low-power mode in Low-power run mode
-    value: 1
 enum/PLS:
   bit_size: 3
   variants:
@@ -527,10 +486,10 @@ enum/SUBGHZSPINSSSEL:
 enum/VBRS:
   bit_size: 1
   variants:
-  - name: R5k
+  - name: R5kOhm
     description: VBAT charging through a 5 kΩ resistor
     value: 0
-  - name: R1_5k
+  - name: R1_5kOhm
     description: VBAT charging through a 1.5 kΩ resistor
     value: 1
 enum/VOS:
@@ -545,9 +504,9 @@ enum/VOS:
 enum/WP:
   bit_size: 1
   variants:
-  - name: RisingEdge
+  - name: High
     description: Detection on high level (rising edge)
     value: 0
-  - name: FallingEdge
+  - name: Low
     description: Detection on low level (falling edge)
     value: 1

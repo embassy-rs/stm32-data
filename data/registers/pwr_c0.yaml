@@ -5,6 +5,10 @@ block/PWR:
     description: PWR control register 1
     byte_offset: 0
     fieldset: CR1
+  - name: CR2
+    description: PWR control register 2
+    byte_offset: 4
+    fieldset: CR2
   - name: CR3
     description: PWR control register 3
     byte_offset: 8
@@ -16,14 +20,17 @@ block/PWR:
   - name: SR1
     description: PWR status register 1
     byte_offset: 16
+    access: Read
     fieldset: SR1
   - name: SR2
     description: PWR status register 2
     byte_offset: 20
+    access: Read
     fieldset: SR2
   - name: SCR
     description: PWR status clear register
     byte_offset: 24
+    access: Write
     fieldset: SCR
   - name: PUCR
     description: PWR Port pull-up control register
@@ -39,6 +46,20 @@ block/PWR:
       stride: 8
     byte_offset: 36
     fieldset: PCR
+  - name: BKPR
+    description: PWR backup register
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 112
+    fieldset: BKPR
+fieldset/BKPR:
+  description: PWR backup register
+  fields:
+  - name: BKP
+    description: Backup bitfield. Retains information when the device is in Standby.
+    bit_offset: 0
+    bit_size: 16
 fieldset/CR1:
   description: PWR control register 1
   fields:
@@ -55,11 +76,19 @@ fieldset/CR1:
     description: "Flash memory powered down during Sleep mode\r This bit determines whether the Flash memory is put in power-down mode or remains in idle mode when the device enters Sleep mode."
     bit_offset: 5
     bit_size: 1
+fieldset/CR2:
+  description: PWR control register 2 (STM32C071 only)
+  fields:
+  - name: PVM_VDDIO2
+    description: VDDIO2 supply voltage monitoring (STM32C071 only)
+    bit_offset: 8
+    bit_size: 2
+    enum: PVM_VDDIO2
 fieldset/CR3:
   description: PWR control register 3
   fields:
   - name: EWUP
-    description: Enable Wakeup pin
+    description: Enable WKUPx wakeup pin (WKUP5 only on STM32C071)
     bit_offset: 0
     bit_size: 1
     array:
@@ -77,7 +106,7 @@ fieldset/CR4:
   description: PWR control register 4
   fields:
   - name: WP
-    description: Wakeup pin WKUP1 polarity
+    description: 'WKUPx wakeup pin polarity (0: high level/rising edge, 1: low level/falling edge). WKUP5 only on STM32C071.'
     bit_offset: 0
     bit_size: 1
     array:
@@ -118,7 +147,7 @@ fieldset/SR1:
       len: 6
       stride: 1
   - name: SBF
-    description: "Standby/Shutdown flag\r This bit is set by hardware when the device enters Standby or Shutdown mode and is cleared by setting the CSBF bit in the PWR_SCR register, or by a power-on reset. It is not cleared by the system reset."
+    description: "Standby flag\r This bit is set by hardware when the device enters Standby mode and is cleared by setting the CSBF bit in the PWR_SCR register, or by a power-on reset. It is not cleared by the system reset."
     bit_offset: 8
     bit_size: 1
   - name: WUFI
@@ -129,8 +158,12 @@ fieldset/SR2:
   description: PWR status register 2
   fields:
   - name: FLASH_RDY
-    description: "Flash ready flag\r This bit is set by hardware to indicate when the Flash memory is ready to be accessed after wakeup from power-down. To place the Flash memory in power-down, set either FPD_SLP or FPD_STP bit.\r Note: If the system boots from SRAM, the user application must wait till FLASH_RDY bit is set, prior to jumping to Flash memory."
+    description: "Flash ready flag\r This bit is set by hardware to indicate when the Flash memory is ready to be accessed after wakeup from power-down. To place the Flash memory in power-down, set either FPD_SLP or FPD_STOP bit.\r Note: If the system boots from SRAM, the user application must wait till FLASH_RDY bit is set, prior to jumping to Flash memory."
     bit_offset: 7
+    bit_size: 1
+  - name: PVM_VDDIO2_OUT
+    description: 'VDDIO2 supply voltage monitoring output flag (0: ready, 1: not ready). STM32C071 only.'
+    bit_offset: 13
     bit_size: 1
 enum/LPMS:
   bit_size: 3
@@ -142,5 +175,17 @@ enum/LPMS:
     description: Selects Standby mode when entering DeepSleep.
     value: 0b011
   - name: Shutdown
-    description: Selects Shutdown mode when entering DeepSleep.
+    description: Selects Shutdown mode when entering DeepSleep (any value 0b1xx selects Shutdown).
     value: 0b100
+enum/PVM_VDDIO2:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Monitoring disabled, IOs in isolation mode.
+    value: 0
+  - name: ENABLE
+    description: Monitoring enabled, IOs enabled or in isolation mode according to VDDIO2 level.
+    value: 1
+  - name: BYPASS
+    description: Monitoring bypassed, IOs enabled.
+    value: 2

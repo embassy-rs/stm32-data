@@ -29,22 +29,20 @@ block/PWR:
     description: CR5 register.
     byte_offset: 28
     fieldset: CR5
-  - name: PUCRA
-    description: PUCRA register.
+  - name: PUCR
+    description: I/O port x pull-up control register (ports A, B). Applied when PWRC_CR1.APC is set.
+    array:
+      len: 2
+      stride: 8
     byte_offset: 32
-    fieldset: PUCRA
-  - name: PDCRA
-    description: PDCRA register.
+    fieldset: PCR
+  - name: PDCR
+    description: I/O port x pull-down control register (ports A, B). Applied when PWRC_CR1.APC is set.
+    array:
+      len: 2
+      stride: 8
     byte_offset: 36
-    fieldset: PDCRA
-  - name: PUCRB
-    description: PUCRB register.
-    byte_offset: 40
-    fieldset: PUCRB
-  - name: PDCRB
-    description: PDCRB register.
-    byte_offset: 44
-    fieldset: PDCRB
+    fieldset: PCR
   - name: CR6
     description: CR6 register.
     byte_offset: 48
@@ -57,10 +55,18 @@ block/PWR:
     description: SR3 register.
     byte_offset: 56
     fieldset: SR3
-  - name: IOxCFG
-    description: IOxCFG register.
+  - name: SDWN_WUEN
+    description: Shutdown I/O wakeup enable register (STM32WB09 only).
+    byte_offset: 60
+    fieldset: SDWN_WUEN
+  - name: SDWN_WUPOL
+    description: Shutdown I/O wakeup polarity register (STM32WB09 only).
     byte_offset: 64
-    fieldset: IOxCFG
+    fieldset: SDWN_WUPOL
+  - name: SDWN_WUF
+    description: Shutdown I/O wakeup flag register (STM32WB09 only).
+    byte_offset: 68
+    fieldset: SDWN_WUF
   - name: DBGR
     description: DBGR register.
     byte_offset: 132
@@ -69,6 +75,15 @@ block/PWR:
     description: EXTSRR register.
     byte_offset: 136
     fieldset: EXTSRR
+  - name: TRIMR
+    description: Trimming values register (STM32WB09 only).
+    byte_offset: 144
+    access: Read
+    fieldset: TRIMR
+  - name: ENGTRIM
+    description: Software trimming values register (STM32WB09 only).
+    byte_offset: 148
+    fieldset: ENGTRIM
 fieldset/CR1:
   description: CR1 register.
   fields:
@@ -78,10 +93,9 @@ fieldset/CR1:
     bit_size: 1
     enum: LPMS
   - name: ENSDNBOR
-    description: 'ENSDNBOR: Enable BOR supply monitoring during shutdown mode.'
+    description: 'Enable BOR reset supervising during Shutdown mode. 0: no BOR is monitored during Shutdown mode, 1: BOR is monitored during Shutdown mode.'
     bit_offset: 1
     bit_size: 1
-    enum: ENSDNBOR
   - name: IBIAS_RUN_AUTO
     description: 'IBIAS_RUN_AUTO: Enable automatic IBIAS control during RUN/DEEPSTOP mode. 0: IBIAS control is manual (and controlled by IBIAS_RUN_STATE register) 1: IBIAS control is automatic (default).'
     bit_offset: 2
@@ -95,16 +109,16 @@ fieldset/CR1:
     bit_offset: 4
     bit_size: 1
   - name: ENBORH
-    description: 'ENBORH: enable BORH configuration.'
+    description: 'ENBORH: enable BORH configuration. Undocumented in the reference manuals (bits 31:5 reserved there), from the SVD.'
     bit_offset: 5
     bit_size: 1
   - name: SELBORH
-    description: 'SELBORH[1:0]: BORH selection of Vbor threshold.'
+    description: 'SELBORH[1:0]: BORH selection of Vbor threshold. Undocumented in the reference manuals (bits 31:5 reserved there), from the SVD.'
     bit_offset: 6
     bit_size: 2
     enum: SELBORH
   - name: ENBORL
-    description: 'ENBORL: Enable BORL reset supervising during RUN mode. 0: No BORL is monitored during RUN mode. 1: BORL is monitored during RUN mode (a POR reset will happen if VDDIO goes below 1.6V during RUN mode) (default). Note: Enabling this feature prevents blocking the device if VDDIO goes below supported voltages during RUN.'
+    description: 'ENBORL: Enable BORL reset supervising during RUN mode. 0: No BORL is monitored during RUN mode. 1: BORL is monitored during RUN mode (a POR reset will happen if VDDIO goes below 1.6V during RUN mode) (default). Note: Enabling this feature prevents blocking the device if VDDIO goes below supported voltages during RUN. Undocumented in the reference manuals (bits 31:5 reserved there), from the SVD.'
     bit_offset: 8
     bit_size: 1
 fieldset/CR2:
@@ -115,7 +129,7 @@ fieldset/CR2:
     bit_offset: 0
     bit_size: 1
   - name: PVDLS
-    description: PVDLS[2:0] Programmable Voltage Detector Level selection then PVDO=1).
+    description: Programmable voltage detector level selection.
     bit_offset: 1
     bit_size: 3
     enum: PVDLS
@@ -124,28 +138,20 @@ fieldset/CR2:
     bit_offset: 4
     bit_size: 1
   - name: RAMRET1
-    description: 'Enables the RAM2 bank retention in DEEPSTOP mode.'
+    description: Enables the RAM1 bank retention in Deepstop mode.
     bit_offset: 5
     bit_size: 1
   - name: RAMRET2
-    description: 'Enables the RAM2 bank retention in DEEPSTOP mode.'
+    description: Enables the RAM2 bank retention in Deepstop mode (STM32WB09 only).
     bit_offset: 6
     bit_size: 1
   - name: RAMRET3
-    description: 'Enables the RAM3 bank retention in DEEPSTOP mode.'
+    description: Enables the RAM3 bank retention in Deepstop mode (STM32WB09 only).
     bit_offset: 7
     bit_size: 1
   - name: GPIORET
     description: 'GPIORET: GPIO retention enable. 0: GPIO don''t retain their status during DEEPSTOP and exiting from DEEPSTOP (default) 1: GPIO retain their status during DEEPSTOP and exiting from DEEPSTOP. Note: it''s mandatory to ensure this bit is set before entering DEEPSTOP unless DBRG.DEEPSTOP2 bit is set.'
     bit_offset: 8
-    bit_size: 1
-  - name: ENTS
-    description: 'ENTS: Enable Temperature Sensor.'
-    bit_offset: 9
-    bit_size: 1
-  - name: LSILPMUFEN
-    description: LSI LPMU force enable.
-    bit_offset: 10
     bit_size: 1
 fieldset/CR3:
   description: CR3 register.
@@ -290,10 +296,9 @@ fieldset/CR5:
     bit_size: 2
     enum: SMPSBOMSEL
   - name: SMPSFRDY
-    description: SMPSFB Force ready check When this bit is set, the SMPS FSM will consider the SMPS ready.
+    description: SMPSFB Force ready check When this bit is set, the SMPS FSM will consider the SMPS ready. Undocumented in the reference manuals (bits 7:6 reserved there), from the SVD.
     bit_offset: 7
     bit_size: 1
-    enum: SMPSFRDY
   - name: SMPSLPOPEN
     description: 'SMPSLPOPEN: In Low Power mode SMPS is in OPEN mode (instead of PRECHARGE mode). When this bit is set, when the chip is in Low power mode the SMPS regulator will be disabled (HZ) Documentation needed.'
     bit_offset: 8
@@ -303,7 +308,6 @@ fieldset/CR5:
     description: SMPSFB Force SMPS Regulator in bypass mode When this bit is set, the SMPS regulator will be forced to operate in precharge mode. the actual state of SMPS can be observed thanks to the replica SR2.SMPSBYPR.
     bit_offset: 9
     bit_size: 1
-    enum: SMPSFBYP
   - name: NOSMPS
     description: 'NOSMPS: No SMPS Mode When this bit is set, the SMPS regulator will be disabled. Note that this configuration should be used only when SMPS_FB pad is directly connected to VBATT or Vext, without L/C BOM.'
     bit_offset: 10
@@ -325,144 +329,80 @@ fieldset/CR6:
   description: CR6 register.
   fields:
   - name: EWU12
-    description: EWU12 Enable WakeUp line 12 (PA0) When this bit is set the wakeup line 12 is enabled and a rising or falling edge on wakeup line 0 will trigger a CPU wakeup event depending on CR7.WP0 bit.
+    description: Enable wakeup on PA0 I/O event.
     bit_offset: 0
     bit_size: 1
   - name: EWU13
-    description: EWU13 Enable WakeUp line 13 (PA1) When this bit is set the wakeup line 13 is enabled and a rising or falling edge on wakeup line 1 will trigger a CPU wakeup event depending on CR7.WP1 bit.
+    description: Enable wakeup on PA1 I/O event.
     bit_offset: 1
     bit_size: 1
   - name: EWU14
-    description: EWU14 Enable WakeUp line 14 (PA2) When this bit is set the wakeup line 14 is enabled and a rising or falling edge on wakeup line 2 will trigger a CPU wakeup event depending on CR7.WP2 bit.
+    description: Enable wakeup on PA2 I/O event.
     bit_offset: 2
     bit_size: 1
   - name: EWU15
-    description: EWU15 Enable WakeUp line 15 (PA3) When this bit is set the wakeup line 15 is enabled and a rising or falling edge on wakeup line 3 will trigger a CPU wakeup event depending on CR7.WP3 bit.
+    description: Enable wakeup on PA3 I/O event.
     bit_offset: 3
     bit_size: 1
   - name: EWU16
-    description: EWU16 Enable WakeUp line 16 (PB12) When this bit is set the wakeup line 16 is enabled and a rising or falling edge on wakeup line 4 will trigger a CPU wakeup event depending on CR7.WP4 bit.
+    description: Enable wakeup on PB12 I/O event.
     bit_offset: 4
     bit_size: 1
   - name: EWU17
-    description: EWU17 Enable WakeUp line 17 (PB13) When this bit is set the wakeup line 17 is enabled and a rising or falling edge on wakeup line 5 will trigger a CPU wakeup event depending on CR7.WP5 bit.
+    description: Enable wakeup on PB13 I/O event.
     bit_offset: 5
     bit_size: 1
   - name: EWU18
-    description: EWU18 Enable WakeUp line 18 (PB14) When this bit is set the wakeup line 18 is enabled and a rising or falling edge on wakeup line 6 will trigger a CPU wakeup event depending on CR7.WP6 bit.
+    description: Enable wakeup on PB14 I/O event.
     bit_offset: 6
     bit_size: 1
   - name: EWU19
-    description: EWU19 Enable WakeUp line 19 (PB15) When this bit is set the wakeup line 19 is enabled and a rising or falling edge on wakeup line 7 will trigger a CPU wakeup event depending on CR7.WP7 bit.
+    description: Enable wakeup on PB15 I/O event.
     bit_offset: 7
-    bit_size: 1
-  - name: EWU20
-    description: Enable wakeup on PB8 I/O event.
-    bit_offset: 8
-    bit_size: 1
-  - name: EWU21
-    description: Enable wakeup on PB9 I/O event.
-    bit_offset: 9
-    bit_size: 1
-  - name: EWU22
-    description: Enable wakeup on PB10 I/O event.
-    bit_offset: 10
-    bit_size: 1
-  - name: EWU23
-    description: Enable wakeup on PB11 I/O event.
-    bit_offset: 11
-    bit_size: 1
-  - name: EWU24
-    description: Enable wakeup on PA12 I/O event.
-    bit_offset: 12
-    bit_size: 1
-  - name: EWU25
-    description: Enable wakeup on PA13 I/O event.
-    bit_offset: 13
-    bit_size: 1
-  - name: EWU26
-    description: Enable wakeup on PA14 I/O event.
-    bit_offset: 14
-    bit_size: 1
-  - name: EWU27
-    description: Enable wakeup on PA15 I/O event.
-    bit_offset: 15
     bit_size: 1
 fieldset/CR7:
   description: CR7 register.
   fields:
   - name: WUP12
-    description: WUP12 Wake-up Line Polarity 12 (PA0) This bit defines the polarity used for event detection on external wake-up line 12.
+    description: Wakeup polarity for PA0 I/O event.
     bit_offset: 0
     bit_size: 1
     enum: WUP
   - name: WUP13
-    description: WUP13 Wake-up Line Polarity 13 (PA1) This bit defines the polarity used for event detection on external wake-up line 13.
+    description: Wakeup polarity for PA1 I/O event.
     bit_offset: 1
     bit_size: 1
     enum: WUP
   - name: WUP14
-    description: WUP14 Wake-up Line Polarity 14 (PA2) This bit defines the polarity used for event detection on external wake-up line 14.
+    description: Wakeup polarity for PA2 I/O event.
     bit_offset: 2
     bit_size: 1
     enum: WUP
   - name: WUP15
-    description: WUP15 Wake-up Line Polarity 15 (PA3) This bit defines the polarity used for event detection on external wake-up line 15.
+    description: Wakeup polarity for PA3 I/O event.
     bit_offset: 3
     bit_size: 1
     enum: WUP
   - name: WUP16
-    description: WUP16 Wake-up Line Polarity 16 (PB12) This bit defines the polarity used for event detection on external wake-up line 16.
+    description: Wakeup polarity for PB12 I/O event.
     bit_offset: 4
     bit_size: 1
     enum: WUP
   - name: WUP17
-    description: WUP17 Wake-up Line Polarity 17 (PB13) This bit defines the polarity used for event detection on external wake-up line 17.
+    description: Wakeup polarity for PB13 I/O event.
     bit_offset: 5
     bit_size: 1
     enum: WUP
   - name: WUP18
-    description: WUP18 Wake-up Line Polarity 18 (PB14) This bit defines the polarity used for event detection on external wake-up line 18.
+    description: Wakeup polarity for PB14 I/O event.
     bit_offset: 6
     bit_size: 1
     enum: WUP
   - name: WUP19
-    description: WUP19 Wake-up Line Polarity 19 (PB15) This bit defines the polarity used for event detection on external wake-up line 19.
+    description: Wakeup polarity for PB15 I/O event.
     bit_offset: 7
     bit_size: 1
     enum: WUP
-  - name: WUP20
-    description: Wake-up polarity for PB8 IO event.
-    bit_offset: 8
-    bit_size: 1
-  - name: WUP21
-    description: Wake-up polarity for PB9 IO event.
-    bit_offset: 9
-    bit_size: 1
-  - name: WUP22
-    description: Wake-up polarity for PB10 IO event.
-    bit_offset: 10
-    bit_size: 1
-  - name: WUP23
-    description: Wake-up polarity for PB11 IO event.
-    bit_offset: 11
-    bit_size: 1
-  - name: WUP24
-    description: Wake-up polarity for PB12 IO event.
-    bit_offset: 12
-    bit_size: 1
-  - name: WUP25
-    description: Wake-up polarity for PB13 IO event.
-    bit_offset: 13
-    bit_size: 1
-  - name: WUP26
-    description: Wake-up polarity for PB14 IO event.
-    bit_offset: 14
-    bit_size: 1
-  - name: WUP27
-    description: Wake-up polarity for PB15 IO event.
-    bit_offset: 15
-    bit_size: 1
 fieldset/DBGR:
   description: DBGR register.
   fields:
@@ -471,8 +411,36 @@ fieldset/DBGR:
     bit_offset: 0
     bit_size: 1
   - name: DIS_PRECH
-    description: 'DIS_PRECH[2:0]: disable precharge during deepstop (debug) - 111: precharge and SMPS monitoring are disabled (whatever CR5.SMPSLPOPEN) - 101: precharge are activated only at deepstop exit (to be used only with CR5.SMPSLPOPEN=1) - else: No effect (default 0x0).'
+    description: Disable SMPS PRECHARGE during Deepstop (debug only).
     bit_offset: 13
+    bit_size: 3
+    enum: DIS_PRECH
+fieldset/ENGTRIM:
+  description: Software trimming values register.
+  fields:
+  - name: TRIMRFDREGEN
+    description: RFD_REG_TRIM software overwrite enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: RFD_REG_TRIM
+    description: RF LDO trimming chosen by the software.
+    bit_offset: 1
+    bit_size: 4
+  - name: TRIMMREN
+    description: TRIM_MR software overwrite enable.
+    bit_offset: 5
+    bit_size: 1
+  - name: TRIM_MR
+    description: Main regulator voltage trimming chosen by the software.
+    bit_offset: 6
+    bit_size: 4
+  - name: SMPSTRIMEN
+    description: SMPS_TRIM software overwrite enable.
+    bit_offset: 10
+    bit_size: 1
+  - name: SMPS_TRIM
+    description: SMPS output voltage trimming chosen by the software.
+    bit_offset: 11
     bit_size: 3
 fieldset/EXTSRR:
   description: EXTSRR register.
@@ -481,79 +449,41 @@ fieldset/EXTSRR:
     description: DEEPSTOPF System DeepStop Flag This bit is set by hardware and cleared only by a POR reset or by writing '1' in this bit field.
     bit_offset: 9
     bit_size: 1
-    enum: DEEPSTOPF
   - name: RFPHASEF
     description: RFPHASEF RFPHASE Flag This bit is set by hardware after a Radio wake-up event (BLE activation); it is cleared either by software, writing '1' in this bit field, or by hardware when Ready2Sleep signal is asserted by the Radio IP.
     bit_offset: 10
     bit_size: 1
-    enum: RFPHASEF
-fieldset/IOxCFG:
-  description: IOxCFG register.
+fieldset/PCR:
+  description: I/O port pull control register
   fields:
-  - name: IOCFG0
-    description: Drive configuration for PA8.
+  - name: P
+    description: Pull enable for Pxy I/O (y=0..15). If both pull-up and pull-down are enabled for an I/O, pull-down is applied.
     bit_offset: 0
-    bit_size: 2
-  - name: IOCFG1
-    description: Drive configuration for PA9.
-    bit_offset: 2
-    bit_size: 2
-  - name: IOCFG2
-    description: Drive configuration for PA10.
-    bit_offset: 4
-    bit_size: 2
-  - name: IOCFG3
-    description: Drive configuration for PA11.
-    bit_offset: 6
-    bit_size: 2
-  - name: IOCFG4
-    description: Drive configuration for PA4.
-    bit_offset: 8
-    bit_size: 2
-  - name: IOCFG5
-    description: Drive configuration for PA5.
-    bit_offset: 10
-    bit_size: 2
-  - name: IOCFG6
-    description: Drive configuration for PA6.
-    bit_offset: 12
-    bit_size: 2
-  - name: IOCFG7
-    description: Drive configuration for PA7.
-    bit_offset: 14
-    bit_size: 2
-fieldset/PDCRA:
-  description: PDCRA register.
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
+fieldset/SDWN_WUEN:
+  description: Shutdown I/O wakeup enable register.
   fields:
-  - name: PDA
-    description: 'PDA[x]: Pull Down Pull Down activation on port A[i] pad when APC bit of PWRC CR3 is set.'
+  - name: WUEN
+    description: PB0 I/O wakeup from Shutdown enable.
     bit_offset: 0
-    bit_size: 16
-    enum: PDA
-fieldset/PDCRB:
-  description: PDCRB register.
+    bit_size: 1
+fieldset/SDWN_WUF:
+  description: Shutdown I/O wakeup flag register.
   fields:
-  - name: PDB
-    description: 'PDB[x]: Pull Down Pull Down activation on port B[i] pad when APC bit of PWRC CR3 is set.'
+  - name: WUF
+    description: PB0 I/O wakeup from Shutdown flag. Cleared by writing 0.
     bit_offset: 0
-    bit_size: 16
-    enum: PDB
-fieldset/PUCRA:
-  description: PUCRA register.
+    bit_size: 1
+fieldset/SDWN_WUPOL:
+  description: Shutdown I/O wakeup polarity register.
   fields:
-  - name: PUA
-    description: 'PUA[x] : Pull Up Pull up activation on port A[i] pad when APC bit of PWRC CR3 is set.'
+  - name: WUPOL
+    description: 'PB0 I/O wakeup from Shutdown polarity. 0: high pulse or high level detection, 1: low pulse or low level detection.'
     bit_offset: 0
-    bit_size: 16
-    enum: PUA
-fieldset/PUCRB:
-  description: PUCRB register.
-  fields:
-  - name: PUB
-    description: 'PUB[x] : Pull Up Pull up activation on port B[i] pad when APC bit of PWRC CR3 is set.'
-    bit_offset: 0
-    bit_size: 16
-    enum: PUB
+    bit_size: 1
 fieldset/SR1:
   description: SR1 register.
   fields:
@@ -561,62 +491,50 @@ fieldset/SR1:
     description: WUF0 WakeUp Flag 0 (PB0) This bit is set when a wakeup is detected on wakeup line 0. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 0
     bit_size: 1
-    enum: WUF
   - name: WUF1
     description: WUF1 WakeUp Flag 1 (PB1) This bit is set when a wakeup is detected on wakeup line 1. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 1
     bit_size: 1
-    enum: WUF
   - name: WUF2
     description: WUF2 WakeUp Flag 2 (PB2) This bit is set when a wakeup is detected on wakeup line 2. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 2
     bit_size: 1
-    enum: WUF
   - name: WUF3
     description: WUF3 WakeUp Flag 3 (PB3) This bit is set when a wakeup is detected on wakeup line 3. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 3
     bit_size: 1
-    enum: WUF
   - name: WUF4
     description: WUF4 WakeUp Flag 4 (PB4) This bit is set when a wakeup is detected on wakeup line 4. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 4
     bit_size: 1
-    enum: WUF
   - name: WUF5
     description: WUF5 WakeUp Flag 5 (PB5) This bit is set when a wakeup is detected on wakeup line 5. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 5
     bit_size: 1
-    enum: WUF
   - name: WUF6
     description: WUF6 WakeUp Flag 6 (PB6) This bit is set when a wakeup is detected on wakeup line 6. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 6
     bit_size: 1
-    enum: WUF
   - name: WUF7
     description: WUF7 WakeUp Flag 7 (PB7) This bit is set when a wakeup is detected on wakeup line 7. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 7
     bit_size: 1
-    enum: WUF
   - name: WUF8
     description: WUF8 WakeUp Flag 8 (PA8) This bit is set when a wakeup is detected on wakeup line 8. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 8
     bit_size: 1
-    enum: WUF
   - name: WUF9
     description: WUF9 WakeUp Flag 9 (PA9) This bit is set when a wakeup is detected on wakeup line 9. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 9
     bit_size: 1
-    enum: WUF
   - name: WUF10
     description: WUF10 WakeUp Flag 10 (PA10) This bit is set when a wakeup is detected on wakeup line 10. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 10
     bit_size: 1
-    enum: WUF
   - name: WUF11
     description: WUF11 WakeUp Flag 11 (PA11) This bit is set when a wakeup is detected on wakeup line 11. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
     bit_offset: 11
     bit_size: 1
-    enum: WUF
   - name: WBLEF
     description: 'WBLEF: BLE wakeup flag. 0: no wakeup from BLE occurred since last clear. 1: a wakeup from BLE occurred since last clear. Cleared by writing 1 in this bit.'
     bit_offset: 12
@@ -648,7 +566,6 @@ fieldset/SR2:
     description: 'SMPSRDY: SMPS Ready Status This bit provides the information whether SMPS is ready.'
     bit_offset: 2
     bit_size: 1
-    enum: SMPSRDY
   - name: IOBOOTVAL2
     description: 'Bit3: PB15 input value on VDD33 latched at POR Bit2: PB14 input value on VDD33 latched at POR Bit1: PB13 input value on VDD33 latched at POR Bit0: PB12 input value on VDD33 latched at POR.'
     bit_offset: 4
@@ -657,12 +574,6 @@ fieldset/SR2:
     description: 'REGLPS: Regulator Low Power Started This bit provides the information whether low power regulator is ready.'
     bit_offset: 8
     bit_size: 1
-    enum: REGLPS
-  - name: REGMS
-    description: 'REGMS: Regulator Main LDO Started This bit provides the information whether main regulator is ready.'
-    bit_offset: 9
-    bit_size: 1
-    enum: REGMS
   - name: PVDO
     description: 'PVDO: Power Voltage Detector Output When the Power Voltage Detector is enabled (CR2.PVDE) this bit is set when the system supply (VDDIO) is lower than the selected PVD threshold (CR2.PVDLS).'
     bit_offset: 11
@@ -675,95 +586,64 @@ fieldset/SR3:
   description: SR3 register.
   fields:
   - name: WUF12
-    description: WUF12 WakeUp Flag 12 PA0 This bit is set when a wakeup is detected on wakeup line 12. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PA0 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 0
     bit_size: 1
-    enum: WUF
   - name: WUF13
-    description: WUF13 WakeUp Flag 13 PA1 This bit is set when a wakeup is detected on wakeup line 13. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PA1 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 1
     bit_size: 1
-    enum: WUF
   - name: WUF14
-    description: WUF14 WakeUp Flag 14 PA2 This bit is set when a wakeup is detected on wakeup line 14. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PA2 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 2
     bit_size: 1
-    enum: WUF
   - name: WUF15
-    description: WUF15 WakeUp Flag 15 PA3 This bit is set when a wakeup is detected on wakeup line 15. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PA3 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 3
     bit_size: 1
-    enum: WUF
   - name: WUF16
-    description: WUF16 WakeUp Flag 16 PB12 This bit is set when a wakeup is detected on wakeup line 16. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PB12 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 4
     bit_size: 1
-    enum: WUF
   - name: WUF17
-    description: WUF17 WakeUp Flag 17 PB13 This bit is set when a wakeup is detected on wakeup line 17. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PB13 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 5
     bit_size: 1
-    enum: WUF
   - name: WUF18
-    description: WUF18 WakeUp Flag 18 PB14 This bit is set when a wakeup is detected on wakeup line 18. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PB14 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 6
     bit_size: 1
-    enum: WUF
   - name: WUF19
-    description: WUF19 WakeUp Flag 19 PB15 This bit is set when a wakeup is detected on wakeup line 19. It is cleared by a reset pad or by writing 1 in this bit field. writting this bit, clears the interrupt:.
+    description: PB15 I/O wakeup flag. Cleared by writing 1.
     bit_offset: 7
     bit_size: 1
-    enum: WUF
-  - name: WUF20
-    description: PB8 I/O wake-up flag.
+fieldset/TRIMR:
+  description: Trimming values register.
+  fields:
+  - name: RFD_REG_TRIM
+    description: RF LDO trimming.
+    bit_offset: 0
+    bit_size: 4
+  - name: TRIM_MR
+    description: Main regulator voltage trimming.
+    bit_offset: 4
+    bit_size: 4
+  - name: SMPS_TRIM
+    description: SMPS output voltage trimming.
     bit_offset: 8
-    bit_size: 1
-  - name: WUF21
-    description: PB9 I/O wake-up flag.
-    bit_offset: 9
-    bit_size: 1
-  - name: WUF22
-    description: PB10 I/O wake-up flag.
-    bit_offset: 10
-    bit_size: 1
-  - name: WUF23
-    description: PB11 I/O wake-up flag.
-    bit_offset: 11
-    bit_size: 1
-  - name: WUF24
-    description: PB12 I/O wake-up flag.
-    bit_offset: 12
-    bit_size: 1
-  - name: WUF25
-    description: PB13 I/O wake-up flag.
-    bit_offset: 13
-    bit_size: 1
-  - name: WUF26
-    description: PB14 I/O wake-up flag.
-    bit_offset: 14
-    bit_size: 1
-  - name: WUF27
-    description: PB15 I/O wake-up flag.
-    bit_offset: 15
-    bit_size: 1
-enum/DEEPSTOPF:
-  bit_size: 1
+    bit_size: 3
+enum/DIS_PRECH:
+  bit_size: 3
   variants:
-  - name: NotEntered
-    description: System has not been in DEEPSTOP mode.
+  - name: Enabled
+    description: Deepstop PRECHARGE enabled (any value other than 0b101 and 0b111)
     value: 0
-  - name: Entered
-    description: System has been in DEEPSTOP mode.
-    value: 1
-enum/ENSDNBOR:
-  bit_size: 1
-  variants:
-  - name: Set
-    description: the PD_ALL_SHUTDOWN signal is set during SHUTDOWN mode.
-    value: 0
-  - name: NotSet
-    description: the PD_ALL_SHUTDOWN signal is not set during SHUTDOWN mode.
-    value: 1
+  - name: ExitOnly
+    description: PRECHARGE enabled only at Deepstop exit (PWRC_CR5.SMPSLPOPEN must be set)
+    value: 5
+  - name: Disabled
+    description: PRECHARGE and SMPS monitoring disabled
+    value: 7
 enum/LPMS:
   bit_size: 1
   variants:
@@ -773,96 +653,33 @@ enum/LPMS:
   - name: Shutdown
     description: Shutdown mode.
     value: 1
-enum/PDA:
-  bit_size: 16
-  variants:
-  - name: NoPullDown
-    description: Pull-Down not activated on Port A[i].
-    value: 0
-  - name: PullDown
-    description: Pull-Down activated on Port A[i] when APC bit of PWRC CR3 bit is set.
-    value: 1
-enum/PDB:
-  bit_size: 16
-  variants:
-  - name: NoPullDown
-    description: Pull-Down not activated on Port B[i].
-    value: 0
-  - name: PullDown
-    description: Pull-Down activated on Port B[i] when APC bit of PWRC CR3 bit is set.
-    value: 1
-enum/PUA:
-  bit_size: 16
-  variants:
-  - name: NoPullUp
-    description: Pull-Up not activated on port A[i].
-    value: 0
-  - name: PullUp
-    description: Pull-Up activated on port A[i] when APC bit of PWRC CR3 bit is set and PWR_PDCRA[x] is reset.
-    value: 1
-enum/PUB:
-  bit_size: 16
-  variants:
-  - name: NoPullUp
-    description: Pull-Up not activated on port B[i].
-    value: 0
-  - name: PullUp
-    description: Pull-Up activated on port B[i] when APC bit of PWRC CR3 bit is set and PWR_PDCRB[x] is reset.
-    value: 1
 enum/PVDLS:
   bit_size: 3
   variants:
-  - name: V2_05
-    description: 2.05 V - Lowest level.
+  - name: V2_04
+    description: 2.04 V - lowest level
     value: 0
-  - name: V2_20
-    description: 2.20 V.
+  - name: V2_22
+    description: 2.22 V
     value: 1
   - name: V2_36
-    description: 2.36 V.
+    description: 2.36 V
     value: 2
-  - name: V2_52
-    description: 2.52 V.
+  - name: V2_53
+    description: 2.53 V
     value: 3
-  - name: V2_64
-    description: 2.64 V.
+  - name: V2_66
+    description: 2.66 V
     value: 4
   - name: V2_81
-    description: 2.81 V.
+    description: 2.81 V
     value: 5
-  - name: V2_91
-    description: 2.91 V - Highest level.
+  - name: V2_94
+    description: 2.94 V - highest level
     value: 6
   - name: External
-    description: External input analog voltage (compare internally to VBGP; When external input <VBGP.
+    description: External input analog voltage (compared internally to VBGP). STM32WB05 only, reserved on STM32WB09.
     value: 7
-enum/REGLPS:
-  bit_size: 1
-  variants:
-  - name: NotReady
-    description: LP regulator is not ready.
-    value: 0
-  - name: Ready
-    description: LP regulator is ready.
-    value: 1
-enum/REGMS:
-  bit_size: 1
-  variants:
-  - name: NotReady
-    description: Main regulator is not ready.
-    value: 0
-  - name: Ready
-    description: Main regulator is ready.
-    value: 1
-enum/RFPHASEF:
-  bit_size: 1
-  variants:
-  - name: NoAttention
-    description: RF IP does not require attention.
-    value: 0
-  - name: Attention
-    description: RF IP awake and requesting system attention.
-    value: 1
 enum/SELBORH:
   bit_size: 2
   variants:
@@ -890,27 +707,6 @@ enum/SMPSBOMSEL:
   - name: BOM3
     description: BOM3.
     value: 2
-  - name: NA
-    description: n/a.
-    value: 3
-enum/SMPSFBYP:
-  bit_size: 1
-  variants:
-  - name: NoEffect
-    description: no effect (by default).
-    value: 0
-  - name: Bypassed
-    description: SMPS is disabled and bypassed (ENABLE_3V3=0 and PRECHARGE_3V3=1).
-    value: 1
-enum/SMPSFRDY:
-  bit_size: 1
-  variants:
-  - name: NoEffect
-    description: no effect (by default).
-    value: 0
-  - name: Ready
-    description: SMPS is considered READY.
-    value: 1
 enum/SMPSLPOPEN:
   bit_size: 1
   variants:
@@ -919,15 +715,6 @@ enum/SMPSLPOPEN:
     value: 0
   - name: Open
     description: in Low Power mode, SMPS is disabled, output is floating.
-    value: 1
-enum/SMPSRDY:
-  bit_size: 1
-  variants:
-  - name: NotReady
-    description: SMPS regulator is not ready.
-    value: 0
-  - name: Ready
-    description: SMPS regulator is ready.
     value: 1
 enum/SMPS_PRECH_CUR_SEL:
   bit_size: 2
@@ -944,15 +731,6 @@ enum/SMPS_PRECH_CUR_SEL:
   - name: Ma20
     description: 20mA (default).
     value: 3
-enum/WUF:
-  bit_size: 1
-  variants:
-  - name: NoEffect
-    description: no effect.
-    value: 0
-  - name: Clear
-    description: clear the interrupt.
-    value: 1
 enum/WUP:
   bit_size: 1
   variants:

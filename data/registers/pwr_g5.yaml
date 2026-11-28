@@ -1,10 +1,10 @@
 block/PWR:
   description: register block.
   items:
-  - name: LPMCR
-    description: PWR low power mode control register.
+  - name: PMCR
+    description: PWR power mode control register (LPMCR in the CMSIS headers).
     byte_offset: 0
-    fieldset: LPMCR
+    fieldset: PMCR
   - name: PMSR
     description: PWR status register.
     byte_offset: 4
@@ -90,8 +90,8 @@ fieldset/IORETR:
     description: JTAG IOs retention enable.
     bit_offset: 16
     bit_size: 1
-fieldset/LPMCR:
-  description: PWR low power mode control register.
+fieldset/PMCR:
+  description: PWR power mode control register (LPMCR in the CMSIS headers).
   fields:
   - name: LPMS
     description: low-power mode selection.
@@ -106,27 +106,27 @@ fieldset/LPMCR:
     description: flash memory low-power mode in Stop mode.
     bit_offset: 9
     bit_size: 1
-    enum: FLPS
+    enum: PowerModeInStopMode
   - name: SRAM3PDS
     description: AHB SRAM3 power-down in Stop mode.
     bit_offset: 23
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: SRAM2PDS1
     description: AHB SRAM2 page 1 power-down in Stop mode.
     bit_offset: 24
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: SRAM2PDS2
     description: AHB SRAM2 page 2 power-down in Stop mode.
     bit_offset: 25
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
   - name: SRAM1PDS
     description: AHB SRAM1 power-down in Stop mode.
     bit_offset: 26
     bit_size: 1
-    enum: SRAMPDS
+    enum: PDS
 fieldset/PMSR:
   description: PWR status register.
   fields:
@@ -174,34 +174,13 @@ fieldset/SCCR:
 fieldset/SECCFGR:
   description: PWR security configuration register.
   fields:
-  - name: WUP1SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
+  - name: WUPSEC
+    description: WUPx secure protection (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 0
     bit_size: 1
-  - name: WUP2SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 1
-    bit_size: 1
-  - name: WUP4SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 3
-    bit_size: 1
-  - name: WUP5SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 4
-    bit_size: 1
-  - name: WUP6SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 5
-    bit_size: 1
-  - name: WUP7SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 6
-    bit_size: 1
-  - name: WUP8SEC
-    description: WUPx secure protection (x=8 to 4, 2 to 1).
-    bit_offset: 7
-    bit_size: 1
+    array:
+      len: 8
+      stride: 1
   - name: RETSEC
     description: retention secure protection.
     bit_offset: 11
@@ -282,6 +261,7 @@ fieldset/VMCR:
     description: analog voltage detector (AVD) level selection.
     bit_offset: 9
     bit_size: 1
+    enum: ALS
 fieldset/VMSR:
   description: PWR voltage monitor status register.
   fields:
@@ -325,174 +305,57 @@ fieldset/VOSSR:
 fieldset/WUCR:
   description: PWR wake-up configuration register.
   fields:
-  - name: WUPEN1
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
+  - name: WUPEN
+    description: enable wake-up pin WUPx (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 0
     bit_size: 1
-  - name: WUPEN2
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 1
-    bit_size: 1
-  - name: WUPEN4
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 3
-    bit_size: 1
-  - name: WUPEN5
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 4
-    bit_size: 1
-  - name: WUPEN6
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 5
-    bit_size: 1
-  - name: WUPEN7
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 6
-    bit_size: 1
-  - name: WUPEN8
-    description: enable wake-up pin WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 7
-    bit_size: 1
-  - name: WUPP1
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
+    array:
+      len: 8
+      stride: 1
+  - name: WUPP
+    description: wake-up pin polarity bit for WUPx (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 8
     bit_size: 1
+    array:
+      len: 8
+      stride: 1
     enum: WUPP
-  - name: WUPP2
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 9
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP4
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 11
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP5
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 12
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP6
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 13
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP7
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 14
-    bit_size: 1
-    enum: WUPP
-  - name: WUPP8
-    description: wake-up pin polarity bit for WUPx (x=8 to 4, 2 to 1).
-    bit_offset: 15
-    bit_size: 1
-    enum: WUPP
-  - name: WUPPUPD1
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
+  - name: WUPPUPD
+    description: wake-up pin pull configuration for WKUPx (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 16
     bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD2
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 18
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD4
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 22
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD5
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 24
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD6
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 26
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD7
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 28
-    bit_size: 2
-    enum: WUPPUPD
-  - name: WUPPUPD8
-    description: wake-up pin pull configuration for WKUPx (x=8 to 4, 2 to 1).
-    bit_offset: 30
-    bit_size: 2
+    array:
+      len: 8
+      stride: 2
     enum: WUPPUPD
 fieldset/WUSCR:
   description: PWR wake-up status clear register.
   fields:
-  - name: CWUF1
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
+  - name: CWUF
+    description: clear wake-up pin flag for WUFx (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 0
     bit_size: 1
-  - name: CWUF2
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 1
-    bit_size: 1
-  - name: CWUF4
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 3
-    bit_size: 1
-  - name: CWUF5
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 4
-    bit_size: 1
-  - name: CWUF6
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 5
-    bit_size: 1
-  - name: CWUF7
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 6
-    bit_size: 1
-  - name: CWUF8
-    description: clear wake-up pin flag for WUFx (x=8 to4, 2 to 1).
-    bit_offset: 7
-    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 fieldset/WUSR:
   description: PWR wake-up status register.
   fields:
-  - name: WUF1
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
+  - name: WUF
+    description: wake-up pin WUFx flag (WKUP3 not available, WKUP8 not on STM32G534/544).
     bit_offset: 0
     bit_size: 1
-  - name: WUF2
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 1
-    bit_size: 1
-  - name: WUF4
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 3
-    bit_size: 1
-  - name: WUF5
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 4
-    bit_size: 1
-  - name: WUF6
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 5
-    bit_size: 1
-  - name: WUF7
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 6
-    bit_size: 1
-  - name: WUF8
-    description: wake-up pin WUFx flag (x = 8 to 4, 2 to 1).
-    bit_offset: 7
-    bit_size: 1
-enum/FLPS:
+    array:
+      len: 8
+      stride: 1
+enum/ALS:
   bit_size: 1
   variants:
-  - name: Normal
-    description: flash memory remains in normal mode when the system enters Stop mode (quickrestart time).
+  - name: Level0
+    description: AVD level0.
     value: 0
-  - name: LowPower
-    description: flash memory enters low-power mode when the system enters Stop mode(low-power consumption).
+  - name: Level1
+    description: AVD level1.
     value: 1
 enum/LPMS:
   bit_size: 1
@@ -503,6 +366,15 @@ enum/LPMS:
   - name: Standby
     description: allows Standby mode when entering DeepSleep.
     value: 1
+enum/PDS:
+  bit_size: 1
+  variants:
+  - name: Retained
+    description: RAM block content is kept in Stop mode.
+    value: 0
+  - name: Lost
+    description: RAM block content is lost in Stop mode.
+    value: 1
 enum/PLS:
   bit_size: 2
   variants:
@@ -512,17 +384,17 @@ enum/PLS:
   - name: Level1
     description: PVD level1.
     value: 1
-  - name: PVDInPin
+  - name: External
     description: PVD_IN pin.
     value: 3
-enum/SRAMPDS:
+enum/PowerModeInStopMode:
   bit_size: 1
   variants:
-  - name: Preserved
-    description: AHB RAM1 content is kept in Stop mode.
+  - name: Normal
+    description: flash memory remains in normal mode when the system enters Stop mode (quick restart time).
     value: 0
-  - name: Lost
-    description: AHB RAM1 content is lost in Stop mode.
+  - name: LowPower
+    description: flash memory enters low-power mode when the system enters Stop mode (low-power consumption).
     value: 1
 enum/SRAMLS:
   bit_size: 1
@@ -548,18 +420,21 @@ enum/VOS:
 enum/WUPP:
   bit_size: 1
   variants:
-  - name: RisingEdge
+  - name: High
     description: detection on high level (rising edge).
     value: 0
-  - name: FallingEdge
+  - name: Low
     description: detection on low level (falling edge).
     value: 1
 enum/WUPPUPD:
   bit_size: 2
   variants:
-  - name: NoPullUp
+  - name: NoPull
+    description: No pull-up or pull-down.
     value: 0
   - name: PullUp
+    description: Pull-up.
     value: 1
   - name: PullDown
+    description: Pull-down.
     value: 2

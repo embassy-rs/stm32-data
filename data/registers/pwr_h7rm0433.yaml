@@ -15,11 +15,11 @@ block/PWR:
     byte_offset: 8
     fieldset: CR2
   - name: CR3
-    description: 'Reset only by POR only, not reset by wakeup from Standby mode and RESET pad. The lower byte of this register is written once after POR and shall be written before changing VOS level or ck_sys clock frequency. No limitation applies to the upper bytes.Programming data corresponding to an invalid combination of SDLEVEL, SDEXTHP, SDEN, LDOEN and BYPASS bits (see Table9) will be ignored: data will not be written, the written-once mechanism will lock the register and any further write access will be ignored. The default supply configuration will be kept and the ACTVOSRDY bit in PWR control status register 1 (PWR_CSR1) will go on indicating invalid voltage levels. The system shall be power cycled before writing a new value.'
+    description: 'Reset only by POR only, not reset by wakeup from Standby mode and RESET pad. The lower byte of this register is written once after POR and shall be written before changing VOS level or ck_sys clock frequency. No limitation applies to the upper bytes.Programming data corresponding to an invalid combination of LDOEN and BYPASS bits will be ignored: data will not be written, the written-once mechanism will lock the register and any further write access will be ignored. The default supply configuration will be kept and the ACTVOSRDY bit in PWR control status register 1 (PWR_CSR1) will go on indicating invalid voltage levels. The system shall be power cycled before writing a new value.'
     byte_offset: 12
     fieldset: CR3
   - name: CPUCR
-    description: This register allows controlling CPU1 power.
+    description: This register allows controlling the CPU power.
     byte_offset: 16
     fieldset: CPUCR
   - name: D3CR
@@ -39,38 +39,38 @@ block/PWR:
     byte_offset: 40
     fieldset: WKUPEPR
 fieldset/CPUCR:
-  description: This register allows controlling CPU1 power.
+  description: This register allows controlling the CPU power.
   fields:
   - name: PDDS_D1
-    description: D1 domain Power Down Deepsleep selection. This bit allows CPU1 to define the Deepsleep mode for D1 domain.
+    description: D1 domain Power Down Deepsleep selection. This bit allows the CPU to define the Deepsleep mode for D1 domain.
     bit_offset: 0
     bit_size: 1
   - name: PDDS_D2
-    description: D2 domain Power Down Deepsleep. This bit allows CPU1 to define the Deepsleep mode for D2 domain.
+    description: D2 domain Power Down Deepsleep. This bit allows the CPU to define the Deepsleep mode for D2 domain.
     bit_offset: 1
     bit_size: 1
   - name: PDDS_D3
-    description: System D3 domain Power Down Deepsleep. This bit allows CPU1 to define the Deepsleep mode for System D3 domain.
+    description: System D3 domain Power Down Deepsleep. This bit allows the CPU to define the Deepsleep mode for System D3 domain.
     bit_offset: 2
     bit_size: 1
   - name: STOPF
-    description: STOP flag This bit is set by hardware and cleared only by any reset or by setting the CPU1 CSSF bit.
+    description: STOP flag This bit is set by hardware and cleared only by any reset or by setting the CSSF bit.
     bit_offset: 5
     bit_size: 1
   - name: SBF
-    description: System Standby flag This bit is set by hardware and cleared only by a POR (Power-on Reset) or by setting the CPU1 CSSF bit
+    description: System Standby flag This bit is set by hardware and cleared only by a POR (Power-on Reset) or by setting the CSSF bit
     bit_offset: 6
     bit_size: 1
   - name: SBF_D1
-    description: D1 domain DStandby flag This bit is set by hardware and cleared by any system reset or by setting the CPU1 CSSF bit. Once set, this bit can be cleared only when the D1 domain is no longer in DStandby mode.
+    description: D1 domain DStandby flag This bit is set by hardware and cleared by any system reset or by setting the CSSF bit. Once set, this bit can be cleared only when the D1 domain is no longer in DStandby mode.
     bit_offset: 7
     bit_size: 1
   - name: SBF_D2
-    description: D2 domain DStandby flag This bit is set by hardware and cleared by any system reset or by setting the CPU1 CSSF bit. Once set, this bit can be cleared only when the D2 domain is no longer in DStandby mode.
+    description: D2 domain DStandby flag This bit is set by hardware and cleared by any system reset or by setting the CSSF bit. Once set, this bit can be cleared only when the D2 domain is no longer in DStandby mode.
     bit_offset: 8
     bit_size: 1
   - name: CSSF
-    description: Clear D1 domain CPU1 Standby, Stop and HOLD flags (always read as 0) This bit is cleared to 0 by hardware.
+    description: Clear Standby and Stop flags (always read as 0) This bit is cleared to 0 by hardware.
     bit_offset: 9
     bit_size: 1
   - name: RUN_D3
@@ -92,8 +92,9 @@ fieldset/CR1:
     description: 'Programmable voltage detector level selection These bits select the voltage threshold detected by the PVD. Note: Refer to Section Electrical characteristics of the product datasheet for more details.'
     bit_offset: 5
     bit_size: 3
+    enum: PLS
   - name: DBP
-    description: Disable backup domain write protection In reset state, the RCC_BDCR register, the RTC registers (including the backup registers), BREN and MOEN bits in PWR_CR2 register, are protected against parasitic write access. This bit must be set to enable write access to these registers.
+    description: Disable backup domain write protection In reset state, the RCC_BDCR register, the RTC registers (including the backup registers), BREN and MONEN bits in PWR_CR2 register, are protected against parasitic write access. This bit must be set to enable write access to these registers.
     bit_offset: 8
     bit_size: 1
   - name: FLPS
@@ -104,6 +105,7 @@ fieldset/CR1:
     description: System Stop mode voltage scaling selection These bits control the VCORE voltage level in system Stop mode, to obtain the best trade-off between power consumption and performance.
     bit_offset: 14
     bit_size: 2
+    enum: SVOS
   - name: AVDEN
     description: Peripheral voltage monitor on VDDA enable
     bit_offset: 16
@@ -112,6 +114,7 @@ fieldset/CR1:
     description: Analog voltage detector level selection These bits select the voltage threshold detected by the AVD.
     bit_offset: 17
     bit_size: 2
+    enum: ALS
 fieldset/CR2:
   description: This register is not reset by wakeup from Standby mode, RESET signal and VDD POR. It is only reset by VSW POR and VSWRST reset. This register shall not be accessed when VSWRST bit in RCC_BDCR register resets the VSW domain.After reset, PWR_CR2 register is write-protected. Prior to modifying its content, the DBP bit in PWR_CR1 register must be set to disable the write protection.
   fields:
@@ -145,7 +148,7 @@ fieldset/CR2:
     bit_offset: 23
     bit_size: 1
 fieldset/CR3:
-  description: 'Reset only by POR only, not reset by wakeup from Standby mode and RESET pad. The lower byte of this register is written once after POR and shall be written before changing VOS level or ck_sys clock frequency. No limitation applies to the upper bytes.Programming data corresponding to an invalid combination of SDLEVEL, SDEXTHP, SDEN, LDOEN and BYPASS bits (see Table9) will be ignored: data will not be written, the written-once mechanism will lock the register and any further write access will be ignored. The default supply configuration will be kept and the ACTVOSRDY bit in PWR control status register 1 (PWR_CSR1) will go on indicating invalid voltage levels. The system shall be power cycled before writing a new value.'
+  description: 'Reset only by POR only, not reset by wakeup from Standby mode and RESET pad. The lower byte of this register is written once after POR and shall be written before changing VOS level or ck_sys clock frequency. No limitation applies to the upper bytes.Programming data corresponding to an invalid combination of LDOEN and BYPASS bits will be ignored: data will not be written, the written-once mechanism will lock the register and any further write access will be ignored. The default supply configuration will be kept and the ACTVOSRDY bit in PWR control status register 1 (PWR_CSR1) will go on indicating invalid voltage levels. The system shall be power cycled before writing a new value.'
   fields:
   - name: BYPASS
     description: Power management unit bypass
@@ -167,6 +170,7 @@ fieldset/CR3:
     description: VBAT charging resistor selection
     bit_offset: 9
     bit_size: 1
+    enum: VBRS
   - name: USB33DEN
     description: VDD33USB voltage level detector enable.
     bit_offset: 24
@@ -187,13 +191,14 @@ fieldset/CSR1:
     bit_offset: 4
     bit_size: 1
   - name: ACTVOSRDY
-    description: Voltage levels ready bit for currently used VOS and SDLEVEL This bit is set to 1 by hardware when the voltage regulator and the SD converter are both disabled and Bypass mode is selected in PWR control register 3 (PWR_CR3).
+    description: Voltage levels ready bit for currently used VOS. This bit is forced by hardware to 1 when the Bypass mode is selected in PWR control register 3 (PWR_CR3).
     bit_offset: 13
     bit_size: 1
   - name: ACTVOS
     description: VOS currently applied for VCORE voltage scaling selection. These bits reflect the last VOS value applied to the PMU.
     bit_offset: 14
     bit_size: 2
+    enum: VOS
   - name: AVDO
     description: 'Analog voltage detector output on VDDA This bit is set and cleared by hardware. It is valid only if AVD on VDDA is enabled by the AVDEN bit. Note: Since the AVD is disabled in Standby mode, this bit is equal to 0 after Standby or reset until the AVDEN bit is set.'
     bit_offset: 16
@@ -214,26 +219,30 @@ fieldset/WKUPCR:
   description: reset only by system reset, not reset by wakeup from Standby mode5 wait states are required when writing this register (when clearing a WKUPF bit in PWR_WKUPFR, the AHB write access will complete after the WKUPF has been cleared).
   fields:
   - name: WKUPC
-    description: Clear Wakeup pin flag for WKUP. These bits are always read as 0.
+    description: Clear Wakeup pin flag for WKUPn. These bits are always read as 0.
     bit_offset: 0
-    bit_size: 6
+    bit_size: 1
+    array:
+      len: 6
+      stride: 1
 fieldset/WKUPEPR:
   description: Reset only by system reset, not reset by wakeup from Standby mode
   fields:
   - name: WKUPEN
-    description: 'Enable Wakeup Pin WKUPn+1 Each bit is set and cleared by software. Note: An additional wakeup event is detected if WKUPn+1 pin is enabled (by setting the WKUPENn+1 bit) when WKUPn+1 pin level is already high when WKUPPn+1 selects rising edge, or low when WKUPPn+1 selects falling edge.'
+    description: 'Enable Wakeup Pin WKUPn Each bit is set and cleared by software. Note: An additional wakeup event is detected if WKUPn pin is enabled (by setting the WKUPENn bit) when WKUPn pin level is already high when WKUPPn selects rising edge, or low when WKUPPn selects falling edge.'
     bit_offset: 0
     bit_size: 1
     array:
       len: 6
       stride: 1
   - name: WKUPP
-    description: Wakeup pin polarity bit for WKUPn-7 These bits define the polarity used for event detection on WKUPn-7 external wakeup pin.
+    description: Wakeup pin polarity bit for WKUPn These bits define the polarity used for event detection on WKUPn external wakeup pin.
     bit_offset: 8
     bit_size: 1
     array:
       len: 6
       stride: 1
+    enum: WKUPP
   - name: WKUPPUPD
     description: Wakeup pin pull configuration
     bit_offset: 16
@@ -246,12 +255,75 @@ fieldset/WKUPFR:
   description: reset only by system reset, not reset by wakeup from Standby mode
   fields:
   - name: WKUPF
-    description: Wakeup pin WKUPF flag. This bit is set by hardware and cleared only by a Reset pin or by setting the WKUPCn+1 bit in the PWR wakeup clear register (PWR_WKUPCR).
+    description: Wakeup pin WKUPn flag. This bit is set by hardware and cleared only by a Reset pin or by setting the WKUPCn bit in the PWR wakeup clear register (PWR_WKUPCR).
     bit_offset: 0
     bit_size: 1
     array:
       len: 6
       stride: 1
+enum/ALS:
+  bit_size: 2
+  variants:
+  - name: Level0
+    description: AVD level 0 (1.7 V).
+    value: 0
+  - name: Level1
+    description: AVD level 1 (2.1 V).
+    value: 1
+  - name: Level2
+    description: AVD level 2 (2.5 V).
+    value: 2
+  - name: Level3
+    description: AVD level 3 (2.8 V).
+    value: 3
+enum/PLS:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: PVD level 0 (1.95 V).
+    value: 0
+  - name: Level1
+    description: PVD level 1 (2.1 V).
+    value: 1
+  - name: Level2
+    description: PVD level 2 (2.25 V).
+    value: 2
+  - name: Level3
+    description: PVD level 3 (2.4 V).
+    value: 3
+  - name: Level4
+    description: PVD level 4 (2.55 V).
+    value: 4
+  - name: Level5
+    description: PVD level 5 (2.7 V).
+    value: 5
+  - name: Level6
+    description: PVD level 6 (2.85 V).
+    value: 6
+  - name: External
+    description: External voltage level on PVD_IN pin, compared to internal VREFINT level.
+    value: 7
+enum/SVOS:
+  bit_size: 2
+  variants:
+  - name: Scale5
+    description: SVOS5 scale 5.
+    value: 1
+  - name: Scale4
+    description: SVOS4 scale 4.
+    value: 2
+  - name: Scale3
+    description: SVOS3 scale 3 (default).
+    value: 3
+enum/VBRS:
+  bit_size: 1
+  variants:
+  - name: R5kOhm
+    description: Charge VBAT through a 5 kOhm resistor.
+    value: 0
+  - name: R1_5kOhm
+    description: Charge VBAT through a 1.5 kOhm resistor.
+    value: 1
 enum/VOS:
   bit_size: 2
   variants:
@@ -261,6 +333,15 @@ enum/VOS:
     value: 2
   - name: Scale1
     value: 3
+enum/WKUPP:
+  bit_size: 1
+  variants:
+  - name: High
+    description: Detection on high level (rising edge).
+    value: 0
+  - name: Low
+    description: Detection on low level (falling edge).
+    value: 1
 enum/WKUPPUPD:
   bit_size: 2
   variants:
