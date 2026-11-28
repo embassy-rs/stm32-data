@@ -1,11 +1,11 @@
 block/DBGMCU:
   description: Debug support
   items:
-  - name: IDC
+  - name: IDCODE
     description: Identity code
     byte_offset: 0
     access: Read
-    fieldset: IDC
+    fieldset: IDCODE
   - name: CR
     description: Configuration register
     byte_offset: 4
@@ -18,6 +18,10 @@ block/DBGMCU:
     description: APB1L peripheral freeze register
     byte_offset: 60
     fieldset: APB1LFZR1
+  - name: APB1HFZR1
+    description: APB1H peripheral freeze register (only on STM32H72x/H73x)
+    byte_offset: 68
+    fieldset: APB1HFZR1
   - name: APB2FZR1
     description: APB2 peripheral freeze register
     byte_offset: 76
@@ -26,158 +30,173 @@ block/DBGMCU:
     description: APB4 peripheral freeze register
     byte_offset: 84
     fieldset: APB4FZR1
+fieldset/APB1HFZR1:
+  description: APB1H peripheral freeze register
+  fields:
+  - name: TIM23
+    description: TIM23 stop in debug
+    bit_offset: 24
+    bit_size: 1
+  - name: TIM24
+    description: TIM24 stop in debug
+    bit_offset: 25
+    bit_size: 1
 fieldset/APB1LFZR1:
   description: APB1L peripheral freeze register
   fields:
   - name: TIM2
-    description: TIM2 stop in debug mode
+    description: TIM2 stop in debug
     bit_offset: 0
     bit_size: 1
   - name: TIM3
-    description: TIM3 stop in debug mode
+    description: TIM3 stop in debug
     bit_offset: 1
     bit_size: 1
   - name: TIM4
-    description: TIM4 stop in debug mode
+    description: TIM4 stop in debug
     bit_offset: 2
     bit_size: 1
   - name: TIM5
-    description: TIM5 stop in debug mode
+    description: TIM5 stop in debug
     bit_offset: 3
     bit_size: 1
   - name: TIM6
-    description: TIM6 stop in debug mode
+    description: TIM6 stop in debug
     bit_offset: 4
     bit_size: 1
   - name: TIM7
-    description: TIM7 stop in debug mode
+    description: TIM7 stop in debug
     bit_offset: 5
     bit_size: 1
   - name: TIM12
-    description: TIM12 stop in debug mode
+    description: TIM12 stop in debug
     bit_offset: 6
     bit_size: 1
   - name: TIM13
-    description: TIM13 stop in debug mode
+    description: TIM13 stop in debug
     bit_offset: 7
     bit_size: 1
   - name: TIM14
-    description: TIM14 stop in debug mode
+    description: TIM14 stop in debug
     bit_offset: 8
     bit_size: 1
   - name: LPTIM1
-    description: LPTIM1 stop in debug mode
+    description: LPTIM1 stop in debug
     bit_offset: 9
     bit_size: 1
   - name: I2C1
-    description: I2C1 SMBUS timeout stop in debug mode
+    description: I2C1 SMBUS timeout stop in debug
     bit_offset: 21
     bit_size: 1
   - name: I2C2
-    description: I2C2 SMBUS timeout stop in debug mode
+    description: I2C2 SMBUS timeout stop in debug
     bit_offset: 22
     bit_size: 1
   - name: I2C3
-    description: I2C3 SMBUS timeout stop in debug mode
+    description: I2C3 SMBUS timeout stop in debug
     bit_offset: 23
+    bit_size: 1
+  - name: I2C5
+    description: I2C5 SMBUS timeout stop in debug (only on STM32H72x/H73x)
+    bit_offset: 25
     bit_size: 1
 fieldset/APB2FZR1:
   description: APB2 peripheral freeze register
   fields:
   - name: TIM1
-    description: TIM1 stop in debug mode
+    description: TIM1 stop in debug
     bit_offset: 0
     bit_size: 1
   - name: TIM8
-    description: TIM8 stop in debug mode
+    description: TIM8 stop in debug
     bit_offset: 1
     bit_size: 1
   - name: TIM15
-    description: TIM15 stop in debug mode
+    description: TIM15 stop in debug
     bit_offset: 16
     bit_size: 1
   - name: TIM16
-    description: TIM16 stop in debug mode
+    description: TIM16 stop in debug
     bit_offset: 17
     bit_size: 1
   - name: TIM17
-    description: TIM17 stop in debug mode
+    description: TIM17 stop in debug
     bit_offset: 18
     bit_size: 1
-  - name: HRTIM
-    description: HRTIM stop in debug mode
+  - name: HRTIM1
+    description: HRTIM1 stop in debug (only on STM32H742/H743/H750/H753)
     bit_offset: 29
     bit_size: 1
 fieldset/APB3FZR1:
   description: APB3 peripheral freeze register
   fields:
   - name: WWDG1
-    description: WWDG1 stop in debug mode
+    description: Window watchdog WWDG1 stop in debug
     bit_offset: 6
     bit_size: 1
 fieldset/APB4FZR1:
   description: APB4 peripheral freeze register
   fields:
   - name: I2C4
-    description: I2C4 SMBUS timeout stop in debug mode
+    description: I2C4 SMBUS timeout stop in debug
     bit_offset: 7
     bit_size: 1
   - name: LPTIM2
-    description: LPTIM2 stop in debug mode
+    description: LPTIM2 stop in debug
     bit_offset: 9
     bit_size: 1
   - name: LPTIM3
-    description: LPTIM3 stop in debug mode
+    description: LPTIM3 stop in debug
     bit_offset: 10
     bit_size: 1
   - name: LPTIM4
-    description: LPTIM4 stop in debug mode
+    description: LPTIM4 stop in debug (not on STM32H7A3/B3/B0)
     bit_offset: 11
     bit_size: 1
   - name: LPTIM5
-    description: LPTIM5 stop in debug mode
+    description: LPTIM5 stop in debug (not on STM32H7A3/B3/B0)
     bit_offset: 12
     bit_size: 1
   - name: RTC
-    description: RTC stop in debug mode
+    description: RTC stop in debug
     bit_offset: 16
     bit_size: 1
   - name: IWDG1
-    description: Independent watchdog for D1 stop in debug mode
+    description: Independent watchdog IWDG1 stop in debug
     bit_offset: 18
     bit_size: 1
 fieldset/CR:
   description: Configuration register
   fields:
   - name: DBGSLEEP_D1
-    description: Allow debug in D1 Sleep mode
+    description: Allow debug in D1 Sleep mode (CD domain on STM32H7A3/B3/B0)
     bit_offset: 0
     bit_size: 1
   - name: DBGSTOP_D1
-    description: Allow debug in D1 Stop mode
+    description: Allow debug in D1 Stop mode (CD domain on STM32H7A3/B3/B0)
     bit_offset: 1
     bit_size: 1
   - name: DBGSTBY_D1
-    description: Allow debug in D1 Standby mode
+    description: Allow debug in D1 Standby mode (CD domain on STM32H7A3/B3/B0)
     bit_offset: 2
     bit_size: 1
   - name: TRACECLKEN
-    description: Trace clock enable enable
+    description: Trace port clock enable
     bit_offset: 20
     bit_size: 1
   - name: D1DBGCKEN
-    description: D1 debug clock enable enable
+    description: D1 debug clock enable (CD domain on STM32H7A3/B3/B0)
     bit_offset: 21
     bit_size: 1
   - name: D3DBGCKEN
-    description: D3 debug clock enable enable
+    description: D3 debug clock enable (SRD domain on STM32H7A3/B3/B0)
     bit_offset: 22
     bit_size: 1
   - name: TRGOEN
-    description: External trigger output enable
+    description: 'External trigger output enable: direction of the TRGIO pin. 0: input (TRGIN). 1: output (TRGOUT)'
     bit_offset: 28
     bit_size: 1
-fieldset/IDC:
+fieldset/IDCODE:
   description: Identity code
   fields:
   - name: DEV_ID

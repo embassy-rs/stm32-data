@@ -10,74 +10,74 @@ block/DBGMCU:
     description: Debug MCU configuration register
     byte_offset: 4
     fieldset: CR
-  - name: APB1_FZ
-    description: Debug MCU APB1 freeze register1
+  - name: APB1FZR
+    description: Debug MCU APB1 freeze register
     byte_offset: 8
-    fieldset: APB1_FZ
-  - name: APB2_FZ
-    description: Debug MCU APB1 freeze register 2
+    fieldset: APB1FZR
+  - name: APB2FZR
+    description: Debug MCU APB2 freeze register
     byte_offset: 12
-    fieldset: APB2_FZ
-fieldset/APB1_FZ:
-  description: Debug MCU APB1 freeze register1
+    fieldset: APB2FZR
+fieldset/APB1FZR:
+  description: Debug MCU APB1 freeze register
   fields:
-  - name: DBG_TIM2_STOP
+  - name: TIM2
     description: TIM2 counter stopped when core is halted
     bit_offset: 0
     bit_size: 1
-  - name: DBG_TIM3_STOP
+  - name: TIM3
     description: TIM3 counter stopped when core is halted
     bit_offset: 1
     bit_size: 1
-  - name: DBG_TIM4_STOP
+  - name: TIM4
     description: TIM4 counter stopped when core is halted
     bit_offset: 2
     bit_size: 1
-  - name: DBG_TIM5_STOP
-    description: TIM5 counter stopped when core is halted
+  - name: TIM5
+    description: TIM5 counter stopped when core is halted (only on Cat.3, Cat.4, Cat.5 and Cat.6 devices)
     bit_offset: 3
     bit_size: 1
-  - name: DBG_TIM6_STOP
+  - name: TIM6
     description: TIM6 counter stopped when core is halted
     bit_offset: 4
     bit_size: 1
-  - name: DBG_TIM7_STOP
+  - name: TIM7
     description: TIM7 counter stopped when core is halted
     bit_offset: 5
     bit_size: 1
-  - name: DBG_RTC_STOP
-    description: Debug RTC stopped when core is halted
+  - name: RTC
+    description: Debug RTC stopped when core is halted (only on Cat.2, Cat.3, Cat.4, Cat.5 and Cat.6 devices)
     bit_offset: 10
     bit_size: 1
-  - name: DBG_WWDG_STOP
+  - name: WWDG
     description: Debug window watchdog stopped when core is halted
     bit_offset: 11
     bit_size: 1
-  - name: DBG_IWDG_STOP
+  - name: IWDG
     description: Debug independent watchdog stopped when core is halted
     bit_offset: 12
     bit_size: 1
-  - name: DBG_I2C1_SMBUS_TIMEOUT
-    description: SMBUS timeout mode stopped when core is halted
+  - name: I2C1
+    description: I2C1 SMBUS timeout mode stopped when core is halted
     bit_offset: 21
     bit_size: 1
-  - name: DBG_I2C2_SMBUS_TIMEOUT
-    description: SMBUS timeout mode stopped when core is halted
+  - name: I2C2
+    description: I2C2 SMBUS timeout mode stopped when core is halted
     bit_offset: 22
     bit_size: 1
-fieldset/APB2_FZ:
-  description: Debug MCU APB1 freeze register 2
+fieldset/APB2FZR:
+  description: Debug MCU APB2 freeze register
   fields:
-  - name: DBG_TIM9_STOP
-    description: TIM counter stopped when core is halted
+  - name: TIM9
+    description: TIM9 counter stopped when core is halted
     bit_offset: 2
     bit_size: 1
-  - name: DBG_TIM10_STOP
-    description: TIM counter stopped when core is halted
+  - name: TIM10
+    description: TIM10 counter stopped when core is halted
     bit_offset: 3
     bit_size: 1
-  - name: DBG_TIM11_STOP
-    description: TIM counter stopped when core is halted
+  - name: TIM11
+    description: TIM11 counter stopped when core is halted
     bit_offset: 4
     bit_size: 1
 fieldset/CR:
@@ -96,13 +96,14 @@ fieldset/CR:
     bit_offset: 2
     bit_size: 1
   - name: TRACE_IOEN
-    description: Trace pin assignment control
+    description: Trace pin enable
     bit_offset: 5
     bit_size: 1
   - name: TRACE_MODE
     description: Trace pin assignment control
     bit_offset: 6
     bit_size: 2
+    enum: TRACE_MODE
 fieldset/IDCODE:
   description: DBGMCU_IDCODE
   fields:
@@ -111,6 +112,21 @@ fieldset/IDCODE:
     bit_offset: 0
     bit_size: 12
   - name: REV_ID
-    description: Revision identifie
+    description: Revision identifier
     bit_offset: 16
     bit_size: 16
+enum/TRACE_MODE:
+  bit_size: 2
+  variants:
+  - name: Async
+    description: TRACE pin assignment for asynchronous mode.
+    value: 0
+  - name: Sync1
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 1.
+    value: 1
+  - name: Sync2
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 2.
+    value: 2
+  - name: Sync4
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 4.
+    value: 3
