@@ -40,10 +40,12 @@ block/RCC:
   - name: CIFR
     description: RCC clock interrupt flag register
     byte_offset: 84
+    access: Read
     fieldset: CIFR
   - name: CICR
     description: RCC clock interrupt clear register
     byte_offset: 88
+    access: Write
     fieldset: CICR
   - name: AHB1RSTR
     description: RCC AHB1 peripheral reset register
@@ -204,7 +206,7 @@ block/RCC:
     byte_offset: 472
     fieldset: ASCOR
   - name: CFGR4
-    description: RCC clock configuration register 2
+    description: RCC clock configuration register 4
     byte_offset: 512
     fieldset: CFGR4
   - name: RADIOENR
@@ -1072,17 +1074,17 @@ fieldset/CCIPR1:
     description: "I2C1 kernel clock source selection\r These bits are used to select the I2C1 kernel clock source.\r Access can be secured by GTZC_TZSC I2C1SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r Note: The I2C1 is functional in Stop 0 and Stop 1 mode only when the kernel clock is HSI."
     bit_offset: 10
     bit_size: 2
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: I2C2SEL
     description: "I2C2 kernel clock source selection\r These bits are used to select the I2C2 kernel clock source.\r Access can be secured by GTZC_TZSC I2C2SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r Note: The I2C2 is functional in Stop 0 and Stop 1 mode only when the kernel clock is HSI."
     bit_offset: 12
     bit_size: 2
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: I2C4SEL
     description: "I2C4 kernel clock source selection\r These bits are used to select the I2C4 kernel clock source.\r Access can be secured by GTZC_TZSC I2C4SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r Note: The I2C4 is functional in Stop 0 and Stop 1 mode only when the kernel clock is HSI."
     bit_offset: 14
     bit_size: 2
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: SPI2SEL
     description: "SPI2 kernel clock source selection\r These bits are used to select the SPI2 kernel clock source.\r Access can be secured by GTZC_TZSC SPI2SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r Note: The SPI2 is functional in Stop 0 and Stop 1 mode only when the kernel clock is HSI."
     bit_offset: 16
@@ -1153,7 +1155,7 @@ fieldset/CCIPR3:
     description: "LPTIM1 kernel clock source selection\r These bits are used to select the LPTIM1 kernel clock source.\r Access can be secured by GTZC_TZSC LPTIM1SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r Note: The LPTIM1 is functional in Stop modes only when the kernel clock is LSI, LSE, HSI with HSIKERON = 1."
     bit_offset: 10
     bit_size: 2
-    enum: LPTIM1SEL
+    enum: LPTIMSEL
   - name: ADCSEL
     description: "ADC4 kernel clock source selection\r These bits are used to select the ADC4 kernel clock source.\r Access can be secured by GTZC_TZSC ADC4SEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with RCC SPRIV or when non-secure with RCC NSPRIV.\r others: reserved\r Note: The ADC4 is functional in Stop modes only when the kernel clock is HSI."
     bit_offset: 12
@@ -1209,7 +1211,7 @@ fieldset/CFGR3:
     bit_size: 3
     enum: PPRE
 fieldset/CFGR4:
-  description: RCC clock configuration register 2
+  description: RCC clock configuration register 4
   fields:
   - name: HPRE5
     description: "AHB5 prescaler when SWS select PLL1\r Set and cleared by software to control the division factor of the AHB5 clock (hclk5).\r Must not be changed when SYSCLK source indicated by SWS is PLL1.\r When SYSCLK source indicated by SWS is not PLL1: HPRE5 is not taken into account.\r When SYSCLK source indicated by SWS is PLL1: HPRE5 is taken into account, from the moment the system clock switch occurs\r Depending on the device voltage range, the software must set these bits correctly to ensure that the AHB5 frequency does not exceed the maximum allowed frequency (for more details, refer to Table�99: SYSCLK and bus maximum frequency). After a write operation to these bits and before decreasing the voltage range, this register must be read to be sure that the new value is taken into account.\r 0xx: hclk5 = SYSCLK not divided"
@@ -1546,7 +1548,7 @@ enum/ADCSEL:
   bit_size: 3
   variants:
   - name: HCLK4
-    description: hclk4 clock selected
+    description: hclk1 clock selected (AHB4 is clocked by hclk1)
     value: 0
   - name: SYS
     description: SYSCLK selected
@@ -1582,7 +1584,7 @@ enum/HPRE:
   bit_size: 3
   variants:
   - name: Div1
-    description: DCLK not divided
+    description: hclk1 = SYSCLK not divided
     value: 0
   - name: Div2
     description: hclk = SYSCLK divided by 2
@@ -1600,7 +1602,7 @@ enum/HPRE5:
   bit_size: 3
   variants:
   - name: Div1
-    description: DCLK not divided
+    description: hclk5 = SYSCLK not divided
     value: 0
   - name: Div2
     description: hclk5 = SYSCLK divided by 2
@@ -1623,18 +1625,6 @@ enum/HSEPRE:
   - name: Div2
     description: HSE divided, SYSCLK = HSE/2
     value: 1
-enum/I2C1SEL:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: pclk1 selected
-    value: 0
-  - name: SYS
-    description: SYSCLK selected
-    value: 1
-  - name: HSI
-    description: HSI selected
-    value: 2
 enum/I2C3SEL:
   bit_size: 2
   variants:
@@ -1647,7 +1637,19 @@ enum/I2C3SEL:
   - name: HSI
     description: HSI selected
     value: 2
-enum/LPTIM1SEL:
+enum/I2CSEL:
+  bit_size: 2
+  variants:
+  - name: PCLK1
+    description: pclk1 selected
+    value: 0
+  - name: SYS
+    description: SYSCLK selected
+    value: 1
+  - name: HSI
+    description: HSI selected
+    value: 2
+enum/LPTIMSEL:
   bit_size: 2
   variants:
   - name: PCLK7
@@ -1666,7 +1668,7 @@ enum/LPTIM2SEL:
   bit_size: 2
   variants:
   - name: PCLK1
-    description: pclk7 selected.
+    description: pclk1 selected
     value: 0
   - name: LSI
     description: LSI selected
@@ -1705,7 +1707,7 @@ enum/LSEDRV:
   bit_size: 2
   variants:
   - name: Low
-    description: Low driving capability
+    description: 'Reserved: LSEDRV must be programmed to a value different from 0 before enabling the LSE oscillator in Xtal mode'
     value: 0
   - name: MediumLow
     description: Medium low driving capability
@@ -1785,11 +1787,11 @@ enum/MCOPRE:
 enum/MCOSEL:
   bit_size: 4
   variants:
-  - name: DISABLED
+  - name: DISABLE
     description: MCO output disabled, no clock on MCO
     value: 0
-  - name: SYSCLKPRE
-    description: sysclkpre system clock after PLL1RCLKPRE division selected
+  - name: SYS
+    description: sysclkpre (system clock after PLL1RCLKPRE division) selected
     value: 1
   - name: HSI
     description: HSI clock selected
@@ -3151,10 +3153,10 @@ enum/PLLRGE:
   bit_size: 2
   variants:
   - name: FREQ_4TO8MHZ
-    description: PLL2 input (ref2_ck) clock range frequency between 4 and 8 MHz
+    description: PLL1 input (ref_ck) clock range frequency between 4 and 8 MHz
     value: 0
   - name: FREQ_8TO16MHZ
-    description: PLL2 input (ref2_ck) clock range frequency between 8 and 16 MHz
+    description: PLL1 input (ref_ck) clock range frequency between 8 and 16 MHz
     value: 3
 enum/PLLSRC:
   bit_size: 2
@@ -3198,8 +3200,8 @@ enum/RADIOSTSEL:
   - name: LSI
     description: LSI oscillator clock selected
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by 1000 selected
+  - name: HSE_DIV_1000
+    description: HSE32 oscillator clock divided by 1000 selected
     value: 3
 enum/RNGSEL:
   bit_size: 2
@@ -3213,8 +3215,8 @@ enum/RNGSEL:
   - name: HSI
     description: HSI selected
     value: 2
-  - name: PLL1_Q
-    description: pll1qclk divide by 2 selected
+  - name: PLL1_Q_DIV_2
+    description: pll1qclk divided by 2 selected
     value: 3
 enum/RTCSEL:
   bit_size: 2
@@ -3228,8 +3230,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock selected, and enabled
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by 32 selected, and enabled
+  - name: HSE_DIV_32
+    description: HSE32 oscillator clock divided by 32 selected, and enabled
     value: 3
 enum/SAI1SEL:
   bit_size: 3
@@ -3309,14 +3311,17 @@ enum/SYSTICKSEL:
   - name: LSE
     description: LSE selected
     value: 2
+  - name: HSI_DIV_4
+    description: HSI16 divided by 4 selected (not available on STM32WBA5)
+    value: 3
 enum/TIMICSEL:
   bit_size: 1
   variants:
-  - name: HSI
-    description: HSI divider disabled
+  - name: DISABLE
+    description: HSI16 divider disabled
     value: 0
   - name: HSI_DIV_256
-    description: HSI/256 generated and can be selected by TIM16, TIM17 and LPTIM2 as internal input capture
+    description: HSI16/256 generated and can be selected by TIM16, TIM17 and LPTIM2 as internal input capture
     value: 1
 enum/USART1SEL:
   bit_size: 2

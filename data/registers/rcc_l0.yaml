@@ -16,7 +16,6 @@ block/RCC:
   - name: CIER
     description: Clock interrupt enable register
     byte_offset: 16
-    access: Read
     fieldset: CIER
   - name: CIFR
     description: Clock interrupt flag register
@@ -26,7 +25,7 @@ block/RCC:
   - name: CICR
     description: Clock interrupt clear register
     byte_offset: 24
-    access: Read
+    access: Write
     fieldset: CICR
   - name: GPIORSTR
     description: GPIO reset register
@@ -60,10 +59,10 @@ block/RCC:
     description: APB1 peripheral clock enable register
     byte_offset: 56
     fieldset: APB1ENR
-  - name: GPIOSMEN
+  - name: GPIOSMENR
     description: GPIO clock enable in sleep mode register
     byte_offset: 60
-    fieldset: GPIOSMEN
+    fieldset: GPIOSMENR
   - name: AHBSMENR
     description: AHB peripheral clock enable in sleep mode register
     byte_offset: 64
@@ -99,14 +98,6 @@ fieldset/AHBENR:
     description: CRC clock enable
     bit_offset: 12
     bit_size: 1
-  - name: TSCEN
-    description: Touch Sensing clock enable
-    bit_offset: 16
-    bit_size: 1
-  - name: RNGEN
-    description: Random Number Generator clock enable
-    bit_offset: 20
-    bit_size: 1
   - name: CRYPEN
     description: Crypto clock enable
     bit_offset: 24
@@ -125,14 +116,6 @@ fieldset/AHBRSTR:
   - name: CRCRST
     description: Test integration module reset
     bit_offset: 12
-    bit_size: 1
-  - name: TSCRST
-    description: Touch Sensing reset
-    bit_offset: 16
-    bit_size: 1
-  - name: RNGRST
-    description: Random Number Generator module reset
-    bit_offset: 20
     bit_size: 1
   - name: CRYPRST
     description: Crypto module reset
@@ -156,14 +139,6 @@ fieldset/AHBSMENR:
   - name: CRCSMEN
     description: CRC clock enable during sleep mode
     bit_offset: 12
-    bit_size: 1
-  - name: TSCSMEN
-    description: Touch Sensing clock enable during sleep mode
-    bit_offset: 16
-    bit_size: 1
-  - name: RNGSMEN
-    description: Random Number Generator clock enable during sleep mode
-    bit_offset: 20
     bit_size: 1
   - name: CRYPSMEN
     description: Crypto clock enable during sleep mode
@@ -220,21 +195,9 @@ fieldset/APB1ENR:
     description: I2C2 clock enable
     bit_offset: 22
     bit_size: 1
-  - name: USBEN
-    description: USB clock enable
-    bit_offset: 23
-    bit_size: 1
-  - name: CRSEN
-    description: Clock recovery system clock enable
-    bit_offset: 27
-    bit_size: 1
   - name: PWREN
     description: Power interface clock enable
     bit_offset: 28
-    bit_size: 1
-  - name: DACEN
-    description: DAC interface clock enable
-    bit_offset: 29
     bit_size: 1
   - name: I2C3EN
     description: I2C3 clock enable
@@ -295,21 +258,9 @@ fieldset/APB1RSTR:
     description: I2C2 reset
     bit_offset: 22
     bit_size: 1
-  - name: USBRST
-    description: USB reset
-    bit_offset: 23
-    bit_size: 1
-  - name: CRSRST
-    description: Clock recovery system reset
-    bit_offset: 27
-    bit_size: 1
   - name: PWRRST
     description: Power interface reset
     bit_offset: 28
-    bit_size: 1
-  - name: DACRST
-    description: DAC interface reset
-    bit_offset: 29
     bit_size: 1
   - name: I2C3RST
     description: I2C3 reset
@@ -370,21 +321,9 @@ fieldset/APB1SMENR:
     description: I2C2 clock enable during sleep mode
     bit_offset: 22
     bit_size: 1
-  - name: USBSMEN
-    description: USB clock enable during sleep mode
-    bit_offset: 23
-    bit_size: 1
-  - name: CRSSMEN
-    description: Clock recovery system clock enable during sleep mode
-    bit_offset: 27
-    bit_size: 1
   - name: PWRSMEN
     description: Power interface clock enable during sleep mode
     bit_offset: 28
-    bit_size: 1
-  - name: DACSMEN
-    description: DAC interface clock enable during sleep mode
-    bit_offset: 29
     bit_size: 1
   - name: I2C3SMEN
     description: I2C3 clock enable during sleep mode
@@ -503,12 +442,12 @@ fieldset/CCIPR:
     description: USART2 clock source selection
     bit_offset: 2
     bit_size: 2
-    enum: UARTSEL
+    enum: USARTSEL
   - name: LPUART1SEL
     description: LPUART1 clock source selection
     bit_offset: 10
     bit_size: 2
-    enum: UARTSEL
+    enum: USARTSEL
   - name: I2C1SEL
     description: I2C1 clock source selection
     bit_offset: 12
@@ -621,31 +560,31 @@ fieldset/CIER:
   description: Clock interrupt enable register
   fields:
   - name: LSIRDYIE
-    description: LSI ready interrupt flag
+    description: LSI ready interrupt enable
     bit_offset: 0
     bit_size: 1
   - name: LSERDYIE
-    description: LSE ready interrupt flag
+    description: LSE ready interrupt enable
     bit_offset: 1
     bit_size: 1
   - name: HSIRDYIE
-    description: HSI ready interrupt flag
+    description: HSI ready interrupt enable
     bit_offset: 2
     bit_size: 1
   - name: HSERDYIE
-    description: HSE ready interrupt flag
+    description: HSE ready interrupt enable
     bit_offset: 3
     bit_size: 1
   - name: PLLRDYIE
-    description: PLL ready interrupt flag
+    description: PLL ready interrupt enable
     bit_offset: 4
     bit_size: 1
   - name: MSIRDYIE
-    description: MSI ready interrupt flag
+    description: MSI ready interrupt enable
     bit_offset: 5
     bit_size: 1
-  - name: CSSLSE
-    description: LSE CSS interrupt flag
+  - name: CSSLSEIE
+    description: LSE CSS interrupt enable
     bit_offset: 7
     bit_size: 1
 fieldset/CIFR:
@@ -699,11 +638,11 @@ fieldset/CR:
     bit_offset: 2
     bit_size: 1
   - name: HSIDIVEN
-    description: HSIDIVEN
+    description: HSI16 divider enable bit
     bit_offset: 3
     bit_size: 1
   - name: HSIDIVF
-    description: HSIDIVF
+    description: HSI16 divider flag
     bit_offset: 4
     bit_size: 1
   - name: HSIOUTEN
@@ -735,7 +674,7 @@ fieldset/CR:
     bit_offset: 19
     bit_size: 1
   - name: RTCPRE
-    description: TC/LCD prescaler
+    description: RTC prescaler
     bit_offset: 20
     bit_size: 2
     enum: RTCPRE
@@ -771,12 +710,12 @@ fieldset/CSR:
     bit_offset: 10
     bit_size: 1
   - name: LSEDRV
-    description: LSEDRV
+    description: LSE oscillator driving capability
     bit_offset: 11
     bit_size: 2
     enum: LSEDRV
   - name: CSSLSEON
-    description: CSSLSEON
+    description: CSS on LSE enable
     bit_offset: 13
     bit_size: 1
   - name: CSSLSED
@@ -805,7 +744,7 @@ fieldset/CSR:
     bit_offset: 24
     bit_size: 1
   - name: OBLRSTF
-    description: OBLRSTF
+    description: Options bytes loading reset flag
     bit_offset: 25
     bit_size: 1
   - name: PINRSTF
@@ -844,7 +783,7 @@ fieldset/GPIOENR:
     bit_offset: 1
     bit_size: 1
   - name: GPIOCEN
-    description: IO port A clock enable
+    description: IO port C clock enable
     bit_offset: 2
     bit_size: 1
   - name: GPIODEN
@@ -871,7 +810,7 @@ fieldset/GPIORSTR:
     bit_offset: 1
     bit_size: 1
   - name: GPIOCRST
-    description: I/O port A reset
+    description: I/O port C reset
     bit_offset: 2
     bit_size: 1
   - name: GPIODRST
@@ -886,7 +825,7 @@ fieldset/GPIORSTR:
     description: I/O port H reset
     bit_offset: 7
     bit_size: 1
-fieldset/GPIOSMEN:
+fieldset/GPIOSMENR:
   description: GPIO clock enable in sleep mode register
   fields:
   - name: GPIOASMEN
@@ -917,7 +856,7 @@ fieldset/ICSCR:
   description: Internal clock sources calibration register
   fields:
   - name: HSICAL
-    description: nternal high speed clock calibration
+    description: Internal high speed clock calibration
     bit_offset: 0
     bit_size: 8
   - name: HSITRIM
@@ -1045,7 +984,7 @@ enum/MCOSEL:
   - name: HSE
     description: HSE oscillator clock selected
     value: 4
-  - name: PLL
+  - name: PLL1_R
     description: PLL clock selected
     value: 5
   - name: LSI
@@ -1174,7 +1113,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
+  - name: HSE_DIV_RTCPRE
     description: HSE oscillator clock divided by a programmable prescaler (selection through the RTCPRE[1:0] bits in the RCC clock control register (RCC_CR)) used as the RTC clock
     value: 3
 enum/STOPWUCK:
@@ -1201,7 +1140,7 @@ enum/SW:
   - name: PLL1_R
     description: PLL used as system clock
     value: 3
-enum/UARTSEL:
+enum/USARTSEL:
   bit_size: 2
   variants:
   - name: PCLK1

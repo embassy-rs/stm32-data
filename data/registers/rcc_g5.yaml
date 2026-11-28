@@ -28,34 +28,35 @@ block/RCC:
       len: 2
       stride: 4
     byte_offset: 40
-    fieldset: PLL1CFGR
+    fieldset: PLLCFGR
   - name: PLLDIVR
-    description: RCC PLL1 divider register.
+    description: RCC PLLx divider register.
     array:
       len: 2
       stride: 8
     byte_offset: 52
-    fieldset: PLL1DIVR
+    fieldset: PLLDIVR
   - name: PLLFRACR
-    description: RCC PLL1 fractional divider register.
+    description: RCC PLLx fractional divider register.
     array:
       len: 2
       stride: 8
     byte_offset: 56
-    fieldset: PLL1FRACR
-  - name: IER
+    fieldset: PLLFRACR
+  - name: CIER
     description: RCC interrupt enable register.
     byte_offset: 80
-    fieldset: IER
-  - name: IFR
+    fieldset: CIER
+  - name: CIFR
     description: RCC interrupt flag register.
     byte_offset: 84
     access: Read
-    fieldset: IFR
-  - name: ICR
+    fieldset: CIFR
+  - name: CICR
     description: RCC Interrupt clear register.
     byte_offset: 88
-    fieldset: ICR
+    access: Write
+    fieldset: CICR
   - name: AHB1RSTR
     description: RCC AHB1 reset register.
     byte_offset: 96
@@ -1151,7 +1152,7 @@ fieldset/APB2RSTR:
 fieldset/APB3ENR:
   description: RCC APB3 peripheral clock enable register.
   fields:
-  - name: SBSEN
+  - name: SYSCFGEN
     description: SBS clock enable.
     bit_offset: 1
     bit_size: 1
@@ -1246,7 +1247,7 @@ fieldset/APB3ENR:
 fieldset/APB3LPENR:
   description: RCC APB3 peripheral low-power clock enable register.
   fields:
-  - name: SBSLPEN
+  - name: SYSCFGLPEN
     description: SBS clock enable in low-power mode.
     bit_offset: 1
     bit_size: 1
@@ -1432,32 +1433,32 @@ fieldset/CCIPR1:
     description: USART1 kernel clock source selection.
     bit_offset: 0
     bit_size: 3
-    enum: USARTSEL
+    enum: USART1SEL
   - name: USART2SEL
     description: USART2 kernel clock source selection.
     bit_offset: 3
     bit_size: 3
-    enum: USART2SEL
+    enum: USARTSEL
   - name: USART3SEL
     description: USART3 kernel clock source selection.
     bit_offset: 6
     bit_size: 3
-    enum: USART2SEL
+    enum: USARTSEL
   - name: UART4SEL
     description: UART4 kernel clock source selection.
     bit_offset: 9
     bit_size: 3
-    enum: UARTSEL
+    enum: USARTSEL
   - name: UART5SEL
     description: UART5 kernel clock source selection.
     bit_offset: 12
     bit_size: 3
-    enum: UARTSEL
+    enum: USARTSEL
   - name: UART6SEL
     description: UART6 kernel clock source selection.
     bit_offset: 15
     bit_size: 3
-    enum: UARTSEL
+    enum: USARTSEL
   - name: LPUART1SEL
     description: LPUART1 kernel clock source selection.
     bit_offset: 24
@@ -1580,27 +1581,27 @@ fieldset/CCIPR4:
     description: I3C1 kernel clock source selection.
     bit_offset: 12
     bit_size: 3
-    enum: I3C1SEL
+    enum: I2CSEL
   - name: I2C1SEL
     description: I2C1 kernel clock source selection.
     bit_offset: 16
     bit_size: 3
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: I2C2SEL
     description: I2C2 kernel clock source selection.
     bit_offset: 20
     bit_size: 3
-    enum: I2C2SEL
+    enum: I2CSEL
   - name: I2C3SEL
     description: I2C3 kernel clock source selection.
     bit_offset: 24
     bit_size: 3
-    enum: I2C3SEL
+    enum: I2C34SEL
   - name: I2C4SEL
     description: I2C4 kernel clock source selection.
     bit_offset: 28
     bit_size: 3
-    enum: I2C4SEL
+    enum: I2C34SEL
 fieldset/CCIPR5:
   description: RCC kernel clock configuration register.
   fields:
@@ -1632,21 +1633,20 @@ fieldset/CCIPR5:
 fieldset/CFGR1:
   description: RCC clock configuration register1.
   fields:
-  - name: SYSSW
+  - name: SW
     description: system clock and trace clock switch.
     bit_offset: 0
     bit_size: 2
-    enum: SYSSW
-  - name: SYSSWS
+    enum: SW
+  - name: SWS
     description: system clock switch status.
     bit_offset: 3
     bit_size: 2
-    enum: SYSSW
+    enum: SW
   - name: RTCPRE
     description: HSE division factor for RTC clock.
     bit_offset: 8
     bit_size: 6
-    enum: RTCPRE
   - name: MCO1PRE
     description: MCO1 prescaler.
     bit_offset: 18
@@ -1656,7 +1656,7 @@ fieldset/CFGR1:
     description: Microcontroller clock output 1.
     bit_offset: 22
     bit_size: 3
-    enum: MCOSEL
+    enum: MCO1SEL
   - name: MCO2PRE
     description: MCO2 prescaler.
     bit_offset: 25
@@ -1666,7 +1666,7 @@ fieldset/CFGR1:
     description: microcontroller clock output 2.
     bit_offset: 29
     bit_size: 3
-    enum: MCOSEL
+    enum: MCO2SEL
 fieldset/CFGR2:
   description: RCC CPU domain clock configuration register 2.
   fields:
@@ -1717,6 +1717,116 @@ fieldset/CFGR2:
   - name: APB3DIS
     description: APB3 clock disable value.
     bit_offset: 22
+    bit_size: 1
+fieldset/CICR:
+  description: RCC Interrupt clear register.
+  fields:
+  - name: LSIRDYC
+    description: LSI ready interrupt clear.
+    bit_offset: 0
+    bit_size: 1
+  - name: LSERDYC
+    description: LSE ready interrupt clear.
+    bit_offset: 1
+    bit_size: 1
+  - name: HSIRDYC
+    description: HSI ready interrupt clear.
+    bit_offset: 3
+    bit_size: 1
+  - name: HSERDYC
+    description: HSE ready interrupt clear.
+    bit_offset: 4
+    bit_size: 1
+  - name: HSI48RDYC
+    description: HSI48 ready interrupt clear.
+    bit_offset: 5
+    bit_size: 1
+  - name: PLLRDYC
+    description: PLLx ready interrupt clear.
+    bit_offset: 6
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: LSECSSC
+    description: LSE clock security system interrupt clear.
+    bit_offset: 9
+    bit_size: 1
+  - name: HSECSSC
+    description: HSE clock security system interrupt clear.
+    bit_offset: 10
+    bit_size: 1
+fieldset/CIER:
+  description: RCC Interrupt enable register.
+  fields:
+  - name: LSIRDYIE
+    description: LSI ready interrupt enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: LSERDYIE
+    description: LSE ready interrupt enable.
+    bit_offset: 1
+    bit_size: 1
+  - name: HSIRDYIE
+    description: HSI ready interrupt enable.
+    bit_offset: 3
+    bit_size: 1
+  - name: HSERDYIE
+    description: HSE ready interrupt enable.
+    bit_offset: 4
+    bit_size: 1
+  - name: HSI48RDYIE
+    description: HSI48 ready interrupt enable.
+    bit_offset: 5
+    bit_size: 1
+  - name: PLLRDYIE
+    description: PLLx ready interrupt enable.
+    bit_offset: 6
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: LSECSSIE
+    description: LSE clock security system interrupt enable.
+    bit_offset: 9
+    bit_size: 1
+fieldset/CIFR:
+  description: RCC Interrupt flag register.
+  fields:
+  - name: LSIRDYF
+    description: LSI ready interrupt flag.
+    bit_offset: 0
+    bit_size: 1
+  - name: LSERDYF
+    description: LSE ready interrupt flag.
+    bit_offset: 1
+    bit_size: 1
+  - name: HSIRDYF
+    description: HSI ready interrupt flag.
+    bit_offset: 3
+    bit_size: 1
+  - name: HSERDYF
+    description: HSE ready interrupt flag.
+    bit_offset: 4
+    bit_size: 1
+  - name: HSI48RDYF
+    description: HSI48 ready interrupt flag.
+    bit_offset: 5
+    bit_size: 1
+  - name: PLLRDYF
+    description: PLLx ready interrupt flag.
+    bit_offset: 6
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: LSECSSF
+    description: LSE clock security system interrupt flag.
+    bit_offset: 9
+    bit_size: 1
+  - name: HSECSSF
+    description: HSE clock security system interrupt flag.
+    bit_offset: 10
     bit_size: 1
 fieldset/CR:
   description: RCC clock control register.
@@ -1772,14 +1882,14 @@ fieldset/CR:
     bit_size: 1
     enum: HSEEXT
   - name: PLLON
-    description: PLL1 enable.
+    description: PLLx enable.
     bit_offset: 24
     bit_size: 1
     array:
       len: 2
       stride: 2
   - name: PLLRDY
-    description: PLL1 clock ready flag.
+    description: PLLx clock ready flag.
     bit_offset: 25
     bit_size: 1
     array:
@@ -1803,188 +1913,78 @@ fieldset/HSICFGR:
     description: HSI clock trimming.
     bit_offset: 16
     bit_size: 7
-fieldset/ICR:
-  description: RCC Interrupt clear register.
-  fields:
-  - name: LSIRDYC
-    description: LSI ready interrupt clear.
-    bit_offset: 0
-    bit_size: 1
-  - name: LSERDYC
-    description: LSE ready interrupt clear.
-    bit_offset: 1
-    bit_size: 1
-  - name: HSIRDYC
-    description: HSI ready interrupt clear.
-    bit_offset: 3
-    bit_size: 1
-  - name: HSERDYC
-    description: HSE ready interrupt clear.
-    bit_offset: 4
-    bit_size: 1
-  - name: HSI48RDYC
-    description: HSI48 ready interrupt clear.
-    bit_offset: 5
-    bit_size: 1
-  - name: PLLRDYC
-    description: PLL1 ready interrupt clear.
-    bit_offset: 6
-    bit_size: 1
-    array:
-      len: 2
-      stride: 1
-  - name: LSECSSC
-    description: LSE clock security system interrupt clear.
-    bit_offset: 9
-    bit_size: 1
-  - name: HSECSSC
-    description: HSE clock security system interrupt clear.
-    bit_offset: 10
-    bit_size: 1
-fieldset/IER:
-  description: RCC Interrupt enable register.
-  fields:
-  - name: LSIRDYIE
-    description: LSI ready interrupt enable.
-    bit_offset: 0
-    bit_size: 1
-  - name: LSERDYIE
-    description: LSE ready interrupt enable.
-    bit_offset: 1
-    bit_size: 1
-  - name: HSIRDYIE
-    description: HSI ready interrupt enable.
-    bit_offset: 3
-    bit_size: 1
-  - name: HSERDYIE
-    description: HSE ready interrupt enable.
-    bit_offset: 4
-    bit_size: 1
-  - name: HSI48RDYIE
-    description: HSI48 ready interrupt enable.
-    bit_offset: 5
-    bit_size: 1
-  - name: PLLRDYIE
-    description: PLL1 ready interrupt enable.
-    bit_offset: 6
-    bit_size: 1
-    array:
-      len: 2
-      stride: 1
-  - name: LSECSSIE
-    description: LSE clock security system interrupt enable.
-    bit_offset: 9
-    bit_size: 1
-fieldset/IFR:
-  description: RCC Interrupt flag register.
-  fields:
-  - name: LSIRDYF
-    description: LSI ready interrupt flag.
-    bit_offset: 0
-    bit_size: 1
-  - name: LSERDYF
-    description: LSE ready interrupt flag.
-    bit_offset: 1
-    bit_size: 1
-  - name: HSIRDYF
-    description: HSI ready interrupt flag.
-    bit_offset: 3
-    bit_size: 1
-  - name: HSERDYF
-    description: HSE ready interrupt flag.
-    bit_offset: 4
-    bit_size: 1
-  - name: HSI48RDYF
-    description: HSI48 ready interrupt flag.
-    bit_offset: 5
-    bit_size: 1
-  - name: PLLRDYF
-    description: PLL1 ready interrupt flag.
-    bit_offset: 6
-    bit_size: 1
-    array:
-      len: 2
-      stride: 1
-  - name: LSECSSF
-    description: LSE clock security system interrupt flag.
-    bit_offset: 9
-    bit_size: 1
-  - name: HSECSSF
-    description: HSE clock security system interrupt flag.
-    bit_offset: 10
-    bit_size: 1
-fieldset/PLL1CFGR:
+fieldset/PLLCFGR:
   description: RCC PLL clock source selection register.
   fields:
   - name: PLLSRC
-    description: PLL1M and PLLs clock source selection.
+    description: PLLxM and PLLx clock source selection.
     bit_offset: 0
     bit_size: 2
     enum: PLLSRC
   - name: PLLRGE
-    description: PLL1 input frequency range.
+    description: PLLx input frequency range.
     bit_offset: 2
     bit_size: 2
     enum: PLLRGE
   - name: PLLFRACEN
-    description: PLL1 fractional latch enable.
+    description: PLLx fractional latch enable.
     bit_offset: 4
     bit_size: 1
   - name: PLLVCOSEL
-    description: PLL1 VCO selection.
+    description: PLLx VCO selection.
     bit_offset: 5
     bit_size: 1
     enum: PLLVCOSEL
   - name: PLLM
-    description: Prescaler for PLL1.
+    description: Prescaler for PLLx.
     bit_offset: 8
     bit_size: 6
     enum: PLLM
   - name: PLLPEN
-    description: PLL1 DIVP divider output enable.
+    description: PLLx DIVP divider output enable.
     bit_offset: 16
     bit_size: 1
   - name: PLLQEN
-    description: PLL1 DIVQ divider output enable.
+    description: PLLx DIVQ divider output enable.
     bit_offset: 17
     bit_size: 1
   - name: PLLREN
-    description: PLL1 DIVR and ICLK1 divider output enable.
+    description: PLLx DIVR and ICLKx divider output enable.
     bit_offset: 18
     bit_size: 1
-  - name: ICLK1DIV
-    description: Intermediate clock 1 division.
+  - name: ICLKDIV
+    description: Intermediate clock x division.
     bit_offset: 24
     bit_size: 1
     enum: ICLKDIV
-fieldset/PLL1DIVR:
-  description: RCC PLL1 dividers register.
+fieldset/PLLDIVR:
+  description: RCC PLLx dividers register.
   fields:
   - name: PLLN
-    description: Multiplication factor for PLL1VCO.
+    description: Multiplication factor for PLLxVCO.
     bit_offset: 0
     bit_size: 9
     enum: PLLN
   - name: PLLP
-    description: PLL1 DIVP division factor.
+    description: PLLx DIVP division factor.
     bit_offset: 9
     bit_size: 7
     enum: PLLDIV
   - name: PLLQ
-    description: PLL1 DIVQ division factor.
+    description: PLLx DIVQ division factor.
     bit_offset: 16
     bit_size: 7
     enum: PLLDIV
   - name: PLLR
-    description: PLL1 DIVR division factor.
+    description: PLLx DIVR division factor.
     bit_offset: 24
     bit_size: 7
     enum: PLLDIV
-fieldset/PLL1FRACR:
-  description: RCC PLL1 fractional divider register.
+fieldset/PLLFRACR:
+  description: RCC PLLx fractional divider register.
   fields:
   - name: PLLFRACN
-    description: Fractional part of the multiplication factor for PLL1 VCO.
+    description: Fractional part of the multiplication factor for PLLx VCO.
     bit_offset: 3
     bit_size: 13
 fieldset/PRIVCFGR:
@@ -2301,43 +2301,7 @@ enum/HSIDIV:
   - name: Div8
     description: division by 8, hsi_ck, hsi_ker_ck=8MHz.
     value: 3
-enum/I2C1SEL:
-  bit_size: 3
-  variants:
-  - name: PCLK1
-    description: PCLK1
-    value: 0
-
-  - name: IC1
-    description: IC1
-    value: 1
-
-  - name: HSI
-    description: HSI
-    value: 2
-
-  - name: HSE
-    description: HSE
-    value: 3
-enum/I2C2SEL:
-  bit_size: 3
-  variants:
-  - name: PCLK1
-    description: PCLK1
-    value: 0
-
-  - name: IC1
-    description: IC1
-    value: 1
-
-  - name: HSI
-    description: HSI
-    value: 2
-
-  - name: HSE
-    description: HSE
-    value: 3
-enum/I2C3SEL:
+enum/I2C34SEL:
   bit_size: 3
   variants:
   - name: PCLK3
@@ -2359,29 +2323,7 @@ enum/I2C3SEL:
   - name: HSI48
     description: HSI48
     value: 4
-enum/I2C4SEL:
-  bit_size: 3
-  variants:
-  - name: PCLK3
-    description: PCLK3
-    value: 0
-
-  - name: IC1
-    description: IC1
-    value: 1
-
-  - name: HSI
-    description: HSI
-    value: 2
-
-  - name: HSE
-    description: HSE
-    value: 3
-
-  - name: HSI48
-    description: HSI48
-    value: 4
-enum/I3C1SEL:
+enum/I2CSEL:
   bit_size: 3
   variants:
   - name: PCLK1
@@ -2402,11 +2344,11 @@ enum/I3C1SEL:
 enum/ICLKDIV:
   bit_size: 1
   variants:
-  - name: DIV_5
-    description: Intermediate clock 1 division ratio is 5 (default after reset).
+  - name: Div5
+    description: Intermediate clock division ratio is 5 (default after reset).
     value: 0
-  - name: DIV_3
-    description: Intermediate clock 1 division ratio is 3.
+  - name: Div3
+    description: Intermediate clock division ratio is 3.
     value: 1
 enum/LPTIMSEL:
   bit_size: 3
@@ -2473,28 +2415,7 @@ enum/LSEDRV:
   - name: High
     description: highest drive.
     value: 3
-enum/MCOPRE:
-  bit_size: 4
-  variants:
-  - name: Disabled
-    description: prescaler disabled, no clock output on MCO1 (default after reset).
-    value: 0
-  - name: Div1
-    description: division by 1 (bypass).
-    value: 1
-  - name: Div2
-    description: division by 2.
-    value: 2
-  - name: Div3
-    description: division by 3.
-    value: 3
-  - name: Div4
-    description: division by 4.
-    value: 4
-  - name: Div15
-    description: division by 15.
-    value: 15
-enum/MCOSEL:
+enum/MCO1SEL:
   bit_size: 3
   variants:
   - name: HSI
@@ -2512,6 +2433,75 @@ enum/MCOSEL:
   - name: HSI48
     description: HSI48 clock selected (hsi48_ker_ck).
     value: 4
+enum/MCO2SEL:
+  bit_size: 3
+  variants:
+  - name: SYS
+    description: system clock selected (sys_ck) (default after reset).
+    value: 0
+  - name: PLL2_P
+    description: PLL2 oscillator clock selected (pll2_p_ck).
+    value: 1
+  - name: HSE
+    description: HSE clock selected (hse_ck).
+    value: 2
+  - name: PLL1_P
+    description: PLL1 clock selected (pll1_p_ck).
+    value: 3
+  - name: LSI
+    description: LSI clock selected (lsi_ck).
+    value: 4
+enum/MCOPRE:
+  bit_size: 4
+  variants:
+  - name: DISABLE
+    description: prescaler disabled, no clock output on MCO (default after reset).
+    value: 0
+  - name: Div1
+    description: division by 1 (bypass).
+    value: 1
+  - name: Div2
+    description: division by 2.
+    value: 2
+  - name: Div3
+    description: division by 3.
+    value: 3
+  - name: Div4
+    description: division by 4.
+    value: 4
+  - name: Div5
+    description: division by 5.
+    value: 5
+  - name: Div6
+    description: division by 6.
+    value: 6
+  - name: Div7
+    description: division by 7.
+    value: 7
+  - name: Div8
+    description: division by 8.
+    value: 8
+  - name: Div9
+    description: division by 9.
+    value: 9
+  - name: Div10
+    description: division by 10.
+    value: 10
+  - name: Div11
+    description: division by 11.
+    value: 11
+  - name: Div12
+    description: division by 12.
+    value: 12
+  - name: Div13
+    description: division by 13.
+    value: 13
+  - name: Div14
+    description: division by 14.
+    value: 14
+  - name: Div15
+    description: division by 15.
+    value: 15
 enum/PLAYDIV:
   bit_size: 4
   variants:
@@ -2607,7 +2597,7 @@ enum/PLLRGE:
 enum/PLLM:
   bit_size: 6
   variants:
-  - name: Disabled
+  - name: DISABLE
     description: prescaler disabled (default after reset).
     value: 0
   - name: Div1
@@ -4766,210 +4756,21 @@ enum/POSENCSEL:
 enum/PPRE:
   bit_size: 3
   variants:
-  - name: Div2
-    description: rcc_pclk1=rcc_hclk1 / 2.
-    value: 4
-  - name: Div4
-    description: rcc_pclk1=rcc_hclk1 / 4.
-    value: 5
-  - name: Div8
-    description: rcc_pclk1=rcc_hclk1 / 8.
-    value: 6
-  - name: Div16
-    description: rcc_pclk1=rcc_hclk1 / 16.
-    value: 7
-enum/RTCPRE:
-  bit_size: 6
-  variants:
-  - name: Disabled
-    description: no clock (default after reset).
+  - name: Div1
+    description: rcc_pclk=rcc_hclk (not divided).
     value: 0
   - name: Div2
-    description: HSE/2.
-    value: 2
-  - name: Div3
-    description: HSE/3.
-    value: 3
-  - name: Div4
-    description: HSE/4.
+    description: rcc_pclk=rcc_hclk / 2.
     value: 4
-  - name: Div5
-    description: HSE/5.
+  - name: Div4
+    description: rcc_pclk=rcc_hclk / 4.
     value: 5
-  - name: Div6
-    description: HSE/6.
-    value: 6
-  - name: Div7
-    description: HSE/7.
-    value: 7
   - name: Div8
-    description: HSE/8.
-    value: 8
-  - name: Div9
-    description: HSE/9.
-    value: 9
-  - name: Div10
-    description: HSE/10.
-    value: 10
-  - name: Div11
-    description: HSE/11.
-    value: 11
-  - name: Div12
-    description: HSE/12.
-    value: 12
-  - name: Div13
-    description: HSE/13.
-    value: 13
-  - name: Div14
-    description: HSE/14.
-    value: 14
-  - name: Div15
-    description: HSE/15.
-    value: 15
+    description: rcc_pclk=rcc_hclk / 8.
+    value: 6
   - name: Div16
-    description: HSE/16.
-    value: 16
-  - name: Div17
-    description: HSE/17.
-    value: 17
-  - name: Div18
-    description: HSE/18.
-    value: 18
-  - name: Div19
-    description: HSE/19.
-    value: 19
-  - name: Div20
-    description: HSE/20.
-    value: 20
-  - name: Div21
-    description: HSE/21.
-    value: 21
-  - name: Div22
-    description: HSE/22.
-    value: 22
-  - name: Div23
-    description: HSE/23.
-    value: 23
-  - name: Div24
-    description: HSE/24.
-    value: 24
-  - name: Div25
-    description: HSE/25.
-    value: 25
-  - name: Div26
-    description: HSE/26.
-    value: 26
-  - name: Div27
-    description: HSE/27.
-    value: 27
-  - name: Div28
-    description: HSE/28.
-    value: 28
-  - name: Div29
-    description: HSE/29.
-    value: 29
-  - name: Div30
-    description: HSE/30.
-    value: 30
-  - name: Div31
-    description: HSE/31.
-    value: 31
-  - name: Div32
-    description: HSE/32.
-    value: 32
-  - name: Div33
-    description: HSE/33.
-    value: 33
-  - name: Div34
-    description: HSE/34.
-    value: 34
-  - name: Div35
-    description: HSE/35.
-    value: 35
-  - name: Div36
-    description: HSE/36.
-    value: 36
-  - name: Div37
-    description: HSE/37.
-    value: 37
-  - name: Div38
-    description: HSE/38.
-    value: 38
-  - name: Div39
-    description: HSE/39.
-    value: 39
-  - name: Div40
-    description: HSE/40.
-    value: 40
-  - name: Div41
-    description: HSE/41.
-    value: 41
-  - name: Div42
-    description: HSE/42.
-    value: 42
-  - name: Div43
-    description: HSE/43.
-    value: 43
-  - name: Div44
-    description: HSE/44.
-    value: 44
-  - name: Div45
-    description: HSE/45.
-    value: 45
-  - name: Div46
-    description: HSE/46.
-    value: 46
-  - name: Div47
-    description: HSE/47.
-    value: 47
-  - name: Div48
-    description: HSE/48.
-    value: 48
-  - name: Div49
-    description: HSE/49.
-    value: 49
-  - name: Div50
-    description: HSE/50.
-    value: 50
-  - name: Div51
-    description: HSE/51.
-    value: 51
-  - name: Div52
-    description: HSE/52.
-    value: 52
-  - name: Div53
-    description: HSE/53.
-    value: 53
-  - name: Div54
-    description: HSE/54.
-    value: 54
-  - name: Div55
-    description: HSE/55.
-    value: 55
-  - name: Div56
-    description: HSE/56.
-    value: 56
-  - name: Div57
-    description: HSE/57.
-    value: 57
-  - name: Div58
-    description: HSE/58.
-    value: 58
-  - name: Div59
-    description: HSE/59.
-    value: 59
-  - name: Div60
-    description: HSE/60.
-    value: 60
-  - name: Div61
-    description: HSE/61.
-    value: 61
-  - name: Div62
-    description: HSE/62.
-    value: 62
-  - name: Div63
-    description: HSE/63.
-    value: 63
+    description: rcc_pclk=rcc_hclk / 16.
+    value: 7
 enum/RTCSEL:
   bit_size: 2
   variants:
@@ -5059,7 +4860,7 @@ enum/SPI3SEL:
   - name: HSI
     description: HSI
     value: 4
-enum/SYSSW:
+enum/SW:
   bit_size: 2
   variants:
   - name: HSI
@@ -5076,8 +4877,8 @@ enum/SYSSW:
 enum/SYSTICKSEL:
   bit_size: 2
   variants:
-  - name: HCLK_DIV_8
-    description: HCLK_DIV_8
+  - name: HCLK1_DIV_8
+    description: rcc_hclk1/8
     value: 0
 
   - name: LSI
@@ -5087,32 +4888,6 @@ enum/SYSTICKSEL:
   - name: LSE
     description: LSE
     value: 2
-enum/UARTSEL:
-  bit_size: 3
-  variants:
-  - name: PCLK1
-    description: PCLK1
-    value: 0
-
-  - name: IC1
-    description: IC1
-    value: 1
-
-  - name: PLL2_Q
-    description: PLL2_Q
-    value: 2
-
-  - name: HSE
-    description: HSE
-    value: 3
-
-  - name: HSI
-    description: HSI
-    value: 4
-
-  - name: LSE
-    description: LSE
-    value: 5
 enum/UCPDSEL:
   bit_size: 2
   variants:
@@ -5131,7 +4906,7 @@ enum/UCPDSEL:
   - name: PLL2_Q
     description: PLL2_Q
     value: 3
-enum/USARTSEL:
+enum/USART1SEL:
   bit_size: 3
   variants:
   - name: PCLK2
@@ -5157,7 +4932,7 @@ enum/USARTSEL:
   - name: LSE
     description: LSE
     value: 5
-enum/USART2SEL:
+enum/USARTSEL:
   bit_size: 3
   variants:
   - name: PCLK1

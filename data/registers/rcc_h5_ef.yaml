@@ -12,13 +12,14 @@ block/RCC:
   - name: CRRCR
     description: RCC clock recovery RC register
     byte_offset: 20
+    access: Read
     fieldset: CRRCR
   - name: CSICFGR
     description: RCC CSI calibration register
     byte_offset: 24
     fieldset: CSICFGR
   - name: CFGR
-    description: RCC clock configuration register
+    description: RCC clock configuration register 1
     byte_offset: 28
     fieldset: CFGR
   - name: CFGR2
@@ -33,14 +34,14 @@ block/RCC:
     byte_offset: 40
     fieldset: PLLCFGR
   - name: PLLDIVR
-    description: RCC PLL1 dividers register
+    description: RCC PLLx dividers register
     array:
       len: 3
       stride: 8
     byte_offset: 52
     fieldset: PLLDIVR
   - name: PLLFRACR
-    description: RCC PLL1 fractional divider register
+    description: RCC PLLx fractional divider register
     array:
       len: 3
       stride: 8
@@ -53,10 +54,12 @@ block/RCC:
   - name: CIFR
     description: RCC clock source interrupt flag register
     byte_offset: 84
+    access: Read
     fieldset: CIFR
   - name: CICR
     description: RCC clock source interrupt clear register
     byte_offset: 88
+    access: Write
     fieldset: CICR
   - name: AHB1RSTR
     description: RCC AHB1 reset register
@@ -189,7 +192,7 @@ fieldset/AHB1ENR:
     description: "GPDMA2 clock enable\r Set and reset by software."
     bit_offset: 1
     bit_size: 1
-  - name: FLITFEN
+  - name: FLASHEN
     description: "Flash interface clock enable\r Set and reset by software."
     bit_offset: 8
     bit_size: 1
@@ -241,7 +244,7 @@ fieldset/AHB1ENR:
     description: "TZSC1 clock enable\r Set and reset by software"
     bit_offset: 24
     bit_size: 1
-  - name: BKPRAMEN
+  - name: BKPSRAMEN
     description: "BKPRAM clock enable\r Set and reset by software"
     bit_offset: 28
     bit_size: 1
@@ -264,7 +267,7 @@ fieldset/AHB1LPENR:
     description: "GPDMA2 clock enable during sleep mode\r Set and reset by software."
     bit_offset: 1
     bit_size: 1
-  - name: FLITFLPEN
+  - name: FLASHLPEN
     description: "Flash interface (FLITF) clock enable during sleep mode\r Set and reset by software."
     bit_offset: 8
     bit_size: 1
@@ -316,7 +319,7 @@ fieldset/AHB1LPENR:
     description: "TZSC1 clock enable during sleep mode\r Set and reset by software"
     bit_offset: 24
     bit_size: 1
-  - name: BKPRAMLPEN
+  - name: BKPSRAMLPEN
     description: "BKPRAM clock enable during sleep mode\r Set and reset by software"
     bit_offset: 28
     bit_size: 1
@@ -430,15 +433,15 @@ fieldset/AHB2ENR:
     description: "digital camera interface clock enable (DCMI or PSSI depending which interface is active)\r Set and reset by software."
     bit_offset: 12
     bit_size: 1
-  - name: OTGPHYEN
+  - name: USB_OTG_HS_PHYEN
     description: OTGPHY clock enable.
     bit_offset: 13
     bit_size: 1
-  - name: OTGHSEN
+  - name: USB_OTG_HSEN
     description: OTGHS clock enable.
     bit_offset: 14
     bit_size: 1
-  - name: OTGFSEN
+  - name: USB_OTG_FSEN
     description: OTGFS clock enable.
     bit_offset: 15
     bit_size: 1
@@ -549,15 +552,15 @@ fieldset/AHB2LPENR:
     description: "digital camera interface clock enable during sleep mode (DCMI or PSSI depending which interface is active)\r Set and reset by software."
     bit_offset: 12
     bit_size: 1
-  - name: OTGPHYLPEN
+  - name: USB_OTG_HS_PHYLPEN
     description: OTGPHY clock enable during Sleep mode.
     bit_offset: 13
     bit_size: 1
-  - name: OTGHSLPEN
+  - name: USB_OTG_HSLPEN
     description: OTGHS clock enable during Sleep mode.
     bit_offset: 14
     bit_size: 1
-  - name: OTGFSLPEN
+  - name: USB_OTG_FSLPEN
     description: OTGFS clock enable during Sleep mode.
     bit_offset: 15
     bit_size: 1
@@ -668,15 +671,15 @@ fieldset/AHB2RSTR:
     description: "digital camera interface block reset (DCMI or PSSI depending which interface is active)\r Set and reset by software."
     bit_offset: 12
     bit_size: 1
-  - name: OTGPHYRST
+  - name: USB_OTG_HS_PHYRST
     description: OTGPHY reset.
     bit_offset: 13
     bit_size: 1
-  - name: OTGHSRST
+  - name: USB_OTG_HSRST
     description: OTGHS reset.
     bit_offset: 14
     bit_size: 1
-  - name: OTGFSRST
+  - name: USB_OTG_FSRST
     description: OTGFS reset.
     bit_offset: 15
     bit_size: 1
@@ -844,7 +847,7 @@ fieldset/APB1HENR:
     description: "FDCAN1, FDCAN2 and FDCAN3 peripheral clock enable\r Set and reset by software."
     bit_offset: 9
     bit_size: 1
-  - name: UCPDEN
+  - name: UCPD1EN
     description: "UCPD clock enable\r Set and reset by software."
     bit_offset: 23
     bit_size: 1
@@ -871,7 +874,7 @@ fieldset/APB1HLPENR:
     description: "FDCAN1, FDCAN2 and FDCAN3 peripheral clock enable during sleep mode\r Set and reset by software."
     bit_offset: 9
     bit_size: 1
-  - name: UCPDLPEN
+  - name: UCPD1LPEN
     description: "UCPD clock enable during sleep mode\r Set and reset by software."
     bit_offset: 23
     bit_size: 1
@@ -898,7 +901,7 @@ fieldset/APB1HRSTR:
     description: "FDCAN1, FDCAN2 and FDCAN3 blocks reset\r Set and reset by software."
     bit_offset: 9
     bit_size: 1
-  - name: UCPDRST
+  - name: UCPD1RST
     description: "UCPD block reset\r Set and reset by software."
     bit_offset: 23
     bit_size: 1
@@ -1614,10 +1617,9 @@ fieldset/BDCR:
     bit_offset: 6
     bit_size: 1
   - name: LSEEXT
-    description: "low-speed external clock type in bypass mode\r Set and reset by software to select the external clock type (analog or digital).\r The external clock must be enabled with the LSEON bit, to be used by the device.\r The LSEEXT bit can be written only if the LSE oscillator is disabled."
+    description: "Low-speed external clock in bypass mode\r This bit must be kept at its reset value (1: LSE in digital mode, default after backup domain reset). 0 is reserved."
     bit_offset: 7
     bit_size: 1
-    enum: LSEEXT
   - name: RTCSEL
     description: "RTC clock source selection\r Set by software to select the clock source for the RTC.\r These bits can be written only one time (except in case of failure detection on LSE).\r These bits must be written before LSECSSON is enabled.\r The VSWRST bit can be used to reset them, then it can be written one time again.\r If HSE is selected as RTC clock, this clock is lost when the system is in Stop mode or in case of a pin reset (NRST)."
     bit_offset: 8
@@ -1715,7 +1717,7 @@ fieldset/CCIPR2:
     bit_size: 3
     enum: USARTSEL
   - name: UART12SEL
-    description: "USART12 kernel clock source selection\r Set and reset by software.\r others: reserved, the kernel clock is disabled"
+    description: "UART12 kernel clock source selection\r Set and reset by software.\r others: reserved, the kernel clock is disabled"
     bit_offset: 4
     bit_size: 3
     enum: USARTSEL
@@ -1756,17 +1758,17 @@ fieldset/CCIPR3:
     description: "SPI1 kernel clock source selection\r Set and reset by software.\r others: reserved, the kernel clock is disabled"
     bit_offset: 0
     bit_size: 3
-    enum: SAISEL
+    enum: SPI123SEL
   - name: SPI2SEL
     description: "SPI2 kernel clock source selection\r Set and reset by software.\r others: reserved, the kernel clock is disabled"
     bit_offset: 3
     bit_size: 3
-    enum: SAISEL
+    enum: SPI123SEL
   - name: SPI3SEL
     description: "SPI3 kernel clock source selection\r Set and reset by software.\r others: reserved, the kernel clock is disabled"
     bit_offset: 6
     bit_size: 3
-    enum: SAISEL
+    enum: SPI123SEL
   - name: SPI4SEL
     description: "SPI4 kernel clock source selection\r others: reserved, the kernel clock is disabled"
     bit_offset: 9
@@ -1786,16 +1788,17 @@ fieldset/CCIPR3:
     description: 2^N divider with N=0 to N=15.
     bit_offset: 20
     bit_size: 4
+    enum: PLAY1DIV
   - name: LPUART1SEL
     description: "LPUART1 kernel clock source selection\r others: reserved, the kernel clock is disabled"
     bit_offset: 24
     bit_size: 3
-    enum: LPUSARTSEL
+    enum: LPUARTSEL
   - name: PLAY1SEL
     description: PLAY1 kernel clock source selection.
     bit_offset: 29
     bit_size: 3
-    enum: LPTIMSEL
+    enum: PLAYSEL
 fieldset/CCIPR4:
   description: RCC kernel clock configuration register
   fields:
@@ -1867,16 +1870,17 @@ fieldset/CCIPR4:
     description: I3C1 kernel clock source selection
     bit_offset: 24
     bit_size: 2
-    enum: I2CSEL
+    enum: I3C1SEL
   - name: I3C2SEL
     description: I3C2 kernel clock source selection
     bit_offset: 26
     bit_size: 2
-    enum: I2C34SEL
+    enum: I3C2SEL
   - name: ETHPTPDIV
     description: Ethernet PTP clock division.
     bit_offset: 28
     bit_size: 4
+    enum: ETHPTPDIV
 fieldset/CCIPR5:
   description: RCC kernel clock configuration register
   fields:
@@ -1939,19 +1943,19 @@ fieldset/CCIPR5:
     description: ADF1 kernel clock source selection.
     bit_offset: 24
     bit_size: 3
-    enum: SAISEL
+    enum: ADFSEL
   - name: MDF1SEL
     description: MDF1 kernel clock source selection.
     bit_offset: 27
     bit_size: 3
-    enum: SAISEL
+    enum: MDFSEL
   - name: PERSEL
     description: per_ck clock source selection
     bit_offset: 30
     bit_size: 2
     enum: PERSEL
 fieldset/CFGR:
-  description: RCC clock configuration register
+  description: RCC clock configuration register 1
   fields:
   - name: SW
     description: "system clock and trace clock switch\r Set and reset by software to select system clock and trace clock sources (sys_ck).\r Set by hardware in order to:\r -\tforce the selection of the HSI or CSI (depending on STOPWUCK selection) when leaving a system Stop mode\r -\tforce the selection of the HSI in case of failure of the HSE when used directly or indirectly as system clock\r others: reserved"
@@ -1959,7 +1963,7 @@ fieldset/CFGR:
     bit_size: 2
     enum: SW
   - name: SWS
-    description: "system clock switch status\r Set and reset by hardware to indicate which clock source is used as system clock. 000: HSI used as system clock (hsi_ck) (default after reset).\r others: reserved"
+    description: "system clock switch status\r Set and reset by hardware to indicate which clock source is used as system clock. 00: HSI used as system clock (hsi_ck) (default after reset).\r others: reserved"
     bit_offset: 3
     bit_size: 2
     enum: SW
@@ -2061,7 +2065,7 @@ fieldset/CICR:
     bit_offset: 1
     bit_size: 1
   - name: CSIRDYC
-    description: "HSI ready interrupt clear\r Set by software to clear CSIRDYF.\r Reset by hardware when clear done."
+    description: "CSI ready interrupt clear\r Set by software to clear CSIRDYF.\r Reset by hardware when clear done."
     bit_offset: 2
     bit_size: 1
   - name: HSIRDYC
@@ -2077,7 +2081,7 @@ fieldset/CICR:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYC
-    description: "PLL1 ready interrupt clear\r Set by software to clear PLL1RDYF.\r Reset by hardware when clear done."
+    description: "PLLx ready interrupt clear\r Set by software to clear PLLxRDYF.\r Reset by hardware when clear done."
     bit_offset: 6
     bit_size: 1
     array:
@@ -2115,7 +2119,7 @@ fieldset/CIER:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYIE
-    description: "PLL1 ready interrupt enable\r Set and reset by software to enable/disable interrupt caused by PLL1 lock."
+    description: "PLLx ready interrupt enable\r Set and reset by software to enable/disable interrupt caused by PLLx lock."
     bit_offset: 6
     bit_size: 1
     array:
@@ -2149,7 +2153,7 @@ fieldset/CIFR:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYF
-    description: "PLL1 ready interrupt flag\r Reset by software by writing PLL1RDYC bit.\r Set by hardware when the PLL1 locks and PLL1RDYIE is set."
+    description: "PLLx ready interrupt flag\r Reset by software by writing PLLxRDYC bit.\r Set by hardware when the PLLx locks and PLLxRDYIE is set."
     bit_offset: 6
     bit_size: 1
     array:
@@ -2225,14 +2229,14 @@ fieldset/CR:
     bit_size: 1
     enum: HSEEXT
   - name: PLLON
-    description: "PLL1 enable\r Set and cleared by software to enable PLL1.\r Cleared by hardware when entering Stop or Standby mode. Note that the hardware prevents\r writing this bit to 0, if the PLL1 output is used as the system clock."
+    description: "PLLx enable\r Set and cleared by software to enable PLLx.\r Cleared by hardware when entering Stop or Standby mode. Note that the hardware prevents\r writing this bit to 0, if the PLLx output is used as the system clock."
     bit_offset: 24
     bit_size: 1
     array:
       len: 3
       stride: 2
   - name: PLLRDY
-    description: "PLL1 clock ready flag\r Set by hardware to indicate that the PLL1 is locked."
+    description: "PLLx clock ready flag\r Set by hardware to indicate that the PLLx is locked."
     bit_offset: 25
     bit_size: 1
     array:
@@ -2271,69 +2275,69 @@ fieldset/PLLCFGR:
   description: RCC PLL clock source selection register
   fields:
   - name: PLLSRC
-    description: "DIVMx and PLLs clock source selection\r Set and reset by software to select the PLL clock source. These bits can be written only when all PLLs are disabled.\r In order to save power, when no PLL is used, the value of PLL1SRC must be set to '00'. 00: no clock send to DIVMx divider and PLLs (default after reset)."
+    description: "DIVMx and PLLs clock source selection\r Set and reset by software to select the PLL clock source. These bits can be written only when all PLLs are disabled.\r In order to save power, when no PLL is used, the value of PLLxSRC must be set to '00'. 00: no clock send to DIVMx divider and PLLs (default after reset)."
     bit_offset: 0
     bit_size: 2
     enum: PLLSRC
   - name: PLLRGE
-    description: "PLL1 input frequency range\r Set and reset by software to select the proper reference frequency range used for PLL1. This bit must be written before enabling the PLL1."
+    description: "PLLx input frequency range\r Set and reset by software to select the proper reference frequency range used for PLLx. This bit must be written before enabling the PLLx."
     bit_offset: 2
     bit_size: 2
     enum: PLLRGE
   - name: PLLFRACEN
-    description: "PLL1 fractional latch enable\r Set and reset by software to latch the content of FRACN1 into the sigma-delta modulator.\r In order to latch the FRACN1 value into the sigma-delta modulator, PLL1FRACEN must be set to 0, then set to 1. The transition 0 to 1 transfers the content of FRACN1 into the modulator."
+    description: "PLLx fractional latch enable\r Set and reset by software to latch the content of FRACNx into the sigma-delta modulator.\r In order to latch the FRACNx value into the sigma-delta modulator, PLLxFRACEN must be set to 0, then set to 1. The transition 0 to 1 transfers the content of FRACNx into the modulator."
     bit_offset: 4
     bit_size: 1
   - name: PLLVCOSEL
-    description: "PLL1 VCO selection\r Set and reset by software to select the proper VCO frequency range used for PLL1. This bit must be written before enabling the PLL1."
+    description: "PLLx VCO selection\r Set and reset by software to select the proper VCO frequency range used for PLLx. This bit must be written before enabling the PLLx."
     bit_offset: 5
     bit_size: 1
     enum: PLLVCOSEL
-  - name: DIVM
-    description: "prescaler for PLL1\r Set and cleared by software to configure the prescaler of the PLL1.\r The hardware does not allow any modification of this prescaler when PLL1 is enabled (PLL1ON = 1 or PLL1RDY = 1).\r In order to save power when PLL1 is not used, the value of DIVM1 must be set to 0.\r ...\r ..."
+  - name: PLLM
+    description: "prescaler for PLLx\r Set and cleared by software to configure the prescaler of the PLLx.\r The hardware does not allow any modification of this prescaler when PLLx is enabled (PLLxON = 1 or PLLxRDY = 1).\r In order to save power when PLLx is not used, the value of DIVMx must be set to 0.\r ...\r ..."
     bit_offset: 8
     bit_size: 6
     enum: PLLM
   - name: PLLPEN
-    description: "PLL1 DIVP divider output enable\r Set and reset by software to enable the pll1_p_ck output of the PLL1.\r This bit can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0).\r In order to save power, when the pll1_p_ck output of the PLL1 is not used, the pll1_p_ck must be disabled."
+    description: "PLLx DIVP divider output enable\r Set and reset by software to enable the pllx_p_ck output of the PLLx.\r This bit can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0).\r In order to save power, when the pllx_p_ck output of the PLLx is not used, the pllx_p_ck must be disabled."
     bit_offset: 16
     bit_size: 1
   - name: PLLQEN
-    description: "PLL1 DIVQ divider output enable\r Set and reset by software to enable the pll1_q_ck output of the PLL1.\r In order to save power, when the pll1_q_ck output of the PLL1 is not used, the pll1_q_ck must be disabled.\r This bit can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0)."
+    description: "PLLx DIVQ divider output enable\r Set and reset by software to enable the pllx_q_ck output of the PLLx.\r In order to save power, when the pllx_q_ck output of the PLLx is not used, the pllx_q_ck must be disabled.\r This bit can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0)."
     bit_offset: 17
     bit_size: 1
   - name: PLLREN
-    description: "PLL1 DIVR divider output enable\r Set and reset by software to enable the pll1_r_ck output of the PLL1.\r To save power, DIVR1EN and DIVR1 bits must be set to 0 when the pll1_r_ck is not used. This bit can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0)."
+    description: "PLLx DIVR divider output enable\r Set and reset by software to enable the pllx_r_ck output of the PLLx.\r To save power, DIVRxEN and DIVRx bits must be set to 0 when the pllx_r_ck is not used. This bit can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0)."
     bit_offset: 18
     bit_size: 1
 fieldset/PLLDIVR:
-  description: RCC PLL1 dividers register
+  description: RCC PLLx dividers register
   fields:
   - name: PLLN
-    description: "Multiplication factor for PLL1VCO\r Set and reset by software to control the multiplication factor of the VCO.\r These bits can be written only when the PLL is disabled (PLL1ON = 0 and PLL1RDY = 0).\r ...\r ...\r Others: reserved"
+    description: "Multiplication factor for PLLxVCO\r Set and reset by software to control the multiplication factor of the VCO.\r These bits can be written only when the PLL is disabled (PLLxON = 0 and PLLxRDY = 0).\r ...\r ...\r Others: reserved"
     bit_offset: 0
     bit_size: 9
     enum: PLLN
   - name: PLLP
-    description: "PLL1 DIVP division factor\r Set and reset by software to control the frequency of the pll1_p_ck clock.\r These bits can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0).\r Note that odd division factors are not allowed.\r ..."
+    description: "PLLx DIVP division factor\r Set and reset by software to control the frequency of the pllx_p_ck clock.\r These bits can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0).\r Note that odd division factors are not allowed for PLL1.\r ..."
     bit_offset: 9
     bit_size: 7
     enum: PLLDIV
   - name: PLLQ
-    description: "PLL1 DIVQ division factor\r Set and reset by software to control the frequency of the pll1_q_ck clock.\r These bits can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0).\r ..."
+    description: "PLLx DIVQ division factor\r Set and reset by software to control the frequency of the pllx_q_ck clock.\r These bits can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0).\r ..."
     bit_offset: 16
     bit_size: 7
     enum: PLLDIV
   - name: PLLR
-    description: "PLL1 DIVR division factor\r Set and reset by software to control the frequency of the pll1_r_ck clock.\r These bits can be written only when the PLL1 is disabled (PLL1ON = 0 and PLL1RDY = 0).\r ..."
+    description: "PLLx DIVR division factor\r Set and reset by software to control the frequency of the pllx_r_ck clock.\r These bits can be written only when the PLLx is disabled (PLLxON = 0 and PLLxRDY = 0).\r ..."
     bit_offset: 24
     bit_size: 7
     enum: PLLDIV
 fieldset/PLLFRACR:
-  description: RCC PLL1 fractional divider register
+  description: RCC PLLx fractional divider register
   fields:
   - name: PLLFRACN
-    description: "fractional part of the multiplication factor for PLL1 VCO\r Set and reset by software to control the fractional part of the multiplication factor of the VCO. These bits can be written at any time, allowing dynamic fine-tuning of the PLL1 VCO.\r The software must set correctly these bits to insure that the VCO output frequency is between its valid frequency range, that is:\r * 128 to 560 MHz if PLL1VCOSEL = 0\r * \t150 to 420 MHz if PLL1VCOSEL = 1\r VCO output frequency = Fref1_ck x (PLL1N + (PLL1FRACN / 213)), with\r * \tPLL1N between 8 and 420\r * \tPLL1FRACN can be between 0 and 213- 1\r * \tThe input frequency Fref1_ck must be between 1 and 16 MHz.\r To change the PLL1FRACN value on-the-fly even if the PLL is enabled, the application must proceed as follows:\r * \tSet the bit PLL1FRACEN to 0\r * \tWrite the new fractional value into PLL1FRACN\r * \tSet the bit PLL1FRACEN to 1"
+    description: "fractional part of the multiplication factor for PLLx VCO\r Set and reset by software to control the fractional part of the multiplication factor of the VCO. These bits can be written at any time, allowing dynamic fine-tuning of the PLLx VCO.\r The software must set correctly these bits to insure that the VCO output frequency is between its valid frequency range, that is:\r * 128 to 560 MHz if PLLxVCOSEL = 0\r * \t150 to 420 MHz if PLLxVCOSEL = 1\r VCO output frequency = Frefx_ck x (PLLxN + (PLLxFRACN / 213)), with\r * \tPLLxN between 8 and 420\r * \tPLLxFRACN can be between 0 and 213- 1\r * \tThe input frequency Frefx_ck must be between 1 and 16 MHz.\r To change the PLLxFRACN value on-the-fly even if the PLL is enabled, the application must proceed as follows:\r * \tSet the bit PLLxFRACEN to 0\r * \tWrite the new fractional value into PLLxFRACN\r * \tSet the bit PLLxFRACEN to 1"
     bit_offset: 3
     bit_size: 13
 fieldset/PRIVCFGR:
@@ -2343,12 +2347,10 @@ fieldset/PRIVCFGR:
     description: "RCC secure functions privilege configuration\r Set and reset by software. This bit can be written only by a secure privileged access."
     bit_offset: 0
     bit_size: 1
-    enum: SPRIV
   - name: NSPRIV
     description: "RCC non-secure functions privilege configuration\r Set and reset by software. This bit can be written only by privileged access, secure or non-secure."
     bit_offset: 1
     bit_size: 1
-    enum: NSPRIV
 fieldset/RSR:
   description: RCC reset status register
   fields:
@@ -2412,7 +2414,7 @@ fieldset/SECCFGR:
     bit_offset: 6
     bit_size: 1
   - name: PLLSEC
-    description: "PLL1 clock configuration and status bits security\r Set and reset by software."
+    description: "PLLx clock configuration and status bits security\r Set and reset by software."
     bit_offset: 7
     bit_size: 1
     array:
@@ -2451,6 +2453,24 @@ enum/ADCDACSEL:
   - name: CSI
     description: csi_ker_ck selected as kernel clock
     value: 5
+enum/ADFSEL:
+  bit_size: 3
+  variants:
+  - name: PLL1_Q
+    description: pll1_q_ck selected as kernel clock (default after reset)
+    value: 0
+  - name: PLL2_P
+    description: pll2_p_ck selected as kernel clock
+    value: 1
+  - name: PLL3_P
+    description: pll3_p_ck selected as kernel clock
+    value: 2
+  - name: AUDIOCLK
+    description: AUDIOCLK selected as kernel clock
+    value: 3
+  - name: PER
+    description: per_ck selected as kernel clock
+    value: 4
 enum/CECSEL:
   bit_size: 2
   variants:
@@ -2466,11 +2486,11 @@ enum/CECSEL:
 enum/DACHOLDSEL:
   bit_size: 1
   variants:
-  - name: DAC_HOLD
-    description: dac_hold_ck selected as kernel clock (default after reset)
+  - name: LSE
+    description: lse_ck selected as DAC sample and hold clock (default after reset)
     value: 0
-  - name: DAC_HOLD_2
-    description: dac_hold_ck selected as kernel clock
+  - name: LSI
+    description: lsi_ck selected as DAC sample and hold clock
     value: 1
 enum/ETHCLKSEL:
   bit_size: 1
@@ -2494,8 +2514,59 @@ enum/ETHPTPCLKSEL:
     description: pll1_q_ck selected as kernel clock.
     value: 2
   - name: PLL3_P
-    description: pll3_p_ckselected as kernel clock.
+    description: pll3_p_ck selected as kernel clock.
     value: 3
+enum/ETHPTPDIV:
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: Divided by 1
+    value: 0
+  - name: Div2
+    description: Divided by 2
+    value: 1
+  - name: Div3
+    description: Divided by 3
+    value: 2
+  - name: Div4
+    description: Divided by 4
+    value: 3
+  - name: Div5
+    description: Divided by 5
+    value: 4
+  - name: Div6
+    description: Divided by 6
+    value: 5
+  - name: Div7
+    description: Divided by 7
+    value: 6
+  - name: Div8
+    description: Divided by 8
+    value: 7
+  - name: Div9
+    description: Divided by 9
+    value: 8
+  - name: Div10
+    description: Divided by 10
+    value: 9
+  - name: Div11
+    description: Divided by 11
+    value: 10
+  - name: Div12
+    description: Divided by 12
+    value: 11
+  - name: Div13
+    description: Divided by 13
+    value: 12
+  - name: Div14
+    description: Divided by 14
+    value: 13
+  - name: Div15
+    description: Divided by 15
+    value: 14
+  - name: Div16
+    description: Divided by 16
+    value: 15
 enum/ETHREFCLKSEL:
   bit_size: 1
   variants:
@@ -2601,6 +2672,36 @@ enum/I2CSEL:
   - name: CSI
     description: csi_ker selected as peripheral clock
     value: 3
+enum/I3C1SEL:
+  bit_size: 2
+  variants:
+  - name: PCLK1
+    description: rcc_pclk1 selected as peripheral clock
+    value: 0
+  - name: PLL3_R
+    description: pll3_r selected as peripheral clock
+    value: 1
+  - name: HSI
+    description: hsi_ker selected as peripheral clock
+    value: 2
+  - name: CSI
+    description: csi_ker selected as peripheral clock
+    value: 3
+enum/I3C2SEL:
+  bit_size: 2
+  variants:
+  - name: PCLK3
+    description: rcc_pclk3 selected as peripheral clock
+    value: 0
+  - name: PLL3_R
+    description: pll3_r selected as peripheral clock
+    value: 1
+  - name: HSI
+    description: hsi_ker selected as peripheral clock
+    value: 2
+  - name: CSI
+    description: csi_ker selected as peripheral clock
+    value: 3
 enum/LPTIM2SEL:
   bit_size: 3
   variants:
@@ -2643,7 +2744,7 @@ enum/LPTIMSEL:
   - name: PER
     description: PER selected as peripheral clock
     value: 5
-enum/LPUSARTSEL:
+enum/LPUARTSEL:
   bit_size: 3
   variants:
   - name: PCLK3
@@ -2676,11 +2777,8 @@ enum/LSCOSEL:
 enum/LSEDRV:
   bit_size: 2
   variants:
-  - name: Low
-    description: Low driving capability
-    value: 0
   - name: MediumLow
-    description: Medium low driving capability
+    description: Medium low driving capability (default after backup domain reset)
     value: 1
   - name: MediumHigh
     description: Medium high driving capability
@@ -2688,15 +2786,6 @@ enum/LSEDRV:
   - name: High
     description: High driving capability
     value: 3
-enum/LSEEXT:
-  bit_size: 1
-  variants:
-  - name: Analog
-    description: LSE in analog mode (default after Backup domain reset)
-    value: 0
-  - name: Digital
-    description: LSE in digital mode (do not use if RTC is active).
-    value: 1
 enum/LTDCSEL:
   bit_size: 1
   variants:
@@ -2748,6 +2837,9 @@ enum/MCO2SEL:
 enum/MCOPRE:
   bit_size: 4
   variants:
+  - name: DISABLE
+    description: prescaler disabled (default after reset)
+    value: 0
   - name: Div1
     description: Divide by 1
     value: 1
@@ -2793,15 +2885,24 @@ enum/MCOPRE:
   - name: Div15
     description: Divide by 15
     value: 15
-enum/NSPRIV:
-  bit_size: 1
+enum/MDFSEL:
+  bit_size: 3
   variants:
-  - name: Any
-    description: Read and write to RCC non-secure functions can be done by privileged or unprivileged access.
+  - name: PLL1_Q
+    description: pll1_q_ck selected as kernel clock (default after reset)
     value: 0
-  - name: Privileged
-    description: Read and write to RCC non-secure functions can be done by privileged access only
+  - name: PLL2_P
+    description: pll2_p_ck selected as kernel clock
     value: 1
+  - name: PLL3_P
+    description: pll3_p_ck selected as kernel clock
+    value: 2
+  - name: AUDIOCLK
+    description: AUDIOCLK selected as kernel clock
+    value: 3
+  - name: PER
+    description: per_ck selected as kernel clock
+    value: 4
 enum/OCTOSPISEL:
   bit_size: 2
   variants:
@@ -2854,7 +2955,7 @@ enum/OTGPHYREFCKSEL:
     description: The kernel clock frequency is 16 MHz.
     value: 3
   - name: Mhz19_2
-    description: The kernel clock frequency is 19.
+    description: The kernel clock frequency is 19.2 MHz.
     value: 8
   - name: Mhz20
     description: The kernel clock frequency is 20 MHz.
@@ -2880,6 +2981,78 @@ enum/PERSEL:
   - name: HSE
     description: hse_ck selected as kernel clock
     value: 2
+enum/PLAY1DIV:
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: PLAY1 kernel clock divided by 1
+    value: 0
+  - name: Div2
+    description: PLAY1 kernel clock divided by 2
+    value: 1
+  - name: Div4
+    description: PLAY1 kernel clock divided by 4
+    value: 2
+  - name: Div8
+    description: PLAY1 kernel clock divided by 8
+    value: 3
+  - name: Div16
+    description: PLAY1 kernel clock divided by 16
+    value: 4
+  - name: Div32
+    description: PLAY1 kernel clock divided by 32
+    value: 5
+  - name: Div64
+    description: PLAY1 kernel clock divided by 64
+    value: 6
+  - name: Div128
+    description: PLAY1 kernel clock divided by 128
+    value: 7
+  - name: Div256
+    description: PLAY1 kernel clock divided by 256
+    value: 8
+  - name: Div512
+    description: PLAY1 kernel clock divided by 512
+    value: 9
+  - name: Div1024
+    description: PLAY1 kernel clock divided by 1024
+    value: 10
+  - name: Div2048
+    description: PLAY1 kernel clock divided by 2048
+    value: 11
+  - name: Div4096
+    description: PLAY1 kernel clock divided by 4096
+    value: 12
+  - name: Div8192
+    description: PLAY1 kernel clock divided by 8192
+    value: 13
+  - name: Div16384
+    description: PLAY1 kernel clock divided by 16384
+    value: 14
+  - name: Div32768
+    description: PLAY1 kernel clock divided by 32768
+    value: 15
+enum/PLAYSEL:
+  bit_size: 3
+  variants:
+  - name: PCLK3
+    description: rcc_pclk3 selected as peripheral clock
+    value: 0
+  - name: PLL2_P
+    description: pll2_p selected as peripheral clock
+    value: 1
+  - name: PLL3_R
+    description: pll3_r selected as peripheral clock
+    value: 2
+  - name: LSE
+    description: LSE selected as peripheral clock
+    value: 3
+  - name: LSI
+    description: LSI selected as peripheral clock
+    value: 4
+  - name: PER
+    description: PER selected as peripheral clock
+    value: 5
 enum/PLLDIV:
   bit_size: 7
   variants:
@@ -3266,6 +3439,8 @@ enum/PLLM:
     value: 61
   - name: Div62
     value: 62
+  - name: Div63
+    value: 63
 enum/PLLN:
   bit_size: 9
   variants:
@@ -4321,7 +4496,7 @@ enum/PLLVCOSEL:
   bit_size: 1
   variants:
   - name: WideVCO
-    description: VCO frequency range 192 to 836 MHz
+    description: VCO frequency range 128 to 560 MHz
     value: 0
   - name: MediumVCO
     description: VCO frequency range 150 to 420 MHz
@@ -4330,19 +4505,19 @@ enum/PPRE:
   bit_size: 3
   variants:
   - name: Div1
-    description: rcc_pclk3 = rcc_hclk1 / 1
+    description: rcc_pclkx = rcc_hclk1 / 1
     value: 0
   - name: Div2
-    description: rcc_pclk3 = rcc_hclk1 / 2
+    description: rcc_pclkx = rcc_hclk1 / 2
     value: 4
   - name: Div4
-    description: rcc_pclk3 = rcc_hclk1 / 4
+    description: rcc_pclkx = rcc_hclk1 / 4
     value: 5
   - name: Div8
-    description: rcc_pclk3 = rcc_hclk1 / 8
+    description: rcc_pclkx = rcc_hclk1 / 8
     value: 6
   - name: Div16
-    description: rcc_pclk3 = rcc_hclk1 / 16
+    description: rcc_pclkx = rcc_hclk1 / 16
     value: 7
 enum/RNGSEL:
   bit_size: 2
@@ -4401,6 +4576,24 @@ enum/SDMMCSEL:
   - name: PLL2_R
     description: pll2_r_ck selected as kernel clock
     value: 1
+enum/SPI123SEL:
+  bit_size: 3
+  variants:
+  - name: PLL1_Q
+    description: pll1_q_ck selected as kernel clock (default after reset)
+    value: 0
+  - name: PLL2_P
+    description: pll2_p_ck selected as kernel clock
+    value: 1
+  - name: PLL3_P
+    description: pll3_p_ck selected as kernel clock
+    value: 2
+  - name: AUDIOCLK
+    description: AUDIOCLK selected as kernel clock
+    value: 3
+  - name: PER
+    description: per_ck selected as kernel clock
+    value: 4
 enum/SPI4SEL:
   bit_size: 3
   variants:
@@ -4464,15 +4657,6 @@ enum/SPI6SEL:
   - name: HSE
     description: HSE selected as peripheral clock
     value: 5
-enum/SPRIV:
-  bit_size: 1
-  variants:
-  - name: Any
-    description: Read and write to RCC secure functions can be done by privileged or unprivileged access.
-    value: 0
-  - name: Privileged
-    description: Read and write to RCC secure functions can be done by privileged access only
-    value: 1
 enum/STOPKERWUCK:
   bit_size: 1
   variants:

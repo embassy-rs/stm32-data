@@ -20,11 +20,11 @@ block/RCC:
   - name: PLLSAI1CFGR
     description: PLLSAI1 configuration register
     byte_offset: 16
-    fieldset: PLLSAICFGR
+    fieldset: PLLSAI1CFGR
   - name: PLLSAI2CFGR
     description: PLLSAI2 configuration register
     byte_offset: 20
-    fieldset: PLLSAICFGR
+    fieldset: PLLSAI2CFGR
   - name: CIER
     description: Clock interrupt enable register
     byte_offset: 24
@@ -76,7 +76,7 @@ block/RCC:
     byte_offset: 80
     fieldset: AHB3ENR
   - name: APB1ENR1
-    description: APB1ENR1
+    description: APB1 peripheral clock enable register 1
     byte_offset: 88
     fieldset: APB1ENR1
   - name: APB1ENR2
@@ -84,7 +84,7 @@ block/RCC:
     byte_offset: 92
     fieldset: APB1ENR2
   - name: APB2ENR
-    description: APB2ENR
+    description: APB2 peripheral clock enable register
     byte_offset: 96
     fieldset: APB2ENR
   - name: AHB1SMENR
@@ -100,7 +100,7 @@ block/RCC:
     byte_offset: 112
     fieldset: AHB3SMENR
   - name: APB1SMENR1
-    description: APB1SMENR1
+    description: APB1 peripheral clocks enable in Sleep and Stop modes register 1
     byte_offset: 120
     fieldset: APB1SMENR1
   - name: APB1SMENR2
@@ -108,25 +108,29 @@ block/RCC:
     byte_offset: 124
     fieldset: APB1SMENR2
   - name: APB2SMENR
-    description: APB2SMENR
+    description: APB2 peripheral clocks enable in Sleep and Stop modes register
     byte_offset: 128
     fieldset: APB2SMENR
   - name: CCIPR
-    description: CCIPR
+    description: Peripherals independent clock configuration register
     byte_offset: 136
     fieldset: CCIPR
   - name: BDCR
-    description: BDCR
+    description: Backup domain control register
     byte_offset: 144
     fieldset: BDCR
   - name: CSR
-    description: CSR
+    description: Control/status register
     byte_offset: 148
     fieldset: CSR
   - name: CRRCR
     description: Clock recovery RC register
     byte_offset: 152
     fieldset: CRRCR
+  - name: CCIPR2
+    description: Peripherals independent clock configuration register 2 (only on STM32L496/L4A6)
+    byte_offset: 156
+    fieldset: CCIPR2
 fieldset/AHB1ENR:
   description: AHB1 peripheral clock enable register
   fields:
@@ -201,7 +205,7 @@ fieldset/AHB1SMENR:
     bit_offset: 9
     bit_size: 1
   - name: CRCSMEN
-    description: CRCSMEN
+    description: CRC clocks enable during Sleep and Stop modes
     bit_offset: 12
     bit_size: 1
   - name: TSCSMEN
@@ -385,7 +389,7 @@ fieldset/AHB2SMENR:
     description: OTG full speed clocks enable during Sleep and Stop modes
     bit_offset: 12
     bit_size: 1
-  - name: ADCFSSMEN
+  - name: ADCSMEN
     description: ADC clocks enable during Sleep and Stop modes
     bit_offset: 13
     bit_size: 1
@@ -413,7 +417,7 @@ fieldset/AHB3ENR:
     bit_offset: 0
     bit_size: 1
   - name: QUADSPIEN
-    description: QUADSPIEN
+    description: QUADSPI memory interface clock enable
     bit_offset: 8
     bit_size: 1
 fieldset/AHB3RSTR:
@@ -435,7 +439,7 @@ fieldset/AHB3SMENR:
     bit_offset: 0
     bit_size: 1
   - name: QUADSPISMEN
-    description: QUADSPISMEN
+    description: QUADSPI memory interface clocks enable during Sleep and Stop modes
     bit_offset: 8
     bit_size: 1
 fieldset/APB1ENR1:
@@ -525,10 +529,6 @@ fieldset/APB1ENR1:
     description: CAN2 clock enable
     bit_offset: 26
     bit_size: 1
-  - name: USBEN
-    description: USB FS clock enable
-    bit_offset: 26
-    bit_size: 1
   - name: PWREN
     description: Power interface clock enable
     bit_offset: 28
@@ -561,7 +561,7 @@ fieldset/APB1ENR2:
     bit_offset: 2
     bit_size: 1
   - name: LPTIM2EN
-    description: LPTIM2EN
+    description: Low power timer 2 clock enable
     bit_offset: 5
     bit_size: 1
 fieldset/APB1RSTR1:
@@ -576,7 +576,7 @@ fieldset/APB1RSTR1:
     bit_offset: 1
     bit_size: 1
   - name: TIM4RST
-    description: TIM3 timer reset
+    description: TIM4 timer reset
     bit_offset: 2
     bit_size: 1
   - name: TIM5RST
@@ -615,10 +615,6 @@ fieldset/APB1RSTR1:
     description: UART4 reset
     bit_offset: 19
     bit_size: 1
-  - name: USART4RST
-    description: USART4 reset.
-    bit_offset: 19
-    bit_size: 1
   - name: UART5RST
     description: UART5 reset
     bit_offset: 20
@@ -645,10 +641,6 @@ fieldset/APB1RSTR1:
     bit_size: 1
   - name: CAN2RST
     description: CAN2 reset
-    bit_offset: 26
-    bit_size: 1
-  - name: USBRST
-    description: USB FS reset
     bit_offset: 26
     bit_size: 1
   - name: PWRRST
@@ -729,7 +721,7 @@ fieldset/APB1SMENR1:
     description: SPI2 clocks enable during Sleep and Stop modes
     bit_offset: 14
     bit_size: 1
-  - name: SP3SMEN
+  - name: SPI3SMEN
     description: SPI3 clocks enable during Sleep and Stop modes
     bit_offset: 15
     bit_size: 1
@@ -773,10 +765,6 @@ fieldset/APB1SMENR1:
     description: CAN2 clocks enable during Sleep and Stop modes
     bit_offset: 26
     bit_size: 1
-  - name: USBSMEN
-    description: USB FS clock enable during Sleep and Stop modes
-    bit_offset: 26
-    bit_size: 1
   - name: PWRSMEN
     description: Power interface clocks enable during Sleep and Stop modes
     bit_offset: 28
@@ -809,7 +797,7 @@ fieldset/APB1SMENR2:
     bit_offset: 2
     bit_size: 1
   - name: LPTIM2SMEN
-    description: LPTIM2SMEN
+    description: Low power timer 2 clocks enable during Sleep and Stop modes
     bit_offset: 5
     bit_size: 1
 fieldset/APB2ENR:
@@ -823,7 +811,7 @@ fieldset/APB2ENR:
     description: Firewall clock enable
     bit_offset: 7
     bit_size: 1
-  - name: SDMMCEN
+  - name: SDMMC1EN
     description: SDMMC clock enable
     bit_offset: 10
     bit_size: 1
@@ -863,7 +851,7 @@ fieldset/APB2ENR:
     description: SAI2 clock enable
     bit_offset: 22
     bit_size: 1
-  - name: DFSDMEN
+  - name: DFSDM1EN
     description: DFSDMEN enable
     bit_offset: 24
     bit_size: 1
@@ -874,7 +862,7 @@ fieldset/APB2RSTR:
     description: System configuration (SYSCFG) reset
     bit_offset: 0
     bit_size: 1
-  - name: SDMMCRST
+  - name: SDMMC1RST
     description: SDMMC reset
     bit_offset: 10
     bit_size: 1
@@ -914,7 +902,7 @@ fieldset/APB2RSTR:
     description: Serial audio interface 2 (SAI2) reset
     bit_offset: 22
     bit_size: 1
-  - name: DFSDMRST
+  - name: DFSDM1RST
     description: DFSDM filter reset
     bit_offset: 24
     bit_size: 1
@@ -925,7 +913,7 @@ fieldset/APB2SMENR:
     description: SYSCFG clocks enable during Sleep and Stop modes
     bit_offset: 0
     bit_size: 1
-  - name: SDMMCSMEN
+  - name: SDMMC1SMEN
     description: SDMMC clocks enable during Sleep and Stop modes
     bit_offset: 10
     bit_size: 1
@@ -965,12 +953,12 @@ fieldset/APB2SMENR:
     description: SAI2 clocks enable during Sleep and Stop modes
     bit_offset: 22
     bit_size: 1
-  - name: DFSDMSMEN
+  - name: DFSDM1SMEN
     description: DFSDM timer clocks enable during Sleep and Stop modes
     bit_offset: 24
     bit_size: 1
 fieldset/BDCR:
-  description: BDCR
+  description: Backup domain control register
   fields:
   - name: LSEON
     description: LSE oscillator enable
@@ -985,16 +973,16 @@ fieldset/BDCR:
     bit_offset: 2
     bit_size: 1
   - name: LSEDRV
-    description: SE oscillator drive capability
+    description: LSE oscillator drive capability
     bit_offset: 3
     bit_size: 2
     enum: LSEDRV
   - name: LSECSSON
-    description: LSECSSON
+    description: CSS on LSE enable
     bit_offset: 5
     bit_size: 1
   - name: LSECSSD
-    description: LSECSSD
+    description: CSS on LSE failure detection
     bit_offset: 6
     bit_size: 1
   - name: RTCSEL
@@ -1051,32 +1039,32 @@ fieldset/CCIPR:
     description: LPUART1 clock source selection
     bit_offset: 10
     bit_size: 2
-    enum: LPUART1SEL
+    enum: LPUARTSEL
   - name: I2C1SEL
     description: I2C1 clock source selection
     bit_offset: 12
     bit_size: 2
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: I2C2SEL
     description: I2C2 clock source selection
     bit_offset: 14
     bit_size: 2
-    enum: I2C2SEL
+    enum: I2CSEL
   - name: I2C3SEL
     description: I2C3 clock source selection
     bit_offset: 16
     bit_size: 2
-    enum: I2C3SEL
+    enum: I2CSEL
   - name: LPTIM1SEL
     description: Low power timer 1 clock source selection
     bit_offset: 18
     bit_size: 2
-    enum: LPTIM1SEL
+    enum: LPTIMSEL
   - name: LPTIM2SEL
     description: Low power timer 2 clock source selection
     bit_offset: 20
     bit_size: 2
-    enum: LPTIM2SEL
+    enum: LPTIMSEL
   - name: SAI1SEL
     description: SAI1 clock source selection
     bit_offset: 22
@@ -1102,11 +1090,19 @@ fieldset/CCIPR:
     bit_offset: 30
     bit_size: 1
     enum: SWPMI1SEL
-  - name: DFSDMSEL
+  - name: DFSDM1SEL
     description: DFSDM clock source selection
     bit_offset: 31
     bit_size: 1
-    enum: DFSDMSEL
+    enum: DFSDM1SEL
+fieldset/CCIPR2:
+  description: Peripherals independent clock configuration register 2
+  fields:
+  - name: I2C4SEL
+    description: I2C4 clock source selection
+    bit_offset: 0
+    bit_size: 2
+    enum: I2CSEL
 fieldset/CFGR:
   description: Clock configuration register
   fields:
@@ -1141,7 +1137,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: STOPWUCK
   - name: MCOSEL
-    description: Microcontroller clock output selection
+    description: Microcontroller clock output selection (only MCOSEL[2:0] on STM32L47x/L48x)
     bit_offset: 24
     bit_size: 4
     enum: MCOSEL
@@ -1384,7 +1380,7 @@ fieldset/CRRCR:
     bit_offset: 7
     bit_size: 9
 fieldset/CSR:
-  description: CSR
+  description: Control/status register
   fields:
   - name: LSION
     description: LSI oscillator enable
@@ -1395,9 +1391,10 @@ fieldset/CSR:
     bit_offset: 1
     bit_size: 1
   - name: MSISRANGE
-    description: SI range after Standby mode
+    description: MSI range after Standby mode
     bit_offset: 8
     bit_size: 4
+    enum: MSIRANGE
   - name: RMVF
     description: Remove reset flag
     bit_offset: 23
@@ -1450,7 +1447,7 @@ fieldset/ICSCR:
     bit_offset: 16
     bit_size: 8
   - name: HSITRIM
-    description: HSI clock trimming
+    description: HSI clock trimming (only HSITRIM[4:0] on STM32L47x/L48x)
     bit_offset: 24
     bit_size: 7
 fieldset/PLLCFGR:
@@ -1499,47 +1496,78 @@ fieldset/PLLCFGR:
     bit_size: 2
     enum: PLLR
   - name: PLLP
-    description: Main PLL division factor for PLLSAI2CLK
+    description: Main PLL division factor for PLLSAI3CLK
     bit_offset: 27
     bit_size: 5
     enum: PLLP
-fieldset/PLLSAICFGR:
-  description: PLLSAI configuration register
+fieldset/PLLSAI1CFGR:
+  description: PLLSAI1 configuration register
   fields:
   - name: PLLN
-    description: SAI1PLL multiplication factor for VCO
+    description: PLLSAI1 multiplication factor for VCO
     bit_offset: 8
     bit_size: 7
     enum: PLLN
   - name: PLLPEN
-    description: SAI1PLL PLLSAICLK output enable
+    description: PLLSAI1 PLLSAI1CLK output enable
     bit_offset: 16
     bit_size: 1
   - name: PLLPBIT
-    description: SAI1PLL division factor for PLLSAICLK
+    description: PLLSAI1 division factor for PLLSAI1CLK
     bit_offset: 17
     bit_size: 1
     enum: PLLPBIT
   - name: PLLQEN
-    description: SAI1PLL PLLUSB2CLK output enable
+    description: PLLSAI1 PLLUSB2CLK output enable
     bit_offset: 20
     bit_size: 1
   - name: PLLQ
-    description: SAI1PLL division factor for PLLUSB2CLK
+    description: PLLSAI1 division factor for PLLUSB2CLK
     bit_offset: 21
     bit_size: 2
     enum: PLLQ
   - name: PLLREN
-    description: PLLSAI PLLADC1CLK output enable
+    description: PLLSAI1 PLLADC1CLK output enable
     bit_offset: 24
     bit_size: 1
   - name: PLLR
-    description: PLLSAI division factor for PLLADC1CLK
+    description: PLLSAI1 division factor for PLLADC1CLK
     bit_offset: 25
     bit_size: 2
     enum: PLLR
   - name: PLLP
-    description: PLLSAI division factor for PLLSAICLK
+    description: PLLSAI1 division factor for PLLSAI1CLK
+    bit_offset: 27
+    bit_size: 5
+    enum: PLLP
+fieldset/PLLSAI2CFGR:
+  description: PLLSAI2 configuration register
+  fields:
+  - name: PLLN
+    description: PLLSAI2 multiplication factor for VCO
+    bit_offset: 8
+    bit_size: 7
+    enum: PLLN
+  - name: PLLPEN
+    description: PLLSAI2 PLLSAI2CLK output enable
+    bit_offset: 16
+    bit_size: 1
+  - name: PLLPBIT
+    description: PLLSAI2 division factor for PLLSAI2CLK
+    bit_offset: 17
+    bit_size: 1
+    enum: PLLPBIT
+  - name: PLLREN
+    description: PLLSAI2 PLLADC2CLK output enable
+    bit_offset: 24
+    bit_size: 1
+  - name: PLLR
+    description: PLLSAI2 division factor for PLLADC2CLK
+    bit_offset: 25
+    bit_size: 2
+    enum: PLLR
+  - name: PLLP
+    description: PLLSAI2 division factor for PLLSAI2CLK
     bit_offset: 27
     bit_size: 5
     enum: PLLP
@@ -1549,9 +1577,12 @@ enum/ADCSEL:
   - name: DISABLE
     description: No clock selected
     value: 0
-  - name: PLL1_Q
-    description: PLLADC1CLK clock selected
+  - name: PLLSAI1_R
+    description: PLLSAI1 R clock (PLLADC1CLK) selected
     value: 1
+  - name: PLLSAI2_R
+    description: PLLSAI2 R clock (PLLADC2CLK) selected (only on STM32L47x/L48x/L49x/L4Ax)
+    value: 2
   - name: SYS
     description: SYSCLK clock selected
     value: 3
@@ -1562,15 +1593,15 @@ enum/CLK48SEL:
     description: HSI48 clock selected (only for STM32L41x/L42x/L43x/L44x/L45x/L46x/L49x/L4Ax devices, otherwise no clock selected)
     value: 0
   - name: PLLSAI1_Q
-    description: PLLSAI1_Q aka PLL48M1CLK clock selected
+    description: PLLSAI1_Q aka PLL48M2CLK clock selected
     value: 1
   - name: PLL1_Q
-    description: PLL_Q aka PLL48M2CLK clock selected
+    description: PLL_Q aka PLL48M1CLK clock selected
     value: 2
   - name: MSI
     description: MSI clock selected
     value: 3
-enum/DFSDMSEL:
+enum/DFSDM1SEL:
   bit_size: 1
   variants:
   - name: PCLK2
@@ -1609,7 +1640,7 @@ enum/HPRE:
   - name: Div512
     description: system clock divided by 512
     value: 15
-enum/I2C1SEL:
+enum/I2CSEL:
   bit_size: 2
   variants:
   - name: PCLK1
@@ -1621,31 +1652,7 @@ enum/I2C1SEL:
   - name: HSI
     description: HSI clock selected
     value: 2
-enum/I2C2SEL:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: PCLK clock selected
-    value: 0
-  - name: SYS
-    description: SYSCLK clock selected
-    value: 1
-  - name: HSI
-    description: HSI clock selected
-    value: 2
-enum/I2C3SEL:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: PCLK clock selected
-    value: 0
-  - name: SYS
-    description: SYSCLK clock selected
-    value: 1
-  - name: HSI
-    description: HSI clock selected
-    value: 2
-enum/LPTIM1SEL:
+enum/LPTIMSEL:
   bit_size: 2
   variants:
   - name: PCLK1
@@ -1660,22 +1667,7 @@ enum/LPTIM1SEL:
   - name: LSE
     description: LSE clock selected
     value: 3
-enum/LPTIM2SEL:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: PCLK clock selected
-    value: 0
-  - name: LSI
-    description: LSI clock selected
-    value: 1
-  - name: HSI
-    description: HSI clock selected
-    value: 2
-  - name: LSE
-    description: LSE clock selected
-    value: 3
-enum/LPUART1SEL:
+enum/LPUARTSEL:
   bit_size: 2
   variants:
   - name: PCLK1
@@ -1750,8 +1742,8 @@ enum/MCOSEL:
   - name: HSE
     description: HSE oscillator clock selected
     value: 4
-  - name: PLL
-    description: PLL clock selected
+  - name: PLL1_R
+    description: Main PLL clock selected
     value: 5
   - name: LSI
     description: LSI oscillator clock selected
@@ -1990,88 +1982,6 @@ enum/PLLN:
     value: 85
   - name: Mul86
     value: 86
-  - name: Mul87
-    value: 87
-  - name: Mul88
-    value: 88
-  - name: Mul89
-    value: 89
-  - name: Mul90
-    value: 90
-  - name: Mul91
-    value: 91
-  - name: Mul92
-    value: 92
-  - name: Mul93
-    value: 93
-  - name: Mul94
-    value: 94
-  - name: Mul95
-    value: 95
-  - name: Mul96
-    value: 96
-  - name: Mul97
-    value: 97
-  - name: Mul98
-    value: 98
-  - name: Mul99
-    value: 99
-  - name: Mul100
-    value: 100
-  - name: Mul101
-    value: 101
-  - name: Mul102
-    value: 102
-  - name: Mul103
-    value: 103
-  - name: Mul104
-    value: 104
-  - name: Mul105
-    value: 105
-  - name: Mul106
-    value: 106
-  - name: Mul107
-    value: 107
-  - name: Mul108
-    value: 108
-  - name: Mul109
-    value: 109
-  - name: Mul110
-    value: 110
-  - name: Mul111
-    value: 111
-  - name: Mul112
-    value: 112
-  - name: Mul113
-    value: 113
-  - name: Mul114
-    value: 114
-  - name: Mul115
-    value: 115
-  - name: Mul116
-    value: 116
-  - name: Mul117
-    value: 117
-  - name: Mul118
-    value: 118
-  - name: Mul119
-    value: 119
-  - name: Mul120
-    value: 120
-  - name: Mul121
-    value: 121
-  - name: Mul122
-    value: 122
-  - name: Mul123
-    value: 123
-  - name: Mul124
-    value: 124
-  - name: Mul125
-    value: 125
-  - name: Mul126
-    value: 126
-  - name: Mul127
-    value: 127
 enum/PLLP:
   bit_size: 5
   variants:
@@ -2209,7 +2119,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
+  - name: HSE_DIV_32
     description: HSE oscillator clock divided by 32 used as the RTC clock
     value: 3
 enum/SAI1SEL:

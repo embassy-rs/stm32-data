@@ -222,8 +222,8 @@ fieldset/APB1ENR:
     description: Power interface clock enable
     bit_offset: 28
     bit_size: 1
-  - name: DACEN
-    description: DAC interface clock enable
+  - name: DAC1EN
+    description: DAC1 interface clock enable
     bit_offset: 29
     bit_size: 1
   - name: CECEN
@@ -242,7 +242,7 @@ fieldset/APB1RSTR:
     bit_offset: 1
     bit_size: 1
   - name: TIM4RST
-    description: Timer 14 reset
+    description: Timer 4 reset
     bit_offset: 2
     bit_size: 1
   - name: TIM5RST
@@ -317,8 +317,8 @@ fieldset/APB1RSTR:
     description: Power interface reset
     bit_offset: 28
     bit_size: 1
-  - name: DACRST
-    description: DAC interface reset
+  - name: DAC1RST
+    description: DAC1 interface reset
     bit_offset: 29
     bit_size: 1
   - name: CECRST
@@ -411,10 +411,6 @@ fieldset/APB2RSTR:
     description: TIM19 timer reset
     bit_offset: 19
     bit_size: 1
-  - name: DBGMCURST
-    description: MCU debug module clock enable
-    bit_offset: 22
-    bit_size: 1
   - name: SDADC1RST
     description: SDADC1 (Sigma delta ADC 1) reset
     bit_offset: 24
@@ -504,7 +500,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: PLLXTPRE
   - name: PLLMUL
-    description: PLL Multiplication Factor
+    description: PLL multiplication factor. Value 0b1111 also selects x16.
     bit_offset: 18
     bit_size: 4
     enum: PLLMUL
@@ -513,11 +509,6 @@ fieldset/CFGR:
     bit_offset: 22
     bit_size: 1
     enum: USBPRE
-  - name: I2SSRC
-    description: I2S external clock source selection
-    bit_offset: 23
-    bit_size: 1
-    enum: ISSRC
   - name: MCOSEL
     description: Microcontroller clock output
     bit_offset: 24
@@ -536,21 +527,6 @@ fieldset/CFGR2:
     bit_offset: 0
     bit_size: 4
     enum: PREDIV
-  - name: ADC12PRES
-    description: ADC1 and ADC2 prescaler
-    bit_offset: 4
-    bit_size: 5
-    enum: ADCPRES
-  - name: ADC1PRES
-    description: ADC1 prescaler
-    bit_offset: 4
-    bit_size: 5
-    enum: ADCPRES
-  - name: ADC34PRES
-    description: ADC3 and ADC4 prescaler
-    bit_offset: 9
-    bit_size: 5
-    enum: ADCPRES
 fieldset/CFGR3:
   description: Clock configuration register 3
   fields:
@@ -574,46 +550,6 @@ fieldset/CFGR3:
     bit_offset: 6
     bit_size: 1
     enum: CECSW
-  - name: I2C3SW
-    description: I2C3 clock source selection
-    bit_offset: 6
-    bit_size: 1
-    enum: ICSW
-  - name: TIM1SW
-    description: Timer1 clock source selection
-    bit_offset: 8
-    bit_size: 1
-    enum: TIMSW
-  - name: TIM8SW
-    description: Timer8 clock source selection
-    bit_offset: 9
-    bit_size: 1
-    enum: TIMSW
-  - name: TIM15SW
-    description: Timer15 clock source selection
-    bit_offset: 10
-    bit_size: 1
-    enum: TIMSW
-  - name: TIM16SW
-    description: Timer16 clock source selection
-    bit_offset: 11
-    bit_size: 1
-    enum: TIMSW
-  - name: HRTIM1SW
-    description: Hrtim1 clock source selection
-    bit_offset: 12
-    bit_size: 1
-    enum: TIMSW
-  - name: TIM17SW
-    description: Timer17 clock source selection
-    bit_offset: 13
-    bit_size: 1
-    enum: TIMSW
-  - name: TIM20SW
-    description: Timer20 clock source selection
-    bit_offset: 15
-    bit_size: 1
-    enum: TIMSW
   - name: USART2SW
     description: USART2 clock source selection
     bit_offset: 16
@@ -624,26 +560,6 @@ fieldset/CFGR3:
     bit_offset: 18
     bit_size: 2
     enum: USARTSW
-  - name: UART4SW
-    description: UART4 clock source selection
-    bit_offset: 20
-    bit_size: 2
-    enum: USARTSW
-  - name: UART5SW
-    description: UART5 clock source selection
-    bit_offset: 22
-    bit_size: 2
-    enum: USARTSW
-  - name: TIM2SW
-    description: Timer2 clock source selection
-    bit_offset: 24
-    bit_size: 1
-    enum: TIM2SW
-  - name: TIM34SW
-    description: Timer34 clock source selection
-    bit_offset: 25
-    bit_size: 1
-    enum: TIMSW
 fieldset/CIR:
   description: Clock interrupt register (RCC_CIR)
   fields:
@@ -820,45 +736,6 @@ enum/ADCPRE:
   - name: Div8
     description: PCLK divided by 8
     value: 3
-enum/ADCPRES:
-  bit_size: 5
-  variants:
-  - name: Div1
-    description: PLL clock not divided
-    value: 16
-  - name: Div2
-    description: PLL clock divided by 2
-    value: 17
-  - name: Div4
-    description: PLL clock divided by 4
-    value: 18
-  - name: Div6
-    description: PLL clock divided by 6
-    value: 19
-  - name: Div8
-    description: PLL clock divided by 8
-    value: 20
-  - name: Div10
-    description: PLL clock divided by 10
-    value: 21
-  - name: Div12
-    description: PLL clock divided by 12
-    value: 22
-  - name: Div16
-    description: PLL clock divided by 16
-    value: 23
-  - name: Div32
-    description: PLL clock divided by 32
-    value: 24
-  - name: Div64
-    description: PLL clock divided by 64
-    value: 25
-  - name: Div128
-    description: PLL clock divided by 128
-    value: 26
-  - name: Div256
-    description: PLL clock divided by 256
-    value: 27
 enum/CECSW:
   bit_size: 1
   variants:
@@ -906,15 +783,6 @@ enum/ICSW:
     value: 0
   - name: SYS
     description: SYSCLK clock selected as I2C clock source
-    value: 1
-enum/ISSRC:
-  bit_size: 1
-  variants:
-  - name: SYS
-    description: System clock used as I2S clock source
-    value: 0
-  - name: CKIN
-    description: External clock mapped on the I2S_CKIN pin used as I2S clock source
     value: 1
 enum/LSEDRV:
   bit_size: 2
@@ -1102,8 +970,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_32
+    description: HSE oscillator clock divided by 32 used as RTC clock
     value: 3
 enum/SDPRE:
   bit_size: 5
@@ -1168,24 +1036,6 @@ enum/SW:
   - name: PLL1_P
     description: PLL used as system clock
     value: 2
-enum/TIM2SW:
-  bit_size: 1
-  variants:
-  - name: PCLK1_TIM
-    description: PCLK2 clock (doubled frequency when prescaled)
-    value: 0
-  - name: PLL1_P
-    description: PLL vco output (running up to 144 MHz)
-    value: 1
-enum/TIMSW:
-  bit_size: 1
-  variants:
-  - name: PCLK2_TIM
-    description: PCLK2 clock (doubled frequency when prescaled)
-    value: 0
-  - name: PLL1_P
-    description: PLL vco output (running up to 144 MHz)
-    value: 1
 enum/USART1SW:
   bit_size: 2
   variants:

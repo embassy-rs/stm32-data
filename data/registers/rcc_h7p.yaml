@@ -27,7 +27,7 @@ block/RCC:
     byte_offset: 24
     fieldset: CDCFGR
   - name: BMCFGR
-    description: RCC AHB clock configuration register.
+    description: RCC bus matrix clock configuration register.
     byte_offset: 28
     fieldset: BMCFGR
   - name: APBCFGR
@@ -42,30 +42,20 @@ block/RCC:
     description: RCC PLLs configuration register.
     byte_offset: 44
     fieldset: PLLCFGR
-  - name: PLL1DIVR1
-    description: RCC PLL1 dividers configuration register 1.
+  - name: PLLDIVR
+    description: RCC PLL dividers configuration register 1.
+    array:
+      len: 3
+      stride: 8
     byte_offset: 48
-    fieldset: PLL1DIVR1
-  - name: PLL1FRACR
-    description: RCC PLL1 fractional divider register.
+    fieldset: PLLDIVR
+  - name: PLLFRACR
+    description: RCC PLL fractional divider register.
+    array:
+      len: 3
+      stride: 8
     byte_offset: 52
-    fieldset: PLL1FRACR
-  - name: PLL2DIVR1
-    description: RCC PLL2 dividers configuration register 1.
-    byte_offset: 56
-    fieldset: PLL2DIVR1
-  - name: PLL2FRACR
-    description: RCC PLL2 fractional divider register.
-    byte_offset: 60
-    fieldset: PLL2FRACR
-  - name: PLL3DIVR1
-    description: RCC PLL3 dividers configuration register 1.
-    byte_offset: 64
-    fieldset: PLL3DIVR1
-  - name: PLL3FRACR
-    description: RCC PLL3 fractional divider register.
-    byte_offset: 68
-    fieldset: PLL3FRACR
+    fieldset: PLLFRACR
   - name: CCIPR1
     description: RCC peripheral kernel clock selection register 1.
     byte_offset: 76
@@ -144,30 +134,20 @@ block/RCC:
     description: RCC AXI clocks gating disable register.
     byte_offset: 176
     fieldset: CKGDISR
-  - name: PLL1DIVR2
-    description: RCC PLL1 dividers configuration register 2.
+  - name: PLLDIVR2
+    description: RCC PLL dividers configuration register 2.
+    array:
+      len: 3
+      stride: 4
     byte_offset: 192
-    fieldset: PLL1DIVR2
-  - name: PLL2DIVR2
-    description: RCC PLL2 dividers configuration register 2.
-    byte_offset: 196
-    fieldset: PLL2DIVR2
-  - name: PLL3DIVR2
-    description: RCC PLL3 dividers configuration register 2.
-    byte_offset: 200
-    fieldset: PLL3DIVR2
-  - name: PLL1SSCGR
-    description: RCC PLL1 Spread Spectrum Clock Generator register.
+    fieldset: PLLDIVR2
+  - name: PLLSSCGR
+    description: RCC PLL Spread Spectrum Clock Generator register.
+    array:
+      len: 3
+      stride: 4
     byte_offset: 204
-    fieldset: PLL1SSCGR
-  - name: PLL2SSCGR
-    description: RCC PLL2 Spread Spectrum Clock Generator register.
-    byte_offset: 208
-    fieldset: PLL2SSCGR
-  - name: PLL3SSCGR
-    description: RCC PLL3 Spread Spectrum Clock Generator register.
-    byte_offset: 212
-    fieldset: PLL3SSCGR
+    fieldset: PLLSSCGR
   - name: CKPROTR
     description: RCC clock protection register.
     byte_offset: 256
@@ -259,7 +239,7 @@ fieldset/AHB1ENR:
     description: GPDMA1 clock enable.
     bit_offset: 4
     bit_size: 1
-  - name: OTGFSEN
+  - name: USB_OTG_FSEN
     description: OTGFS peripheral clocks enable.
     bit_offset: 27
     bit_size: 1
@@ -278,7 +258,7 @@ fieldset/AHB1LPENR:
     description: GPDMA1 clock enable in low-power mode.
     bit_offset: 4
     bit_size: 1
-  - name: OTGFSLPEN
+  - name: USB_OTG_FSLPEN
     description: OTGFS clock enable in low-power mode.
     bit_offset: 27
     bit_size: 1
@@ -297,7 +277,7 @@ fieldset/AHB1RSTR:
     description: GPDMA1 blocks reset.
     bit_offset: 4
     bit_size: 1
-  - name: OTGFSRST
+  - name: USB_OTG_FSRST
     description: OTGFS block reset.
     bit_offset: 27
     bit_size: 1
@@ -464,7 +444,7 @@ fieldset/AHB3RSTR:
     bit_offset: 30
     bit_size: 1
   - name: DAC4RST
-    description: DAC4block reset.
+    description: DAC4 block reset.
     bit_offset: 31
     bit_size: 1
 fieldset/AHB4ENR:
@@ -510,7 +490,7 @@ fieldset/AHB4ENR:
     description: CRC clock enable.
     bit_offset: 19
     bit_size: 1
-  - name: BKPRAMEN
+  - name: BKPSRAMEN
     description: Backup RAM clock enable.
     bit_offset: 28
     bit_size: 1
@@ -557,7 +537,7 @@ fieldset/AHB4LPENR:
     description: CRC clock enable in low-power mode.
     bit_offset: 19
     bit_size: 1
-  - name: BKPRAMLPEN
+  - name: BKPSRAMLPEN
     description: Backup RAM clock enable in low-power mode.
     bit_offset: 28
     bit_size: 1
@@ -1005,7 +985,7 @@ fieldset/APB1RSTR1:
     bit_offset: 20
     bit_size: 1
   - name: I2C1RST
-    description: I2C1/I3C1 block reset.
+    description: I2C1 block reset.
     bit_offset: 21
     bit_size: 1
   - name: I2C2RST
@@ -1066,8 +1046,8 @@ fieldset/APB2ENR:
     description: USART6 peripheral clocks enable.
     bit_offset: 5
     bit_size: 1
-  - name: USART9EN
-    description: USART9 peripheral clocks enable.
+  - name: UART9EN
+    description: UART9 peripheral clocks enable.
     bit_offset: 6
     bit_size: 1
   - name: USART10EN
@@ -1133,8 +1113,8 @@ fieldset/APB2LPENR:
     description: USART6 peripheral clock enable in low-power mode.
     bit_offset: 5
     bit_size: 1
-  - name: USART9LPEN
-    description: USART9 peripheral clock enable in low-power mode.
+  - name: UART9LPEN
+    description: UART9 peripheral clock enable in low-power mode.
     bit_offset: 6
     bit_size: 1
   - name: USART10LPEN
@@ -1200,8 +1180,8 @@ fieldset/APB2RSTR:
     description: USART6 block reset.
     bit_offset: 5
     bit_size: 1
-  - name: USART9RST
-    description: USART9 block reset.
+  - name: UART9RST
+    description: UART9 block reset.
     bit_offset: 6
     bit_size: 1
   - name: USART10RST
@@ -1247,7 +1227,7 @@ fieldset/APB2RSTR:
 fieldset/APB4ENR:
   description: RCC APB4 clock enable register.
   fields:
-  - name: SBSEN
+  - name: SYSCFGEN
     description: SBS peripheral clock enable.
     bit_offset: 1
     bit_size: 1
@@ -1306,7 +1286,7 @@ fieldset/APB4ENR:
 fieldset/APB4LPENR:
   description: RCC APB4 low-power clock enable register.
   fields:
-  - name: SBSLPEN
+  - name: SYSCFGLPEN
     description: SBS peripheral clock enable in low-power mode.
     bit_offset: 1
     bit_size: 1
@@ -1347,25 +1327,25 @@ fieldset/APB4LPENR:
     bit_offset: 26
     bit_size: 1
   - name: COMP12LPEN
-    description: temperature sensor peripheral clock enable in low-power mode.
+    description: COMP12 peripheral clock enable in low-power mode.
     bit_offset: 28
     bit_size: 1
   - name: COMP34LPEN
-    description: temperature sensor peripheral clock enable in low-power mode.
+    description: COMP34 peripheral clock enable in low-power mode.
     bit_offset: 29
     bit_size: 1
   - name: COMP56LPEN
-    description: temperature sensor peripheral clock enable in low-power mode.
+    description: COMP56 peripheral clock enable in low-power mode.
     bit_offset: 30
     bit_size: 1
   - name: COMP78LPEN
-    description: temperature sensor peripheral clock enable in low-power mode.
+    description: COMP78 peripheral clock enable in low-power mode.
     bit_offset: 31
     bit_size: 1
 fieldset/APB4RSTR:
   description: RCC APB4 peripheral reset register.
   fields:
-  - name: SBSRST
+  - name: SYSCFGRST
     description: SBS block reset.
     bit_offset: 1
     bit_size: 1
@@ -1402,7 +1382,7 @@ fieldset/APB4RSTR:
     bit_offset: 26
     bit_size: 1
   - name: COMP12RST
-    description: COMP512 block reset.
+    description: COMP12 block reset.
     bit_offset: 28
     bit_size: 1
   - name: COMP34RST
@@ -1424,17 +1404,17 @@ fieldset/APBCFGR:
     description: CPU domain APB1 prescaler.
     bit_offset: 0
     bit_size: 3
-    enum: PPRE1
+    enum: PPRE
   - name: PPRE2
     description: CPU domain APB2 prescaler.
     bit_offset: 4
     bit_size: 3
-    enum: PPRE2
+    enum: PPRE
   - name: PPRE4
     description: CPU domain APB4 prescaler.
     bit_offset: 8
     bit_size: 3
-    enum: PPRE4
+    enum: PPRE
 fieldset/BDCR:
   description: RCC Backup domain control register.
   fields:
@@ -1485,12 +1465,13 @@ fieldset/BDCR:
     bit_offset: 16
     bit_size: 1
 fieldset/BMCFGR:
-  description: RCC AHB clock configuration register.
+  description: RCC bus matrix clock configuration register.
   fields:
   - name: BMPRE
     description: Bus matrix clock prescaler.
     bit_offset: 0
     bit_size: 4
+    enum: HPRE
 fieldset/CCIPR1:
   description: RCC peripheral kernel clock selection register 1.
   fields:
@@ -1508,59 +1489,60 @@ fieldset/CCIPR1:
     description: XSPI1 kernel clock source selection.
     bit_offset: 4
     bit_size: 2
-    enum: XSPI1SEL
-  - name: OTGFSSEL
+    enum: XSPISEL
+  - name: USB_OTG_FSSEL
     description: OTGFS kernel clock source selection.
     bit_offset: 14
     bit_size: 2
-    enum: OTGFSSEL
+    enum: USB_OTG_FSSEL
   - name: ADCDIV
     description: ADC kernel clock division factor.
     bit_offset: 16
     bit_size: 4
+    enum: ADCDIV
   - name: ADF1SEL
     description: ADF kernel clock source selection.
     bit_offset: 20
     bit_size: 3
-    enum: ADF1SEL
+    enum: ADFSEL
   - name: ADCSEL
     description: SAR ADC kernel clock source selection.
     bit_offset: 24
     bit_size: 3
     enum: ADCSEL
-  - name: CKPERSEL
+  - name: PERSEL
     description: per_ck clock source selection.
     bit_offset: 28
     bit_size: 2
-    enum: CKPERSEL
+    enum: PERSEL
 fieldset/CCIPR2:
   description: RCC peripheral kernel clock selection register 2.
   fields:
-  - name: UART234578SEL
+  - name: USART234578SEL
     description: USART2,3, UART4,5,7,8 (APB1) kernel clock source selection.
     bit_offset: 0
     bit_size: 3
-    enum: UART234578SEL
+    enum: USART234578SEL
   - name: SPI23SEL
     description: SPI/I2S2 and SPI/I2S3 kernel clock source selection.
     bit_offset: 4
     bit_size: 3
-    enum: SPI23SEL
+    enum: SPI123SEL
   - name: I2C123SEL
     description: I2C1, I2C2, I2C3 kernel clock source selection.
     bit_offset: 8
     bit_size: 2
-    enum: I2C123SEL
+    enum: I2CSEL
   - name: I3C1SEL
     description: I3C1 kernel clock source selection.
     bit_offset: 12
     bit_size: 2
-    enum: I3C1SEL
+    enum: I2CSEL
   - name: LPTIM1SEL
     description: LPTIM1 kernel clock source selection.
     bit_offset: 16
     bit_size: 3
-    enum: LPTIM1SEL
+    enum: LPTIMSEL
   - name: FDCANSEL
     description: FDCAN kernel clock source selection.
     bit_offset: 22
@@ -1583,7 +1565,7 @@ fieldset/CCIPR3:
     description: SPI/I2S1 kernel clock source selection.
     bit_offset: 8
     bit_size: 3
-    enum: SPI1SEL
+    enum: SPI123SEL
 fieldset/CCIPR4:
   description: RCC peripheral kernel clock selection register 4.
   fields:
@@ -1591,7 +1573,7 @@ fieldset/CCIPR4:
     description: LPUART1 kernel clock source selection.
     bit_offset: 0
     bit_size: 3
-    enum: LPUART1SEL
+    enum: LPUARTSEL
   - name: SPI6SEL
     description: SPI/I2S6 kernel clock source selection.
     bit_offset: 4
@@ -1601,17 +1583,17 @@ fieldset/CCIPR4:
     description: LPTIM2 and LPTIM3 kernel clock source selection.
     bit_offset: 8
     bit_size: 3
-    enum: LPTIM23SEL
+    enum: LPTIM2SEL
   - name: LPTIM45SEL
     description: LPTIM4, and LPTIM5 kernel clock source selection.
     bit_offset: 12
     bit_size: 3
-    enum: LPTIM45SEL
+    enum: LPTIM2SEL
   - name: DAC1SEL
     description: DAC1 kernel clock source selection.
     bit_offset: 16
     bit_size: 3
-    enum: DAC1SEL
+    enum: DACSEL
   - name: DAC1SHSEL
     description: DAC1 hold clock selection.
     bit_offset: 19
@@ -1621,17 +1603,17 @@ fieldset/CCIPR4:
     description: DAC2 kernel clock source selection.
     bit_offset: 20
     bit_size: 3
-    enum: DAC2SEL
+    enum: DACSEL
   - name: DAC3SEL
     description: DAC3 kernel clock source selection.
     bit_offset: 24
     bit_size: 3
-    enum: DAC3SEL
+    enum: DACSEL
   - name: DAC4SEL
     description: DAC4 kernel clock source selection.
     bit_offset: 28
     bit_size: 3
-    enum: DAC4SEL
+    enum: DACSEL
 fieldset/CDCFGR:
   description: RCC CPU domain clock configuration register.
   fields:
@@ -1639,7 +1621,7 @@ fieldset/CDCFGR:
     description: CPU domain core prescaler.
     bit_offset: 0
     bit_size: 4
-    enum: CPRE
+    enum: HPRE
 fieldset/CFGR:
   description: RCC clock configuration register.
   fields:
@@ -1652,15 +1634,17 @@ fieldset/CFGR:
     description: system clock switch status.
     bit_offset: 3
     bit_size: 2
-    enum: SWS
+    enum: SW
   - name: STOPWUCK
     description: system clock selection after a wake up from system Stop.
     bit_offset: 6
     bit_size: 1
+    enum: STOPWUCK
   - name: STOPKERWUCK
     description: kernel clock selection after a wake up from system Stop.
     bit_offset: 7
     bit_size: 1
+    enum: STOPKERWUCK
   - name: RTCPRE
     description: HSE division factor for RTC clock.
     bit_offset: 8
@@ -1669,7 +1653,7 @@ fieldset/CFGR:
     description: MCO1 prescaler.
     bit_offset: 18
     bit_size: 4
-    enum: MCO1PRE
+    enum: MCOPRE
   - name: MCO1SEL
     description: Microcontroller clock output 1.
     bit_offset: 22
@@ -1679,7 +1663,7 @@ fieldset/CFGR:
     description: MCO2 prescaler.
     bit_offset: 25
     bit_size: 4
-    enum: MCO2PRE
+    enum: MCOPRE
   - name: MCO2SEL
     description: microcontroller clock output 2.
     bit_offset: 29
@@ -1712,18 +1696,13 @@ fieldset/CICR:
     description: HSI48 ready interrupt clear.
     bit_offset: 5
     bit_size: 1
-  - name: PLL1RDYC
-    description: PLL1 ready interrupt clear.
+  - name: PLLRDYC
+    description: PLLx ready interrupt clear.
     bit_offset: 6
     bit_size: 1
-  - name: PLL2RDYC
-    description: PLL2 ready interrupt clear.
-    bit_offset: 7
-    bit_size: 1
-  - name: PLL3RDYC
-    description: PLL3 ready interrupt clear.
-    bit_offset: 8
-    bit_size: 1
+    array:
+      len: 3
+      stride: 1
   - name: LSECSSC
     description: LSE clock security system interrupt clear.
     bit_offset: 9
@@ -1759,18 +1738,13 @@ fieldset/CIER:
     description: HSI48 ready interrupt enable.
     bit_offset: 5
     bit_size: 1
-  - name: PLL1RDYIE
-    description: PLL1 ready interrupt enable.
+  - name: PLLRDYIE
+    description: PLLx ready interrupt enable.
     bit_offset: 6
     bit_size: 1
-  - name: PLL2RDYIE
-    description: PLL2 ready interrupt enable.
-    bit_offset: 7
-    bit_size: 1
-  - name: PLL3RDYIE
-    description: PLL3 ready interrupt enable.
-    bit_offset: 8
-    bit_size: 1
+    array:
+      len: 3
+      stride: 1
   - name: LSECSSIE
     description: LSE clock security system interrupt enable.
     bit_offset: 9
@@ -1802,18 +1776,13 @@ fieldset/CIFR:
     description: HSI48 ready interrupt flag.
     bit_offset: 5
     bit_size: 1
-  - name: PLL1RDYF
-    description: PLL1 ready interrupt flag.
+  - name: PLLRDYF
+    description: PLLx ready interrupt flag.
     bit_offset: 6
     bit_size: 1
-  - name: PLL2RDYF
-    description: PLL2 ready interrupt flag.
-    bit_offset: 7
-    bit_size: 1
-  - name: PLL3RDYF
-    description: PLL3 ready interrupt flag.
-    bit_offset: 8
-    bit_size: 1
+    array:
+      len: 3
+      stride: 1
   - name: LSECSSF
     description: LSE clock security system interrupt flag.
     bit_offset: 9
@@ -1978,34 +1947,25 @@ fieldset/CR:
     description: external high speed clock type in Bypass mode.
     bit_offset: 19
     bit_size: 1
+    enum: HSEEXT
   - name: HSECSSON
     description: HSE clock security system enable.
     bit_offset: 20
     bit_size: 1
-  - name: PLL1ON
-    description: PLL1 enable.
+  - name: PLLON
+    description: PLLx enable.
     bit_offset: 24
     bit_size: 1
-  - name: PLL1RDY
-    description: PLL1 clock ready flag.
+    array:
+      len: 3
+      stride: 2
+  - name: PLLRDY
+    description: PLLx clock ready flag.
     bit_offset: 25
     bit_size: 1
-  - name: PLL2ON
-    description: PLL2 enable.
-    bit_offset: 26
-    bit_size: 1
-  - name: PLL2RDY
-    description: PLL2 clock ready flag.
-    bit_offset: 27
-    bit_size: 1
-  - name: PLL3ON
-    description: PLL3 enable.
-    bit_offset: 28
-    bit_size: 1
-  - name: PLL3RDY
-    description: PLL3 clock ready flag.
-    bit_offset: 29
-    bit_size: 1
+    array:
+      len: 3
+      stride: 2
 fieldset/CRRCR:
   description: RCC clock recovery RC register.
   fields:
@@ -2046,297 +2006,58 @@ fieldset/HSICFGR:
     description: HSI clock trimming.
     bit_offset: 24
     bit_size: 7
-fieldset/PLL1DIVR1:
-  description: RCC PLL1 dividers configuration register 1.
-  fields:
-  - name: DIVN
-    description: multiplication factor for PLL1 VCO.
-    bit_offset: 0
-    bit_size: 9
-    enum: PLL1DIVR1_DIVN
-  - name: DIVP
-    description: PLL1 DIVP division factor.
-    bit_offset: 9
-    bit_size: 7
-    enum: PLL1DIVR1_DIVP
-  - name: DIVQ
-    description: PLL1 DIVQ division factor.
-    bit_offset: 16
-    bit_size: 7
-    enum: PLL1DIVR1_DIVQ
-fieldset/PLL1DIVR2:
-  description: RCC PLL1 dividers configuration register 2.
-  fields:
-  - name: DIVS
-    description: PLL1 DIVS division factor.
-    bit_offset: 0
-    bit_size: 3
-    enum: PLL1DIVR2_DIVS
-fieldset/PLL1FRACR:
-  description: RCC PLL1 fractional divider register.
-  fields:
-  - name: FRACN
-    description: fractional part of the multiplication factor for PLL1 VCO.
-    bit_offset: 3
-    bit_size: 13
-fieldset/PLL1SSCGR:
-  description: RCC PLL1 Spread Spectrum Clock Generator register.
-  fields:
-  - name: MODPER
-    description: Modulation Period Adjustment for PLL1.
-    bit_offset: 0
-    bit_size: 13
-  - name: TPDFNDIS
-    description: Dithering TPDF noise control for PLL1.
-    bit_offset: 13
-    bit_size: 1
-  - name: RPDFNDIS
-    description: Dithering RPDF noise control for PLL1.
-    bit_offset: 14
-    bit_size: 1
-  - name: SPREADSEL
-    description: Spread spectrum clock generator mode for PLL1.
-    bit_offset: 15
-    bit_size: 1
-    enum: PLL1SSCGR_SPREADSEL
-  - name: INCSTEP
-    description: Modulation Depth Adjustment for PLL1.
-    bit_offset: 16
-    bit_size: 15
-fieldset/PLL2DIVR1:
-  description: RCC PLL2 dividers configuration register 1.
-  fields:
-  - name: DIVN
-    description: multiplication factor for PLL2 VCO.
-    bit_offset: 0
-    bit_size: 9
-    enum: PLL2DIVR1_DIVN
-  - name: DIVP
-    description: PLL2 DIVP division factor.
-    bit_offset: 9
-    bit_size: 7
-    enum: PLL2DIVR1_DIVP
-  - name: DIVQ
-    description: PLL2 DIVQ division factor.
-    bit_offset: 16
-    bit_size: 7
-    enum: PLL2DIVR1_DIVQ
-  - name: DIVR
-    description: PLL2 DIVR division factor.
-    bit_offset: 24
-    bit_size: 7
-    enum: PLL2DIVR1_DIVR
-fieldset/PLL2DIVR2:
-  description: RCC PLL2 dividers configuration register 2.
-  fields:
-  - name: DIVS
-    description: PLL2 DIVS division factor.
-    bit_offset: 0
-    bit_size: 3
-    enum: PLL2DIVR2_DIVS
-  - name: DIVT
-    description: PLL2 DIVT division factor.
-    bit_offset: 8
-    bit_size: 3
-    enum: DIVT
-fieldset/PLL2FRACR:
-  description: RCC PLL2 fractional divider register.
-  fields:
-  - name: FRACN
-    description: fractional part of the multiplication factor for PLL2 VCO.
-    bit_offset: 3
-    bit_size: 13
-fieldset/PLL2SSCGR:
-  description: RCC PLL2 Spread Spectrum Clock Generator register.
-  fields:
-  - name: MODPER
-    description: Modulation Period Adjustment for PLL2.
-    bit_offset: 0
-    bit_size: 13
-  - name: TPDFNDIS
-    description: Dithering TPDF noise control for PLL2.
-    bit_offset: 13
-    bit_size: 1
-  - name: RPDFNDIS
-    description: Dithering RPDF noise control for PLL2.
-    bit_offset: 14
-    bit_size: 1
-  - name: SPREADSEL
-    description: Spread spectrum clock generator mode for PLL2.
-    bit_offset: 15
-    bit_size: 1
-    enum: PLL2SSCGR_SPREADSEL
-  - name: INCSTEP
-    description: Modulation Depth Adjustment for PLL2.
-    bit_offset: 16
-    bit_size: 15
-fieldset/PLL3DIVR1:
-  description: RCC PLL3 dividers configuration register 1.
-  fields:
-  - name: DIVN
-    description: Multiplication factor for PLL3 VCO.
-    bit_offset: 0
-    bit_size: 9
-    enum: PLL3DIVR1_DIVN
-  - name: DIVP
-    description: PLL3 DIVP division factor.
-    bit_offset: 9
-    bit_size: 7
-    enum: PLL3DIVR1_DIVP
-  - name: DIVQ
-    description: PLL3 DIVQ division factor.
-    bit_offset: 16
-    bit_size: 7
-    enum: PLL3DIVR1_DIVQ
-  - name: DIVR
-    description: PLL3 DIVR division factor.
-    bit_offset: 24
-    bit_size: 7
-    enum: PLL3DIVR1_DIVR
-fieldset/PLL3DIVR2:
-  description: RCC PLL3 dividers configuration register 2.
-  fields:
-  - name: DIVS
-    description: PLL3 DIVS division factor.
-    bit_offset: 0
-    bit_size: 3
-    enum: PLL3DIVR2_DIVS
-fieldset/PLL3FRACR:
-  description: RCC PLL3 fractional divider register.
-  fields:
-  - name: FRACN
-    description: fractional part of the multiplication factor for PLL3 VCO.
-    bit_offset: 3
-    bit_size: 13
-fieldset/PLL3SSCGR:
-  description: RCC PLL3 Spread Spectrum Clock Generator register.
-  fields:
-  - name: MODPER
-    description: Modulation Period Adjustment for PLL3.
-    bit_offset: 0
-    bit_size: 13
-  - name: TPDFNDIS
-    description: Dithering TPDF noise control for PLL3.
-    bit_offset: 13
-    bit_size: 1
-  - name: RPDFNDIS
-    description: Dithering RPDF noise control for PLL3.
-    bit_offset: 14
-    bit_size: 1
-  - name: SPREADSEL
-    description: Spread spectrum clock generator mode for PLL3.
-    bit_offset: 15
-    bit_size: 1
-    enum: PLL3SSCGR_SPREADSEL
-  - name: INCSTEP
-    description: Modulation Depth Adjustment for PLL3.
-    bit_offset: 16
-    bit_size: 15
 fieldset/PLLCFGR:
   description: RCC PLLs configuration register.
   fields:
-  - name: PLL1FRACEN
-    description: PLL1 fractional latch enable.
+  - name: PLLFRACEN
+    description: PLLx fractional latch enable. Set and reset by software to latch the content of FRACN into the sigma-delta modulator.
     bit_offset: 0
     bit_size: 1
-  - name: PLL1VCOSEL
-    description: PLL1 VCO selection.
+    array: &id001
+      len: 3
+      stride: 11
+  - name: PLLVCOSEL
+    description: PLLx VCO selection. Set and reset by software to select the proper VCO frequency range used for PLLx.
     bit_offset: 1
     bit_size: 1
-    enum: PLL1VCOSEL
-  - name: PLL1SSCGEN
-    description: PLL1 SSCG enable.
+    array: *id001
+    enum: PLLVCOSEL
+  - name: PLLSSCGEN
+    description: PLLx SSCG enable. Set and reset by software to enable the Spread Spectrum Clock Generator of PLLx.
     bit_offset: 2
     bit_size: 1
-  - name: PLL1RGE
-    description: PLL1 input frequency range.
+    array: *id001
+  - name: PLLRGE
+    description: PLLx input frequency range. Set and reset by software to select the proper reference frequency range used for PLLx.
     bit_offset: 3
     bit_size: 2
-    enum: PLL1RGE
-  - name: PLL1PEN
-    description: PLL1 DIVP divider output enable.
+    array: *id001
+    enum: PLLRGE
+  - name: DIVPEN
+    description: PLLx DIVP divider output enable.
     bit_offset: 5
     bit_size: 1
-  - name: PLL1QEN
-    description: PLL1 DIVQ divider output enable.
+    array: *id001
+  - name: DIVQEN
+    description: PLLx DIVQ divider output enable.
     bit_offset: 6
     bit_size: 1
-  - name: PLL1SEN
-    description: PLL1 DIVS divider output enable.
+    array: *id001
+  - name: DIVREN
+    description: 'PLLx DIVR divider output enable. Only documented for PLL2 and PLL3: element 0 (PLL1, bit 7) is undocumented on STM32H7Px.'
+    bit_offset: 7
+    bit_size: 1
+    array: *id001
+  - name: DIVSEN
+    description: PLLx DIVS divider output enable.
     bit_offset: 8
     bit_size: 1
-  - name: PLL2FRACLEN
-    description: PLL2 fractional latch enable.
-    bit_offset: 11
+    array: *id001
+  - name: DIVTEN
+    description: 'PLLx DIVT divider output enable. Only documented for PLL2: elements 0 (PLL1, bit 9) and 2 (PLL3, bit 31) are undocumented on STM32H7Px.'
+    bit_offset: 9
     bit_size: 1
-  - name: PLL2VCOSEL
-    description: PLL2 VCO selection.
-    bit_offset: 12
-    bit_size: 1
-    enum: PLL2VCOSEL
-  - name: PLL2SSCGEN
-    description: PLL2 SSCG enable.
-    bit_offset: 13
-    bit_size: 1
-  - name: PLL2RGE
-    description: PLL2 input frequency range.
-    bit_offset: 14
-    bit_size: 2
-    enum: PLL2RGE
-  - name: PLL2PEN
-    description: PLL2 DIVP divider output enable.
-    bit_offset: 16
-    bit_size: 1
-  - name: PLL2QEN
-    description: PLL2 DIVQ divider output enable.
-    bit_offset: 17
-    bit_size: 1
-  - name: PLL2REN
-    description: PLL2 DIVR divider output enable.
-    bit_offset: 18
-    bit_size: 1
-  - name: PLL2SEN
-    description: PLL2 DIVS divider output enable.
-    bit_offset: 19
-    bit_size: 1
-  - name: PLL2TEN
-    description: PLL2 DIVT divider output enable.
-    bit_offset: 20
-    bit_size: 1
-  - name: PLL3FRACEN
-    description: PLL3 fractional latch enable.
-    bit_offset: 22
-    bit_size: 1
-  - name: PLL3VCOSEL
-    description: PLL3 VCO selection.
-    bit_offset: 23
-    bit_size: 1
-    enum: PLL3VCOSEL
-  - name: PLL3SSCGEN
-    description: PLL3 SSCG enable.
-    bit_offset: 24
-    bit_size: 1
-  - name: PLL3RGE
-    description: PLL3 input frequency range.
-    bit_offset: 25
-    bit_size: 2
-    enum: PLL3RGE
-  - name: PLL3PEN
-    description: PLL3 DIVP divider output enable.
-    bit_offset: 27
-    bit_size: 1
-  - name: PLL3QEN
-    description: PLL3 DIVQ divider output enable.
-    bit_offset: 28
-    bit_size: 1
-  - name: PLL3REN
-    description: PLL3 DIVR divider output enable.
-    bit_offset: 29
-    bit_size: 1
-  - name: PLL3SEN
-    description: PLL3 DIVS divider output enable.
-    bit_offset: 30
-    bit_size: 1
+    array: *id001
 fieldset/PLLCKSELR:
   description: RCC PLLs clock source selection register.
   fields:
@@ -2345,21 +2066,14 @@ fieldset/PLLCKSELR:
     bit_offset: 0
     bit_size: 2
     enum: PLLSRC
-  - name: DIVM1
-    description: prescaler for PLL1.
+  - name: DIVM
+    description: Prescaler for PLLx. Set and cleared by software to configure the prescaler of the PLLx. 0 disables the prescaler and the PLLx.
     bit_offset: 4
     bit_size: 6
-    enum: DIVM1
-  - name: DIVM2
-    description: prescaler for PLL2.
-    bit_offset: 12
-    bit_size: 6
-    enum: DIVM2
-  - name: DIVM3
-    description: prescaler for PLL3.
-    bit_offset: 20
-    bit_size: 6
-    enum: DIVM3
+    array:
+      len: 3
+      stride: 8
+    enum: PLLM
 fieldset/RSR:
   description: RCC Reset status register.
   fields:
@@ -2368,37 +2082,143 @@ fieldset/RSR:
     bit_offset: 16
     bit_size: 1
   - name: OBLRSTF
-    description: Option byte loading reset flag less thansup>(1)less than/sup>.
+    description: Option byte loading reset flag.
     bit_offset: 17
     bit_size: 1
   - name: BORRSTF
-    description: BOR reset flag less thansup>(1)less than/sup>.
+    description: BOR reset flag.
     bit_offset: 21
     bit_size: 1
   - name: PINRSTF
-    description: pin reset flag (NRST) less thansup>(1)less than/sup>.
+    description: pin reset flag (NRST).
     bit_offset: 22
     bit_size: 1
   - name: PORRSTF
-    description: POR/PDR reset flag less thansup>(1)less than/sup>.
+    description: POR/PDR reset flag.
     bit_offset: 23
     bit_size: 1
   - name: SFTRSTF
-    description: system reset from CPU reset flag less thansup>(1)less than/sup>.
+    description: system reset from CPU reset flag.
     bit_offset: 24
     bit_size: 1
   - name: IWDGRSTF
-    description: independent watchdog reset flag less thansup>(1)less than/sup>.
+    description: independent watchdog reset flag.
     bit_offset: 26
     bit_size: 1
   - name: WWDGRSTF
-    description: window watchdog reset flag less thansup>(1)less than/sup>.
+    description: window watchdog reset flag.
     bit_offset: 28
     bit_size: 1
   - name: LPWRRSTF
     description: reset due to illegal Stop or Standby flag.
     bit_offset: 30
     bit_size: 1
+fieldset/PLLDIVR:
+  description: RCC PLL dividers configuration register 1.
+  fields:
+  - name: PLLN
+    description: Multiplication factor for PLLx VCO. Set and reset by software. These bits can be written only when the PLLx is disabled.
+    bit_offset: 0
+    bit_size: 9
+    enum: PLLN
+  - name: PLLP
+    description: PLLx DIVP division factor. Set and reset by software to control the frequency of the pllx_p_ck clock. For PLL1, odd division factors (Div3, Div5, ...) are not allowed.
+    bit_offset: 9
+    bit_size: 7
+    enum: PLLDIV
+  - name: PLLQ
+    description: PLLx DIVQ division factor. Set and reset by software to control the frequency of the pllx_q_ck clock.
+    bit_offset: 16
+    bit_size: 7
+    enum: PLLDIV
+  - name: PLLR
+    description: 'PLLx DIVR division factor. Set and reset by software to control the frequency of the pllx_r_ck clock. Only documented for PLL2 and PLL3: undocumented in RCC_PLL1DIVR1 (array element 0) on STM32H7Px.'
+    bit_offset: 24
+    bit_size: 7
+    enum: PLLDIV
+fieldset/PLLDIVR2:
+  description: RCC PLL dividers configuration register 2.
+  fields:
+  - name: PLLS
+    description: PLLx DIVS division factor. Set and reset by software to control the frequency of the pllx_s_ck clock.
+    bit_offset: 0
+    bit_size: 3
+    enum: PLLDIVST
+  - name: PLLT
+    description: 'PLLx DIVT division factor. Set and reset by software to control the frequency of the pllx_t_ck clock. Only documented for PLL2: undocumented in RCC_PLL1DIVR2 and RCC_PLL3DIVR2 (array elements 0 and 2) on STM32H7Px.'
+    bit_offset: 8
+    bit_size: 3
+    enum: PLLDIVST
+fieldset/PLLFRACR:
+  description: RCC PLL fractional divider register.
+  fields:
+  - name: FRACN
+    description: Fractional part of the multiplication factor for PLLx VCO. Set and reset by software.
+    bit_offset: 3
+    bit_size: 13
+fieldset/PLLSSCGR:
+  description: RCC PLL Spread Spectrum Clock Generator register.
+  fields:
+  - name: MODPER
+    description: Modulation Period Adjustment for PLLx.
+    bit_offset: 0
+    bit_size: 13
+  - name: TPDFNDIS
+    description: Dithering TPDF noise control for PLLx.
+    bit_offset: 13
+    bit_size: 1
+  - name: RPDFNDIS
+    description: Dithering RPDF noise control for PLLx.
+    bit_offset: 14
+    bit_size: 1
+  - name: SPREADSEL
+    description: Spread spectrum clock generator mode for PLLx.
+    bit_offset: 15
+    bit_size: 1
+    enum: SPREADSEL
+  - name: INCSTEP
+    description: Modulation Depth Adjustment for PLLx.
+    bit_offset: 16
+    bit_size: 15
+enum/ADCDIV:
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: ADC kernel clock not divided (default after reset)
+    value: 0
+  - name: Div2
+    description: ADC kernel clock divided by 2
+    value: 1
+  - name: Div4
+    description: ADC kernel clock divided by 4
+    value: 2
+  - name: Div6
+    description: ADC kernel clock divided by 6
+    value: 3
+  - name: Div8
+    description: ADC kernel clock divided by 8
+    value: 4
+  - name: Div10
+    description: ADC kernel clock divided by 10
+    value: 5
+  - name: Div12
+    description: ADC kernel clock divided by 12
+    value: 6
+  - name: Div16
+    description: ADC kernel clock divided by 16
+    value: 7
+  - name: Div32
+    description: ADC kernel clock divided by 32
+    value: 8
+  - name: Div64
+    description: ADC kernel clock divided by 64
+    value: 9
+  - name: Div128
+    description: ADC kernel clock divided by 128
+    value: 10
+  - name: Div256
+    description: ADC kernel clock divided by 256
+    value: 11
 enum/ADCSEL:
   bit_size: 3
   variants:
@@ -2423,7 +2243,7 @@ enum/ADCSEL:
   - name: PER
     description: per_ck selected as kernel peripheral clock.
     value: 6
-enum/ADF1SEL:
+enum/ADFSEL:
   bit_size: 3
   variants:
   - name: HCLK1
@@ -2444,96 +2264,6 @@ enum/ADF1SEL:
   - name: HSI
     description: hsi_ker_ck selected as ADF kernel clock.
     value: 5
-enum/CKPERSEL:
-  bit_size: 2
-  variants:
-  - name: HSI
-    description: hsi_ker_ck selected as per_ck clock (default after reset).
-    value: 0
-  - name: CSI
-    description: csi_ker_ck selected as per_ck clock.
-    value: 1
-  - name: HSE
-    description: hse_ker_ck selected as per_ck clock.
-    value: 2
-enum/CPRE:
-  bit_size: 4
-  variants:
-  - name: DIV1
-    description: sys_ck not divided (default after reset).
-    value: 0
-  - name: RESERVED1
-    description: sys_ck not divided (default after reset).
-    value: 1
-  - name: RESERVED2
-    description: sys_ck not divided (default after reset).
-    value: 2
-  - name: RESERVED3
-    description: sys_ck not divided (default after reset).
-    value: 3
-  - name: RESERVED4
-    description: sys_ck not divided (default after reset).
-    value: 4
-  - name: RESERVED5
-    description: sys_ck not divided (default after reset).
-    value: 5
-  - name: RESERVED6
-    description: sys_ck not divided (default after reset).
-    value: 6
-  - name: RESERVED7
-    description: sys_ck not divided (default after reset).
-    value: 7
-  - name: DIV2
-    description: sys_ck divided by 2.
-    value: 8
-  - name: DIV4
-    description: sys_ck divided by 4.
-    value: 9
-  - name: DIV8
-    description: sys_ck divided by 8.
-    value: 10
-  - name: DIV16
-    description: sys_ck divided by 16.
-    value: 11
-  - name: DIV64
-    description: sys_ck divided by 64.
-    value: 12
-  - name: DIV128
-    description: sys_ck divided by 128.
-    value: 13
-  - name: DIV256
-    description: sys_ck divided by 256.
-    value: 14
-  - name: DIV512
-    description: sys_ck divided by 512.
-    value: 15
-enum/DAC1SEL:
-  bit_size: 3
-  variants:
-  - name: HCLK3
-    description: hclk3 selected as kernel peripheral clock - synchronous mode (default after reset).
-    value: 0
-  - name: TIMX_KER
-    description: rcc_tim_ker_ck selected as kernel peripheral clock.
-    value: 1
-  - name: ADC
-    description: rcc_adc_ker_ck selected as kernel peripheral clock.
-    value: 2
-  - name: HSI
-    description: hsi_ker_ck selected as kernel peripheral clock.
-    value: 3
-  - name: HSE
-    description: hse_ker_ck selected as kernel peripheral clock.
-    value: 4
-  - name: PLL2_P
-    description: pll2_p_ck selected as kernel peripheral clock.
-    value: 5
-  - name: PLL3_R
-    description: pll3_r_ck selected as kernel peripheral clock.
-    value: 6
-  - name: PER
-    description: per_ck selected as kernel peripheral clock.
-    value: 7
 enum/DAC1SHSEL:
   bit_size: 1
   variants:
@@ -2543,7 +2273,7 @@ enum/DAC1SHSEL:
   - name: LSI
     description: lsi_ck selected as rcc_dac_hold_ck.
     value: 1
-enum/DAC2SEL:
+enum/DACSEL:
   bit_size: 3
   variants:
   - name: HCLK3
@@ -2569,150 +2299,6 @@ enum/DAC2SEL:
     value: 6
   - name: PER
     description: per_ck selected as kernel peripheral clock.
-    value: 7
-enum/DAC3SEL:
-  bit_size: 3
-  variants:
-  - name: HCLK3
-    description: hclk3 selected as kernel peripheral clock - synchronous mode (default after reset).
-    value: 0
-  - name: TIMX_KER
-    description: rcc_tim_ker_ck selected as kernel peripheral clock.
-    value: 1
-  - name: ADC
-    description: rcc_adc_ker_ck selected as kernel peripheral clock.
-    value: 2
-  - name: HSI
-    description: hsi_ker_ck selected as kernel peripheral clock.
-    value: 3
-  - name: HSE
-    description: hse_ker_ck selected as kernel peripheral clock.
-    value: 4
-  - name: PLL2_P
-    description: pll2_p_ck selected as kernel peripheral clock.
-    value: 5
-  - name: PLL3_R
-    description: pll3_r_ck selected as kernel peripheral clock.
-    value: 6
-  - name: PER
-    description: per_ck selected as kernel peripheral clock.
-    value: 7
-enum/DAC4SEL:
-  bit_size: 3
-  variants:
-  - name: HCLK3
-    description: hclk3 selected as kernel peripheral clock - synchronous mode (default after reset).
-    value: 0
-  - name: TIMX_KER
-    description: rcc_tim_ker_ck selected as kernel peripheral clock.
-    value: 1
-  - name: ADC
-    description: rcc_adc_ker_ck selected as kernel peripheral clock.
-    value: 2
-  - name: HSI
-    description: hsi_ker_ck selected as kernel peripheral clock.
-    value: 3
-  - name: HSE
-    description: hse_ker_ck selected as kernel peripheral clock.
-    value: 4
-  - name: PLL2_P
-    description: pll2_p_ck selected as kernel peripheral clock.
-    value: 5
-  - name: PLL3_R
-    description: pll3_r_ck selected as kernel peripheral clock.
-    value: 6
-  - name: PER
-    description: per_ck selected as kernel peripheral clock.
-    value: 7
-enum/DIVM1:
-  bit_size: 6
-  variants:
-  - name: DISABLE
-    description: prescaler disabled.
-    value: 0
-  - name: DIV1
-    description: division by 1 (bypass).
-    value: 1
-  - name: DIV2
-    description: division by 2.
-    value: 2
-  - name: DIV3
-    description: division by 3.
-    value: 3
-  - name: DIV32
-    description: division by 32 (default after reset).
-    value: 32
-  - name: DIV63
-    description: division by 63.
-    value: 63
-enum/DIVM2:
-  bit_size: 6
-  variants:
-  - name: DISABLE
-    description: prescaler disabled.
-    value: 0
-  - name: DIV1
-    description: division by 1 (bypass).
-    value: 1
-  - name: DIV2
-    description: division by 2.
-    value: 2
-  - name: DIV3
-    description: division by 3.
-    value: 3
-  - name: DIV32
-    description: division by 32 (default after reset).
-    value: 32
-  - name: DIV63
-    description: division by 63.
-    value: 63
-enum/DIVM3:
-  bit_size: 6
-  variants:
-  - name: DISABLE
-    description: prescaler disabled.
-    value: 0
-  - name: DIV1
-    description: division by 1 (bypass).
-    value: 1
-  - name: DIV2
-    description: division by 2.
-    value: 2
-  - name: DIV3
-    description: division by 3.
-    value: 3
-  - name: DIV32
-    description: division by 32 (default after reset).
-    value: 32
-  - name: DIV63
-    description: division by 63.
-    value: 63
-enum/DIVT:
-  bit_size: 3
-  variants:
-  - name: DIV1
-    description: pll2_t_ck = vco2_ck.
-    value: 0
-  - name: DIV2
-    description: pll2_t_ck = vco2_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll2_t_ck = vco2_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll2_t_ck = vco2_ck / 4.
-    value: 3
-  - name: DIV5
-    description: pll2_t_ck = vco2_ck / 5.
-    value: 4
-  - name: DIV6
-    description: pll2_t_ck = vco2_ck / 6.
-    value: 5
-  - name: DIV7
-    description: pll2_t_ck = vco2_ck / 7.
-    value: 6
-  - name: DIV8
-    description: pll2_t_ck = vco2_ck / 8.
     value: 7
 enum/FDCANSEL:
   bit_size: 2
@@ -2744,7 +2330,7 @@ enum/FMCSEL:
 enum/FMCSWP:
   bit_size: 3
   variants:
-  - name: NEUTRAL
+  - name: Neutral
     description: The switch is in neutral mode and output clock is gated (default after reset).
     value: 0
   - name: HCLK5
@@ -2759,25 +2345,55 @@ enum/FMCSWP:
   - name: HSI
     description: The switch is selecting hsi_ker_ck.
     value: 4
-  - name: RECOVERY
+  - name: Recovery
     description: The switch is in recovery position (hclk5/4).
     value: 5
+enum/HPRE:
+  bit_size: 4
+  variants:
+  - name: Div1
+    value: 0
+  - name: Div2
+    value: 8
+  - name: Div4
+    value: 9
+  - name: Div8
+    value: 10
+  - name: Div16
+    value: 11
+  - name: Div64
+    value: 12
+  - name: Div128
+    value: 13
+  - name: Div256
+    value: 14
+  - name: Div512
+    value: 15
+enum/HSEEXT:
+  bit_size: 1
+  variants:
+  - name: Analog
+    description: HSE in analog mode (default after reset)
+    value: 0
+  - name: Digital
+    description: HSE in digital mode
+    value: 1
 enum/HSIDIV:
   bit_size: 2
   variants:
-  - name: DIV1
+  - name: Div1
     description: division by 1, hsi(_ker)_ck = 64 MHz (default after reset).
     value: 0
-  - name: DIV2
+  - name: Div2
     description: division by 2, hsi(_ker)_ck = 32 MHz.
     value: 1
-  - name: DIV4
+  - name: Div4
     description: division by 4, hsi(_ker)_ck = 16 MHz.
     value: 2
-  - name: DIV8
+  - name: Div8
     description: division by 8, hsi(_ker)_ck = 8 MHz.
     value: 3
-enum/I2C123SEL:
+enum/I2CSEL:
   bit_size: 2
   variants:
   - name: PCLK1
@@ -2792,22 +2408,7 @@ enum/I2C123SEL:
   - name: CSI
     description: csi_ker_ck selected as kernel clock.
     value: 3
-enum/I3C1SEL:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: pclk1 selected as kernel peripheral clock (default after reset).
-    value: 0
-  - name: PLL3_R
-    description: pll3_r_ck selected as kernel peripheral clock.
-    value: 1
-  - name: HSI
-    description: hsi_ker_ck selected as kernel peripheral clock.
-    value: 2
-  - name: CSI
-    description: csi_ker_ck selected as kernel peripheral clock.
-    value: 3
-enum/LPTIM1SEL:
+enum/LPTIMSEL:
   bit_size: 3
   variants:
   - name: PCLK1
@@ -2828,7 +2429,7 @@ enum/LPTIM1SEL:
   - name: PER
     description: per_ck selected as kernel peripheral clock.
     value: 5
-enum/LPTIM23SEL:
+enum/LPTIM2SEL:
   bit_size: 3
   variants:
   - name: PCLK4
@@ -2849,28 +2450,7 @@ enum/LPTIM23SEL:
   - name: PER
     description: per_ck selected as kernel peripheral clock.
     value: 5
-enum/LPTIM45SEL:
-  bit_size: 3
-  variants:
-  - name: PCLK4
-    description: pclk4 selected as kernel peripheral clock (default after reset).
-    value: 0
-  - name: PLL2_P
-    description: pll2_p_ck selected as kernel peripheral clock.
-    value: 1
-  - name: PLL3_R
-    description: pll3_r_ck selected as kernel peripheral clock.
-    value: 2
-  - name: LSE
-    description: lse_ck selected as kernel peripheral clock.
-    value: 3
-  - name: LSI
-    description: lsi_ck selected as kernel peripheral clock.
-    value: 4
-  - name: PER
-    description: per_ck selected as kernel peripheral clock.
-    value: 5
-enum/LPUART1SEL:
+enum/LPUARTSEL:
   bit_size: 3
   variants:
   - name: PCLK4
@@ -2894,39 +2474,18 @@ enum/LPUART1SEL:
 enum/LSEDRV:
   bit_size: 2
   variants:
-  - name: LOWEST
-    description: lowest drive.
+  - name: Low
+    description: Low driving capability
     value: 0
-  - name: MEDIUM_LOW
-    description: medium-low drive.
+  - name: MediumLow
+    description: Medium low driving capability
     value: 1
-  - name: MEDIUM_HIGH
-    description: medium-high drive (default after backup domain reset).
+  - name: MediumHigh
+    description: Medium high driving capability
     value: 2
-  - name: HIGHEST
-    description: highest drive.
+  - name: High
+    description: High driving capability
     value: 3
-enum/MCO1PRE:
-  bit_size: 4
-  variants:
-  - name: DISABLE
-    description: prescaler disabled (default after reset).
-    value: 0
-  - name: DIV1
-    description: division by 1 (bypass).
-    value: 1
-  - name: DIV2
-    description: division by 2.
-    value: 2
-  - name: DIV3
-    description: division by 3.
-    value: 3
-  - name: DIV4
-    description: division by 4.
-    value: 4
-  - name: DIV15
-    description: division by 15.
-    value: 15
 enum/MCO1SEL:
   bit_size: 3
   variants:
@@ -2945,27 +2504,6 @@ enum/MCO1SEL:
   - name: HSI48
     description: HSI48 clock selected (hsi48_ck).
     value: 4
-enum/MCO2PRE:
-  bit_size: 4
-  variants:
-  - name: DISABLE
-    description: prescaler disabled (default after reset).
-    value: 0
-  - name: DIV1
-    description: division by 1 (bypass).
-    value: 1
-  - name: DIV2
-    description: division by 2.
-    value: 2
-  - name: DIV3
-    description: division by 3.
-    value: 3
-  - name: DIV4
-    description: division by 4.
-    value: 4
-  - name: DIV15
-    description: division by 15.
-    value: 15
 enum/MCO2SEL:
   bit_size: 3
   variants:
@@ -2987,387 +2525,1323 @@ enum/MCO2SEL:
   - name: LSI
     description: LSI clock selected (lsi_ck).
     value: 5
-enum/OTGFSSEL:
+enum/MCOPRE:
+  bit_size: 4
+  variants:
+  - name: DISABLE
+    description: Prescaler disabled (default after reset)
+    value: 0
+  - name: Div1
+    description: Divide by 1
+    value: 1
+  - name: Div2
+    description: Divide by 2
+    value: 2
+  - name: Div3
+    description: Divide by 3
+    value: 3
+  - name: Div4
+    description: Divide by 4
+    value: 4
+  - name: Div5
+    description: Divide by 5
+    value: 5
+  - name: Div6
+    description: Divide by 6
+    value: 6
+  - name: Div7
+    description: Divide by 7
+    value: 7
+  - name: Div8
+    description: Divide by 8
+    value: 8
+  - name: Div9
+    description: Divide by 9
+    value: 9
+  - name: Div10
+    description: Divide by 10
+    value: 10
+  - name: Div11
+    description: Divide by 11
+    value: 11
+  - name: Div12
+    description: Divide by 12
+    value: 12
+  - name: Div13
+    description: Divide by 13
+    value: 13
+  - name: Div14
+    description: Divide by 14
+    value: 14
+  - name: Div15
+    description: Divide by 15
+    value: 15
+enum/PERSEL:
   bit_size: 2
   variants:
-  - name: HSI48
-    description: hsi48_ker_ck (default after reset).
+  - name: HSI
+    description: HSI selected as peripheral clock
     value: 0
-  - name: PLL3_Q
-    description: pll3_q_ck.
+  - name: CSI
+    description: CSI selected as peripheral clock
     value: 1
   - name: HSE
-    description: hse_ker_ck.
+    description: HSE selected as peripheral clock
     value: 2
-enum/PLL1DIVR1_DIVN:
-  bit_size: 9
+enum/PLLDIV:
+  bit_size: 7
   variants:
-  - name: INVALID
-    description: wrong configuration.
+  - name: Div1
+    value: 0
+  - name: Div2
+    value: 1
+  - name: Div3
+    value: 2
+  - name: Div4
+    value: 3
+  - name: Div5
+    value: 4
+  - name: Div6
+    value: 5
+  - name: Div7
     value: 6
-  - name: DIV8
-    description: DIVN = 8.
+  - name: Div8
     value: 7
-  - name: DIV129
-    description: DIVN = 129 (default after reset).
-    value: 128
-  - name: DIV420
-    description: DIVN = 420.
-    value: 419
-enum/PLL1DIVR1_DIVP:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll1_p_ck = vco1_ck.
-    value: 0
-  - name: DIV2
-    description: pll1_p_ck = vco1_ck / 2 (default after reset).
-    value: 1
-  - name: INVALID
-    description: not allowed.
-    value: 2
-  - name: DIV4
-    description: pll1_p_ck = vco1_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll1_p_ck = vco1_ck / 128.
+  - name: Div9
+    value: 8
+  - name: Div10
+    value: 9
+  - name: Div11
+    value: 10
+  - name: Div12
+    value: 11
+  - name: Div13
+    value: 12
+  - name: Div14
+    value: 13
+  - name: Div15
+    value: 14
+  - name: Div16
+    value: 15
+  - name: Div17
+    value: 16
+  - name: Div18
+    value: 17
+  - name: Div19
+    value: 18
+  - name: Div20
+    value: 19
+  - name: Div21
+    value: 20
+  - name: Div22
+    value: 21
+  - name: Div23
+    value: 22
+  - name: Div24
+    value: 23
+  - name: Div25
+    value: 24
+  - name: Div26
+    value: 25
+  - name: Div27
+    value: 26
+  - name: Div28
+    value: 27
+  - name: Div29
+    value: 28
+  - name: Div30
+    value: 29
+  - name: Div31
+    value: 30
+  - name: Div32
+    value: 31
+  - name: Div33
+    value: 32
+  - name: Div34
+    value: 33
+  - name: Div35
+    value: 34
+  - name: Div36
+    value: 35
+  - name: Div37
+    value: 36
+  - name: Div38
+    value: 37
+  - name: Div39
+    value: 38
+  - name: Div40
+    value: 39
+  - name: Div41
+    value: 40
+  - name: Div42
+    value: 41
+  - name: Div43
+    value: 42
+  - name: Div44
+    value: 43
+  - name: Div45
+    value: 44
+  - name: Div46
+    value: 45
+  - name: Div47
+    value: 46
+  - name: Div48
+    value: 47
+  - name: Div49
+    value: 48
+  - name: Div50
+    value: 49
+  - name: Div51
+    value: 50
+  - name: Div52
+    value: 51
+  - name: Div53
+    value: 52
+  - name: Div54
+    value: 53
+  - name: Div55
+    value: 54
+  - name: Div56
+    value: 55
+  - name: Div57
+    value: 56
+  - name: Div58
+    value: 57
+  - name: Div59
+    value: 58
+  - name: Div60
+    value: 59
+  - name: Div61
+    value: 60
+  - name: Div62
+    value: 61
+  - name: Div63
+    value: 62
+  - name: Div64
+    value: 63
+  - name: Div65
+    value: 64
+  - name: Div66
+    value: 65
+  - name: Div67
+    value: 66
+  - name: Div68
+    value: 67
+  - name: Div69
+    value: 68
+  - name: Div70
+    value: 69
+  - name: Div71
+    value: 70
+  - name: Div72
+    value: 71
+  - name: Div73
+    value: 72
+  - name: Div74
+    value: 73
+  - name: Div75
+    value: 74
+  - name: Div76
+    value: 75
+  - name: Div77
+    value: 76
+  - name: Div78
+    value: 77
+  - name: Div79
+    value: 78
+  - name: Div80
+    value: 79
+  - name: Div81
+    value: 80
+  - name: Div82
+    value: 81
+  - name: Div83
+    value: 82
+  - name: Div84
+    value: 83
+  - name: Div85
+    value: 84
+  - name: Div86
+    value: 85
+  - name: Div87
+    value: 86
+  - name: Div88
+    value: 87
+  - name: Div89
+    value: 88
+  - name: Div90
+    value: 89
+  - name: Div91
+    value: 90
+  - name: Div92
+    value: 91
+  - name: Div93
+    value: 92
+  - name: Div94
+    value: 93
+  - name: Div95
+    value: 94
+  - name: Div96
+    value: 95
+  - name: Div97
+    value: 96
+  - name: Div98
+    value: 97
+  - name: Div99
+    value: 98
+  - name: Div100
+    value: 99
+  - name: Div101
+    value: 100
+  - name: Div102
+    value: 101
+  - name: Div103
+    value: 102
+  - name: Div104
+    value: 103
+  - name: Div105
+    value: 104
+  - name: Div106
+    value: 105
+  - name: Div107
+    value: 106
+  - name: Div108
+    value: 107
+  - name: Div109
+    value: 108
+  - name: Div110
+    value: 109
+  - name: Div111
+    value: 110
+  - name: Div112
+    value: 111
+  - name: Div113
+    value: 112
+  - name: Div114
+    value: 113
+  - name: Div115
+    value: 114
+  - name: Div116
+    value: 115
+  - name: Div117
+    value: 116
+  - name: Div118
+    value: 117
+  - name: Div119
+    value: 118
+  - name: Div120
+    value: 119
+  - name: Div121
+    value: 120
+  - name: Div122
+    value: 121
+  - name: Div123
+    value: 122
+  - name: Div124
+    value: 123
+  - name: Div125
+    value: 124
+  - name: Div126
+    value: 125
+  - name: Div127
+    value: 126
+  - name: Div128
     value: 127
-enum/PLL1DIVR1_DIVQ:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll1_q_ck = vco1_ck.
-    value: 0
-  - name: DIV2
-    description: pll1_q_ck = vco1_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll1_q_ck = vco1_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll1_q_ck = vco1_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll1_q_ck = vco1_ck / 128.
-    value: 127
-enum/PLL1DIVR2_DIVS:
+enum/PLLDIVST:
   bit_size: 3
   variants:
-  - name: DIV1
-    description: pll1_s_ck = vco1_ck.
+  - name: Div1
     value: 0
-  - name: DIV2
-    description: pll1_s_ck = vco1_ck / 2 (default after reset).
+  - name: Div2
     value: 1
-  - name: DIV3
-    description: pll1_s_ck = vco1_ck / 3.
+  - name: Div3
     value: 2
-  - name: DIV4
-    description: pll1_s_ck = vco1_ck / 4.
+  - name: Div4
     value: 3
-  - name: DIV5
-    description: pll1_s_ck = vco1_ck / 5.
+  - name: Div5
     value: 4
-  - name: DIV6
-    description: pll1_s_ck = vco1_ck / 6.
+  - name: Div6
     value: 5
-  - name: DIV7
-    description: pll1_s_ck = vco1_ck / 7.
+  - name: Div7
     value: 6
-  - name: DIV8
-    description: pll1_s_ck = vco1_ck / 8.
+  - name: Div8
     value: 7
-enum/PLL1RGE:
+enum/PLLM:
+  bit_size: 6
+  variants:
+  - name: DISABLE
+    description: Prescaler disabled
+    value: 0
+  - name: Div1
+    value: 1
+  - name: Div2
+    value: 2
+  - name: Div3
+    value: 3
+  - name: Div4
+    value: 4
+  - name: Div5
+    value: 5
+  - name: Div6
+    value: 6
+  - name: Div7
+    value: 7
+  - name: Div8
+    value: 8
+  - name: Div9
+    value: 9
+  - name: Div10
+    value: 10
+  - name: Div11
+    value: 11
+  - name: Div12
+    value: 12
+  - name: Div13
+    value: 13
+  - name: Div14
+    value: 14
+  - name: Div15
+    value: 15
+  - name: Div16
+    value: 16
+  - name: Div17
+    value: 17
+  - name: Div18
+    value: 18
+  - name: Div19
+    value: 19
+  - name: Div20
+    value: 20
+  - name: Div21
+    value: 21
+  - name: Div22
+    value: 22
+  - name: Div23
+    value: 23
+  - name: Div24
+    value: 24
+  - name: Div25
+    value: 25
+  - name: Div26
+    value: 26
+  - name: Div27
+    value: 27
+  - name: Div28
+    value: 28
+  - name: Div29
+    value: 29
+  - name: Div30
+    value: 30
+  - name: Div31
+    value: 31
+  - name: Div32
+    value: 32
+  - name: Div33
+    value: 33
+  - name: Div34
+    value: 34
+  - name: Div35
+    value: 35
+  - name: Div36
+    value: 36
+  - name: Div37
+    value: 37
+  - name: Div38
+    value: 38
+  - name: Div39
+    value: 39
+  - name: Div40
+    value: 40
+  - name: Div41
+    value: 41
+  - name: Div42
+    value: 42
+  - name: Div43
+    value: 43
+  - name: Div44
+    value: 44
+  - name: Div45
+    value: 45
+  - name: Div46
+    value: 46
+  - name: Div47
+    value: 47
+  - name: Div48
+    value: 48
+  - name: Div49
+    value: 49
+  - name: Div50
+    value: 50
+  - name: Div51
+    value: 51
+  - name: Div52
+    value: 52
+  - name: Div53
+    value: 53
+  - name: Div54
+    value: 54
+  - name: Div55
+    value: 55
+  - name: Div56
+    value: 56
+  - name: Div57
+    value: 57
+  - name: Div58
+    value: 58
+  - name: Div59
+    value: 59
+  - name: Div60
+    value: 60
+  - name: Div61
+    value: 61
+  - name: Div62
+    value: 62
+  - name: Div63
+    value: 63
+enum/PLLN:
+  bit_size: 9
+  variants:
+  - name: Mul8
+    value: 7
+  - name: Mul9
+    value: 8
+  - name: Mul10
+    value: 9
+  - name: Mul11
+    value: 10
+  - name: Mul12
+    value: 11
+  - name: Mul13
+    value: 12
+  - name: Mul14
+    value: 13
+  - name: Mul15
+    value: 14
+  - name: Mul16
+    value: 15
+  - name: Mul17
+    value: 16
+  - name: Mul18
+    value: 17
+  - name: Mul19
+    value: 18
+  - name: Mul20
+    value: 19
+  - name: Mul21
+    value: 20
+  - name: Mul22
+    value: 21
+  - name: Mul23
+    value: 22
+  - name: Mul24
+    value: 23
+  - name: Mul25
+    value: 24
+  - name: Mul26
+    value: 25
+  - name: Mul27
+    value: 26
+  - name: Mul28
+    value: 27
+  - name: Mul29
+    value: 28
+  - name: Mul30
+    value: 29
+  - name: Mul31
+    value: 30
+  - name: Mul32
+    value: 31
+  - name: Mul33
+    value: 32
+  - name: Mul34
+    value: 33
+  - name: Mul35
+    value: 34
+  - name: Mul36
+    value: 35
+  - name: Mul37
+    value: 36
+  - name: Mul38
+    value: 37
+  - name: Mul39
+    value: 38
+  - name: Mul40
+    value: 39
+  - name: Mul41
+    value: 40
+  - name: Mul42
+    value: 41
+  - name: Mul43
+    value: 42
+  - name: Mul44
+    value: 43
+  - name: Mul45
+    value: 44
+  - name: Mul46
+    value: 45
+  - name: Mul47
+    value: 46
+  - name: Mul48
+    value: 47
+  - name: Mul49
+    value: 48
+  - name: Mul50
+    value: 49
+  - name: Mul51
+    value: 50
+  - name: Mul52
+    value: 51
+  - name: Mul53
+    value: 52
+  - name: Mul54
+    value: 53
+  - name: Mul55
+    value: 54
+  - name: Mul56
+    value: 55
+  - name: Mul57
+    value: 56
+  - name: Mul58
+    value: 57
+  - name: Mul59
+    value: 58
+  - name: Mul60
+    value: 59
+  - name: Mul61
+    value: 60
+  - name: Mul62
+    value: 61
+  - name: Mul63
+    value: 62
+  - name: Mul64
+    value: 63
+  - name: Mul65
+    value: 64
+  - name: Mul66
+    value: 65
+  - name: Mul67
+    value: 66
+  - name: Mul68
+    value: 67
+  - name: Mul69
+    value: 68
+  - name: Mul70
+    value: 69
+  - name: Mul71
+    value: 70
+  - name: Mul72
+    value: 71
+  - name: Mul73
+    value: 72
+  - name: Mul74
+    value: 73
+  - name: Mul75
+    value: 74
+  - name: Mul76
+    value: 75
+  - name: Mul77
+    value: 76
+  - name: Mul78
+    value: 77
+  - name: Mul79
+    value: 78
+  - name: Mul80
+    value: 79
+  - name: Mul81
+    value: 80
+  - name: Mul82
+    value: 81
+  - name: Mul83
+    value: 82
+  - name: Mul84
+    value: 83
+  - name: Mul85
+    value: 84
+  - name: Mul86
+    value: 85
+  - name: Mul87
+    value: 86
+  - name: Mul88
+    value: 87
+  - name: Mul89
+    value: 88
+  - name: Mul90
+    value: 89
+  - name: Mul91
+    value: 90
+  - name: Mul92
+    value: 91
+  - name: Mul93
+    value: 92
+  - name: Mul94
+    value: 93
+  - name: Mul95
+    value: 94
+  - name: Mul96
+    value: 95
+  - name: Mul97
+    value: 96
+  - name: Mul98
+    value: 97
+  - name: Mul99
+    value: 98
+  - name: Mul100
+    value: 99
+  - name: Mul101
+    value: 100
+  - name: Mul102
+    value: 101
+  - name: Mul103
+    value: 102
+  - name: Mul104
+    value: 103
+  - name: Mul105
+    value: 104
+  - name: Mul106
+    value: 105
+  - name: Mul107
+    value: 106
+  - name: Mul108
+    value: 107
+  - name: Mul109
+    value: 108
+  - name: Mul110
+    value: 109
+  - name: Mul111
+    value: 110
+  - name: Mul112
+    value: 111
+  - name: Mul113
+    value: 112
+  - name: Mul114
+    value: 113
+  - name: Mul115
+    value: 114
+  - name: Mul116
+    value: 115
+  - name: Mul117
+    value: 116
+  - name: Mul118
+    value: 117
+  - name: Mul119
+    value: 118
+  - name: Mul120
+    value: 119
+  - name: Mul121
+    value: 120
+  - name: Mul122
+    value: 121
+  - name: Mul123
+    value: 122
+  - name: Mul124
+    value: 123
+  - name: Mul125
+    value: 124
+  - name: Mul126
+    value: 125
+  - name: Mul127
+    value: 126
+  - name: Mul128
+    value: 127
+  - name: Mul129
+    value: 128
+  - name: Mul130
+    value: 129
+  - name: Mul131
+    value: 130
+  - name: Mul132
+    value: 131
+  - name: Mul133
+    value: 132
+  - name: Mul134
+    value: 133
+  - name: Mul135
+    value: 134
+  - name: Mul136
+    value: 135
+  - name: Mul137
+    value: 136
+  - name: Mul138
+    value: 137
+  - name: Mul139
+    value: 138
+  - name: Mul140
+    value: 139
+  - name: Mul141
+    value: 140
+  - name: Mul142
+    value: 141
+  - name: Mul143
+    value: 142
+  - name: Mul144
+    value: 143
+  - name: Mul145
+    value: 144
+  - name: Mul146
+    value: 145
+  - name: Mul147
+    value: 146
+  - name: Mul148
+    value: 147
+  - name: Mul149
+    value: 148
+  - name: Mul150
+    value: 149
+  - name: Mul151
+    value: 150
+  - name: Mul152
+    value: 151
+  - name: Mul153
+    value: 152
+  - name: Mul154
+    value: 153
+  - name: Mul155
+    value: 154
+  - name: Mul156
+    value: 155
+  - name: Mul157
+    value: 156
+  - name: Mul158
+    value: 157
+  - name: Mul159
+    value: 158
+  - name: Mul160
+    value: 159
+  - name: Mul161
+    value: 160
+  - name: Mul162
+    value: 161
+  - name: Mul163
+    value: 162
+  - name: Mul164
+    value: 163
+  - name: Mul165
+    value: 164
+  - name: Mul166
+    value: 165
+  - name: Mul167
+    value: 166
+  - name: Mul168
+    value: 167
+  - name: Mul169
+    value: 168
+  - name: Mul170
+    value: 169
+  - name: Mul171
+    value: 170
+  - name: Mul172
+    value: 171
+  - name: Mul173
+    value: 172
+  - name: Mul174
+    value: 173
+  - name: Mul175
+    value: 174
+  - name: Mul176
+    value: 175
+  - name: Mul177
+    value: 176
+  - name: Mul178
+    value: 177
+  - name: Mul179
+    value: 178
+  - name: Mul180
+    value: 179
+  - name: Mul181
+    value: 180
+  - name: Mul182
+    value: 181
+  - name: Mul183
+    value: 182
+  - name: Mul184
+    value: 183
+  - name: Mul185
+    value: 184
+  - name: Mul186
+    value: 185
+  - name: Mul187
+    value: 186
+  - name: Mul188
+    value: 187
+  - name: Mul189
+    value: 188
+  - name: Mul190
+    value: 189
+  - name: Mul191
+    value: 190
+  - name: Mul192
+    value: 191
+  - name: Mul193
+    value: 192
+  - name: Mul194
+    value: 193
+  - name: Mul195
+    value: 194
+  - name: Mul196
+    value: 195
+  - name: Mul197
+    value: 196
+  - name: Mul198
+    value: 197
+  - name: Mul199
+    value: 198
+  - name: Mul200
+    value: 199
+  - name: Mul201
+    value: 200
+  - name: Mul202
+    value: 201
+  - name: Mul203
+    value: 202
+  - name: Mul204
+    value: 203
+  - name: Mul205
+    value: 204
+  - name: Mul206
+    value: 205
+  - name: Mul207
+    value: 206
+  - name: Mul208
+    value: 207
+  - name: Mul209
+    value: 208
+  - name: Mul210
+    value: 209
+  - name: Mul211
+    value: 210
+  - name: Mul212
+    value: 211
+  - name: Mul213
+    value: 212
+  - name: Mul214
+    value: 213
+  - name: Mul215
+    value: 214
+  - name: Mul216
+    value: 215
+  - name: Mul217
+    value: 216
+  - name: Mul218
+    value: 217
+  - name: Mul219
+    value: 218
+  - name: Mul220
+    value: 219
+  - name: Mul221
+    value: 220
+  - name: Mul222
+    value: 221
+  - name: Mul223
+    value: 222
+  - name: Mul224
+    value: 223
+  - name: Mul225
+    value: 224
+  - name: Mul226
+    value: 225
+  - name: Mul227
+    value: 226
+  - name: Mul228
+    value: 227
+  - name: Mul229
+    value: 228
+  - name: Mul230
+    value: 229
+  - name: Mul231
+    value: 230
+  - name: Mul232
+    value: 231
+  - name: Mul233
+    value: 232
+  - name: Mul234
+    value: 233
+  - name: Mul235
+    value: 234
+  - name: Mul236
+    value: 235
+  - name: Mul237
+    value: 236
+  - name: Mul238
+    value: 237
+  - name: Mul239
+    value: 238
+  - name: Mul240
+    value: 239
+  - name: Mul241
+    value: 240
+  - name: Mul242
+    value: 241
+  - name: Mul243
+    value: 242
+  - name: Mul244
+    value: 243
+  - name: Mul245
+    value: 244
+  - name: Mul246
+    value: 245
+  - name: Mul247
+    value: 246
+  - name: Mul248
+    value: 247
+  - name: Mul249
+    value: 248
+  - name: Mul250
+    value: 249
+  - name: Mul251
+    value: 250
+  - name: Mul252
+    value: 251
+  - name: Mul253
+    value: 252
+  - name: Mul254
+    value: 253
+  - name: Mul255
+    value: 254
+  - name: Mul256
+    value: 255
+  - name: Mul257
+    value: 256
+  - name: Mul258
+    value: 257
+  - name: Mul259
+    value: 258
+  - name: Mul260
+    value: 259
+  - name: Mul261
+    value: 260
+  - name: Mul262
+    value: 261
+  - name: Mul263
+    value: 262
+  - name: Mul264
+    value: 263
+  - name: Mul265
+    value: 264
+  - name: Mul266
+    value: 265
+  - name: Mul267
+    value: 266
+  - name: Mul268
+    value: 267
+  - name: Mul269
+    value: 268
+  - name: Mul270
+    value: 269
+  - name: Mul271
+    value: 270
+  - name: Mul272
+    value: 271
+  - name: Mul273
+    value: 272
+  - name: Mul274
+    value: 273
+  - name: Mul275
+    value: 274
+  - name: Mul276
+    value: 275
+  - name: Mul277
+    value: 276
+  - name: Mul278
+    value: 277
+  - name: Mul279
+    value: 278
+  - name: Mul280
+    value: 279
+  - name: Mul281
+    value: 280
+  - name: Mul282
+    value: 281
+  - name: Mul283
+    value: 282
+  - name: Mul284
+    value: 283
+  - name: Mul285
+    value: 284
+  - name: Mul286
+    value: 285
+  - name: Mul287
+    value: 286
+  - name: Mul288
+    value: 287
+  - name: Mul289
+    value: 288
+  - name: Mul290
+    value: 289
+  - name: Mul291
+    value: 290
+  - name: Mul292
+    value: 291
+  - name: Mul293
+    value: 292
+  - name: Mul294
+    value: 293
+  - name: Mul295
+    value: 294
+  - name: Mul296
+    value: 295
+  - name: Mul297
+    value: 296
+  - name: Mul298
+    value: 297
+  - name: Mul299
+    value: 298
+  - name: Mul300
+    value: 299
+  - name: Mul301
+    value: 300
+  - name: Mul302
+    value: 301
+  - name: Mul303
+    value: 302
+  - name: Mul304
+    value: 303
+  - name: Mul305
+    value: 304
+  - name: Mul306
+    value: 305
+  - name: Mul307
+    value: 306
+  - name: Mul308
+    value: 307
+  - name: Mul309
+    value: 308
+  - name: Mul310
+    value: 309
+  - name: Mul311
+    value: 310
+  - name: Mul312
+    value: 311
+  - name: Mul313
+    value: 312
+  - name: Mul314
+    value: 313
+  - name: Mul315
+    value: 314
+  - name: Mul316
+    value: 315
+  - name: Mul317
+    value: 316
+  - name: Mul318
+    value: 317
+  - name: Mul319
+    value: 318
+  - name: Mul320
+    value: 319
+  - name: Mul321
+    value: 320
+  - name: Mul322
+    value: 321
+  - name: Mul323
+    value: 322
+  - name: Mul324
+    value: 323
+  - name: Mul325
+    value: 324
+  - name: Mul326
+    value: 325
+  - name: Mul327
+    value: 326
+  - name: Mul328
+    value: 327
+  - name: Mul329
+    value: 328
+  - name: Mul330
+    value: 329
+  - name: Mul331
+    value: 330
+  - name: Mul332
+    value: 331
+  - name: Mul333
+    value: 332
+  - name: Mul334
+    value: 333
+  - name: Mul335
+    value: 334
+  - name: Mul336
+    value: 335
+  - name: Mul337
+    value: 336
+  - name: Mul338
+    value: 337
+  - name: Mul339
+    value: 338
+  - name: Mul340
+    value: 339
+  - name: Mul341
+    value: 340
+  - name: Mul342
+    value: 341
+  - name: Mul343
+    value: 342
+  - name: Mul344
+    value: 343
+  - name: Mul345
+    value: 344
+  - name: Mul346
+    value: 345
+  - name: Mul347
+    value: 346
+  - name: Mul348
+    value: 347
+  - name: Mul349
+    value: 348
+  - name: Mul350
+    value: 349
+  - name: Mul351
+    value: 350
+  - name: Mul352
+    value: 351
+  - name: Mul353
+    value: 352
+  - name: Mul354
+    value: 353
+  - name: Mul355
+    value: 354
+  - name: Mul356
+    value: 355
+  - name: Mul357
+    value: 356
+  - name: Mul358
+    value: 357
+  - name: Mul359
+    value: 358
+  - name: Mul360
+    value: 359
+  - name: Mul361
+    value: 360
+  - name: Mul362
+    value: 361
+  - name: Mul363
+    value: 362
+  - name: Mul364
+    value: 363
+  - name: Mul365
+    value: 364
+  - name: Mul366
+    value: 365
+  - name: Mul367
+    value: 366
+  - name: Mul368
+    value: 367
+  - name: Mul369
+    value: 368
+  - name: Mul370
+    value: 369
+  - name: Mul371
+    value: 370
+  - name: Mul372
+    value: 371
+  - name: Mul373
+    value: 372
+  - name: Mul374
+    value: 373
+  - name: Mul375
+    value: 374
+  - name: Mul376
+    value: 375
+  - name: Mul377
+    value: 376
+  - name: Mul378
+    value: 377
+  - name: Mul379
+    value: 378
+  - name: Mul380
+    value: 379
+  - name: Mul381
+    value: 380
+  - name: Mul382
+    value: 381
+  - name: Mul383
+    value: 382
+  - name: Mul384
+    value: 383
+  - name: Mul385
+    value: 384
+  - name: Mul386
+    value: 385
+  - name: Mul387
+    value: 386
+  - name: Mul388
+    value: 387
+  - name: Mul389
+    value: 388
+  - name: Mul390
+    value: 389
+  - name: Mul391
+    value: 390
+  - name: Mul392
+    value: 391
+  - name: Mul393
+    value: 392
+  - name: Mul394
+    value: 393
+  - name: Mul395
+    value: 394
+  - name: Mul396
+    value: 395
+  - name: Mul397
+    value: 396
+  - name: Mul398
+    value: 397
+  - name: Mul399
+    value: 398
+  - name: Mul400
+    value: 399
+  - name: Mul401
+    value: 400
+  - name: Mul402
+    value: 401
+  - name: Mul403
+    value: 402
+  - name: Mul404
+    value: 403
+  - name: Mul405
+    value: 404
+  - name: Mul406
+    value: 405
+  - name: Mul407
+    value: 406
+  - name: Mul408
+    value: 407
+  - name: Mul409
+    value: 408
+  - name: Mul410
+    value: 409
+  - name: Mul411
+    value: 410
+  - name: Mul412
+    value: 411
+  - name: Mul413
+    value: 412
+  - name: Mul414
+    value: 413
+  - name: Mul415
+    value: 414
+  - name: Mul416
+    value: 415
+  - name: Mul417
+    value: 416
+  - name: Mul418
+    value: 417
+  - name: Mul419
+    value: 418
+  - name: Mul420
+    value: 419
+enum/PLLRGE:
   bit_size: 2
   variants:
   - name: Range1
-    description: PLL1 input (ref1_ck) clock range frequency between 1 and 2 MHz (default after reset).
+    description: Frequency is between 1 and 2 MHz
     value: 0
   - name: Range2
-    description: PLL1 input (ref1_ck) clock range frequency between 2 and 4 MHz.
+    description: Frequency is between 2 and 4 MHz
     value: 1
   - name: Range4
-    description: PLL1 input (ref1_ck) clock range frequency between 4 and 8 MHz.
+    description: Frequency is between 4 and 8 MHz
     value: 2
   - name: Range8
-    description: PLL1 input (ref1_ck) clock range frequency between 8 and 16 MHz.
+    description: Frequency is between 8 and 16 MHz
     value: 3
-enum/PLL1SSCGR_SPREADSEL:
-  bit_size: 1
-  variants:
-  - name: CENTER
-    description: Center-spread modulation selected (default after reset).
-    value: 0
-  - name: DOWN
-    description: Down-spread modulation selected.
-    value: 1
-enum/PLL1VCOSEL:
-  bit_size: 1
-  variants:
-  - name: VCOH
-    description: VCOH selected (default after reset).
-    value: 0
-  - name: VCOL
-    description: VCOL selected.
-    value: 1
-enum/PLL2DIVR1_DIVN:
-  bit_size: 9
-  variants:
-  - name: INVALID
-    description: wrong configuration.
-    value: 6
-  - name: DIV8
-    description: DIVN = 8.
-    value: 7
-  - name: DIV129
-    description: DIVN = 129 (default after reset).
-    value: 128
-  - name: DIV420
-    description: DIVN = 420.
-    value: 419
-enum/PLL2DIVR1_DIVP:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll2_p_ck = vco2_ck.
-    value: 0
-  - name: DIV2
-    description: pll2_p_ck = vco2_ck / 2 (default after reset).
-    value: 1
-  - name: INVALID
-    description: pll2_p_ck = vco2_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll2_p_ck = vco2_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll2_p_ck = vco2_ck / 128.
-    value: 127
-enum/PLL2DIVR1_DIVQ:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll2_q_ck = vco2_ck.
-    value: 0
-  - name: DIV2
-    description: pll2_q_ck = vco2_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll2_q_ck = vco2_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll2_q_ck = vco2_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll2_q_ck = vco2_ck / 128.
-    value: 127
-enum/PLL2DIVR1_DIVR:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll2_r_ck = vco2_ck.
-    value: 0
-  - name: DIV2
-    description: pll2_r_ck = vco2_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll2_r_ck = vco2_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll2_r_ck = vco2_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll2_r_ck = vco2_ck / 128.
-    value: 127
-enum/PLL2DIVR2_DIVS:
-  bit_size: 3
-  variants:
-  - name: DIV1
-    description: pll2_s_ck = vco2_ck.
-    value: 0
-  - name: DIV2
-    description: pll2_s_ck = vco2_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll2_s_ck = vco2_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll2_s_ck = vco2_ck / 4.
-    value: 3
-  - name: DIV5
-    description: pll2_s_ck = vco2_ck / 5.
-    value: 4
-  - name: DIV6
-    description: pll2_s_ck = vco2_ck / 6.
-    value: 5
-  - name: DIV7
-    description: pll2_s_ck = vco2_ck / 7.
-    value: 6
-  - name: DIV8
-    description: pll2_s_ck = vco2_ck / 8.
-    value: 7
-enum/PLL2RGE:
-  bit_size: 2
-  variants:
-  - name: Range1
-    description: PLL3 input (ref2_ck) clock range frequency between 1 and 2 MHz (default after reset).
-    value: 0
-  - name: Range2
-    description: PLL3 input (ref2_ck) clock range frequency between 2 and 4 MHz.
-    value: 1
-  - name: Range4
-    description: PLL3 input (ref2_ck) clock range frequency between 4 and 8 MHz.
-    value: 2
-  - name: Range8
-    description: PLL3 input (ref2_ck) clock range frequency between 8 and 16 MHz.
-    value: 3
-enum/PLL2SSCGR_SPREADSEL:
-  bit_size: 1
-  variants:
-  - name: CENTER
-    description: Center-spread modulation selected (default after reset).
-    value: 0
-  - name: DOWN
-    description: Down-spread modulation selected.
-    value: 1
-enum/PLL2VCOSEL:
-  bit_size: 1
-  variants:
-  - name: VCOH
-    description: VCOH selected (default after reset).
-    value: 0
-  - name: VCOL
-    description: VCOL selected.
-    value: 1
-enum/PLL3DIVR1_DIVN:
-  bit_size: 9
-  variants:
-  - name: INVALID
-    description: wrong configuration.
-    value: 6
-  - name: DIV8
-    description: DIVN = 8.
-    value: 7
-  - name: DIV129
-    description: DIVN = 129 (default after reset).
-    value: 128
-  - name: DIV420
-    description: DIVN = 420.
-    value: 419
-enum/PLL3DIVR1_DIVP:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll3_p_ck = vco3_ck.
-    value: 0
-  - name: DIV2
-    description: pll3_p_ck = vco3_ck / 2 (default after reset).
-    value: 1
-  - name: INVALID
-    description: pll3_p_ck = vco3_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll3_p_ck = vco3_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll3_p_ck = vco3_ck / 128.
-    value: 127
-enum/PLL3DIVR1_DIVQ:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll3_q_ck = vco3_ck.
-    value: 0
-  - name: DIV2
-    description: pll3_q_ck = vco3_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll3_q_ck = vco3_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll3_q_ck = vco3_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll3_q_ck = vco3_ck / 128.
-    value: 127
-enum/PLL3DIVR1_DIVR:
-  bit_size: 7
-  variants:
-  - name: DIV1
-    description: pll3_r_ck = vco3_ck.
-    value: 0
-  - name: DIV2
-    description: pll3_r_ck = vco3_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll3_r_ck = vco3_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll3_r_ck = vco3_ck / 4.
-    value: 3
-  - name: DIV128
-    description: pll3_r_ck = vco3_ck / 128.
-    value: 127
-enum/PLL3DIVR2_DIVS:
-  bit_size: 3
-  variants:
-  - name: DIV1
-    description: pll3_s_ck = vco3_ck.
-    value: 0
-  - name: DIV2
-    description: pll3_s_ck = vco3_ck / 2 (default after reset).
-    value: 1
-  - name: DIV3
-    description: pll3_s_ck = vco3_ck / 3.
-    value: 2
-  - name: DIV4
-    description: pll3_s_ck = vco3_ck / 4.
-    value: 3
-  - name: DIV5
-    description: pll3_s_ck = vco3_ck / 5.
-    value: 4
-  - name: DIV6
-    description: pll3_s_ck = vco3_ck / 6.
-    value: 5
-  - name: DIV7
-    description: pll3_s_ck = vco3_ck / 7.
-    value: 6
-  - name: DIV8
-    description: pll3_s_ck = vco3_ck / 8.
-    value: 7
-enum/PLL3RGE:
-  bit_size: 2
-  variants:
-  - name: Range1
-    description: PLL3 input (ref3_ck) clock range frequency between 1 and 2 MHz (default after reset).
-    value: 0
-  - name: Range2
-    description: PLL3 input (ref3_ck) clock range frequency between 2 and 4 MHz.
-    value: 1
-  - name: Range4
-    description: PLL3 input (ref3_ck) clock range frequency between 4 and 8 MHz.
-    value: 2
-  - name: Range8
-    description: PLL3 input (ref3_ck) clock range frequency between 8 and 16 MHz.
-    value: 3
-enum/PLL3SSCGR_SPREADSEL:
-  bit_size: 1
-  variants:
-  - name: CENTER
-    description: Center-spread modulation selected (default after reset).
-    value: 0
-  - name: DOWN
-    description: Down-spread modulation selected.
-    value: 1
-enum/PLL3VCOSEL:
-  bit_size: 1
-  variants:
-  - name: VCOH
-    description: VCOH selected (default after reset).
-    value: 0
-  - name: VCOL
-    description: VCOL selected.
-    value: 1
 enum/PLLSRC:
   bit_size: 2
   variants:
@@ -3383,86 +3857,32 @@ enum/PLLSRC:
   - name: DISABLE
     description: no clock send to DIVMx divider and PLLs.
     value: 3
-enum/PPRE1:
+enum/PLLVCOSEL:
+  bit_size: 1
+  variants:
+  - name: WideVCO
+    description: VCOH selected (default after reset).
+    value: 0
+  - name: MediumVCO
+    description: VCOL selected.
+    value: 1
+enum/PPRE:
   bit_size: 3
   variants:
-  - name: DIV1
-    description: rcc_pclk1 = sys_bus_ck (default after reset).
+  - name: Div1
+    description: rcc_hclk not divided
     value: 0
-  - name: RESERVED1
-    description: rcc_pclk1 = sys_bus_ck (default after reset).
-    value: 1
-  - name: RESERVED2
-    description: rcc_pclk1 = sys_bus_ck (default after reset).
-    value: 2
-  - name: RESERVED3
-    description: rcc_pclk1 = sys_bus_ck (default after reset).
-    value: 3
-  - name: DIV2
-    description: rcc_pclk1 = sys_bus_ck / 2.
+  - name: Div2
+    description: rcc_hclk divided by 2
     value: 4
-  - name: DIV4
-    description: rcc_pclk1 = sys_bus_ck / 4.
+  - name: Div4
+    description: rcc_hclk divided by 4
     value: 5
-  - name: DIV8
-    description: rcc_pclk1 = sys_bus_ck / 8.
+  - name: Div8
+    description: rcc_hclk divided by 8
     value: 6
-  - name: DIV16
-    description: rcc_pclk1 = sys_bus_ck / 16.
-    value: 7
-enum/PPRE2:
-  bit_size: 3
-  variants:
-  - name: DIV1
-    description: rcc_pclk2 = sys_bus_ck (default after reset).
-    value: 0
-  - name: RESERVED1
-    description: rcc_pclk2 = sys_bus_ck (default after reset).
-    value: 1
-  - name: RESERVED2
-    description: rcc_pclk2 = sys_bus_ck (default after reset).
-    value: 2
-  - name: RESERVED3
-    description: rcc_pclk2 = sys_bus_ck (default after reset).
-    value: 3
-  - name: DIV2
-    description: rcc_pclk2 = sys_bus_ck / 2.
-    value: 4
-  - name: DIV4
-    description: rcc_pclk2 = sys_bus_ck / 4.
-    value: 5
-  - name: DIV8
-    description: rcc_pclk2 = sys_bus_ck / 8.
-    value: 6
-  - name: DIV16
-    description: rcc_pclk2 = sys_bus_ck / 16.
-    value: 7
-enum/PPRE4:
-  bit_size: 3
-  variants:
-  - name: DIV1
-    description: rcc_pclk4 = sys_bus_ck (default after reset).
-    value: 0
-  - name: RESERVED1
-    description: rcc_pclk4 = sys_bus_ck (default after reset).
-    value: 1
-  - name: RESERVED2
-    description: rcc_pclk4 = sys_bus_ck (default after reset).
-    value: 2
-  - name: RESERVED3
-    description: rcc_pclk4 = sys_bus_ck (default after reset).
-    value: 3
-  - name: DIV2
-    description: rcc_pclk4 = sys_bus_ck / 2.
-    value: 4
-  - name: DIV4
-    description: rcc_pclk4 = sys_bus_ck / 4.
-    value: 5
-  - name: DIV8
-    description: rcc_pclk4 = sys_bus_ck / 8.
-    value: 6
-  - name: DIV16
-    description: rcc_pclk4 = sys_bus_ck / 16.
+  - name: Div16
+    description: rcc_hclk divided by 16
     value: 7
 enum/RTCSEL:
   bit_size: 2
@@ -3476,7 +3896,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI selected as RTC clock.
     value: 2
-  - name: HSE
+  - name: HSE_DIV_RTCPRE
     description: HSE divided by RTCPRE value selected as RTC clock.
     value: 3
 enum/SDMMC1SEL:
@@ -3488,7 +3908,7 @@ enum/SDMMC1SEL:
   - name: PLL2_T
     description: pll2_t_ck selected as kernel peripheral clock.
     value: 1
-enum/SPI1SEL:
+enum/SPI123SEL:
   bit_size: 3
   variants:
   - name: PLL1_Q
@@ -3505,24 +3925,6 @@ enum/SPI1SEL:
     value: 3
   - name: PER
     description: per_ck selected as SPI/I2S1 kernel clock.
-    value: 4
-enum/SPI23SEL:
-  bit_size: 3
-  variants:
-  - name: PLL1_Q
-    description: pll1_q_ck selected as kernel clock (default after reset).
-    value: 0
-  - name: PLL2_P
-    description: pll2_p_ck selected as kernel clock.
-    value: 1
-  - name: PLL3_P
-    description: pll3_p_ck selected as kernel clock.
-    value: 2
-  - name: AUDIOCLK
-    description: AUDIOCLK selected as kernel clock.
-    value: 3
-  - name: PER
-    description: per_ck selected as kernel clock.
     value: 4
 enum/SPI45SEL:
   bit_size: 3
@@ -3566,6 +3968,33 @@ enum/SPI6SEL:
   - name: HSE
     description: hse_ker_ck selected as kernel peripheral clock.
     value: 5
+enum/SPREADSEL:
+  bit_size: 1
+  variants:
+  - name: CenterSpread
+    description: Center-spread modulation selected (default after reset).
+    value: 0
+  - name: DownSpread
+    description: Down-spread modulation selected.
+    value: 1
+enum/STOPKERWUCK:
+  bit_size: 1
+  variants:
+  - name: HSI
+    description: HSI selected as wake up clock from system Stop (default after reset).
+    value: 0
+  - name: CSI
+    description: CSI selected as wake up clock from system Stop.
+    value: 1
+enum/STOPWUCK:
+  bit_size: 1
+  variants:
+  - name: HSI
+    description: HSI selected as wake up clock from system Stop
+    value: 0
+  - name: CSI
+    description: CSI selected as wake up clock from system Stop
+    value: 1
 enum/SW:
   bit_size: 2
   variants:
@@ -3578,45 +4007,9 @@ enum/SW:
   - name: HSE
     description: HSE selected as system clock (hse_ck).
     value: 2
-  - name: PLL1
+  - name: PLL1_P
     description: PLL1 selected as system clock (pll1_p_ck).
     value: 3
-enum/SWS:
-  bit_size: 2
-  variants:
-  - name: HSI
-    description: HSI used as system clock (hsi_ck) (default after reset).
-    value: 0
-  - name: CSI
-    description: CSI used as system clock (csi_ck).
-    value: 1
-  - name: HSE
-    description: HSE used as system clock (hse_ck).
-    value: 2
-  - name: PLL1
-    description: PLL1 used as system clock (pll1_p_ck).
-    value: 3
-enum/UART234578SEL:
-  bit_size: 3
-  variants:
-  - name: PCLK1
-    description: pclk1 selected as kernel clock (default after reset).
-    value: 0
-  - name: PLL2_Q
-    description: pll2_q_ck selected as kernel clock.
-    value: 1
-  - name: PLL3_Q
-    description: pll3_q_ck selected as kernel clock.
-    value: 2
-  - name: HSI
-    description: hsi_ker_ck selected as kernel clock.
-    value: 3
-  - name: CSI
-    description: csi_ker_ck selected as kernel clock.
-    value: 4
-  - name: LSE
-    description: lse_ck selected as kernel clock.
-    value: 5
 enum/USART16910SEL:
   bit_size: 3
   variants:
@@ -3638,7 +4031,40 @@ enum/USART16910SEL:
   - name: LSE
     description: lse_ck selected as kernel clock.
     value: 5
-enum/XSPI1SEL:
+enum/USART234578SEL:
+  bit_size: 3
+  variants:
+  - name: PCLK1
+    description: pclk1 selected as kernel clock (default after reset).
+    value: 0
+  - name: PLL2_Q
+    description: pll2_q_ck selected as kernel clock.
+    value: 1
+  - name: PLL3_Q
+    description: pll3_q_ck selected as kernel clock.
+    value: 2
+  - name: HSI
+    description: hsi_ker_ck selected as kernel clock.
+    value: 3
+  - name: CSI
+    description: csi_ker_ck selected as kernel clock.
+    value: 4
+  - name: LSE
+    description: lse_ck selected as kernel clock.
+    value: 5
+enum/USB_OTG_FSSEL:
+  bit_size: 2
+  variants:
+  - name: HSI48
+    description: hsi48_ker_ck (default after reset).
+    value: 0
+  - name: PLL3_Q
+    description: pll3_q_ck.
+    value: 1
+  - name: HSE
+    description: hse_ker_ck.
+    value: 2
+enum/XSPISEL:
   bit_size: 2
   variants:
   - name: HCLK5
@@ -3650,7 +4076,7 @@ enum/XSPI1SEL:
 enum/XSPISWP:
   bit_size: 3
   variants:
-  - name: NEUTRAL
+  - name: Neutral
     description: The switch is in neutral mode and output clock is gated (default after reset).
     value: 0
   - name: HCLK5
@@ -3662,6 +4088,6 @@ enum/XSPISWP:
   - name: PLL2_T
     description: The switch is selecting pll2_t_ck.
     value: 3
-  - name: RECOVERY
+  - name: Recovery
     description: The switch is in recovery position (hclk5/4).
     value: 4

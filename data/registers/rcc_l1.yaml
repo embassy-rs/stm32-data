@@ -108,8 +108,12 @@ fieldset/AHBENR:
     description: DMA2 clock enable
     bit_offset: 25
     bit_size: 1
+  - name: AESEN
+    description: AES clock enable (only on STM32L16x)
+    bit_offset: 27
+    bit_size: 1
   - name: FSMCEN
-    description: FSMCEN
+    description: FSMC clock enable
     bit_offset: 30
     bit_size: 1
 fieldset/AHBLPENR:
@@ -167,6 +171,14 @@ fieldset/AHBLPENR:
     description: DMA2 clock enable during Sleep mode
     bit_offset: 25
     bit_size: 1
+  - name: AESLPEN
+    description: AES clock enable during Sleep mode (only on STM32L16x)
+    bit_offset: 27
+    bit_size: 1
+  - name: FSMCLPEN
+    description: FSMC clock enable during Sleep mode (only on Cat.4 devices)
+    bit_offset: 30
+    bit_size: 1
 fieldset/AHBRSTR:
   description: AHB peripheral reset register
   fields:
@@ -217,6 +229,10 @@ fieldset/AHBRSTR:
   - name: DMA2RST
     description: DMA2 reset
     bit_offset: 25
+    bit_size: 1
+  - name: AESRST
+    description: AES reset (only on STM32L16x)
+    bit_offset: 27
     bit_size: 1
   - name: FSMCRST
     description: FSMC reset
@@ -273,11 +289,11 @@ fieldset/APB1ENR:
     description: USART 3 clock enable
     bit_offset: 18
     bit_size: 1
-  - name: USART4EN
+  - name: UART4EN
     description: UART 4 clock enable
     bit_offset: 19
     bit_size: 1
-  - name: USART5EN
+  - name: UART5EN
     description: UART 5 clock enable
     bit_offset: 20
     bit_size: 1
@@ -320,6 +336,10 @@ fieldset/APB1LPENR:
     description: Timer 4 clock enable during Sleep mode
     bit_offset: 2
     bit_size: 1
+  - name: TIM5LPEN
+    description: Timer 5 clock enable during Sleep mode
+    bit_offset: 3
+    bit_size: 1
   - name: TIM6LPEN
     description: Timer 6 clock enable during Sleep mode
     bit_offset: 4
@@ -340,6 +360,10 @@ fieldset/APB1LPENR:
     description: SPI 2 clock enable during Sleep mode
     bit_offset: 14
     bit_size: 1
+  - name: SPI3LPEN
+    description: SPI 3 clock enable during Sleep mode
+    bit_offset: 15
+    bit_size: 1
   - name: USART2LPEN
     description: USART 2 clock enable during Sleep mode
     bit_offset: 17
@@ -347,6 +371,14 @@ fieldset/APB1LPENR:
   - name: USART3LPEN
     description: USART 3 clock enable during Sleep mode
     bit_offset: 18
+    bit_size: 1
+  - name: UART4LPEN
+    description: UART 4 clock enable during Sleep mode
+    bit_offset: 19
+    bit_size: 1
+  - name: UART5LPEN
+    description: UART 5 clock enable during Sleep mode
+    bit_offset: 20
     bit_size: 1
   - name: I2C1LPEN
     description: I2C 1 clock enable during Sleep mode
@@ -403,7 +435,7 @@ fieldset/APB1RSTR:
     description: LCD reset
     bit_offset: 9
     bit_size: 1
-  - name: WWDRST
+  - name: WWDGRST
     description: Window watchdog reset
     bit_offset: 11
     bit_size: 1
@@ -529,35 +561,35 @@ fieldset/APB2RSTR:
   description: APB2 peripheral reset register
   fields:
   - name: SYSCFGRST
-    description: SYSCFGRST
+    description: System configuration controller reset
     bit_offset: 0
     bit_size: 1
   - name: TIM9RST
-    description: TIM9RST
+    description: TIM9 timer reset
     bit_offset: 2
     bit_size: 1
-  - name: TM10RST
-    description: TM10RST
+  - name: TIM10RST
+    description: TIM10 timer reset
     bit_offset: 3
     bit_size: 1
-  - name: TM11RST
-    description: TM11RST
+  - name: TIM11RST
+    description: TIM11 timer reset
     bit_offset: 4
     bit_size: 1
   - name: ADC1RST
-    description: ADC1RST
+    description: ADC1 interface reset
     bit_offset: 9
     bit_size: 1
   - name: SDIORST
-    description: SDIORST
+    description: SDIO reset
     bit_offset: 11
     bit_size: 1
   - name: SPI1RST
-    description: SPI1RST
+    description: SPI 1 reset
     bit_offset: 12
     bit_size: 1
   - name: USART1RST
-    description: USART1RST
+    description: USART1 reset
     bit_offset: 14
     bit_size: 1
 fieldset/CFGR:
@@ -640,6 +672,10 @@ fieldset/CIR:
     description: MSI ready interrupt flag
     bit_offset: 5
     bit_size: 1
+  - name: LSECSSF
+    description: LSE CSS interrupt flag (only on Cat.2 to Cat.6 devices)
+    bit_offset: 6
+    bit_size: 1
   - name: CSSF
     description: Clock security system interrupt flag
     bit_offset: 7
@@ -668,6 +704,10 @@ fieldset/CIR:
     description: MSI ready interrupt enable
     bit_offset: 13
     bit_size: 1
+  - name: LSECSSIE
+    description: LSE CSS interrupt enable (only on Cat.2 to Cat.6 devices)
+    bit_offset: 14
+    bit_size: 1
   - name: LSIRDYC
     description: LSI ready interrupt clear
     bit_offset: 16
@@ -691,6 +731,10 @@ fieldset/CIR:
   - name: MSIRDYC
     description: MSI ready interrupt clear
     bit_offset: 21
+    bit_size: 1
+  - name: LSECSSC
+    description: LSE CSS interrupt clear (only on Cat.2 to Cat.6 devices)
+    bit_offset: 22
     bit_size: 1
   - name: CSSC
     description: Clock security system interrupt clear
@@ -767,6 +811,14 @@ fieldset/CSR:
     description: External low-speed oscillator bypass
     bit_offset: 10
     bit_size: 1
+  - name: LSECSSON
+    description: CSS on LSE enable (only on Cat.2 to Cat.6 devices)
+    bit_offset: 11
+    bit_size: 1
+  - name: LSECSSD
+    description: CSS on LSE failure detection (only on Cat.2 to Cat.6 devices)
+    bit_offset: 12
+    bit_size: 1
   - name: RTCSEL
     description: RTC and LCD clock source selection
     bit_offset: 16
@@ -783,6 +835,10 @@ fieldset/CSR:
   - name: RMVF
     description: Remove reset flag
     bit_offset: 24
+    bit_size: 1
+  - name: OBLRSTF
+    description: Options bytes loading reset flag
+    bit_offset: 25
     bit_size: 1
   - name: PINRSTF
     description: PIN reset flag
@@ -812,7 +868,7 @@ fieldset/ICSCR:
   description: Internal clock sources calibration register
   fields:
   - name: HSICAL
-    description: nternal high speed clock calibration
+    description: Internal high speed clock calibration
     bit_offset: 0
     bit_size: 8
   - name: HSITRIM
@@ -898,7 +954,7 @@ enum/MCOSEL:
   - name: HSE
     description: HSE oscillator clock selected
     value: 4
-  - name: PLL
+  - name: PLL1_R
     description: PLL clock selected
     value: 5
   - name: LSI
@@ -1027,7 +1083,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
+  - name: HSE_DIV_RTCPRE
     description: HSE oscillator clock divided by a programmable prescaler (selection through the RTCPRE[1:0] bits in the RCC clock control register (RCC_CR)) used as the RTC clock
     value: 3
 enum/SW:

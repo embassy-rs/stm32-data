@@ -30,7 +30,7 @@ block/RCC:
     byte_offset: 36
     fieldset: APB2RSTR
   - name: AHB1ENR
-    description: AHB1 peripheral clock register
+    description: AHB1 peripheral clock enable register
     byte_offset: 48
     fieldset: AHB1ENR
   - name: APB1ENR
@@ -66,15 +66,15 @@ block/RCC:
     byte_offset: 128
     fieldset: SSCGR
   - name: DCKCFGR
-    description: DCKCFGR register
+    description: Dedicated clocks configuration register
     byte_offset: 140
     fieldset: DCKCFGR
   - name: DCKCFGR2
-    description: DCKCFGR2 register
+    description: Dedicated clocks configuration register 2
     byte_offset: 148
     fieldset: DCKCFGR2
 fieldset/AHB1ENR:
-  description: AHB1 peripheral clock register
+  description: AHB1 peripheral clock enable register
   fields:
   - name: GPIOAEN
     description: IO port A clock enable
@@ -175,7 +175,7 @@ fieldset/AHB1RSTR:
     bit_offset: 12
     bit_size: 1
   - name: DMA1RST
-    description: DMA2 reset
+    description: DMA1 reset
     bit_offset: 21
     bit_size: 1
   - name: DMA2RST
@@ -183,7 +183,7 @@ fieldset/AHB1RSTR:
     bit_offset: 22
     bit_size: 1
   - name: RNGRST
-    description: RNGRST
+    description: RNG reset
     bit_offset: 31
     bit_size: 1
 fieldset/APB1ENR:
@@ -363,7 +363,7 @@ fieldset/APB2ENR:
     bit_offset: 14
     bit_size: 1
   - name: EXTITEN
-    description: EXTI ans external IT clock enable
+    description: EXTI and external IT clock enable
     bit_offset: 15
     bit_size: 1
   - name: TIM9EN
@@ -397,10 +397,6 @@ fieldset/APB2LPENR:
     description: ADC1 clock enable during Sleep mode
     bit_offset: 8
     bit_size: 1
-  - name: SDIOLPEN
-    description: SDIO clock enable during Sleep mode
-    bit_offset: 11
-    bit_size: 1
   - name: SPI1LPEN
     description: SPI 1 clock enable during Sleep mode
     bit_offset: 12
@@ -410,7 +406,7 @@ fieldset/APB2LPENR:
     bit_offset: 14
     bit_size: 1
   - name: EXTITLPEN
-    description: EXTI and External IT clock enable during sleep mode
+    description: EXTI and external IT clock enable during Sleep mode
     bit_offset: 15
     bit_size: 1
   - name: TIM9LPEN
@@ -441,7 +437,7 @@ fieldset/APB2RSTR:
     bit_offset: 5
     bit_size: 1
   - name: ADCRST
-    description: ADC interface reset (common to all ADCs)
+    description: ADC1 interface reset
     bit_offset: 8
     bit_size: 1
   - name: SPI1RST
@@ -479,6 +475,11 @@ fieldset/BDCR:
     description: External low-speed oscillator bypass
     bit_offset: 2
     bit_size: 1
+  - name: LSEMOD
+    description: External low-speed oscillator mode
+    bit_offset: 3
+    bit_size: 1
+    enum: LSEMOD
   - name: RTCSEL
     description: RTC clock source selection
     bit_offset: 8
@@ -511,11 +512,11 @@ fieldset/CFGR:
     bit_size: 4
     enum: HPRE
   - name: MCO1EN
-    description: MCO output enable
+    description: MCO1 output enable
     bit_offset: 8
     bit_size: 1
   - name: MCO2EN
-    description: MCO output enable
+    description: MCO2 output enable
     bit_offset: 9
     bit_size: 1
   - name: PPRE1
@@ -619,10 +620,6 @@ fieldset/CIR:
     description: Main PLL(PLL) ready interrupt clear
     bit_offset: 20
     bit_size: 1
-  - name: PLLI2SRDYC
-    description: PLLI2S ready interrupt clear
-    bit_offset: 21
-    bit_size: 1
   - name: CSSC
     description: Clock security system interrupt clear
     bit_offset: 23
@@ -714,20 +711,20 @@ fieldset/CSR:
     bit_offset: 31
     bit_size: 1
 fieldset/DCKCFGR:
-  description: DCKCFGR register
+  description: Dedicated clocks configuration register
   fields:
   - name: TIMPRE
-    description: TIMPRE
+    description: Timers clocks prescalers selection
     bit_offset: 24
     bit_size: 1
     enum: TIMPRE
   - name: I2SSRC
-    description: I2SSRC
+    description: I2S APB clock source selection
     bit_offset: 25
     bit_size: 2
-    enum: ISSRC
+    enum: I2SSRC
 fieldset/DCKCFGR2:
-  description: DCKCFGR2 register
+  description: Dedicated clocks configuration register 2
   fields:
   - name: FMPI2C1SEL
     description: FMPI2C1 kernel clock source selection
@@ -735,7 +732,7 @@ fieldset/DCKCFGR2:
     bit_size: 2
     enum: FMPI2CSEL
   - name: LPTIM1SEL
-    description: LPTIM1SEL
+    description: LPTIM1 kernel clock source selection
     bit_offset: 30
     bit_size: 2
     enum: LPTIMSEL
@@ -743,7 +740,7 @@ fieldset/PLLCFGR:
   description: PLL configuration register
   fields:
   - name: PLLM
-    description: Division factor for the main PLL (PLL) and audio PLL (PLLI2S) input clock
+    description: Division factor for the main PLL (PLL) input clock
     bit_offset: 0
     bit_size: 6
     enum: PLLM
@@ -758,17 +755,17 @@ fieldset/PLLCFGR:
     bit_size: 2
     enum: PLLP
   - name: PLLSRC
-    description: Main PLL(PLL) and audio PLL (PLLI2S) entry clock source
+    description: Main PLL (PLL) entry clock source
     bit_offset: 22
     bit_size: 1
     enum: PLLSRC
   - name: PLLQ
-    description: Main PLL (PLL) division factor for USB OTG FS, SDIO and random number generator clocks
+    description: Main PLL (PLL) division factor for random number generator clock
     bit_offset: 24
     bit_size: 4
     enum: PLLQ
   - name: PLLR
-    description: PLL division factor for I2S and System clocks
+    description: Main PLL (PLL) division factor for I2S and system clocks
     bit_offset: 28
     bit_size: 3
     enum: PLLR
@@ -834,33 +831,42 @@ enum/HPRE:
   - name: Div512
     description: SYSCLK divided by 512
     value: 15
-enum/ISSRC:
+enum/I2SSRC:
   bit_size: 2
   variants:
-  - name: PLLCLKR
-    description: I2Sx clock frequency = f(PLLCLK_R)
+  - name: PLL1_R
+    description: I2S clock frequency = f(PLL_R)
     value: 0
   - name: I2S_CKIN
-    description: I2Sx clock frequency = I2S_CKIN Alternate function input frequency
+    description: I2S clock frequency = I2S_CKIN alternate function input frequency
     value: 1
   - name: HSI_HSE
-    description: I2Sx clock frequency = HSI/HSE depends on PLLSRC bit (PLLCFGR[22])
+    description: I2S clock frequency = HSI or HSE depending on PLLSRC (value 2 also selects HSI/HSE)
     value: 3
 enum/LPTIMSEL:
   bit_size: 2
   variants:
   - name: PCLK1
-    description: APB1 clock (PCLK1) selected as LPTILM1 clock
+    description: APB1 clock (PCLK1) selected as LPTIM1 clock
     value: 0
-  - name: LSI
-    description: LSI clock is selected as LPTILM1 clock
-    value: 1
   - name: HSI
-    description: HSI clock is selected as LPTILM1 clock
+    description: HSI clock selected as LPTIM1 clock
+    value: 1
+  - name: LSI
+    description: LSI clock selected as LPTIM1 clock
     value: 2
   - name: LSE
-    description: LSE clock is selected as LPTILM1 clock
+    description: LSE clock selected as LPTIM1 clock
     value: 3
+enum/LSEMOD:
+  bit_size: 1
+  variants:
+  - name: Low
+    description: LSE oscillator low power mode selection
+    value: 0
+  - name: High
+    description: LSE oscillator high drive mode selection
+    value: 1
 enum/MCO1SEL:
   bit_size: 2
   variants:
@@ -883,7 +889,7 @@ enum/MCO2SEL:
     description: System clock (SYSCLK) selected
     value: 0
   - name: PLLI2S
-    description: PLLI2S clock selected
+    description: Main PLL clock for I2S (PLL_R) selected
     value: 1
   - name: HSE
     description: HSE oscillator clock selected
@@ -1870,10 +1876,10 @@ enum/PLLSRC:
   bit_size: 1
   variants:
   - name: HSI
-    description: HSI clock selected as PLL and PLLI2S clock entry
+    description: HSI clock selected as PLL clock entry
     value: 0
   - name: HSE
-    description: HSE oscillator clock selected as PLL and PLLI2S clock entry
+    description: HSE oscillator clock selected as PLL clock entry
     value: 1
 enum/PPRE:
   bit_size: 3
@@ -1905,7 +1911,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
+  - name: HSE_DIV_RTCPRE
     description: HSE oscillator clock divided by a prescaler used as RTC clock
     value: 3
 enum/SPREADSEL:

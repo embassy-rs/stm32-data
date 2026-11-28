@@ -60,8 +60,8 @@ block/RCC:
 fieldset/AHBENR:
   description: AHB Peripheral Clock enable register (RCC_AHBENR)
   fields:
-  - name: DMAEN
-    description: DMA clock enable
+  - name: DMA1EN
+    description: DMA1 clock enable
     bit_offset: 0
     bit_size: 1
   - name: DMA2EN
@@ -451,12 +451,12 @@ fieldset/CFGR:
     bit_size: 4
     enum: HPRE
   - name: PPRE
-    description: APB Low speed prescaler (APB1)
+    description: PCLK (APB) prescaler
     bit_offset: 8
     bit_size: 3
     enum: PPRE
   - name: ADCPRE
-    description: APCPRE is deprecated. See ADC field in CFGR2 register.
+    description: ADC prescaler. Obsolete setting, the ADC clock is selected in ADC_CFGR2.CKMODE.
     bit_offset: 14
     bit_size: 1
   - name: PLLSRC
@@ -470,7 +470,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: PLLXTPRE
   - name: PLLMUL
-    description: PLL Multiplication Factor
+    description: PLL multiplication factor. Value 0b1111 also selects x16.
     bit_offset: 18
     bit_size: 4
     enum: PLLMUL
@@ -501,29 +501,14 @@ fieldset/CFGR3:
     bit_size: 1
     enum: ICSW
   - name: CECSW
-    description: HDMI CEC clock source selection
+    description: HDMI CEC clock source selection (STM32F05x only)
     bit_offset: 6
     bit_size: 1
     enum: CECSW
-  - name: USBSW
-    description: USB clock source selection
-    bit_offset: 7
-    bit_size: 1
-    enum: USBSW
   - name: ADCSW
-    description: ADCSW is deprecated. See ADC field in CFGR2 register.
+    description: ADC clock source selection. Obsolete setting, keep at reset value (HSI14 to the ADC asynchronous clock input), the ADC clock is selected in ADC_CFGR2.CKMODE.
     bit_offset: 8
     bit_size: 1
-  - name: USART2SW
-    description: USART2 clock source selection
-    bit_offset: 16
-    bit_size: 2
-    enum: USARTSW
-  - name: USART3SW
-    description: USART3 clock source
-    bit_offset: 18
-    bit_size: 2
-    enum: USARTSW
 fieldset/CIR:
   description: Clock interrupt register (RCC_CIR)
   fields:
@@ -658,7 +643,7 @@ fieldset/CR2:
     bit_offset: 0
     bit_size: 1
   - name: HSI14RDY
-    description: HR14 clock ready flag
+    description: HSI14 clock ready flag
     bit_offset: 1
     bit_size: 1
   - name: HSI14DIS
@@ -685,7 +670,7 @@ fieldset/CSR:
     bit_offset: 1
     bit_size: 1
   - name: V18PWRRSTF
-    description: 1.8 V domain reset flag
+    description: 1.8 V domain reset flag (reserved on STM32F0x8 devices)
     bit_offset: 23
     bit_size: 1
   - name: RMVF
@@ -807,8 +792,8 @@ enum/MCOSEL:
   - name: HSE
     description: External 4-32 MHz (HSE) oscillator clock selected
     value: 6
-  - name: PLL
-    description: PLL clock selected divided by 2
+  - name: PLL_DIV_2
+    description: PLL clock divided by 2 selected
     value: 7
 enum/PLLMUL:
   bit_size: 4
@@ -957,8 +942,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_32
+    description: HSE oscillator clock divided by 32 used as RTC clock
     value: 3
 enum/SW:
   bit_size: 2
@@ -987,24 +972,3 @@ enum/USART1SW:
   - name: HSI
     description: HSI selected as USART clock source
     value: 3
-enum/USARTSW:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: PCLK selected as USART clock source
-    value: 0
-  - name: SYS
-    description: SYSCLK selected as USART clock source
-    value: 1
-  - name: LSE
-    description: LSE selected as USART clock source
-    value: 2
-  - name: HSI
-    description: HSI selected as USART clock source
-    value: 3
-enum/USBSW:
-  bit_size: 1
-  variants:
-  - name: PLL1_P
-    description: PLL clock selected as USB clock source
-    value: 1

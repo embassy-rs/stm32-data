@@ -20,10 +20,12 @@ block/RCC:
   - name: CIFR
     description: RCC clock interrupt flag register
     byte_offset: 28
+    access: Read
     fieldset: CIFR
   - name: CICR
     description: RCC clock interrupt clear register
     byte_offset: 32
+    access: Write
     fieldset: CICR
   - name: GPIORSTR
     description: RCC I/O port reset register
@@ -193,10 +195,10 @@ fieldset/APBENR2:
     bit_offset: 17
     bit_size: 1
   - name: TIM17EN
-    description: "TIM16 timer clock enable\r Set and cleared by software."
+    description: "TIM17 timer clock enable\r Set and cleared by software."
     bit_offset: 18
     bit_size: 1
-  - name: ADC1EN
+  - name: ADCEN
     description: "ADC clock enable\r Set and cleared by software."
     bit_offset: 20
     bit_size: 1
@@ -251,10 +253,10 @@ fieldset/APBRSTR2:
     bit_offset: 17
     bit_size: 1
   - name: TIM17RST
-    description: "TIM16 timer reset\r Set and cleared by software."
+    description: "TIM17 timer reset\r Set and cleared by software."
     bit_offset: 18
     bit_size: 1
-  - name: ADC1RST
+  - name: ADCRST
     description: "ADC reset\r Set and cleared by software."
     bit_offset: 20
     bit_size: 1
@@ -317,10 +319,10 @@ fieldset/APBSMENR2:
     bit_offset: 17
     bit_size: 1
   - name: TIM17SMEN
-    description: "TIM16 timer clock enable during Sleep mode\r Set and cleared by software."
+    description: "TIM17 timer clock enable during Sleep mode\r Set and cleared by software."
     bit_offset: 18
     bit_size: 1
-  - name: ADC1SMEN
+  - name: ADCSMEN
     description: "ADC clock enable during Sleep mode\r Set and cleared by software."
     bit_offset: 20
     bit_size: 1
@@ -336,13 +338,13 @@ fieldset/CCIPR:
     description: "I2C1 clock source selection\r This bitfield is controlled by software to select I2C1 clock source as follows:"
     bit_offset: 12
     bit_size: 2
-    enum: I2C1SEL
+    enum: I2CSEL
   - name: I2S1SEL
     description: "I2S1 clock source selection\r This bitfield is controlled by software to select I2S1 clock source as follows:"
     bit_offset: 14
     bit_size: 2
     enum: I2S1SEL
-  - name: ADC1SEL
+  - name: ADCSEL
     description: "ADCs clock source selection\r This bitfield is controlled by software to select the clock source for ADC:"
     bit_offset: 30
     bit_size: 2
@@ -440,7 +442,7 @@ fieldset/CIFR:
   description: RCC clock interrupt flag register
   fields:
   - name: LSIRDYF
-    description: "LSI ready interrupt flag\r This flag indicates a pending interrupt upon LSE clock getting ready.\r Set by hardware when the LSI clock becomes stable and LSIRDYDIE is set.\r Cleared by software setting the LSIRDYC bit."
+    description: "LSI ready interrupt flag\r This flag indicates a pending interrupt upon LSI clock getting ready.\r Set by hardware when the LSI clock becomes stable and LSIRDYDIE is set.\r Cleared by software setting the LSIRDYC bit."
     bit_offset: 0
     bit_size: 1
   - name: LSERDYF
@@ -522,7 +524,7 @@ fieldset/CSR1:
   - name: LSEDRV
     description: "LSE oscillator drive capability\r Set by software to select the LSE oscillator drive capability as follows:\r Applicable when the LSE oscillator is in Xtal mode, as opposed to bypass mode."
     bit_offset: 3
-    bit_size: 2
+    bit_size: 1
     enum: LSEDRV
   - name: LSECSSON
     description: "CSS on LSE enable\r Set by software to enable the clock security system on LSE (32 kHz) oscillator as follows:\r LSECSSON must be enabled after the LSE oscillator is enabled (LSEON bit enabled) and ready (LSERDY flag set by hardware), and after the RTCSEL bit is selected.\r Once enabled, this bit cannot be disabled, except after a LSE failure detection (LSECSSD\r =1). In that case the software must disable the LSECSSON bit."
@@ -770,7 +772,7 @@ enum/HSIKERDIV:
   - name: Div8
     description: '8'
     value: 7
-enum/I2C1SEL:
+enum/I2CSEL:
   bit_size: 2
   variants:
   - name: PCLK1
@@ -804,25 +806,19 @@ enum/LSCOSEL:
     description: LSE
     value: 1
 enum/LSEDRV:
-  bit_size: 2
+  bit_size: 1
   variants:
-  - name: Low
-    description: Low driving capability
-    value: 0
-  - name: MediumLow
-    description: Medium low driving capability
-    value: 1
   - name: MediumHigh
-    description: Medium high driving capability
-    value: 2
+    description: Medium-high driving capability
+    value: 0
   - name: High
     description: High driving capability
-    value: 3
+    value: 1
 enum/MCOPRE:
   bit_size: 4
   variants:
   - name: Div1
-    description: MCO2 not divided
+    description: MCO clock is not divided
     value: 0
   - name: Div2
     description: MCO clock is divided by 2
@@ -834,16 +830,16 @@ enum/MCOPRE:
     description: MCO clock is divided by 8
     value: 3
   - name: Div16
-    description: MCO clock is divided divided by 16
+    description: MCO clock is divided by 16
     value: 4
   - name: Div32
-    description: MCO clock is divided divided by 32
+    description: MCO clock is divided by 32
     value: 5
   - name: Div64
-    description: MCO clock is divided divided by 64
+    description: MCO clock is divided by 64
     value: 6
   - name: Div128
-    description: MCO clock is divided divided by 128
+    description: MCO clock is divided by 128
     value: 7
 enum/MCOSEL:
   bit_size: 4

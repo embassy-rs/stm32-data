@@ -60,13 +60,9 @@ block/RCC:
 fieldset/AHBENR:
   description: AHB Peripheral Clock enable register (RCC_AHBENR)
   fields:
-  - name: DMAEN
-    description: DMA clock enable
+  - name: DMA1EN
+    description: DMA1 clock enable
     bit_offset: 0
-    bit_size: 1
-  - name: DMA2EN
-    description: DMA2 clock enable
-    bit_offset: 1
     bit_size: 1
   - name: SRAMEN
     description: SRAM interface clock enable
@@ -96,17 +92,9 @@ fieldset/AHBENR:
     description: I/O port D clock enable
     bit_offset: 20
     bit_size: 1
-  - name: GPIOEEN
-    description: I/O port E clock enable
-    bit_offset: 21
-    bit_size: 1
   - name: GPIOFEN
     description: I/O port F clock enable
     bit_offset: 22
-    bit_size: 1
-  - name: TSCEN
-    description: Touch sensing controller clock enable
-    bit_offset: 24
     bit_size: 1
 fieldset/AHBRSTR:
   description: AHB peripheral reset register
@@ -127,25 +115,13 @@ fieldset/AHBRSTR:
     description: I/O port D reset
     bit_offset: 20
     bit_size: 1
-  - name: GPIOERST
-    description: I/O port E reset
-    bit_offset: 21
-    bit_size: 1
   - name: GPIOFRST
     description: I/O port F reset
     bit_offset: 22
     bit_size: 1
-  - name: TSCRST
-    description: Touch sensing controller reset
-    bit_offset: 24
-    bit_size: 1
 fieldset/APB1ENR:
   description: APB1 peripheral clock enable register (RCC_APB1ENR)
   fields:
-  - name: TIM2EN
-    description: Timer 2 clock enable
-    bit_offset: 0
-    bit_size: 1
   - name: TIM3EN
     description: Timer 3 clock enable
     bit_offset: 1
@@ -155,7 +131,7 @@ fieldset/APB1ENR:
     bit_offset: 4
     bit_size: 1
   - name: TIM7EN
-    description: TIM7 timer clock enable
+    description: TIM7 timer clock enable (STM32F070xB only)
     bit_offset: 5
     bit_size: 1
   - name: TIM14EN
@@ -198,33 +174,13 @@ fieldset/APB1ENR:
     description: USB interface clock enable
     bit_offset: 23
     bit_size: 1
-  - name: CANEN
-    description: CAN interface clock enable
-    bit_offset: 25
-    bit_size: 1
-  - name: CRSEN
-    description: Clock Recovery System interface clock enable
-    bit_offset: 27
-    bit_size: 1
   - name: PWREN
     description: Power interface clock enable
     bit_offset: 28
     bit_size: 1
-  - name: DACEN
-    description: DAC interface clock enable
-    bit_offset: 29
-    bit_size: 1
-  - name: CECEN
-    description: HDMI CEC interface clock enable
-    bit_offset: 30
-    bit_size: 1
 fieldset/APB1RSTR:
   description: APB1 peripheral reset register (RCC_APB1RSTR)
   fields:
-  - name: TIM2RST
-    description: Timer 2 reset
-    bit_offset: 0
-    bit_size: 1
   - name: TIM3RST
     description: Timer 3 reset
     bit_offset: 1
@@ -234,7 +190,7 @@ fieldset/APB1RSTR:
     bit_offset: 4
     bit_size: 1
   - name: TIM7RST
-    description: TIM7 timer reset
+    description: TIM7 timer reset (STM32F070xB only)
     bit_offset: 5
     bit_size: 1
   - name: TIM14RST
@@ -277,25 +233,9 @@ fieldset/APB1RSTR:
     description: USB interface reset
     bit_offset: 23
     bit_size: 1
-  - name: CANRST
-    description: CAN interface reset
-    bit_offset: 25
-    bit_size: 1
-  - name: CRSRST
-    description: Clock Recovery System interface reset
-    bit_offset: 27
-    bit_size: 1
   - name: PWRRST
     description: Power interface reset
     bit_offset: 28
-    bit_size: 1
-  - name: DACRST
-    description: DAC interface reset
-    bit_offset: 29
-    bit_size: 1
-  - name: CECRST
-    description: HDMI CEC reset
-    bit_offset: 30
     bit_size: 1
 fieldset/APB2ENR:
   description: APB2 peripheral clock enable register (RCC_APB2ENR)
@@ -307,14 +247,6 @@ fieldset/APB2ENR:
   - name: USART6EN
     description: USART6 clock enable
     bit_offset: 5
-    bit_size: 1
-  - name: USART7EN
-    description: USART7 clock enable
-    bit_offset: 6
-    bit_size: 1
-  - name: USART8EN
-    description: USART8 clock enable
-    bit_offset: 7
     bit_size: 1
   - name: ADCEN
     description: ADC 1 interface clock enable
@@ -358,14 +290,6 @@ fieldset/APB2RSTR:
   - name: USART6RST
     description: USART6 reset
     bit_offset: 5
-    bit_size: 1
-  - name: USART7RST
-    description: USART7 reset
-    bit_offset: 6
-    bit_size: 1
-  - name: USART8RST
-    description: USART8 reset
-    bit_offset: 7
     bit_size: 1
   - name: ADCRST
     description: ADC interface reset
@@ -451,12 +375,12 @@ fieldset/CFGR:
     bit_size: 4
     enum: HPRE
   - name: PPRE
-    description: APB Low speed prescaler (APB1)
+    description: PCLK (APB) prescaler
     bit_offset: 8
     bit_size: 3
     enum: PPRE
   - name: ADCPRE
-    description: APCPRE is deprecated. See ADC field in CFGR2 register.
+    description: ADC prescaler. Obsolete setting, the ADC clock is selected in ADC_CFGR2.CKMODE.
     bit_offset: 14
     bit_size: 1
   - name: PLLSRC
@@ -470,7 +394,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: PLLXTPRE
   - name: PLLMUL
-    description: PLL Multiplication Factor
+    description: PLL multiplication factor. Value 0b1111 also selects x16.
     bit_offset: 18
     bit_size: 4
     enum: PLLMUL
@@ -484,11 +408,11 @@ fieldset/CFGR:
     bit_offset: 28
     bit_size: 3
     enum: MCOPRE
-  - name: PLLMCODIV
+  - name: PLLNODIV
     description: PLL clock not divided for MCO
     bit_offset: 31
     bit_size: 1
-    enum: PLLMCODIV
+    enum: PLLNODIV
 fieldset/CFGR2:
   description: Clock configuration register 2
   fields:
@@ -510,30 +434,15 @@ fieldset/CFGR3:
     bit_offset: 4
     bit_size: 1
     enum: ICSW
-  - name: CECSW
-    description: HDMI CEC clock source selection
-    bit_offset: 6
-    bit_size: 1
-    enum: CECSW
   - name: USBSW
     description: USB clock source selection
     bit_offset: 7
     bit_size: 1
     enum: USBSW
   - name: ADCSW
-    description: ADCSW is deprecated. See ADC field in CFGR2 register.
+    description: ADC clock source selection. Obsolete setting, keep at reset value (HSI14 to the ADC asynchronous clock input), the ADC clock is selected in ADC_CFGR2.CKMODE.
     bit_offset: 8
     bit_size: 1
-  - name: USART2SW
-    description: USART2 clock source selection
-    bit_offset: 16
-    bit_size: 2
-    enum: USARTSW
-  - name: USART3SW
-    description: USART3 clock source
-    bit_offset: 18
-    bit_size: 2
-    enum: USARTSW
 fieldset/CIR:
   description: Clock interrupt register (RCC_CIR)
   fields:
@@ -668,7 +577,7 @@ fieldset/CR2:
     bit_offset: 0
     bit_size: 1
   - name: HSI14RDY
-    description: HR14 clock ready flag
+    description: HSI14 clock ready flag
     bit_offset: 1
     bit_size: 1
   - name: HSI14DIS
@@ -730,15 +639,6 @@ fieldset/CSR:
     description: Low-power reset flag
     bit_offset: 31
     bit_size: 1
-enum/CECSW:
-  bit_size: 1
-  variants:
-  - name: HSI_DIV_244
-    description: HSI clock divided by 244 selected as CEC clock source
-    value: 0
-  - name: LSE
-    description: LSE clock selected as CEC clock source
-    value: 1
 enum/HPRE:
   bit_size: 4
   variants:
@@ -845,17 +745,8 @@ enum/MCOSEL:
     description: External 4-32 MHz (HSE) oscillator clock selected
     value: 6
   - name: PLL
-    description: PLL clock selected (divided by 1 or 2, depending en PLLMCODIV)
+    description: PLL clock selected (divided by 1 or 2, depending on PLLNODIV)
     value: 7
-enum/PLLMCODIV:
-  bit_size: 1
-  variants:
-  - name: Div2
-    description: PLL is divided by 2 for MCO
-    value: 0
-  - name: Div1
-    description: PLL is not divided for MCO
-    value: 1
 enum/PLLMUL:
   bit_size: 4
   variants:
@@ -904,6 +795,15 @@ enum/PLLMUL:
   - name: Mul16
     description: PLL input clock x16
     value: 14
+enum/PLLNODIV:
+  bit_size: 1
+  variants:
+  - name: Div2
+    description: PLL is divided by 2 for MCO
+    value: 0
+  - name: Div1
+    description: PLL is not divided for MCO
+    value: 1
 enum/PLLSRC:
   bit_size: 2
   variants:
@@ -1006,8 +906,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_32
+    description: HSE oscillator clock divided by 32 used as RTC clock
     value: 3
 enum/SW:
   bit_size: 2
@@ -1036,24 +936,12 @@ enum/USART1SW:
   - name: HSI
     description: HSI selected as USART clock source
     value: 3
-enum/USARTSW:
-  bit_size: 2
-  variants:
-  - name: PCLK1
-    description: PCLK selected as USART clock source
-    value: 0
-  - name: SYS
-    description: SYSCLK selected as USART clock source
-    value: 1
-  - name: LSE
-    description: LSE selected as USART clock source
-    value: 2
-  - name: HSI
-    description: HSI selected as USART clock source
-    value: 3
 enum/USBSW:
   bit_size: 1
   variants:
+  - name: DISABLE
+    description: USB clock disabled
+    value: 0
   - name: PLL1_P
-    description: PLL clock selected as USB clock source
+    description: PLL clock (PLLCLK) selected as USB clock
     value: 1
