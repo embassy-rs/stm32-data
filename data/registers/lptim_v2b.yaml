@@ -1,13 +1,15 @@
 block/LPTIM:
-  description: Low power timer with Output Compare
+  description: Low-power timer. LPTIM2 implements only 2 channels; channel 3/4 registers and bits (CCR[2..3], CCMR[1], CCxIF/CCxIE/... index 2..3) are only on LPTIM1 and LPTIM3.
   items:
   - name: ISR
     description: LPTIM interrupt and status register.
     byte_offset: 0
+    access: Read
     fieldset: ISR
   - name: ICR
     description: LPTIM interrupt clear register.
     byte_offset: 4
+    access: Write
     fieldset: ICR
   - name: DIER
     description: LPTIM interrupt enable register.
@@ -22,7 +24,7 @@ block/LPTIM:
     byte_offset: 16
     fieldset: CR
   - name: CCR
-    description: LPTIM compare register 1.
+    description: LPTIM capture/compare register (CCR1..CCR4). CCR3/CCR4 are not on LPTIM2.
     array:
       offsets:
       - 0
@@ -48,10 +50,10 @@ block/LPTIM:
     byte_offset: 40
     fieldset: RCR
   - name: CCMR
-    description: LPTIM capture/compare mode register.
+    description: LPTIM capture/compare mode register (CCMR1, CCMR2). CCMR2 (channels 3/4) is not on LPTIM2.
     array:
       len: 2
-      stride: 1
+      stride: 4
     byte_offset: 44
     fieldset: CCMR
 fieldset/ARR:
@@ -73,14 +75,14 @@ fieldset/CCMR:
       stride: 16
     enum: CCSEL
   - name: CCE
-    description: Capture/compare output enable. This bit determines if a capture of the counter value can actually be done into the input capture/compare register 1 (LPTIM_CCR1) or not.
+    description: Capture/compare x enable. Output mode - OCx signal is output on the corresponding pin. Input mode - capture of the counter value into LPTIM_CCRx is enabled.
     bit_offset: 1
     bit_size: 1
     array:
       len: 2
       stride: 16
   - name: CCP_Input
-    description: Capture/compare output polarity. Only bit2 is used to set polarity when output mode is enabled, bit3 is don't care. This field is used to select the IC1 polarity for capture operations.
+    description: Capture/compare x input polarity (CCxP, channel configured as input). Selects the ICx edge(s) used for capture.
     bit_offset: 2
     bit_size: 2
     array:
@@ -88,7 +90,7 @@ fieldset/CCMR:
       stride: 16
     enum: CCP_Input
   - name: CCP_Output
-    description: Capture/compare output polarity. Only bit2 is used to set polarity when output mode is enabled, bit3 is don't care. This field is used to select the IC1 polarity for capture operations.
+    description: Capture/compare x output polarity (CCxP, channel configured as output). Only bit 2 is used, bit 3 is don't care.
     bit_offset: 2
     bit_size: 2
     array:
@@ -96,13 +98,13 @@ fieldset/CCMR:
       stride: 16
     enum: CCP_Output
   - name: ICPSC
-    description: Input capture prescaler This bitfield defines the ratio of the prescaler acting on the CC1 input (IC1).
+    description: Input capture prescaler This bitfield defines the ratio of the prescaler acting on the CCx input (ICx).
     bit_offset: 8
     bit_size: 2
     array:
       len: 2
       stride: 16
-    enum: Filter
+    enum: ICPSC
   - name: ICF
     description: Input capture filter This bitfield defines the number of consecutive equal samples that should be detected when a level change occurs on an external input capture signal before it is considered as a valid level transition. An internal clock source must be present to use this feature.
     bit_offset: 12
@@ -112,10 +114,10 @@ fieldset/CCMR:
       stride: 16
     enum: Filter
 fieldset/CCR:
-  description: LPTIM compare register 1.
+  description: LPTIM capture/compare register.
   fields:
   - name: CCR
-    description: 'Capture/compare 1 value If channel CC1 is configured as output: CCR1 is the value to be loaded in the capture/compare 1 register. Depending on the PRELOAD option, the CCR1 register is immediately updated if the PRELOAD bit is reset and updated at next LPTIM update event if PREOAD bit is reset. The capture/compare register 1 contains the value to be compared to the counter LPTIM_CNT and signaled on OC1 output. If channel CC1 is configured as input: CCR1 contains the counter value transferred by the last input capture 1 event. The LPTIM_CCR1 register is read-only and cannot be programmed. If LPTIM does not implement any channel: The compare register 1 contains the value to be compared to the counter LPTIM_CNT and signaled on LPTIM output.'
+    description: 'Capture/compare x value. If channel CCx is configured as output: value to be compared to the counter LPTIM_CNT and signaled on OCx output; depending on the PRELOAD option, it is updated immediately (PRELOAD = 0) or at the next LPTIM update event (PRELOAD = 1). If channel CCx is configured as input: counter value transferred by the last input capture x event (read-only). If the LPTIM does not implement any channel: value compared to LPTIM_CNT and signaled on the LPTIM output.'
     bit_offset: 0
     bit_size: 16
 fieldset/CFGR:
@@ -147,7 +149,7 @@ fieldset/CFGR:
     bit_size: 3
     enum: PRESC
   - name: TRIGSEL
-    description: 'Trigger selector The TRIGSEL bits select the trigger source that serves as a trigger event for the LPTIM among the below 8 available sources: See for details.'
+    description: 'Trigger selector. Selects which of the 8 lptim_ext_trigN sources serves as a trigger event for the LPTIM. The mapping of lptim_ext_trigN to signals is device-specific.'
     bit_offset: 13
     bit_size: 3
   - name: TRIGEN
@@ -180,14 +182,14 @@ fieldset/CFGR2:
   description: LPTIM configuration register 2.
   fields:
   - name: INSEL
-    description: LPTIM input 1 selection The IN1SEL bits control the LPTIM input 1 multiplexer, which connects LPTIM input 1 to one of the available inputs. For connection details refer to.
+    description: LPTIM input x selection (INxSEL). Controls the LPTIM input x multiplexer, which connects LPTIM input x to one of the available inputs. The connections are device- and instance-specific.
     bit_offset: 0
     bit_size: 2
     array:
       len: 2
       stride: 4
   - name: ICSEL
-    description: LPTIM input capture 1 selection The IC1SEL bits control the LPTIM Input capture 1 multiplexer, which connects LPTIM Input capture 1 to one of the available inputs. For connection details refer to.
+    description: LPTIM input capture x selection (ICxSEL). Controls the LPTIM input capture x multiplexer, which connects LPTIM input capture x to one of the available inputs. The connections are device- and instance-specific.
     bit_offset: 16
     bit_size: 2
     array:
@@ -482,6 +484,21 @@ enum/Filter:
   - name: Count4
     value: 2
   - name: Count8
+    value: 3
+enum/ICPSC:
+  bit_size: 2
+  variants:
+  - name: Div1
+    description: no prescaler, capture is done each time an edge is detected on the capture input
+    value: 0
+  - name: Div2
+    description: capture is done once every 2 events
+    value: 1
+  - name: Div4
+    description: capture is done once every 4 events
+    value: 2
+  - name: Div8
+    description: capture is done once every 8 events
     value: 3
 enum/PRESC:
   bit_size: 3
