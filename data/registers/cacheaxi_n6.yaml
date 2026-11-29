@@ -8,6 +8,7 @@ block/CACHEAXI:
   - name: SR
     description: CACHEAXI status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: IER
     description: CACHEAXI interrupt enable register.
@@ -16,38 +17,47 @@ block/CACHEAXI:
   - name: FCR
     description: CACHEAXI flag clear register.
     byte_offset: 12
+    access: Write
     fieldset: FCR
   - name: RHMONR
     description: CACHEAXI read-hit monitor register.
     byte_offset: 16
+    access: Read
     fieldset: RHMONR
   - name: RMMONR
     description: CACHEAXI read-miss monitor register.
     byte_offset: 20
+    access: Read
     fieldset: RMMONR
   - name: RAMMONR
     description: CACHEAXI read-allocate miss monitor register.
     byte_offset: 24
+    access: Read
     fieldset: RAMMONR
   - name: EVIMONR
     description: CACHEAXI eviction monitor register.
     byte_offset: 28
+    access: Read
     fieldset: EVIMONR
   - name: WHMONR
     description: CACHEAXI write-hit monitor register.
     byte_offset: 32
+    access: Read
     fieldset: WHMONR
   - name: WMMONR
     description: CACHEAXI write-miss monitor register.
     byte_offset: 36
+    access: Read
     fieldset: WMMONR
   - name: WAMMONR
     description: CACHEAXI write-allocate miss monitor register.
     byte_offset: 40
+    access: Read
     fieldset: WAMMONR
   - name: WTMONR
     description: CACHEAXI write-through monitor register.
     byte_offset: 44
+    access: Read
     fieldset: WTMONR
   - name: CR2
     description: CACHEAXI control register 2.
@@ -161,6 +171,7 @@ fieldset/CR2:
     description: cache command maintenance operation (clean or clean-and-invalidate an address range).
     bit_offset: 1
     bit_size: 2
+    enum: CACHECMD
 fieldset/EVIMONR:
   description: CACHEAXI eviction monitor register.
   fields:
@@ -270,3 +281,12 @@ fieldset/WTMONR:
     description: cache write-through monitor counter.
     bit_offset: 0
     bit_size: 32
+enum/CACHECMD:
+  bit_size: 2
+  variants:
+  - name: NoOperation
+    value: 0
+  - name: CleanRange
+    value: 1
+  - name: CleanAndInvalidateRange
+    value: 3

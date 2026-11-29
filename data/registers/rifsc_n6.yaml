@@ -11,21 +11,21 @@ block/RIFSC:
       len: 6
       stride: 4
     byte_offset: 16
-    fieldset: CFGR
+    fieldset: RISC_SECCFGR
   - name: RISC_PRIVCFGR
     description: RIFSC RISC slave privilege configuration register.
     array:
       len: 6
       stride: 4
     byte_offset: 48
-    fieldset: CFGR
+    fieldset: RISC_PRIVCFGR
   - name: RISC_RCFGLOCKR
     description: RIFSC RISC slave resource configuration lock register.
     array:
       len: 6
       stride: 4
     byte_offset: 80
-    fieldset: CFGR
+    fieldset: RISC_RCFGLOCKR
   - name: RIMC_CR
     description: RIFSC RIMC master control register.
     byte_offset: 3072
@@ -44,12 +44,12 @@ block/RIFSC:
       stride: 4
     byte_offset: 4016
     access: Read
-    fieldset: CFGR
-fieldset/CFGR:
-  description: RIFSC configuration register for 32 peripherals.
+    fieldset: PPSR
+fieldset/PPSR:
+  description: RIFSC peripheral protection status register.
   fields:
-  - name: CFG
-    description: Configuration bit for peripheral N.
+  - name: PPEN
+    description: Peripheral protection enable for peripheral {n + 32 * x}. 0 = SEC/PRIV/RLOCK bits not present, 1 = present.
     bit_offset: 0
     bit_size: 1
     array:
@@ -59,7 +59,7 @@ fieldset/RIMC_ATTR:
   description: RIFSC RIMC master attribute register.
   fields:
   - name: MCID
-    description: Master compartment ID.
+    description: Master compartment ID. Cannot be written with 0x7 (write is ignored).
     bit_offset: 4
     bit_size: 3
   - name: MSEC
@@ -69,10 +69,6 @@ fieldset/RIMC_ATTR:
   - name: MPRIV
     description: Master privilege attribute.
     bit_offset: 9
-    bit_size: 1
-  - name: MLOCK
-    description: Master lock. When set, this master attribute register cannot be modified.
-    bit_offset: 16
     bit_size: 1
 fieldset/RIMC_CR:
   description: RIFSC RIMC master control register.
@@ -92,3 +88,33 @@ fieldset/RISC_CR:
     description: Global lock. When set, all writes to RIFSC RISC registers are ignored.
     bit_offset: 0
     bit_size: 1
+fieldset/RISC_PRIVCFGR:
+  description: RIFSC RISC slave privilege configuration register.
+  fields:
+  - name: PRIV
+    description: Privileged-only access for peripheral {n + 32 * x}.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+fieldset/RISC_RCFGLOCKR:
+  description: RIFSC RISC slave resource configuration lock register.
+  fields:
+  - name: RLOCK
+    description: Resource configuration lock for peripheral {n + 32 * x}.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
+fieldset/RISC_SECCFGR:
+  description: RIFSC RISC slave security configuration register.
+  fields:
+  - name: SEC
+    description: Secure-only access for peripheral {n + 32 * x}.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1

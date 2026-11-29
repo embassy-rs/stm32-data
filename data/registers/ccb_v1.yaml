@@ -23,6 +23,7 @@ fieldset/CR:
     description: Coupling and chaining operation
     bit_offset: 0
     bit_size: 8
+    enum: CCOP
   - name: IPRST
     description: CCB reset
     bit_offset: 31
@@ -37,7 +38,8 @@ fieldset/SR:
   - name: OPERR
     description: Operation error
     bit_offset: 8
-    bit_size: 5
+    bit_size: 6
+    enum: OPERR
   - name: BUSY
     description: CCB busy
     bit_offset: 16
@@ -47,5 +49,140 @@ fieldset/SR:
     bit_offset: 24
     bit_size: 1
     array:
-      len: 5
+      len: 6
       stride: 1
+enum/CCOP:
+  bit_size: 8
+  variants:
+  - name: ModExpBlobCreateCpu
+    description: Modular exponentiation blob creation with private key from the CPU.
+    value: 68
+  - name: ModExpBlobUse
+    description: Modular exponentiation blob use.
+    value: 69
+  - name: EccMulBlobCreateCpu
+    description: ECC scalar multiplication blob creation with private key from the CPU.
+    value: 128
+  - name: EccMulBlobUse
+    description: ECC scalar multiplication blob use, or ECDSA signature blob use for public key computation.
+    value: 129
+  - name: EccMulBlobCreateRng
+    description: ECC scalar multiplication blob creation with private key from the RNG.
+    value: 130
+  - name: EcdsaSignBlobCreateCpu
+    description: ECDSA signature blob creation with private key from the CPU.
+    value: 192
+  - name: EcdsaSignBlobCreateRng
+    description: ECDSA signature blob creation with private key from the RNG.
+    value: 194
+  - name: EcdsaSignBlobUse
+    description: ECDSA signature blob use for ECDSA signature.
+    value: 195
+enum/OPERR:
+  bit_size: 6
+  variants:
+  - name: NoError
+    description: No error detected during protected PKA operation.
+    value: 0
+  - name: CcbReset
+    description: CCB RCC reset detected when OPSTEP > 0x0.
+    value: 1
+  - name: SaesReset
+    description: SAES RCC reset detected when OPSTEP > 0x0.
+    value: 2
+  - name: PkaReset
+    description: PKA RCC reset detected when OPSTEP > 0x0.
+    value: 3
+  - name: RngReset
+    description: RNG RCC reset detected when OPSTEP > 0x0.
+    value: 4
+  - name: CcbClockGated
+    description: RCC gated the CCB clock when OPSTEP > 0x0.
+    value: 5
+  - name: SaesClockGated
+    description: RCC gated the SAES clock when OPSTEP > 0x0.
+    value: 6
+  - name: PkaClockGated
+    description: RCC gated the PKA clock when OPSTEP > 0x0.
+    value: 7
+  - name: RngClockGated
+    description: RCC gated the RNG clock when OPSTEP > 0x0.
+    value: 8
+  - name: SaesIv1Trivial
+    description: Random in SAES_IV1 is trivial (all 0s or all 1s) when OPSTEP = 0x2.
+    value: 9
+  - name: SaesIv2Trivial
+    description: Random in SAES_IV2 is trivial (all 0s or all 1s) when OPSTEP = 0x2.
+    value: 10
+  - name: SaesIv3Trivial
+    description: Random in SAES_IV3 is trivial (all 0s or all 1s) when OPSTEP = 0x2.
+    value: 11
+  - name: TagMismatch
+    description: SAES GCM tag comparison with CCB_REFTAG failed when OPSTEP = 0x17, or a register other than SAES_DOUT was read.
+    value: 12
+  - name: SaesKeysize
+    description: KEYSIZE is not 256 bits in SAES_CR.
+    value: 13
+  - name: SaesChmod
+    description: CHMOD is not GCM in SAES_CR, or SAES not enabled, or KEYVALID cleared when GCMPH > 0x0.
+    value: 14
+  - name: SaesKmod
+    description: KMOD is not wrapped key mode in SAES_CR.
+    value: 15
+  - name: SaesKeysel
+    description: KEYSEL is not 0x1 or 0x4 in SAES_CR.
+    value: 16
+  - name: SaesGcmph
+    description: GCMPH not correct (not incremented) in SAES_CR.
+    value: 17
+  - name: SaesMode
+    description: MODE in SAES_CR does not match the expected value.
+    value: 18
+  - name: SaesBusy
+    description: BUSY = 1 in SAES_SR when OPSTEP = 0x18 or 0x19.
+    value: 19
+  - name: PkaNotEnabled
+    description: EN = 0 in PKA_CR when OPSTEP > 0x2 (except 0x12).
+    value: 20
+  - name: PkaNotInitok
+    description: INITOK = 0 in PKA_SR when OPSTEP > 0x2 (except 0x12).
+    value: 21
+  - name: AhbError
+    description: Unexpected AHB error when OPSTEP > 0x0.
+    value: 22
+  - name: PkaLmf
+    description: LMF = 1 in PKA_SR (only ECDSA verification available).
+    value: 23
+  - name: ReftagZero
+    description: CCB_REFTAGRx registers are equal to 0 when OPSTEP > 0x12.
+    value: 24
+  - name: ProtectionInconsistent
+    description: Security/privilege protections of SAES, PKA, RNG and CCB inconsistent or changed when OPSTEP > 0x0.
+    value: 26
+  - name: PkaMode
+    description: MODE in PKA_CR does not match the expected value.
+    value: 27
+  - name: Step0Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x0.
+    value: 28
+  - name: Step1Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x1.
+    value: 29
+  - name: Step2Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x2.
+    value: 30
+  - name: Step3Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x3.
+    value: 31
+  - name: StepATimeout
+    description: OPSTEP end-step event not found at OPSTEP = 0xA.
+    value: 32
+  - name: Step12Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x12.
+    value: 33
+  - name: Step13Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x13.
+    value: 34
+  - name: Step17Timeout
+    description: OPSTEP end-step event not found at OPSTEP = 0x17.
+    value: 35

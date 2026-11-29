@@ -29,7 +29,7 @@ block/ICACHE:
     access: Read
     fieldset: MMONR
   - name: CRR
-    description: Cluster CRR%s, container region configuration registers.
+    description: ICACHE region configuration register.
     array:
       len: 4
       stride: 4
@@ -39,18 +39,22 @@ fieldset/CR:
   description: ICACHE control register.
   fields:
   - name: EN
-    description: EN.
+    description: Enable.
     bit_offset: 0
     bit_size: 1
   - name: CACHEINV
-    description: Set by software and cleared by hardware when the BUSYF flag is set (during cache maintenance operation). Writing 0 has no effect.
+    description: Cache invalidation. Set by software and cleared by hardware when the BUSYF flag is set (during cache maintenance operation). Writing 0 has no effect.
     bit_offset: 1
     bit_size: 1
   - name: WAYSEL
-    description: This bit allows user to choose ICACHE set-associativity. It can be written by software only when cache is disabled (EN = 0).
+    description: Cache associativity mode selection. Can be written by software only when cache is disabled (EN = 0).
     bit_offset: 2
     bit_size: 1
     enum: WAYSEL
+  - name: ECCEN
+    description: ECC enable (only on STM32G5).
+    bit_offset: 4
+    bit_size: 1
   - name: HITMEN
     description: Hit monitor enable.
     bit_offset: 16
@@ -88,7 +92,7 @@ fieldset/CRR:
     bit_offset: 16
     bit_size: 11
   - name: MSTSEL
-    description: AHB cache master selection for region.
+    description: AHB cache master selection for region (not on STM32G534/G544, reserved there).
     bit_offset: 28
     bit_size: 1
     enum: MSTSEL
@@ -108,6 +112,14 @@ fieldset/FCR:
     description: Clear ERRF flag in SR.
     bit_offset: 2
     bit_size: 1
+  - name: CSERRF
+    description: Clear ECC single-bit error flag (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: CDERRF
+    description: Clear ECC double-bit error flag (only on STM32G5).
+    bit_offset: 9
+    bit_size: 1
 fieldset/IER:
   description: ICACHE interrupt enable register.
   fields:
@@ -118,6 +130,14 @@ fieldset/IER:
   - name: ERRIE
     description: Error interrupt on cache error.
     bit_offset: 2
+    bit_size: 1
+  - name: SERRIE
+    description: Interrupt enable on ECC single-bit error detection (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: DERRIE
+    description: Interrupt enable on ECC double-bit error detection (only on STM32G5).
+    bit_offset: 9
     bit_size: 1
 fieldset/MMONR:
   description: ICACHE miss monitor register.
@@ -140,6 +160,14 @@ fieldset/SR:
   - name: ERRF
     description: an error occurred during the operation.
     bit_offset: 2
+    bit_size: 1
+  - name: SERRF
+    description: ECC single-bit error flag (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: DERRF
+    description: ECC double-bit error flag (only on STM32G5).
+    bit_offset: 9
     bit_size: 1
 enum/HBURST:
   bit_size: 1

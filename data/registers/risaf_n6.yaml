@@ -26,38 +26,94 @@ block/RISAF:
     access: Read
     fieldset: IADDR
   - name: REG_CFGR
-    description: RISAF region configuration register.
+    description: RISAF region configuration register. Index n = RM base region n+1.
     array:
-      len: 4
+      len: 15
       stride: 64
     byte_offset: 64
     fieldset: REG_CFGR
   - name: REG_STARTR
-    description: RISAF region start address register.
+    description: RISAF region start address register. Index n = RM base region n+1.
     array:
-      len: 4
+      len: 15
       stride: 64
     byte_offset: 68
     fieldset: REG_STARTR
   - name: REG_ENDR
-    description: RISAF region end address register.
+    description: RISAF region end address register. Index n = RM base region n+1.
     array:
-      len: 4
+      len: 15
       stride: 64
     byte_offset: 72
     fieldset: REG_ENDR
   - name: REG_CIDCFGR
-    description: RISAF region CID configuration register.
+    description: RISAF region CID configuration register. Index n = RM base region n+1.
     array:
-      len: 4
+      len: 15
       stride: 64
     byte_offset: 76
     fieldset: REG_CIDCFGR
+  - name: REG_ACFGR
+    description: RISAF region subregion A configuration register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 80
+    fieldset: SUBREG_CFGR
+  - name: REG_ASTARTR
+    description: RISAF region subregion A start address register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 84
+    fieldset: SUBREG_STARTR
+  - name: REG_AENDR
+    description: RISAF region subregion A end address register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 88
+    fieldset: SUBREG_ENDR
+  - name: REG_ANESTR
+    description: RISAF region subregion A nested mode register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 92
+    fieldset: SUBREG_NESTR
+  - name: REG_BCFGR
+    description: RISAF region subregion B configuration register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 96
+    fieldset: SUBREG_CFGR
+  - name: REG_BSTARTR
+    description: RISAF region subregion B start address register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 100
+    fieldset: SUBREG_STARTR
+  - name: REG_BENDR
+    description: RISAF region subregion B end address register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 104
+    fieldset: SUBREG_ENDR
+  - name: REG_BNESTR
+    description: RISAF region subregion B nested mode register. Index n = RM base region n+1.
+    array:
+      len: 15
+      stride: 64
+    byte_offset: 108
+    fieldset: SUBREG_NESTR
 fieldset/CR:
   description: RISAF configuration register.
   fields:
   - name: GLOCK
-    description: Global lock. When set, writes to RISAF registers are ignored except for IACR and region configuration registers.
+    description: Global lock. When set, writes to RISAF registers are ignored except for IACR and the subregion REG_zCFGR/REG_zSTARTR/REG_zENDR registers.
     bit_offset: 0
     bit_size: 1
 fieldset/IACR:
@@ -75,7 +131,7 @@ fieldset/IADDR:
   description: RISAF illegal address register.
   fields:
   - name: IADD
-    description: Illegal access address.
+    description: Illegal access address (byte offset relative to the base address of the protected address space).
     bit_offset: 0
     bit_size: 32
 fieldset/IAESR:
@@ -147,13 +203,69 @@ fieldset/REG_ENDR:
   description: RISAF region end address register.
   fields:
   - name: BADDEND
-    description: Base region end address.
+    description: Base region end address (byte offset relative to the base address of the protected address space).
     bit_offset: 0
     bit_size: 32
 fieldset/REG_STARTR:
   description: RISAF region start address register.
   fields:
   - name: BADDSTART
-    description: Base region start address.
+    description: Base region start address (byte offset relative to the base address of the protected address space).
+    bit_offset: 0
+    bit_size: 32
+fieldset/SUBREG_CFGR:
+  description: RISAF region subregion configuration register.
+  fields:
+  - name: SREN
+    description: Subregion enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: RLOCK
+    description: Resource lock.
+    bit_offset: 1
+    bit_size: 1
+  - name: SRCID
+    description: Subregion CID.
+    bit_offset: 4
+    bit_size: 3
+  - name: SEC
+    description: Secure subregion.
+    bit_offset: 8
+    bit_size: 1
+  - name: PRIV
+    description: Privileged subregion.
+    bit_offset: 9
+    bit_size: 1
+  - name: RDEN
+    description: Read enable.
+    bit_offset: 12
+    bit_size: 1
+  - name: WREN
+    description: Write enable.
+    bit_offset: 13
+    bit_size: 1
+fieldset/SUBREG_ENDR:
+  description: RISAF region subregion end address register.
+  fields:
+  - name: SADDEND
+    description: Subregion end address (byte offset relative to the base address of the protected address space).
+    bit_offset: 0
+    bit_size: 32
+fieldset/SUBREG_NESTR:
+  description: RISAF region subregion nested mode register.
+  fields:
+  - name: DCEN
+    description: Delegated configuration enable.
+    bit_offset: 2
+    bit_size: 1
+  - name: DCCID
+    description: Delegated configuration CID.
+    bit_offset: 4
+    bit_size: 3
+fieldset/SUBREG_STARTR:
+  description: RISAF region subregion start address register.
+  fields:
+  - name: SADDSTART
+    description: Subregion start address (byte offset relative to the base address of the protected address space).
     bit_offset: 0
     bit_size: 32
