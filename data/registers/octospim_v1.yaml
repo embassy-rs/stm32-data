@@ -1,112 +1,86 @@
 block/OCTOSPIM:
-  description: OctoSPI IO Manager
+  description: OctoSPI I/O manager.
   items:
   - name: CR
     description: control register
     byte_offset: 0
     fieldset: CR
-  - name: P1CR
-    description: OctoSPI IO Manager Port 1 Configuration Register
+  - name: PCR
+    description: Port n configuration register (PCR[0] is Port 1, PCR[1] is Port 2).
+    array:
+      len: 2
+      stride: 4
     byte_offset: 4
-    fieldset: P1CR
-  - name: P2CR
-    description: OctoSPI IO Manager Port 2 Configuration Register
-    byte_offset: 8
-    fieldset: P2CR
+    fieldset: PCR
 fieldset/CR:
   description: control register
   fields:
   - name: MUXEN
-    description: Multiplexed mode enable
+    description: Multiplexed mode enable. This bit enables the multiplexing of the two OCTOSPIs over the same bus. Time-multiplexed mode is not supported on STM32L4R/L4S.
     bit_offset: 0
     bit_size: 1
   - name: REQ2ACK_TIME
-    description: REQ to ACK time
+    description: REQ to ACK time. In multiplexed mode (MUXEN = 1), this field defines the time between two transactions. The value is the number of OCTOSPI clock cycles - 1.
     bit_offset: 16
     bit_size: 8
-fieldset/P1CR:
-  description: OctoSPI IO Manager Port 1 Configuration Register
+fieldset/PCR:
+  description: Port n configuration register
   fields:
   - name: CLKEN
-    description: CLK/CLK Enable for Port
+    description: CLK/NCLK enable for Port n
     bit_offset: 0
     bit_size: 1
   - name: CLKSRC
-    description: CLK/CLK Source for Port
+    description: 'CLK/NCLK source for Port n. 0: OCTOSPI1_CLK/NCLK (multiplexed CLK/NCLK in multiplexed mode), 1: OCTOSPI2_CLK/NCLK.'
     bit_offset: 1
     bit_size: 1
   - name: DQSEN
-    description: DQS Enable for Port
+    description: DQS enable for Port n
     bit_offset: 4
     bit_size: 1
   - name: DQSSRC
-    description: DQS Source for Port
+    description: 'DQS source for Port n. 0: OCTOSPI1_DQS (multiplexed DQS in multiplexed mode), 1: OCTOSPI2_DQS.'
     bit_offset: 5
     bit_size: 1
   - name: NCSEN
-    description: CS Enable for Port
+    description: NCS enable for Port n
     bit_offset: 8
     bit_size: 1
   - name: NCSSRC
-    description: CS Source for Port
+    description: 'NCS source for Port n. 0: OCTOSPI1_NCS, 1: OCTOSPI2_NCS.'
     bit_offset: 9
     bit_size: 1
   - name: IOLEN
-    description: Enable for Port
+    description: IO[3:0] enable for Port n
     bit_offset: 16
     bit_size: 1
   - name: IOLSRC
-    description: Source for Port
+    description: IO[3:0] source for Port n
     bit_offset: 17
     bit_size: 2
+    enum: IOSRC
   - name: IOHEN
-    description: Enable for Port n
+    description: IO[7:4] enable for Port n
     bit_offset: 24
     bit_size: 1
   - name: IOHSRC
-    description: Source for Port
+    description: IO[7:4] source for Port n
     bit_offset: 25
     bit_size: 2
-fieldset/P2CR:
-  description: OctoSPI IO Manager Port 2 Configuration Register
-  fields:
-  - name: CLKEN
-    description: CLK/CLK Enable for Port
-    bit_offset: 0
-    bit_size: 1
-  - name: CLKSRC
-    description: CLK/CLK Source for Port
-    bit_offset: 1
-    bit_size: 1
-  - name: DQSEN
-    description: DQS Enable for Port
-    bit_offset: 4
-    bit_size: 1
-  - name: DQSSRC
-    description: DQS Source for Port
-    bit_offset: 5
-    bit_size: 1
-  - name: NCSEN
-    description: CS Enable for Port
-    bit_offset: 8
-    bit_size: 1
-  - name: NCSSRC
-    description: CS Source for Port
-    bit_offset: 9
-    bit_size: 1
-  - name: IOLEN
-    description: Enable for Port
-    bit_offset: 16
-    bit_size: 1
-  - name: IOLSRC
-    description: Source for Port
-    bit_offset: 17
-    bit_size: 2
-  - name: IOHEN
-    description: Enable for Port n
-    bit_offset: 24
-    bit_size: 1
-  - name: IOHSRC
-    description: Source for Port
-    bit_offset: 25
-    bit_size: 2
+    enum: IOSRC
+enum/IOSRC:
+  description: IO source for a 4-bit IO group of Port n
+  bit_size: 2
+  variants:
+  - name: OCTOSPI1_IO_LOW
+    description: OCTOSPI1_IO[3:0] (multiplexed IO[3:0] in multiplexed mode)
+    value: 0
+  - name: OCTOSPI1_IO_HIGH
+    description: OCTOSPI1_IO[7:4] (multiplexed IO[7:4] in multiplexed mode)
+    value: 1
+  - name: OCTOSPI2_IO_LOW
+    description: OCTOSPI2_IO[3:0] (unused in multiplexed mode)
+    value: 2
+  - name: OCTOSPI2_IO_HIGH
+    description: OCTOSPI2_IO[7:4] (unused in multiplexed mode)
+    value: 3

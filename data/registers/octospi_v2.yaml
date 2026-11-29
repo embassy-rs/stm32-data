@@ -1,5 +1,5 @@
 block/OCTOSPI:
-  description: OctoSPI
+  description: OctoSPI. On STM32WBA2 (XSPI1) only CR, DCR1, DCR2, DCR3, SR, FCR, DLR, AR, DR, CCR, TCR, IR, ABR and LPTR are implemented; the remaining registers are reserved there.
   items:
   - name: CR
     description: control register
@@ -108,7 +108,7 @@ block/OCTOSPI:
     byte_offset: 416
     fieldset: WABR
   - name: HLCR
-    description: OCTOSPI HyperBus latency configuration register
+    description: HyperBus latency configuration register
     byte_offset: 512
     fieldset: HLCR
 fieldset/ABR:
@@ -122,7 +122,7 @@ fieldset/AR:
   description: address register
   fields:
   - name: ADDRESS
-    description: Address to be sent to the external device. In HyperBus protocol, this field must be even as this protocol is 16-bit word oriented. In dual-memory configuration, AR[0] is forced to 1. Writes to. this field are ignored when BUSY = 1 or when FMODE = 11 (Memory-mapped mode).
+    description: Address to be sent to the external device. In HyperBus protocol, this field must be even as this protocol is 16-bit word oriented. In dual-memory configuration, AR[0] is forced to 0. Writes to. this field are ignored when BUSY = 1 or when FMODE = 11 (Memory-mapped mode).
     bit_offset: 0
     bit_size: 32
 fieldset/CCR:
@@ -184,7 +184,7 @@ fieldset/CCR:
     bit_offset: 29
     bit_size: 1
   - name: SIOO
-    description: Send instruction only once mode. This bit has no effect when IMODE = 00 (see ).
+    description: Send instruction only once mode. This bit has no effect when IMODE = 00. Only on STM32L5 and STM32U3 (reserved on STM32H5, STM32C5, STM32G5 and STM32WBA2).
     bit_offset: 31
     bit_size: 1
 fieldset/CR:
@@ -211,15 +211,14 @@ fieldset/CR:
     bit_offset: 6
     bit_size: 1
   - name: FSEL
-    description: Flash select. This bit selects the Flash memory to be addressed in Single-, Dual-, Quad-SPI mode in single-memory configuration (when DMM = 0). This bit is ignored when DMM = 1 or when Octal-SPI mode is selected.
+    description: Flash select (called MSEL in RM0481 ch.24 and RM0487). This bit selects the Flash memory to be addressed in Single-, Dual-, Quad-SPI mode in single-memory configuration (when DMM = 0). This bit is ignored when DMM = 1 or when Octal-SPI mode is selected. Reserved on STM32H543/553, STM32H5E/H5F, STM32C5, STM32G5 and STM32WBA2, which have the memory select bit at bit 30 (MSEL) instead.
     bit_offset: 7
     bit_size: 1
     enum: FlashSelect
   - name: FTHRES
-    description: 'FIFO threshold level. This field defines, in Indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in SR, to be set. ... Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES[4:0] value.'
+    description: 'FIFO threshold level. This field defines, in indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in SR to be set: FTF is set when there are FTHRES+1 or more free bytes (indirect-write) or valid bytes (indirect-read) in the FIFO. Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES[4:0] value.'
     bit_offset: 8
     bit_size: 5
-    enum: Threshold
   - name: TEIE
     description: Transfer error interrupt enable. This bit enables the transfer error interrupt.
     bit_offset: 16
@@ -233,32 +232,50 @@ fieldset/CR:
     bit_offset: 18
     bit_size: 1
   - name: SMIE
-    description: Status match interrupt enable. This bit enables the status match interrupt.
+    description: Status match interrupt enable. This bit enables the status match interrupt. Not on STM32WBA2.
     bit_offset: 19
     bit_size: 1
   - name: TOIE
     description: Timeout interrupt enable. This bit enables the timeout interrupt.
     bit_offset: 20
     bit_size: 1
+  - name: BERRIE
+    description: Bus error interrupt enable. This bit enables the bus error interrupt. Only on STM32H543/553.
+    bit_offset: 21
+    bit_size: 1
   - name: APMS
-    description: Automatic status-polling mode stop. This bit determines if the Automatic status-polling mode is stopped after a match.
+    description: Automatic status-polling mode stop. This bit determines if the Automatic status-polling mode is stopped after a match. Not on STM32WBA2.
     bit_offset: 22
     bit_size: 1
   - name: PMM
-    description: Polling match mode. This bit indicates which method must be used to determine a match during the Automatic status-polling mode.
+    description: Polling match mode. This bit indicates which method must be used to determine a match during the Automatic status-polling mode. Not on STM32WBA2.
     bit_offset: 23
     bit_size: 1
     enum: MatchMode
+  - name: CSSEL
+    description: Chip-select selection. This bit indicates to the I/O manager if it must copy NCS to NCS1 or NCS2. Only on STM32H543/553, STM32H5E/H5F, STM32C5, STM32G5 and STM32WBA2.
+    bit_offset: 24
+    bit_size: 1
+    enum: CSSEL
+  - name: NOPREF
+    description: No prefetch data. This bit disables the automatic prefetch in the external memory. Only on STM32H543/553, STM32H5E/H5F, STM32C5, STM32G5 and STM32WBA2.
+    bit_offset: 25
+    bit_size: 1
   - name: FMODE
     description: Functional mode. This field defines the OCTOSPI functional mode of operation. If DMAEN = 1 already, then the DMA controller for the corresponding channel must be disabled before changing the FMODE[1:0] value. If FMODE[1:0] and FTHRES[4:0] are wrongly updated while DMAEN = 1, the DMA request signal automatically goes to inactive state.
     bit_offset: 28
     bit_size: 2
     enum: FunctionalMode
+  - name: MSEL
+    description: External memory select. This bit selects the external memory to be addressed in single-, dual-, quad-SPI mode in single-memory configuration (when DMM = 0). This bit is ignored when DMM = 1 or when octal-SPI mode is selected. Only on STM32H543/553, STM32H5E/H5F, STM32C5, STM32G5 and STM32WBA2 (the other chips have FSEL at bit 7).
+    bit_offset: 30
+    bit_size: 1
+    enum: FlashSelect
 fieldset/DCR1:
   description: device configuration register 1
   fields:
   - name: CKMODE
-    description: Mode 0/Mode 3 This bit indicates the level taken by the CLK between commands (when NCS = 1).
+    description: Mode 0/Mode 3 This bit indicates the level taken by the CLK between commands (when NCS = 1). Read-only 0 (mode 0 only) on STM32C5 and STM32WBA2.
     bit_offset: 0
     bit_size: 1
   - name: FRCK
@@ -270,15 +287,19 @@ fieldset/DCR1:
     bit_offset: 3
     bit_size: 1
   - name: CSHT
-    description: Chip-select high time CSHT + 1 defines the minimum number of CLK cycles where the chip-select (NCS) must remain high between commands issued to the external device. ...
+    description: Chip-select high time. CSHT + 1 defines the minimum number of CLK cycles where the chip-select (NCS) must remain high between commands issued to the external device. ... Only bits 10:8 (CSHT[2:0], up to 8 cycles) are implemented on STM32L5.
     bit_offset: 8
     bit_size: 6
   - name: DEVSIZE
     description: 'Device size. This field defines the size of the external device using the following formula: Number of bytes in device = 2[DEVSIZE+1]. DEVSIZE+1 is effectively the number of address bits required to address the external device. The device capacity can be up to 4 Gbytes (addressed using 32-bits) in Indirect mode, but the addressable space in Memory-mapped mode is limited to 256 Mbytes. In Regular-command protocol, if DMM = 1, DEVSIZE[4:0] indicates the total capacity of the two devices together.'
     bit_offset: 16
     bit_size: 5
+  - name: EXTENDMEM
+    description: Extended memory support. When set, the OCTOSPI automatically controls which of NCS1 or NCS2 is active depending on the address of the transfer; otherwise NCS1/NCS2 follow CR.CSSEL. Only on STM32H543/553, STM32H5E/H5F, STM32C5 and STM32G5.
+    bit_offset: 21
+    bit_size: 1
   - name: MTYP
-    description: 'Memory type. This bit indicates the type of memory to be supported. Note: In. this mode, DQS signal polarity is inverted with respect to the memory clock signal. This is the default value and care must be taken to change MTYP[2:0] for memories different from Micron. Others: Reserved'
+    description: 'Memory type. This bit indicates the type of memory to be supported. Note: In. this mode, DQS signal polarity is inverted with respect to the memory clock signal. This is the default value and care must be taken to change MTYP[2:0] for memories different from Micron. HyperBus modes (100, 101) are not available on STM32WBA2.'
     bit_offset: 24
     bit_size: 3
     enum: MemType
@@ -290,12 +311,17 @@ fieldset/DCR2:
     bit_offset: 0
     bit_size: 8
   - name: WRAPSIZE
-    description: 'Wrap size. This field indicates the wrap size to which the memory is configured. For memories which have a separate command for wrapped instructions, this field indicates the wrap-size associated with the command held in the OCTOSPI1_WPIR register. 110-111: Reserved'
+    description: Wrap size. This field indicates the wrap size to which the memory is configured. For memories which have a separate command for wrapped instructions, this field indicates the wrap-size associated with the command held in the WPIR register. Not on STM32WBA2.
     bit_offset: 16
     bit_size: 3
+    enum: WrapSize
 fieldset/DCR3:
   description: device configuration register 3
   fields:
+  - name: MAXTRAN
+    description: Maximum transfer. This field enables the communication regulation feature. The NCS is released every MAXTRAN+1 clock cycles when the other OCTOSPI requests the access to the bus. 0 disables the feature. Only on STM32H5E/H5F.
+    bit_offset: 0
+    bit_size: 8
   - name: CSBOUND
     description: 'NCS boundary. This field enables the transaction boundary feature. When active, a minimum value of 3 is recommended. The NCS is released on each boundary of 2CSBOUND bytes. others: NCS boundary set to 2CSBOUND bytes'
     bit_offset: 16
@@ -333,15 +359,19 @@ fieldset/FCR:
     bit_offset: 1
     bit_size: 1
   - name: CSMF
-    description: Clear status match flag Writing 1 clears the SMF flag in the SR register.
+    description: Clear status match flag Writing 1 clears the SMF flag in the SR register. Not on STM32WBA2.
     bit_offset: 3
     bit_size: 1
   - name: CTOF
     description: Clear timeout flag Writing 1 clears the TOF flag in the SR register.
     bit_offset: 4
     bit_size: 1
+  - name: CBERRF
+    description: Clear bus error flag. Writing 1 clears the BERRF flag in the SR register. Only on STM32H543/553.
+    bit_offset: 6
+    bit_size: 1
 fieldset/HLCR:
-  description: OCTOSPI HyperBus latency configuration register
+  description: HyperBus latency configuration register
   fields:
   - name: LM
     description: Latency mode. This bit selects the Latency mode.
@@ -392,7 +422,7 @@ fieldset/PSMKR:
   description: polling status mask register
   fields:
   - name: MASK
-    description: 'Status mask Mask to be applied to the status bytes received in Automatic status-polling mode For bit n:'
+    description: 'Status mask Mask to be applied to the status bytes received in Automatic status-polling mode For bit n: 0 = bit n of the data received in automatic status-polling mode is masked and its value is not considered in the matching logic, 1 = bit n is unmasked and its value is compared with the value of bit n of PSMAR.'
     bit_offset: 0
     bit_size: 32
 fieldset/SR:
@@ -411,7 +441,7 @@ fieldset/SR:
     bit_offset: 2
     bit_size: 1
   - name: SMF
-    description: Status match flag. This bit is set in Automatic status-polling mode when the unmasked received data matches the corresponding bits in the match register (PSMAR). It is cleared by writing 1 to CSMF.
+    description: Status match flag. This bit is set in Automatic status-polling mode when the unmasked received data matches the corresponding bits in the match register (PSMAR). It is cleared by writing 1 to CSMF. Not on STM32WBA2.
     bit_offset: 3
     bit_size: 1
   - name: TOF
@@ -421,6 +451,10 @@ fieldset/SR:
   - name: BUSY
     description: Busy. This bit is set when an operation is ongoing. It is cleared automatically when the operation with the external device is finished and the FIFO is empty.
     bit_offset: 5
+    bit_size: 1
+  - name: BERRF
+    description: Bus error flag. Set in memory-mapped mode when an AHB slave error is generated. Only on STM32H543/553.
+    bit_offset: 6
     bit_size: 1
   - name: FLEVEL
     description: FIFO level. This field gives the number of valid bytes that are being held in the FIFO. FLEVEL = 0 when the FIFO is empty, and 32 when it is full. In Automatic status-polling mode, FLEVEL is zero.
@@ -450,7 +484,7 @@ fieldset/WABR:
     bit_offset: 0
     bit_size: 32
 fieldset/WCCR:
-  description: OCTOSPI write communication configuration register
+  description: write communication configuration register
   fields:
   - name: IMODE
     description: 'Instruction mode. This field defines the instruction phase mode of operation. 101-111: Reserved'
@@ -522,7 +556,7 @@ fieldset/WPABR:
     bit_offset: 0
     bit_size: 32
 fieldset/WPCCR:
-  description: OCTOSPI wrap communication configuration register
+  description: wrap communication configuration register
   fields:
   - name: IMODE
     description: 'Instruction mode. This field defines the instruction phase mode of operation. 101-111: Reserved'
@@ -609,6 +643,16 @@ fieldset/WTCR:
     description: Number of dummy cycles. This field defines the duration of the dummy phase. In both SDR and DTR modes, it specifies a number of CLK cycles (0-31). It is recommended to have at least 5 dummy cycles when using memories with DQS activated.
     bit_offset: 0
     bit_size: 5
+enum/CSSEL:
+  description: Chip-select selection
+  bit_size: 1
+  variants:
+  - name: NCS1
+    description: NCS is copied to NCS1
+    value: 0
+  - name: NCS2
+    description: NCS is copied to NCS2
+    value: 1
 enum/FlashSelect:
   bit_size: 1
   variants:
@@ -660,8 +704,8 @@ enum/MemType:
   - name: Macronix
     description: Macronix mode, D1/D0 ordering in DTR 8-data-bit mode. Regular-command protocol in Single-, Dual-, Quad- and Octal-SPI modes.
     value: 1
-  - name: B_Standard
-    description: Standard mode
+  - name: Standard
+    description: Standard mode, D0/D1 ordering with DQS and CLK having the same polarity during read operation.
     value: 2
   - name: MacronixRam
     description: Macronix RAM mode, D1/D0 ordering in DTR 8-data-bit mode. Regular-command protocol in Single-, Dual-, Quad- and Octal-SPI modes with dedicated address mapping.
@@ -676,19 +720,19 @@ enum/PhaseMode:
   bit_size: 3
   variants:
   - name: None
-    description: No alternate bytes
+    description: No phase (instruction/address/alternate bytes/data phase skipped)
     value: 0
   - name: OneLine
-    description: Alternate bytes on a single line
+    description: Single line
     value: 1
   - name: TwoLines
-    description: Alternate bytes on two lines
+    description: Two lines
     value: 2
   - name: FourLines
-    description: Alternate bytes on four lines
+    description: Four lines
     value: 3
   - name: EightLines
-    description: Alternate bytes on eight lines
+    description: Eight lines
     value: 4
 enum/SampleShift:
   bit_size: 1
@@ -703,26 +747,33 @@ enum/SizeInBits:
   bit_size: 2
   variants:
   - name: 8Bit
-    description: 8-bit alternate bytes
+    description: 8-bit
     value: 0
   - name: 16Bit
-    description: 16-bit alternate bytes
+    description: 16-bit
     value: 1
   - name: 24Bit
-    description: 24-bit alternate bytes
+    description: 24-bit
     value: 2
   - name: 32Bit
-    description: 32-bit alternate bytes
+    description: 32-bit
     value: 3
-enum/Threshold:
-  bit_size: 5
+enum/WrapSize:
+  description: Wrap size
+  bit_size: 3
   variants:
-  - name: NeedOneByte
-    description: FTF is set if there are one or more free bytes available to be written to in the FIFO in Indirect-write mode, or if there are one or more valid bytes can be read from the FIFO in Indirect-read mode.
+  - name: NotSupported
+    description: Wrapped reads are not supported by the memory
     value: 0
-  - name: NeedTwoBytes
-    description: FTF is set if there are two or more free bytes available to be written to in the FIFO in Indirect‑write mode, or if there are two or more valid bytes can be read from the FIFO in Indirect-read mode.
-    value: 1
-  - name: NeedThirtyTwoBytes
-    description: FTF is set if there are 32 free bytes available to be written to in the FIFO in Indirect-write mode, or if there are 32 valid bytes can be read from the FIFO in Indirect-read mode.
-    value: 31
+  - name: Bytes16
+    description: External memory supports wrap size of 16 bytes
+    value: 2
+  - name: Bytes32
+    description: External memory supports wrap size of 32 bytes
+    value: 3
+  - name: Bytes64
+    description: External memory supports wrap size of 64 bytes
+    value: 4
+  - name: Bytes128
+    description: External memory supports wrap size of 128 bytes
+    value: 5

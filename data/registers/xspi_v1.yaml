@@ -24,17 +24,19 @@ block/XSPI:
   - name: SR
     description: XSPI status register
     byte_offset: 32
+    access: Read
     fieldset: SR
   - name: FCR
     description: XSPI flag clear register
     byte_offset: 36
+    access: Write
     fieldset: FCR
   - name: DLR
     description: XSPI data length register
     byte_offset: 64
     fieldset: DLR
   - name: AR
-    description: XSPIaddress register
+    description: XSPI address register
     byte_offset: 72
     fieldset: AR
   - name: DR
@@ -112,6 +114,7 @@ block/XSPI:
   - name: CALFCR
     description: XSPI full-cycle calibration configuration
     byte_offset: 528
+    access: Read
     fieldset: CALFCR
   - name: CALMR
     description: XSPI DLL master calibration configuration
@@ -194,7 +197,7 @@ fieldset/CCR:
     description: "Instruction mode\r This field defines the instruction phase mode of operation.\r Others: reserved"
     bit_offset: 0
     bit_size: 3
-    enum: CCR_IMODE
+    enum: PhaseMode
   - name: IDTR
     description: "Instruction double transfer rate\r This bit sets the DTR mode for the instruction phase."
     bit_offset: 3
@@ -203,12 +206,12 @@ fieldset/CCR:
     description: "Instruction size\r This bit defines instruction size."
     bit_offset: 4
     bit_size: 2
-    enum: CCR_ISIZE
+    enum: SizeInBits
   - name: ADMODE
     description: "Address mode\r This field defines the address phase mode of operation.\r Others: reserved"
     bit_offset: 8
     bit_size: 3
-    enum: CCR_ADMODE
+    enum: PhaseMode
   - name: ADDTR
     description: "Address double transfer rate\r This bit sets the DTR mode for the address phase."
     bit_offset: 11
@@ -217,12 +220,12 @@ fieldset/CCR:
     description: "Address size\r This field defines address size."
     bit_offset: 12
     bit_size: 2
-    enum: CCR_ADSIZE
+    enum: SizeInBits
   - name: ABMODE
     description: "Alternate-byte mode\r This field defines the alternate byte phase mode of operation.\r Others: reserved"
     bit_offset: 16
     bit_size: 3
-    enum: CCR_ABMODE
+    enum: PhaseMode
   - name: ABDTR
     description: "Alternate bytes double transfer rate\r This bit sets the DTR mode for the alternate bytes phase.\r Note: This field can be written only when BUSY = 0."
     bit_offset: 19
@@ -231,12 +234,12 @@ fieldset/CCR:
     description: "Alternate bytes size\r This bit defines alternate bytes size."
     bit_offset: 20
     bit_size: 2
-    enum: CCR_ABSIZE
+    enum: SizeInBits
   - name: DMODE
     description: "Data mode\r This field defines the data phase mode of operation.\r Others: reserved"
     bit_offset: 24
     bit_size: 3
-    enum: CCR_DMODE
+    enum: PhaseMode
   - name: DDTR
     description: "Data double transfer rate\r This bit sets the DTR mode for the data phase."
     bit_offset: 27
@@ -269,10 +272,9 @@ fieldset/CR:
     bit_offset: 6
     bit_size: 1
   - name: FTHRES
-    description: "FIFO threshold level\r This field defines, in indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in XSPI_SR, to be set.\r ...\r Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES[5:0] value."
+    description: 'FIFO threshold level. This field defines, in indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in SR to be set: FTF is set when there are FTHRES+1 or more free bytes (indirect-write) or valid bytes (indirect-read) in the FIFO. Bit 13 is reserved on STM32H7R/S (32-byte FIFO, FTHRES[4:0]); N6 has a 64-byte FIFO (FTHRES[5:0]). Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES value.'
     bit_offset: 8
     bit_size: 6
-    enum: FTHRES
   - name: TEIE
     description: "Transfer error interrupt enable\r This bit enables the transfer error interrupt."
     bit_offset: 16
@@ -308,8 +310,16 @@ fieldset/CR:
     bit_offset: 24
     bit_size: 1
     enum: CSSEL
+  - name: NOPREF
+    description: No prefetch data. This bit disables the automatic prefetch in the external memory. Only on STM32N6.
+    bit_offset: 25
+    bit_size: 1
+  - name: NOPREF_AXI
+    description: No prefetch for signaled AXI transactions. This bit disables the automatic prefetch in the external memory when the corresponding AXI transaction is signaled as not-prefetchable. No effect when NOPREF = 1. Only on STM32N6.
+    bit_offset: 26
+    bit_size: 1
   - name: FMODE
-    description: "Functional mode\r This field defines the XSPI functional mode of operation.\r If DMAEN = 1 already, then the DMA controller for the corresponding channel must be disabled before changing the FMODE[1:0] value. If FMODE[1:0] and FTHRES[4:0] are wrongly updated while DMAEN = 1, the DMA request signal automatically goes to inactive state.\r Note: This bitfield can be modified only when BUSY = 0."
+    description: "Functional mode\r This field defines the XSPI functional mode of operation.\r If DMAEN = 1 already, then the DMA controller for the corresponding channel must be disabled before changing the FMODE[1:0] value. If FMODE[1:0] and FTHRES are wrongly updated while DMAEN = 1, the DMA request signal automatically goes to inactive state.\r Note: This bitfield can be modified only when BUSY = 0."
     bit_offset: 28
     bit_size: 2
     enum: FMODE
@@ -322,7 +332,7 @@ fieldset/DCR1:
   description: XSPI device configuration register 1
   fields:
   - name: CKMODE
-    description: "clock mode 0/mode 3\r This bit indicates the level taken by the CLK between commands (when NCS = 1)."
+    description: Clock mode 0/mode 3. This bit indicates the level taken by the CLK between commands (when NCS = 1). Read-only 0 (mode 0 only) on STM32N6.
     bit_offset: 0
     bit_size: 1
     enum: CKMODE
@@ -334,11 +344,14 @@ fieldset/DCR1:
     description: "Chip-select high time\r CSHT + 1 defines the minimum number of CLK cycles where the chip-select (NCS) must remain high between commands issued to the external device.\r ..."
     bit_offset: 8
     bit_size: 6
-    enum: CSHT
   - name: DEVSIZE
     description: "Device size\r This field defines the size of the external device using the following formula:\r Number of bytes in device = 2<sup>[DEVSIZE+1]</sup>.\r DEVSIZE+1 is effectively the number of address bits required to address the external device. The device capacity can be up to 4 Gbytes (addressed using 32-bits) in indirect mode, but the addressable space in memory-mapped mode is limited to 256 Mbytes.\r In regular-command protocol, if DMM = 1, DEVSIZE[4:0] indicates the total capacity of the two devices together."
     bit_offset: 16
     bit_size: 5
+  - name: EXTENDMEM
+    description: Extended memory support. When set, the XSPI automatically controls which of NCS1 or NCS2 is active depending on the address of the transfer; otherwise NCS1/NCS2 follow CR.CSSEL. Only on STM32N6.
+    bit_offset: 21
+    bit_size: 1
   - name: MTYP
     description: "Memory type\r This bit indicates the type of memory to be supported.\r Note: In this mode, DQS signal polarity is inverted with respect to the memory clock signal. This is the default value and care must be taken to change MTYP[2:0] for memories different from Micron.\r Others: Reserved"
     bit_offset: 24
@@ -363,12 +376,10 @@ fieldset/DCR3:
     description: "Maximum transfer\r This field enables the communication regulation feature.\r The NCS is released every MAXTRAN+1 clock cycles when the other XSPI request the access to the bus.\r Others: maximum communication is set to MAXTRAN + 1 bytes."
     bit_offset: 0
     bit_size: 8
-    enum: MAXTRAN
   - name: CSBOUND
     description: "NCS boundary\r This field enables the transaction boundary feature. When active, a minimum value of 3 is recommended.\r The NCS is released on each boundary of 2<sup>CSBOUND</sup> bytes.\r Others: NCS boundary set to 2<sup>CSBOUND</sup> bytes"
     bit_offset: 16
     bit_size: 5
-    enum: CSBOUND
 fieldset/DCR4:
   description: XSPI device configuration register 4
   fields:
@@ -376,7 +387,6 @@ fieldset/DCR4:
     description: "Refresh rate\r This field enables the refresh rate feature.\r The NCS is released every REFRESH + 1 clock cycles for writes, and REFRESH + 4 clock cycles for reads. \r Note: These two values can be extended with few clock cycles when refresh occurs during a byte transmission in single-, dual- or quad-SPI mode, because the byte transmission must be completed.\r Others: maximum communication length is set to REFRESH + 1 clock cycles."
     bit_offset: 0
     bit_size: 32
-    enum: REFRESH
 fieldset/DLR:
   description: XSPI data length register
   fields:
@@ -422,7 +432,6 @@ fieldset/HLCR:
     description: "Write zero latency\r This bit enables zero latency on write operations."
     bit_offset: 1
     bit_size: 1
-    enum: WZL
   - name: TACC
     description: "Access time\r Device access time expressed in number of communication clock cycles"
     bit_offset: 8
@@ -463,10 +472,9 @@ fieldset/PSMKR:
   description: XSPI polling status mask register
   fields:
   - name: MASK
-    description: "Status mask\r Mask to be applied to the status bytes received in automatic status-polling mode\r For bit n:"
+    description: "Status mask\r Mask to be applied to the status bytes received in automatic status-polling mode\r For bit n: 0 = bit n of the data received in automatic status-polling mode is masked and its value is not considered in the matching logic, 1 = bit n is unmasked and its value is compared with the value of bit n of PSMAR."
     bit_offset: 0
     bit_size: 32
-    enum: MASK
 fieldset/SR:
   description: XSPI status register
   fields:
@@ -495,7 +503,7 @@ fieldset/SR:
     bit_offset: 5
     bit_size: 1
   - name: FLEVEL
-    description: "FIFO level\r This field gives the number of valid bytes that are being held in the FIFO. FLEVEL = 0 when the FIFO is empty, and 64 when it is full.\r In automatic-status polling mode, FLEVEL is zero."
+    description: FIFO level. This field gives the number of valid bytes that are being held in the FIFO. FLEVEL = 0 when the FIFO is empty, and 64 (N6) or 32 (H7R/S) when it is full. Bit 14 is reserved on STM32H7R/S. In automatic-status polling mode, FLEVEL is zero.
     bit_offset: 8
     bit_size: 7
 fieldset/TCR:
@@ -506,7 +514,7 @@ fieldset/TCR:
     bit_offset: 0
     bit_size: 5
   - name: DHQC
-    description: Delay hold quarter cycle
+    description: Delay hold quarter cycle. Add a quarter cycle delay on the outputs in DTR communication to match hold requirement. Undocumented in RM0477/RM0486 (bit marked reserved there), taken from the SVD.
     bit_offset: 28
     bit_size: 1
   - name: SSHIFT
@@ -527,7 +535,7 @@ fieldset/WCCR:
     description: "Instruction mode\r This field defines the instruction phase mode of operation.\r Others: reserved"
     bit_offset: 0
     bit_size: 3
-    enum: CCR_IMODE
+    enum: PhaseMode
   - name: IDTR
     description: "Instruction double transfer rate\r This bit sets the DTR mode for the instruction phase."
     bit_offset: 3
@@ -536,12 +544,12 @@ fieldset/WCCR:
     description: "Instruction size\r This bit defines instruction size:"
     bit_offset: 4
     bit_size: 2
-    enum: CCR_ISIZE
+    enum: SizeInBits
   - name: ADMODE
     description: "Address mode\r This field defines the address phase mode of operation.\r Others: reserved"
     bit_offset: 8
     bit_size: 3
-    enum: CCR_ADMODE
+    enum: PhaseMode
   - name: ADDTR
     description: "Address double transfer rate\r This bit sets the DTR mode for the address phase."
     bit_offset: 11
@@ -550,12 +558,12 @@ fieldset/WCCR:
     description: "Address size\r This field defines address size."
     bit_offset: 12
     bit_size: 2
-    enum: CCR_ADSIZE
+    enum: SizeInBits
   - name: ABMODE
     description: "Alternate-byte mode\r This field defines the alternate-byte phase mode of operation.\r Others: reserved"
     bit_offset: 16
     bit_size: 3
-    enum: WCCR_ABMODE
+    enum: PhaseMode
   - name: ABDTR
     description: "Alternate bytes double-transfer rate\r This bit sets the DTR mode for the alternate-bytes phase."
     bit_offset: 19
@@ -564,12 +572,12 @@ fieldset/WCCR:
     description: "Alternate bytes size\r This field defines alternate bytes size:"
     bit_offset: 20
     bit_size: 2
-    enum: CCR_ABSIZE
+    enum: SizeInBits
   - name: DMODE
     description: "Data mode\r This field defines the data phase mode of operation."
     bit_offset: 24
     bit_size: 3
-    enum: WCCR_DMODE
+    enum: PhaseMode
   - name: DDTR
     description: "data double transfer rate\r This bit sets the DTR mode for the data phase."
     bit_offset: 27
@@ -599,7 +607,7 @@ fieldset/WPCCR:
     description: "Instruction mode\r This field defines the instruction phase mode of operation.\r Others: reserved"
     bit_offset: 0
     bit_size: 3
-    enum: CCR_IMODE
+    enum: PhaseMode
   - name: IDTR
     description: "Instruction double transfer rate\r This bit sets the DTR mode for the instruction phase."
     bit_offset: 3
@@ -608,12 +616,12 @@ fieldset/WPCCR:
     description: "Instruction size\r This field defines instruction size."
     bit_offset: 4
     bit_size: 2
-    enum: CCR_ISIZE
+    enum: SizeInBits
   - name: ADMODE
     description: "Address mode\r This field defines the address phase mode of operation.\r Others: reserved"
     bit_offset: 8
     bit_size: 3
-    enum: CCR_ADMODE
+    enum: PhaseMode
   - name: ADDTR
     description: "Address double transfer rate\r This bit sets the DTR mode for the address phase."
     bit_offset: 11
@@ -622,12 +630,12 @@ fieldset/WPCCR:
     description: "Address size\r This field defines address size."
     bit_offset: 12
     bit_size: 2
-    enum: CCR_ADSIZE
+    enum: SizeInBits
   - name: ABMODE
     description: "Alternate-byte mode\r This field defines the alternate byte phase mode of operation."
     bit_offset: 16
     bit_size: 3
-    enum: WPCCR_ABMODE
+    enum: PhaseMode
   - name: ABDTR
     description: "Alternate bytes double transfer rate\r This bit sets the DTR mode for the alternate bytes phase."
     bit_offset: 19
@@ -636,12 +644,12 @@ fieldset/WPCCR:
     description: "Alternate bytes size\r This bit defines alternate bytes size."
     bit_offset: 20
     bit_size: 2
-    enum: CCR_ABSIZE
+    enum: SizeInBits
   - name: DMODE
     description: "Data mode\r This field defines the data phase mode of operation.\r 101; data on 16 lines\r Others: reserved"
     bit_offset: 24
     bit_size: 3
-    enum: WPCCR_DMODE
+    enum: PhaseMode
   - name: DDTR
     description: "Data double transfer rate\r This bit sets the DTR mode for the data phase."
     bit_offset: 27
@@ -665,7 +673,7 @@ fieldset/WPTCR:
     bit_offset: 0
     bit_size: 5
   - name: DHQC
-    description: "Delay hold quarter cycle\r Add a quarter cycle delay on the outputs in DTR communication to match hold requirement."
+    description: Delay hold quarter cycle. Add a quarter cycle delay on the outputs in DTR communication to match hold requirement. Undocumented in RM0477/RM0486 (bit marked reserved there), taken from the SVD.
     bit_offset: 28
     bit_size: 1
   - name: SSHIFT
@@ -688,123 +696,6 @@ enum/APMS:
   - name: Match
     description: Automatic status-polling mode stops as soon as there is a match.
     value: 1
-enum/CCR_ABMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no alternate bytes
-    value: 0
-  - name: OneLine
-    description: alternate bytes on a single line
-    value: 1
-  - name: TwoLines
-    description: alternate bytes on two lines
-    value: 2
-  - name: FourLines
-    description: alternate bytes on four lines
-    value: 3
-enum/CCR_ABSIZE:
-  bit_size: 2
-  variants:
-  - name: 8Bit
-    description: 8-bit alternate bytes
-    value: 0
-  - name: 16Bit
-    description: 16-bit alternate bytes
-    value: 1
-  - name: 24Bit
-    description: 24-bit alternate bytes
-    value: 2
-  - name: 32Bit
-    description: 32-bit alternate bytes
-    value: 3
-enum/CCR_ADMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no address
-    value: 0
-  - name: OneLine
-    description: address on a single line
-    value: 1
-  - name: TwoLines
-    description: address on two lines
-    value: 2
-  - name: FourLines
-    description: address on four lines
-    value: 3
-  - name: EightLines
-    description: address on eight lines
-    value: 4
-enum/CCR_ADSIZE:
-  bit_size: 2
-  variants:
-  - name: 8Bit
-    description: 8-bit address
-    value: 0
-  - name: 16Bit
-    description: 16-bit address
-    value: 1
-  - name: 24Bit
-    description: 24-bit address
-    value: 2
-  - name: 32Bit
-    description: 32-bit address
-    value: 3
-enum/CCR_DMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no data
-    value: 0
-  - name: OneLine
-    description: data on a single line
-    value: 1
-  - name: TwoLines
-    description: data on two lines
-    value: 2
-  - name: FourLines
-    description: data on four lines
-    value: 3
-  - name: EightLines
-    description: data on eight lines
-    value: 4
-  - name: SixteenLines
-    description: data on 16 lines
-    value: 5
-enum/CCR_IMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no instruction
-    value: 0
-  - name: OneLine
-    description: instruction on a single line
-    value: 1
-  - name: TwoLines
-    description: instruction on two lines
-    value: 2
-  - name: FourLines
-    description: instruction on four lines
-    value: 3
-  - name: EightLines
-    description: instruction on eight lines
-    value: 4
-enum/CCR_ISIZE:
-  bit_size: 2
-  variants:
-  - name: 8Bit
-    description: 8-bit instruction
-    value: 0
-  - name: 16Bit
-    description: 16-bit instruction
-    value: 1
-  - name: 24Bit
-    description: 24-bit instruction
-    value: 2
-  - name: 32Bit
-    description: 32-bit instruction
-    value: 3
 enum/CKMODE:
   bit_size: 1
   variants:
@@ -814,24 +705,6 @@ enum/CKMODE:
   - name: Mode3
     description: CLK must stay high while NCS is high (chip-select released), referred to as clock mode 3.
     value: 1
-enum/CSBOUND:
-  bit_size: 5
-  variants:
-  - name: Disabled
-    description: NCS boundary disabled
-    value: 0
-enum/CSHT:
-  bit_size: 6
-  variants:
-  - name: Cycles1
-    description: NCS stays high for at least 1 cycle between external device commands.
-    value: 0
-  - name: Cycles2
-    description: NCS stays high for at least 2 cycles between external device commands.
-    value: 1
-  - name: Cycles64
-    description: NCS stays high for at least 64 cycles between external device commands.
-    value: 63
 enum/CSSEL:
   bit_size: 1
   variants:
@@ -856,18 +729,6 @@ enum/FMODE:
   - name: MemoryMapped
     description: memory-mapped mode
     value: 3
-enum/FTHRES:
-  bit_size: 6
-  variants:
-  - name: NeedOneByte
-    description: FTF is set if there are one or more free bytes available to be written to in the FIFO
-    value: 0
-  - name: NeedTwoBytes
-    description: FTF is set if there are two or more free bytes available to be written to in the FIFO
-    value: 1
-  - name: NeedSixtyFourBytes
-    description: FTF is set if there are 64 free bytes available to be written to in the FIFO
-    value: 63
 enum/LM:
   bit_size: 1
   variants:
@@ -877,21 +738,6 @@ enum/LM:
   - name: Fixed
     description: Fixed latency
     value: 1
-enum/MASK:
-  bit_size: 32
-  variants:
-  - name: Masked
-    description: bit n of the data received in automatic status-polling mode is masked and its value is not considered in the matching logic.
-    value: 0
-  - name: Unmasked
-    description: bit n of the data received in automatic status-polling mode is unmasked and its value is considered in the matching logic.
-    value: 1
-enum/MAXTRAN:
-  bit_size: 8
-  variants:
-  - name: Disabled
-    description: maximum communication disabled
-    value: 0
 enum/MSEL:
   bit_size: 2
   variants:
@@ -928,6 +774,9 @@ enum/MTYP:
   - name: HyperBusRegister
     description: HyperBus register mode, addressing register space. The memory-mapped accesses in this mode must be non-cacheable, or indirect read/write modes must be used.
     value: 5
+  - name: ApMemory
+    description: APmemory mode. If DMODE = 101, there is a special hardware operation on the address word from bit 10 and above to fit the provider requirement.
+    value: 6
 enum/PMM:
   bit_size: 1
   variants:
@@ -937,96 +786,44 @@ enum/PMM:
   - name: MatchOr
     description: OR-match mode, SMF is set if any of the unmasked bits received from the device matches its corresponding bit in the match register.
     value: 1
-enum/REFRESH:
-  bit_size: 32
-  variants:
-  - name: Disabled
-    description: refresh disabled
-    value: 0
-enum/WCCR_ABMODE:
+enum/PhaseMode:
+  description: Phase mode (number of lines used for a phase)
   bit_size: 3
   variants:
   - name: None
-    description: no alternate bytes
+    description: No phase (instruction/address/alternate bytes/data phase skipped)
     value: 0
   - name: OneLine
-    description: alternate bytes on a single line
+    description: Single line
     value: 1
   - name: TwoLines
-    description: alternate bytes on two lines
+    description: Two lines
     value: 2
   - name: FourLines
-    description: alternate bytes on four lines
+    description: Four lines
     value: 3
   - name: EightLines
-    description: alternate bytes on eight lines
-    value: 4
-enum/WCCR_DMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no data
-    value: 0
-  - name: OneLine
-    description: data on a single line
-    value: 1
-  - name: TwoLines
-    description: data on two lines
-    value: 2
-  - name: FourLines
-    description: data on four lines
-    value: 3
-  - name: EightLines
-    description: data on eight lines
+    description: Eight lines
     value: 4
   - name: SixteenLines
-    description: Data on 16 lines
+    description: Sixteen lines (data phase only; reserved for instruction, address and alternate-byte phases)
     value: 5
-  - name: Reserved
-    description: DATA reserved
-    value: 7
-enum/WPCCR_ABMODE:
-  bit_size: 3
+enum/SizeInBits:
+  description: Size of the instruction/address/alternate-byte phase
+  bit_size: 2
   variants:
-  - name: None
-    description: no alternate bytes
+  - name: 8Bit
+    description: 8-bit
     value: 0
-  - name: OneLine
-    description: alternate bytes on a single line
+  - name: 16Bit
+    description: 16-bit
     value: 1
-  - name: TwoLines
-    description: alternate bytes on two lines
+  - name: 24Bit
+    description: 24-bit
     value: 2
-  - name: FourLines
-    description: alternate bytes on four lines
+  - name: 32Bit
+    description: 32-bit
     value: 3
-  - name: EightLines
-    description: alternate bytes on eight lines
-    value: 4
-  - name: SixteenLines
-    description: alternate bytes on 16 lines
-    value: 5
-  - name: Reserved
-    description: DATA reserved
-    value: 7
-enum/WPCCR_DMODE:
-  bit_size: 3
-  variants:
-  - name: None
-    description: no data
-    value: 0
-  - name: OneLine
-    description: data on a single line
-    value: 1
-  - name: TwoLines
-    description: data on two lines
-    value: 2
-  - name: FourLines
-    description: data on four lines
-    value: 3
-  - name: EightLines
-    description: data on eight lines
-    value: 4
 enum/WRAPSIZE:
   bit_size: 3
   variants:
@@ -1045,12 +842,3 @@ enum/WRAPSIZE:
   - name: Bytes128
     description: external memory supports wrap size of 128 bytes.
     value: 5
-enum/WZL:
-  bit_size: 1
-  variants:
-  - name: Latency
-    description: latency on write accesses
-    value: 0
-  - name: NoLatency
-    description: no latency on write accesses
-    value: 1
