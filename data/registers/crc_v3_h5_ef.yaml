@@ -38,20 +38,21 @@ fieldset/CR:
     bit_size: 2
     enum: POLYSIZE
   - name: REV_IN
-    description: Reverse input data
+    description: Reverse input data (meaning depends on RTYPE_IN)
     bit_offset: 5
     bit_size: 2
     enum: REV_IN
   - name: REV_OUT
-    description: Reverse output data
+    description: Reverse output data (meaning depends on RTYPE_OUT)
     bit_offset: 7
     bit_size: 2
+    enum: REV_OUT
   - name: RTYPE_IN
-    description: Reverse type input.
+    description: 'Reverse type input: 0 = bit level, 1 = byte or half-word level (non-word CRC_DR writes are ignored)'
     bit_offset: 9
     bit_size: 1
   - name: RTYPE_OUT
-    description: Reverse type output.
+    description: 'Reverse type output: 0 = bit level, 1 = byte or half-word level'
     bit_offset: 10
     bit_size: 1
 enum/POLYSIZE:
@@ -76,11 +77,23 @@ enum/REV_IN:
     description: Bit order not affected
     value: 0
   - name: Byte
-    description: Bit reversal done by byte
+    description: Bit reversal done by byte (RTYPE_IN=0) or half-word reversal done by word (RTYPE_IN=1)
     value: 1
   - name: HalfWord
-    description: Bit reversal done by half-word
+    description: Bit reversal done by half-word (RTYPE_IN=0) or byte reversal done by word (RTYPE_IN=1)
     value: 2
   - name: Word
-    description: Bit reversal done by word
+    description: Bit reversal done by word (RTYPE_IN=0) or bit order not affected (RTYPE_IN=1)
     value: 3
+enum/REV_OUT:
+  bit_size: 2
+  variants:
+  - name: Normal
+    description: Bit order not affected
+    value: 0
+  - name: Reversed
+    description: Bit-reversed output (RTYPE_OUT=0) or half-word reversal done by word (RTYPE_OUT=1)
+    value: 1
+  - name: ByteSwap
+    description: Bit order not affected (RTYPE_OUT=0) or byte reversal done by word (RTYPE_OUT=1)
+    value: 2

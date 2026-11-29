@@ -4,6 +4,7 @@ block/IWDG:
   - name: KR
     description: Key register
     byte_offset: 0
+    access: Write
     fieldset: KR
   - name: PR
     description: Prescaler register
@@ -16,28 +17,29 @@ block/IWDG:
   - name: SR
     description: Status register
     byte_offset: 12
+    access: Read
     fieldset: SR
   - name: WINR
     description: Window register
     byte_offset: 16
     fieldset: WINR
   - name: EWCR
-    description: IWDG early wakeup interrupt register.
+    description: Early wakeup interrupt register
     byte_offset: 20
     fieldset: EWCR
 fieldset/EWCR:
-  description: IWDG early wakeup interrupt register.
+  description: Early wakeup interrupt register
   fields:
   - name: EWIT
-    description: 'Watchdog counter window value These bits are write access protected (see ). They are written by software to define at which position of the IWDCNT down-counter the early wakeup interrupt must be generated. The early interrupt is generated when the IWDCNT is lower or equal to EWIT[11:0] - 1. EWIT[11:0] must be bigger than 1. An interrupt is generated only if EWIE = 1. The EWU bit in the must be reset to be able to change the reload value. Note: Reading this register returns the Early wakeup comparator value and the Interrupt enable bit from the VDD voltage domain. This value may not be up to date/valid if a write operation to this register is ongoing, hence the value read from this register is valid only when the EWU bit in the is reset.'
+    description: Watchdog counter early wakeup interrupt value
     bit_offset: 0
     bit_size: 12
   - name: EWIC
-    description: Watchdog early interrupt acknowledge The software must write a 1 into this bit in order to acknowledge the early wakeup interrupt and to clear the EWIF flag. Writing 0 has not effect, reading this flag returns a 0.
+    description: Watchdog early interrupt acknowledge
     bit_offset: 14
     bit_size: 1
   - name: EWIE
-    description: Watchdog early interrupt enable Set and reset by software. The EWU bit in the must be reset to be able to change the value of this bit.
+    description: Watchdog early interrupt enable
     bit_offset: 15
     bit_size: 1
 fieldset/KR:
@@ -79,11 +81,15 @@ fieldset/SR:
     bit_offset: 2
     bit_size: 1
   - name: EWU
-    description: Watchdog interrupt comparator value update This bit is set by hardware to indicate that an update of the interrupt comparator value (EWIT[11:0]) or an update of the EWIE is ongoing. It is reset by hardware when the update operation is completed in the VDD voltage domain (takes up to three periods of the IWDG kernel clock iwdg_ker_ck). The EWIT[11:0] and EWIE fields can be updated only when EWU bit is reset.
+    description: Watchdog interrupt comparator value update
     bit_offset: 3
     bit_size: 1
+  - name: ONF
+    description: Watchdog enable status bit (not available on STM32U5 and STM32MP15, reads 0)
+    bit_offset: 8
+    bit_size: 1
   - name: EWIF
-    description: Watchdog early interrupt flag This bit is set to ‘1’ by hardware in order to indicate that an early interrupt is pending. This bit must be cleared by the software by writing the bit EWIC of IWDG_EWCR register to ‘1’.
+    description: Watchdog early interrupt flag
     bit_offset: 14
     bit_size: 1
 fieldset/WINR:
@@ -97,7 +103,7 @@ enum/KEY:
   bit_size: 16
   variants:
   - name: Enable
-    description: Enable access to PR, RLR and WINR registers (0x5555)
+    description: Enable access to PR, RLR, WINR and EWCR registers (0x5555)
     value: 21845
   - name: Reset
     description: Reset the watchdog value (0xAAAA)
@@ -133,5 +139,5 @@ enum/PR:
     description: Divider /512
     value: 7
   - name: DivideBy1024
-    description: Divider /1024
+    description: Divider /1024 (values 9-15 also select /1024)
     value: 8
