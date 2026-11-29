@@ -1,5 +1,5 @@
 block/GFXMMU:
-  description: Chrom-GRC.
+  description: GFXMMU.
   items:
   - name: CR
     description: GFXMMU configuration register.
@@ -8,10 +8,12 @@ block/GFXMMU:
   - name: SR
     description: GFXMMU status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: FCR
     description: GFXMMU flag clear register.
     byte_offset: 8
+    access: Write
     fieldset: FCR
   - name: DVR
     description: GFXMMU default value register.
@@ -22,28 +24,28 @@ block/GFXMMU:
     byte_offset: 20
     fieldset: DAR
   - name: BCR
-    description: GFXMMU buffer 0 configuration register.
+    description: GFXMMU buffer x configuration register.
     array:
       len: 4
       stride: 4
     byte_offset: 32
     fieldset: BCR
   - name: LUTL
-    description: GFXMMU LUT entry 0 low.
+    description: GFXMMU LUT entry x low.
     array:
       len: 1024
       stride: 8
     byte_offset: 4096
     fieldset: LUTL
   - name: LUTH
-    description: GFXMMU LUT entry 0 high.
+    description: GFXMMU LUT entry x high.
     array:
       len: 1024
       stride: 8
     byte_offset: 4100
     fieldset: LUTH
 fieldset/BCR:
-  description: GFXMMU buffer 0 configuration register.
+  description: GFXMMU buffer x configuration register.
   fields:
   - name: PBO
     description: Physical buffer offset.
@@ -57,7 +59,7 @@ fieldset/CR:
   description: GFXMMU configuration register.
   fields:
   - name: BOIE
-    description: Buffer 0 overflow interrupt enable.
+    description: Buffer x overflow interrupt enable.
     bit_offset: 0
     bit_size: 1
     array:
@@ -71,24 +73,26 @@ fieldset/CR:
     description: Block size.
     bit_offset: 6
     bit_size: 1
+    enum: BS
   - name: ATE
     description: Address translation enable.
     bit_offset: 15
     bit_size: 1
   - name: BPE
-    description: Buffer 0 packing enable.
+    description: Buffer x packing enable.
     bit_offset: 24
     bit_size: 1
     array:
       len: 4
       stride: 2
   - name: BPM
-    description: Buffer 0 packing mode.
+    description: Buffer x packing mode.
     bit_offset: 25
     bit_size: 1
     array:
       len: 4
       stride: 2
+    enum: BPM
 fieldset/DAR:
   description: GFXMMU default alpha register.
   fields:
@@ -107,7 +111,7 @@ fieldset/FCR:
   description: GFXMMU flag clear register.
   fields:
   - name: CBOF
-    description: Clear buffer 0 overflow flag.
+    description: Clear buffer x overflow flag.
     bit_offset: 0
     bit_size: 1
     array:
@@ -118,14 +122,14 @@ fieldset/FCR:
     bit_offset: 4
     bit_size: 1
 fieldset/LUTH:
-  description: GFXMMU LUT entry 0 high.
+  description: GFXMMU LUT entry x high.
   fields:
   - name: LO
     description: Line offset.
     bit_offset: 0
     bit_size: 18
 fieldset/LUTL:
-  description: GFXMMU LUT entry 0 low.
+  description: GFXMMU LUT entry x low.
   fields:
   - name: EN
     description: Enable.
@@ -143,7 +147,7 @@ fieldset/SR:
   description: GFXMMU status register.
   fields:
   - name: BOF
-    description: Buffer 0 overflow flag.
+    description: Buffer x overflow flag.
     bit_offset: 0
     bit_size: 1
     array:
@@ -153,3 +157,21 @@ fieldset/SR:
     description: AXI master error flag.
     bit_offset: 4
     bit_size: 1
+enum/BPM:
+  bit_size: 1
+  variants:
+  - name: RemoveMsb
+    description: MSB is removed.
+    value: 0
+  - name: RemoveLsb
+    description: LSB is removed.
+    value: 1
+enum/BS:
+  bit_size: 1
+  variants:
+  - name: Bytes16
+    description: 16-byte blocks.
+    value: 0
+  - name: Bytes12
+    description: 12-byte blocks.
+    value: 1

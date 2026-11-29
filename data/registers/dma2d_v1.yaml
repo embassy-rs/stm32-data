@@ -1,5 +1,5 @@
 block/DMA2D:
-  description: DMA2D controller
+  description: DMA2D.
   items:
   - name: CR
     description: control register
@@ -83,13 +83,19 @@ block/DMA2D:
     byte_offset: 76
     fieldset: AMTCR
   - name: FGCLUT
-    description: FGCLUT
+    description: DMA2D foreground CLUT entry x.
+    array:
+      len: 256
+      stride: 4
     byte_offset: 1024
-    fieldset: FGCLUT
+    fieldset: CLUT
   - name: BGCLUT
-    description: BGCLUT
+    description: DMA2D background CLUT entry x.
+    array:
+      len: 256
+      stride: 4
     byte_offset: 2048
-    fieldset: BGCLUT
+    fieldset: CLUT
 fieldset/AMTCR:
   description: AHB master timer configuration register
   fields:
@@ -100,25 +106,6 @@ fieldset/AMTCR:
   - name: DT
     description: Dead Time
     bit_offset: 8
-    bit_size: 8
-fieldset/BGCLUT:
-  description: BGCLUT
-  fields:
-  - name: BLUE
-    description: BLUE
-    bit_offset: 0
-    bit_size: 8
-  - name: GREEN
-    description: GREEN
-    bit_offset: 8
-    bit_size: 8
-  - name: RED
-    description: RED
-    bit_offset: 16
-    bit_size: 8
-  - name: APLHA
-    description: APLHA
-    bit_offset: 24
     bit_size: 8
 fieldset/BGCMAR:
   description: background CLUT memory address register
@@ -168,12 +155,11 @@ fieldset/BGPFCCR:
     description: CLUT Color mode
     bit_offset: 4
     bit_size: 1
-    enum: BGPFCCR_CCM
+    enum: CCM
   - name: START
     description: Start
     bit_offset: 5
     bit_size: 1
-    enum: BGPFCCR_START
   - name: CS
     description: CLUT size
     bit_offset: 8
@@ -182,9 +168,38 @@ fieldset/BGPFCCR:
     description: Alpha mode
     bit_offset: 16
     bit_size: 2
-    enum: BGPFCCR_AM
+    enum: AM
+  - name: AI
+    description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 20
+    bit_size: 1
+    enum: AI
+  - name: RBS
+    description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 21
+    bit_size: 1
+    enum: RBS
   - name: ALPHA
     description: Alpha value
+    bit_offset: 24
+    bit_size: 8
+fieldset/CLUT:
+  description: DMA2D CLUT entry x.
+  fields:
+  - name: BLUE
+    description: Blue value for CLUT entry x.
+    bit_offset: 0
+    bit_size: 8
+  - name: GREEN
+    description: Green value for CLUT entry x.
+    bit_offset: 8
+    bit_size: 8
+  - name: RED
+    description: Red value for CLUT entry x.
+    bit_offset: 16
+    bit_size: 8
+  - name: ALPHA
+    description: Alpha value for CLUT entry x.
     bit_offset: 24
     bit_size: 8
 fieldset/CR:
@@ -194,7 +209,6 @@ fieldset/CR:
     description: Start
     bit_offset: 0
     bit_size: 1
-    enum: CR_START
   - name: SUSP
     description: Suspend
     bit_offset: 1
@@ -203,7 +217,6 @@ fieldset/CR:
     description: Abort
     bit_offset: 2
     bit_size: 1
-    enum: ABORT
   - name: TEIE
     description: Transfer error interrupt enable
     bit_offset: 8
@@ -233,25 +246,6 @@ fieldset/CR:
     bit_offset: 16
     bit_size: 2
     enum: MODE
-fieldset/FGCLUT:
-  description: FGCLUT
-  fields:
-  - name: BLUE
-    description: BLUE
-    bit_offset: 0
-    bit_size: 8
-  - name: GREEN
-    description: GREEN
-    bit_offset: 8
-    bit_size: 8
-  - name: RED
-    description: RED
-    bit_offset: 16
-    bit_size: 8
-  - name: APLHA
-    description: APLHA
-    bit_offset: 24
-    bit_size: 8
 fieldset/FGCMAR:
   description: foreground CLUT memory address register
   fields:
@@ -300,12 +294,11 @@ fieldset/FGPFCCR:
     description: CLUT color mode
     bit_offset: 4
     bit_size: 1
-    enum: FGPFCCR_CCM
+    enum: CCM
   - name: START
     description: Start
     bit_offset: 5
     bit_size: 1
-    enum: FGPFCCR_START
   - name: CS
     description: CLUT size
     bit_offset: 8
@@ -314,7 +307,17 @@ fieldset/FGPFCCR:
     description: Alpha mode
     bit_offset: 16
     bit_size: 2
-    enum: FGPFCCR_AM
+    enum: AM
+  - name: AI
+    description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 20
+    bit_size: 1
+    enum: AI
+  - name: RBS
+    description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 21
+    bit_size: 1
+    enum: RBS
   - name: ALPHA
     description: Alpha value
     bit_offset: 24
@@ -326,32 +329,26 @@ fieldset/IFCR:
     description: Clear Transfer error interrupt flag
     bit_offset: 0
     bit_size: 1
-    enum: CTEIF
   - name: CTCIF
     description: Clear transfer complete interrupt flag
     bit_offset: 1
     bit_size: 1
-    enum: CTCIF
   - name: CTWIF
     description: Clear transfer watermark interrupt flag
     bit_offset: 2
     bit_size: 1
-    enum: CTWIF
   - name: CAECIF
     description: Clear CLUT access error interrupt flag
     bit_offset: 3
     bit_size: 1
-    enum: CAECIF
   - name: CCTCIF
     description: Clear CLUT transfer complete interrupt flag
     bit_offset: 4
     bit_size: 1
-    enum: CCTCIF
   - name: CCEIF
     description: Clear configuration error interrupt flag
     bit_offset: 5
     bit_size: 1
-    enum: CCEIF
 fieldset/ISR:
   description: Interrupt Status Register
   fields:
@@ -400,22 +397,10 @@ fieldset/NLR:
 fieldset/OCOLR:
   description: output color register
   fields:
-  - name: BLUE
-    description: Blue Value
+  - name: COLOR
+    description: 'Color. Output color in the format specified by CM in OPFCCR (ARGB8888/RGB888: ALPHA[31:24] RED[23:16] GREEN[15:8] BLUE[7:0]; RGB565, ARGB1555 and ARGB4444 use the low 16 bits).'
     bit_offset: 0
-    bit_size: 8
-  - name: GREEN
-    description: Green Value
-    bit_offset: 8
-    bit_size: 8
-  - name: RED
-    description: Red Value
-    bit_offset: 16
-    bit_size: 8
-  - name: APLHA
-    description: Alpha Channel Value
-    bit_offset: 24
-    bit_size: 8
+    bit_size: 32
 fieldset/OMAR:
   description: output memory address register
   fields:
@@ -438,13 +423,26 @@ fieldset/OPFCCR:
     bit_offset: 0
     bit_size: 3
     enum: OPFCCR_CM
-enum/ABORT:
+  - name: AI
+    description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 20
+    bit_size: 1
+    enum: AI
+  - name: RBS
+    description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only. Only available on STM32F76x/77x and STM32L496/4A6.
+    bit_offset: 21
+    bit_size: 1
+    enum: RBS
+enum/AI:
   bit_size: 1
   variants:
-  - name: AbortRequest
-    description: Transfer abort requested
+  - name: RegularAlpha
+    description: Regular alpha
+    value: 0
+  - name: InvertedAlpha
+    description: Inverted alpha
     value: 1
-enum/BGPFCCR_AM:
+enum/AM:
   bit_size: 2
   variants:
   - name: NoModify
@@ -456,15 +454,6 @@ enum/BGPFCCR_AM:
   - name: Multiply
     description: Multiply with value in ALPHA[7:0]
     value: 2
-enum/BGPFCCR_CCM:
-  bit_size: 1
-  variants:
-  - name: ARGB8888
-    description: CLUT color format ARGB8888
-    value: 0
-  - name: RGB888
-    description: CLUT color format RGB888
-    value: 1
 enum/BGPFCCR_CM:
   bit_size: 4
   variants:
@@ -501,67 +490,7 @@ enum/BGPFCCR_CM:
   - name: A4
     description: Color mode A4
     value: 10
-enum/BGPFCCR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Start the automatic loading of the CLUT
-    value: 1
-enum/CAECIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CAEIF flag in the ISR register
-    value: 1
-enum/CCEIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CEIF flag in the ISR register
-    value: 1
-enum/CCTCIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CTCIF flag in the ISR register
-    value: 1
-enum/CR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Launch the DMA2D
-    value: 1
-enum/CTCIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TCIF flag in the ISR register
-    value: 1
-enum/CTEIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TEIF flag in the ISR register
-    value: 1
-enum/CTWIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TWIF flag in the ISR register
-    value: 1
-enum/FGPFCCR_AM:
-  bit_size: 2
-  variants:
-  - name: NoModify
-    description: No modification of alpha channel
-    value: 0
-  - name: Replace
-    description: Replace with value in ALPHA[7:0]
-    value: 1
-  - name: Multiply
-    description: Multiply with value in ALPHA[7:0]
-    value: 2
-enum/FGPFCCR_CCM:
+enum/CCM:
   bit_size: 1
   variants:
   - name: ARGB8888
@@ -606,12 +535,6 @@ enum/FGPFCCR_CM:
   - name: A4
     description: Color mode A4
     value: 10
-enum/FGPFCCR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Start the automatic loading of the CLUT
-    value: 1
 enum/MODE:
   bit_size: 2
   variants:
@@ -645,3 +568,12 @@ enum/OPFCCR_CM:
   - name: ARGB4444
     description: ARGB4444
     value: 4
+enum/RBS:
+  bit_size: 1
+  variants:
+  - name: Regular
+    description: No red blue swap (RGB or ARGB)
+    value: 0
+  - name: Swap
+    description: red blue swap (BGR or ABGR)
+    value: 1

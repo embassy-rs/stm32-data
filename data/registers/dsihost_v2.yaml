@@ -1,5 +1,5 @@
 block/DSIHOST:
-  description: DSIHOST1.
+  description: DSI Host.
   items:
   - name: VR
     description: DSI Host version register.
@@ -37,7 +37,6 @@ block/DSIHOST:
   - name: GVCIDR
     description: DSI Host generic VCID register.
     byte_offset: 48
-    access: Read
     fieldset: GVCIDR
   - name: MCR
     description: DSI Host mode configuration register.
@@ -204,6 +203,7 @@ block/DSIHOST:
   - name: LCVCIDR
     description: DSI Host LTDC current VCID register.
     byte_offset: 268
+    access: Read
     fieldset: LCVCIDR
   - name: LCCCR
     description: DSI Host LTDC current color coding register.
@@ -297,7 +297,7 @@ block/DSIHOST:
     byte_offset: 1048
     fieldset: WPCR0
   - name: WPCR1
-    description: This register shall be programmed only when DSI is stopped (CR. DSIEN=0 and CR.EN = 0).
+    description: DSI wrapper PHY configuration register 1. This register shall be programmed only when DSI is stopped (CR.EN = 0 and WCR.DSIEN = 0).
     byte_offset: 1052
     fieldset: WPCR1
   - name: WRPCR
@@ -310,7 +310,7 @@ block/DSIHOST:
     access: Read
     fieldset: HWCFGR
   - name: VERR
-    description: DSI Host version register.
+    description: DSI IP version register.
     byte_offset: 2036
     access: Read
     fieldset: VERR
@@ -328,1389 +328,1241 @@ fieldset/CCR:
   description: DSI Host clock control register.
   fields:
   - name: TXECKDIV
-    description: TXECKDIV.
+    description: TX Escape Clock Division.
     bit_offset: 0
     bit_size: 8
   - name: TOCKDIV
-    description: TOCKDIV.
+    description: Timeout Clock Division.
     bit_offset: 8
     bit_size: 8
 fieldset/CLCR:
   description: DSI Host clock lane configuration register.
   fields:
   - name: DPCC
-    description: DPCC.
+    description: D-PHY Clock Control.
     bit_offset: 0
     bit_size: 1
   - name: ACR
-    description: ACR.
+    description: Automatic Clock lane Control.
     bit_offset: 1
     bit_size: 1
 fieldset/CLTCR:
   description: DSI Host clock lane timer configuration register.
   fields:
   - name: LP2HS_TIME
-    description: LP2HS_TIME.
+    description: Low-Power to High-Speed Time.
     bit_offset: 0
     bit_size: 10
   - name: HS2LP_TIME
-    description: HS2LP_TIME.
+    description: High-Speed to Low-Power Time.
     bit_offset: 16
     bit_size: 10
 fieldset/CMCR:
   description: DSI Host command mode configuration register.
   fields:
   - name: TEARE
-    description: TEARE.
+    description: Tearing Effect Acknowledge Request Enable.
     bit_offset: 0
     bit_size: 1
   - name: ARE
-    description: ARE.
+    description: Acknowledge Request Enable.
     bit_offset: 1
     bit_size: 1
-  - name: GSW0TX
-    description: GSW0TX.
+  - name: GSWTX
+    description: 'Generic short write x parameters transmission (x = 0, 1, 2). Configures the transmission type (0: high-speed, 1: low-power) of generic short write packets with x parameters.'
     bit_offset: 8
     bit_size: 1
-  - name: GSW1TX
-    description: GSW1TX.
-    bit_offset: 9
-    bit_size: 1
-  - name: GSW2TX
-    description: GSW2TX.
-    bit_offset: 10
-    bit_size: 1
-  - name: GSR0TX
-    description: GSR0TX.
+    array:
+      len: 3
+      stride: 1
+  - name: GSRTX
+    description: 'Generic short read x parameters transmission (x = 0, 1, 2). Configures the transmission type (0: high-speed, 1: low-power) of generic short read packets with x parameters.'
     bit_offset: 11
     bit_size: 1
-  - name: GSR1TX
-    description: GSR1TX.
-    bit_offset: 12
-    bit_size: 1
-  - name: GSR2TX
-    description: GSR2TX.
-    bit_offset: 13
-    bit_size: 1
+    array:
+      len: 3
+      stride: 1
   - name: GLWTX
-    description: GLWTX.
+    description: Generic Long Write Transmission.
     bit_offset: 14
     bit_size: 1
   - name: DSW0TX
-    description: DSW0TX.
+    description: DCS Short Write Zero parameter Transmission.
     bit_offset: 16
     bit_size: 1
   - name: DSW1TX
-    description: DSW1TX.
+    description: DCS Short write One parameter Transmission.
     bit_offset: 17
     bit_size: 1
   - name: DSR0TX
-    description: DSR0TX.
+    description: DCS Short Read Zero parameter Transmission.
     bit_offset: 18
     bit_size: 1
   - name: DLWTX
-    description: DLWTX.
+    description: DCS Long Write Transmission.
     bit_offset: 19
     bit_size: 1
   - name: MRDPS
-    description: MRDPS.
+    description: Maximum Read Packet Size.
     bit_offset: 24
     bit_size: 1
 fieldset/CR:
   description: DSI Host control register.
   fields:
   - name: EN
-    description: EN.
+    description: Enable.
     bit_offset: 0
     bit_size: 1
 fieldset/DLTCR:
   description: DSI Host data lane timer configuration register.
   fields:
   - name: LP2HS_TIME
-    description: LP2HS_TIME.
+    description: Low-power to high-speed time This field configures the maximum time that the D-PHY data lanes take to go from low-power to high-speed transmission measured in lane byte clock cycles.
     bit_offset: 0
     bit_size: 10
   - name: HS2LP_TIME
-    description: HS2LP_TIME.
+    description: High-speed to low-power time This field configures the maximum time that the D-PHY data lanes take to go from high-speed to low-power transmission measured in lane byte clock cycles.
     bit_offset: 16
     bit_size: 10
 fieldset/DLTRCR:
   description: DSI Host data lane timer read configuration register.
   fields:
   - name: MRD_TIME
-    description: MRD_TIME.
+    description: Maximum read time This field configures the maximum time required to perform a read command in lane byte clock cycles. This register can only be modified when no read command is in progress.
     bit_offset: 0
     bit_size: 15
 fieldset/FIR0:
   description: DSI Host force interrupt register 0.
   fields:
-  - name: FAE0
+  - name: FAE
     description: FAE0.
     bit_offset: 0
     bit_size: 1
-  - name: FAE1
-    description: FAE1.
-    bit_offset: 1
-    bit_size: 1
-  - name: FAE2
-    description: FAE2.
-    bit_offset: 2
-    bit_size: 1
-  - name: FAE3
-    description: FAE3.
-    bit_offset: 3
-    bit_size: 1
-  - name: FAE4
-    description: FAE4.
-    bit_offset: 4
-    bit_size: 1
-  - name: FAE5
-    description: FAE5.
-    bit_offset: 5
-    bit_size: 1
-  - name: FAE6
-    description: FAE6.
-    bit_offset: 6
-    bit_size: 1
-  - name: FAE7
-    description: FAE7.
-    bit_offset: 7
-    bit_size: 1
-  - name: FAE8
-    description: FAE8.
-    bit_offset: 8
-    bit_size: 1
-  - name: FAE9
-    description: FAE9.
-    bit_offset: 9
-    bit_size: 1
-  - name: FAE10
-    description: FAE10.
-    bit_offset: 10
-    bit_size: 1
-  - name: FAE11
-    description: FAE11.
-    bit_offset: 11
-    bit_size: 1
-  - name: FAE12
-    description: FAE12.
-    bit_offset: 12
-    bit_size: 1
-  - name: FAE13
-    description: FAE13.
-    bit_offset: 13
-    bit_size: 1
-  - name: FAE14
-    description: FAE14.
-    bit_offset: 14
-    bit_size: 1
-  - name: FAE15
-    description: FAE15.
-    bit_offset: 15
-    bit_size: 1
-  - name: FPE0
+    array:
+      len: 16
+      stride: 1
+  - name: FPE
     description: FPE0.
     bit_offset: 16
     bit_size: 1
-  - name: FPE1
-    description: FPE1.
-    bit_offset: 17
-    bit_size: 1
-  - name: FPE2
-    description: FPE2.
-    bit_offset: 18
-    bit_size: 1
-  - name: FPE3
-    description: FPE3.
-    bit_offset: 19
-    bit_size: 1
-  - name: FPE4
-    description: FPE4.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/FIR1:
   description: DSI Host force interrupt register 1.
   fields:
   - name: FTOHSTX
-    description: FTOHSTX.
+    description: Force Timeout High-Speed Transmission.
     bit_offset: 0
     bit_size: 1
   - name: FTOLPRX
-    description: FTOLPRX.
+    description: Force Timeout Low-Power Reception.
     bit_offset: 1
     bit_size: 1
   - name: FECCSE
-    description: FECCSE.
+    description: Force ECC Single-bit Error.
     bit_offset: 2
     bit_size: 1
   - name: FECCME
-    description: FECCME.
+    description: Force ECC Multi-bit Error.
     bit_offset: 3
     bit_size: 1
   - name: FCRCE
-    description: FCRCE.
+    description: Force CRC Error.
     bit_offset: 4
     bit_size: 1
   - name: FPSE
-    description: FPSE.
+    description: Force Packet Size Error.
     bit_offset: 5
     bit_size: 1
   - name: FEOTPE
-    description: FEOTPE.
+    description: Force EoTp Error.
     bit_offset: 6
     bit_size: 1
   - name: FLPWRE
-    description: FLPWRE.
+    description: Force LTDC Payload Write Error.
     bit_offset: 7
     bit_size: 1
   - name: FGCWRE
-    description: FGCWRE.
+    description: Force Generic Command Write Error.
     bit_offset: 8
     bit_size: 1
   - name: FGPWRE
-    description: FGPWRE.
+    description: Force Generic Payload Write Error.
     bit_offset: 9
     bit_size: 1
   - name: FGPTXE
-    description: FGPTXE.
+    description: Force Generic Payload Transmit Error.
     bit_offset: 10
     bit_size: 1
   - name: FGPRDE
-    description: FGPRDE.
+    description: Force Generic Payload Read Error.
     bit_offset: 11
     bit_size: 1
   - name: FGPRXE
-    description: FGPRXE.
+    description: Force Generic Payload Receive Error.
     bit_offset: 12
     bit_size: 1
 fieldset/GHCR:
   description: DSI Host generic header configuration register.
   fields:
   - name: DT
-    description: DT.
+    description: Type.
     bit_offset: 0
     bit_size: 6
   - name: VCID
-    description: VCID.
+    description: Channel.
     bit_offset: 6
     bit_size: 2
   - name: WCLSB
-    description: WCLSB.
+    description: WordCount LSB.
     bit_offset: 8
     bit_size: 8
   - name: WCMSB
-    description: WCMSB.
+    description: WordCount MSB.
     bit_offset: 16
     bit_size: 8
 fieldset/GPDR:
   description: DSI Host generic payload data register.
   fields:
-  - name: DATA1
-    description: DATA1.
+  - name: DATA
+    description: Payload byte x+1 (DATA[0] is the RM's DATA1, the first byte).
     bit_offset: 0
     bit_size: 8
-  - name: DATA2
-    description: DATA2.
-    bit_offset: 8
-    bit_size: 8
-  - name: DATA3
-    description: DATA3.
-    bit_offset: 16
-    bit_size: 8
-  - name: DATA4
-    description: DATA4.
-    bit_offset: 24
-    bit_size: 8
+    array:
+      len: 4
+      stride: 8
 fieldset/GPSR:
   description: DSI Host generic packet status register.
   fields:
   - name: CMDFE
-    description: CMDFE.
+    description: Command FIFO Empty.
     bit_offset: 0
     bit_size: 1
   - name: CMDFF
-    description: CMDFF.
+    description: Command FIFO Full.
     bit_offset: 1
     bit_size: 1
   - name: PWRFE
-    description: PWRFE.
+    description: Payload Write FIFO Empty.
     bit_offset: 2
     bit_size: 1
   - name: PWRFF
-    description: PWRFF.
+    description: Payload Write FIFO Full.
     bit_offset: 3
     bit_size: 1
   - name: PRDFE
-    description: PRDFE.
+    description: Payload Read FIFO Empty.
     bit_offset: 4
     bit_size: 1
   - name: PRDFF
-    description: PRDFF.
+    description: Payload Read FIFO Full.
     bit_offset: 5
     bit_size: 1
   - name: RCB
-    description: RCB.
+    description: Read Command Busy.
     bit_offset: 6
     bit_size: 1
 fieldset/GVCIDR:
   description: DSI Host generic VCID register.
   fields:
   - name: VCID
-    description: VCID.
+    description: Virtual Channel ID.
     bit_offset: 0
     bit_size: 2
 fieldset/HWCFGR:
   description: DSI Host hardware configuration register.
   fields:
   - name: TECHNO
-    description: TECHNO.
+    description: Technology. This field returns the technology used.
     bit_offset: 0
     bit_size: 4
   - name: FIFOSIZE
-    description: FIFOSIZE.
+    description: FIFO size. This field returns the size of the payload FIFO.
     bit_offset: 4
     bit_size: 12
 fieldset/IER0:
   description: DSI Host interrupt enable register 0.
   fields:
-  - name: AE0IE
+  - name: AEIE
     description: AE0IE.
     bit_offset: 0
     bit_size: 1
-  - name: AE1IE
-    description: AE1IE.
-    bit_offset: 1
-    bit_size: 1
-  - name: AE2IE
-    description: AE2IE.
-    bit_offset: 2
-    bit_size: 1
-  - name: AE3IE
-    description: AE3IE.
-    bit_offset: 3
-    bit_size: 1
-  - name: AE4IE
-    description: AE4IE.
-    bit_offset: 4
-    bit_size: 1
-  - name: AE5IE
-    description: AE5IE.
-    bit_offset: 5
-    bit_size: 1
-  - name: AE6IE
-    description: AE6IE.
-    bit_offset: 6
-    bit_size: 1
-  - name: AE7IE
-    description: AE7IE.
-    bit_offset: 7
-    bit_size: 1
-  - name: AE8IE
-    description: AE8IE.
-    bit_offset: 8
-    bit_size: 1
-  - name: AE9IE
-    description: AE9IE.
-    bit_offset: 9
-    bit_size: 1
-  - name: AE10IE
-    description: AE10IE.
-    bit_offset: 10
-    bit_size: 1
-  - name: AE11IE
-    description: AE11IE.
-    bit_offset: 11
-    bit_size: 1
-  - name: AE12IE
-    description: AE12IE.
-    bit_offset: 12
-    bit_size: 1
-  - name: AE13IE
-    description: AE13IE.
-    bit_offset: 13
-    bit_size: 1
-  - name: AE14IE
-    description: AE14IE.
-    bit_offset: 14
-    bit_size: 1
-  - name: AE15IE
-    description: AE15IE.
-    bit_offset: 15
-    bit_size: 1
-  - name: PE0IE
+    array:
+      len: 16
+      stride: 1
+  - name: PEIE
     description: PE0IE.
     bit_offset: 16
     bit_size: 1
-  - name: PE1IE
-    description: PE1IE.
-    bit_offset: 17
-    bit_size: 1
-  - name: PE2IE
-    description: PE2IE.
-    bit_offset: 18
-    bit_size: 1
-  - name: PE3IE
-    description: PE3IE.
-    bit_offset: 19
-    bit_size: 1
-  - name: PE4IE
-    description: PE4IE.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/IER1:
   description: DSI Host interrupt enable register 1.
   fields:
   - name: TOHSTXIE
-    description: TOHSTXIE.
+    description: Timeout High-Speed Transmission Interrupt Enable.
     bit_offset: 0
     bit_size: 1
   - name: TOLPRXIE
-    description: TOLPRXIE.
+    description: Timeout Low-Power Reception Interrupt Enable.
     bit_offset: 1
     bit_size: 1
   - name: ECCSEIE
-    description: ECCSEIE.
+    description: ECC Single-bit Error Interrupt Enable.
     bit_offset: 2
     bit_size: 1
   - name: ECCMEIE
-    description: ECCMEIE.
+    description: ECC Multi-bit Error Interrupt Enable.
     bit_offset: 3
     bit_size: 1
   - name: CRCEIE
-    description: CRCEIE.
+    description: CRC Error Interrupt Enable.
     bit_offset: 4
     bit_size: 1
   - name: PSEIE
-    description: PSEIE.
+    description: Packet Size Error Interrupt Enable.
     bit_offset: 5
     bit_size: 1
   - name: EOTPEIE
-    description: EOTPEIE.
+    description: EoTp Error Interrupt Enable.
     bit_offset: 6
     bit_size: 1
   - name: LPWREIE
-    description: LPWREIE.
+    description: LTDC Payload Write Error Interrupt Enable.
     bit_offset: 7
     bit_size: 1
   - name: GCWREIE
-    description: GCWREIE.
+    description: Generic Command Write Error Interrupt Enable.
     bit_offset: 8
     bit_size: 1
   - name: GPWREIE
-    description: GPWREIE.
+    description: Generic Payload Write Error Interrupt Enable.
     bit_offset: 9
     bit_size: 1
   - name: GPTXEIE
-    description: GPTXEIE.
+    description: Generic Payload Transmit Error Interrupt Enable.
     bit_offset: 10
     bit_size: 1
   - name: GPRDEIE
-    description: GPRDEIE.
+    description: Generic Payload Read Error Interrupt Enable.
     bit_offset: 11
     bit_size: 1
   - name: GPRXEIE
-    description: GPRXEIE.
+    description: Generic Payload Receive Error Interrupt Enable.
     bit_offset: 12
     bit_size: 1
 fieldset/IPIDR:
   description: DSI Host identification register.
   fields:
   - name: ID
-    description: ID.
+    description: Identification code of the DSI Host.
     bit_offset: 0
     bit_size: 32
 fieldset/ISR0:
   description: DSI Host interrupt and status register 0.
   fields:
-  - name: AE0
+  - name: AE
     description: AE0.
     bit_offset: 0
     bit_size: 1
-  - name: AE1
-    description: AE1.
-    bit_offset: 1
-    bit_size: 1
-  - name: AE2
-    description: AE2.
-    bit_offset: 2
-    bit_size: 1
-  - name: AE3
-    description: AE3.
-    bit_offset: 3
-    bit_size: 1
-  - name: AE4
-    description: AE4.
-    bit_offset: 4
-    bit_size: 1
-  - name: AE5
-    description: AE5.
-    bit_offset: 5
-    bit_size: 1
-  - name: AE6
-    description: AE6.
-    bit_offset: 6
-    bit_size: 1
-  - name: AE7
-    description: AE7.
-    bit_offset: 7
-    bit_size: 1
-  - name: AE8
-    description: AE8.
-    bit_offset: 8
-    bit_size: 1
-  - name: AE9
-    description: AE9.
-    bit_offset: 9
-    bit_size: 1
-  - name: AE10
-    description: AE10.
-    bit_offset: 10
-    bit_size: 1
-  - name: AE11
-    description: AE11.
-    bit_offset: 11
-    bit_size: 1
-  - name: AE12
-    description: AE12.
-    bit_offset: 12
-    bit_size: 1
-  - name: AE13
-    description: AE13.
-    bit_offset: 13
-    bit_size: 1
-  - name: AE14
-    description: AE14.
-    bit_offset: 14
-    bit_size: 1
-  - name: AE15
-    description: AE15.
-    bit_offset: 15
-    bit_size: 1
-  - name: PE0
+    array:
+      len: 16
+      stride: 1
+  - name: PE
     description: PE0.
     bit_offset: 16
     bit_size: 1
-  - name: PE1
-    description: PE1.
-    bit_offset: 17
-    bit_size: 1
-  - name: PE2
-    description: PE2.
-    bit_offset: 18
-    bit_size: 1
-  - name: PE3
-    description: PE3.
-    bit_offset: 19
-    bit_size: 1
-  - name: PE4
-    description: PE4.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/ISR1:
   description: DSI Host interrupt and status register 1.
   fields:
   - name: TOHSTX
-    description: TOHSTX.
+    description: Timeout High-Speed Transmission.
     bit_offset: 0
     bit_size: 1
   - name: TOLPRX
-    description: TOLPRX.
+    description: Timeout Low-Power Reception.
     bit_offset: 1
     bit_size: 1
   - name: ECCSE
-    description: ECCSE.
+    description: ECC Single-bit Error.
     bit_offset: 2
     bit_size: 1
   - name: ECCME
-    description: ECCME.
+    description: ECC Multi-bit Error.
     bit_offset: 3
     bit_size: 1
   - name: CRCE
-    description: CRCE.
+    description: CRC Error.
     bit_offset: 4
     bit_size: 1
   - name: PSE
-    description: PSE.
+    description: Packet Size Error.
     bit_offset: 5
     bit_size: 1
   - name: EOTPE
-    description: EOTPE.
+    description: EoTp Error.
     bit_offset: 6
     bit_size: 1
   - name: LPWRE
-    description: LPWRE.
+    description: LTDC Payload Write Error.
     bit_offset: 7
     bit_size: 1
   - name: GCWRE
-    description: GCWRE.
+    description: Generic Command Write Error.
     bit_offset: 8
     bit_size: 1
   - name: GPWRE
-    description: GPWRE.
+    description: Generic Payload Write Error.
     bit_offset: 9
     bit_size: 1
   - name: GPTXE
-    description: GPTXE.
+    description: Generic Payload Transmit Error.
     bit_offset: 10
     bit_size: 1
   - name: GPRDE
-    description: GPRDE.
+    description: Generic Payload Read Error.
     bit_offset: 11
     bit_size: 1
   - name: GPRXE
-    description: GPRXE.
+    description: Generic Payload Receive Error.
     bit_offset: 12
     bit_size: 1
 fieldset/LCCCR:
   description: DSI Host LTDC current color coding register.
   fields:
   - name: COLC
-    description: COLC.
+    description: Color Coding.
     bit_offset: 0
     bit_size: 4
+    enum: ColorCoding
   - name: LPE
-    description: LPE.
+    description: Loosely Packed Enable.
     bit_offset: 8
     bit_size: 1
 fieldset/LCCR:
   description: DSI Host LTDC command configuration register.
   fields:
   - name: CMDSIZE
-    description: CMDSIZE.
+    description: Command Size.
     bit_offset: 0
     bit_size: 16
 fieldset/LCOLCR:
   description: DSI Host LTDC color coding register.
   fields:
   - name: COLC
-    description: COLC.
+    description: Color Coding.
     bit_offset: 0
     bit_size: 4
+    enum: ColorCoding
   - name: LPE
-    description: LPE.
+    description: Loosely Packet Enable.
     bit_offset: 8
     bit_size: 1
 fieldset/LCVCIDR:
   description: DSI Host LTDC current VCID register.
   fields:
   - name: VCID
-    description: VCID.
+    description: Virtual Channel ID.
     bit_offset: 0
     bit_size: 2
 fieldset/LPCR:
   description: DSI Host LTDC polarity configuration register.
   fields:
   - name: DEP
-    description: DEP.
+    description: Data Enable Polarity.
     bit_offset: 0
     bit_size: 1
   - name: VSP
-    description: VSP.
+    description: VSYNC Polarity.
     bit_offset: 1
     bit_size: 1
   - name: HSP
-    description: HSP.
+    description: HSYNC Polarity.
     bit_offset: 2
     bit_size: 1
 fieldset/LPMCCR:
   description: DSI Host low-power mode current configuration register.
   fields:
   - name: VLPSIZE
-    description: VLPSIZE.
+    description: VACT Largest Packet Size.
     bit_offset: 0
     bit_size: 8
   - name: LPSIZE
-    description: LPSIZE.
+    description: Largest Packet Size.
     bit_offset: 16
     bit_size: 8
 fieldset/LPMCR:
   description: DSI Host low-power mode configuration register.
   fields:
   - name: VLPSIZE
-    description: VLPSIZE.
+    description: VACT Largest Packet Size.
     bit_offset: 0
     bit_size: 8
   - name: LPSIZE
-    description: LPSIZE.
+    description: Largest Packet Size.
     bit_offset: 16
     bit_size: 8
 fieldset/LVCIDR:
   description: DSI Host LTDC VCID register.
   fields:
   - name: VCID
-    description: VCID.
+    description: Virtual Channel ID.
     bit_offset: 0
     bit_size: 2
 fieldset/MCR:
   description: DSI Host mode configuration register.
   fields:
   - name: CMDM
-    description: CMDM.
+    description: Command mode.
     bit_offset: 0
     bit_size: 1
 fieldset/PCONFR:
   description: DSI Host PHY configuration register.
   fields:
   - name: NL
-    description: NL.
+    description: Number of Lanes.
     bit_offset: 0
     bit_size: 2
+    enum: NumberOfLanes
   - name: SW_TIME
-    description: SW_TIME.
+    description: Stop Wait Time.
     bit_offset: 8
     bit_size: 8
 fieldset/PCR:
   description: DSI Host protocol configuration register.
   fields:
   - name: ETTXE
-    description: ETTXE.
+    description: EoTp Transmission Enable.
     bit_offset: 0
     bit_size: 1
   - name: ETRXE
-    description: ETRXE.
+    description: EoTp Reception Enable.
     bit_offset: 1
     bit_size: 1
   - name: BTAE
-    description: BTAE.
+    description: Bus Turn Around Enable.
     bit_offset: 2
     bit_size: 1
   - name: ECCRXE
-    description: ECCRXE.
+    description: ECC Reception Enable.
     bit_offset: 3
     bit_size: 1
   - name: CRCRXE
-    description: CRCRXE.
+    description: CRC Reception Enable.
     bit_offset: 4
     bit_size: 1
 fieldset/PCTLR:
   description: DSI Host PHY control register.
   fields:
   - name: DEN
-    description: DEN.
+    description: Digital Enable.
     bit_offset: 1
     bit_size: 1
   - name: CKE
-    description: CKE.
+    description: Clock Enable.
     bit_offset: 2
     bit_size: 1
 fieldset/PSR:
   description: DSI Host PHY status register.
   fields:
   - name: PD
-    description: PD.
+    description: PHY Direction.
     bit_offset: 1
     bit_size: 1
   - name: PSSC
-    description: PSSC.
+    description: PHY Stop State Clock lane.
     bit_offset: 2
     bit_size: 1
   - name: UANC
-    description: UANC.
+    description: ULPS Active Not Clock lane.
     bit_offset: 3
     bit_size: 1
-  - name: PSS0
+  - name: PSS
     description: PSS0.
     bit_offset: 4
     bit_size: 1
-  - name: UAN0
+    array:
+      len: 2
+      stride: 3
+  - name: UAN
     description: UAN0.
     bit_offset: 5
     bit_size: 1
+    array:
+      len: 2
+      stride: 3
   - name: RUE0
-    description: RUE0.
+    description: RX ULPS Escape lane 0.
     bit_offset: 6
-    bit_size: 1
-  - name: PSS1
-    description: PSS1.
-    bit_offset: 7
-    bit_size: 1
-  - name: UAN1
-    description: UAN1.
-    bit_offset: 8
     bit_size: 1
 fieldset/PTTCR:
   description: DSI Host PHY TX triggers configuration register.
   fields:
   - name: TX_TRIG
-    description: TX_TRIG.
+    description: Transmission Trigger.
     bit_offset: 0
     bit_size: 4
 fieldset/PUCR:
   description: DSI Host PHY ULPS control register.
   fields:
   - name: URCL
-    description: URCL.
+    description: ULPS Request on Clock Lane.
     bit_offset: 0
     bit_size: 1
   - name: UECL
-    description: UECL.
+    description: ULPS Exit on Clock Lane.
     bit_offset: 1
     bit_size: 1
   - name: URDL
-    description: URDL.
+    description: ULPS Request on Data Lane.
     bit_offset: 2
     bit_size: 1
   - name: UEDL
-    description: UEDL.
+    description: ULPS Exit on Data Lane.
     bit_offset: 3
     bit_size: 1
 fieldset/SIDR:
   description: DSI Host size identification register.
   fields:
   - name: SID
-    description: SID.
+    description: Size and ID of the DSI Host.
     bit_offset: 0
     bit_size: 32
 fieldset/TCCR0:
   description: DSI Host timeout counter configuration register 0.
   fields:
   - name: LPRX_TOCNT
-    description: LPRX_TOCNT.
+    description: Low-power Reception Timeout Counter.
     bit_offset: 0
     bit_size: 16
   - name: HSTX_TOCNT
-    description: HSTX_TOCNT.
+    description: High-Speed Transmission Timeout Counter.
     bit_offset: 16
     bit_size: 16
 fieldset/TCCR1:
   description: DSI Host timeout counter configuration register 1.
   fields:
   - name: HSRD_TOCNT
-    description: HSRD_TOCNT.
+    description: High-Speed Read Timeout Counter.
     bit_offset: 0
     bit_size: 16
 fieldset/TCCR2:
   description: DSI Host timeout counter configuration register 2.
   fields:
   - name: LPRD_TOCNT
-    description: LPRD_TOCNT.
+    description: Low-Power Read Timeout Counter.
     bit_offset: 0
     bit_size: 16
 fieldset/TCCR3:
   description: DSI Host timeout counter configuration register 3.
   fields:
   - name: HSWR_TOCNT
-    description: HSWR_TOCNT.
+    description: High-Speed Write Timeout Counter.
     bit_offset: 0
     bit_size: 16
   - name: PM
-    description: PM.
+    description: Presp mode.
     bit_offset: 24
     bit_size: 1
 fieldset/TCCR4:
   description: DSI Host timeout counter configuration register 4.
   fields:
   - name: LPWR_TOCNT
-    description: LPWR_TOCNT.
+    description: Low-Power Write Timeout Counter.
     bit_offset: 0
     bit_size: 16
 fieldset/TCCR5:
   description: DSI Host timeout counter configuration register 5.
   fields:
   - name: BTA_TOCNT
-    description: BTA_TOCNT.
+    description: Bus-Turn-Around Timeout Counter.
     bit_offset: 0
     bit_size: 16
 fieldset/VCCCR:
   description: DSI Host video chunks current configuration register.
   fields:
   - name: NUMC
-    description: NUMC.
+    description: Number of Chunks.
     bit_offset: 0
     bit_size: 13
 fieldset/VCCR:
   description: DSI Host video chunks configuration register.
   fields:
   - name: NUMC
-    description: NUMC.
+    description: Number of Chunks.
     bit_offset: 0
     bit_size: 13
 fieldset/VERR:
-  description: DSI Host version register.
+  description: DSI IP version register.
   fields:
   - name: MINREV
-    description: MINREV.
+    description: Minor revision of the DSI Host.
     bit_offset: 0
     bit_size: 4
   - name: MAJREV
-    description: MAJREV.
+    description: Major revision of the DSI Host.
     bit_offset: 4
     bit_size: 4
 fieldset/VHBPCCR:
   description: DSI Host video HBP current configuration register.
   fields:
   - name: HBP
-    description: HBP.
+    description: Horizontal Back-Porch duration.
     bit_offset: 0
     bit_size: 12
 fieldset/VHBPCR:
   description: DSI Host video HBP configuration register.
   fields:
   - name: HBP
-    description: HBP.
+    description: Horizontal Back-Porch duration.
     bit_offset: 0
     bit_size: 12
 fieldset/VHSACCR:
   description: DSI Host video HSA current configuration register.
   fields:
   - name: HSA
-    description: HSA.
+    description: Horizontal Synchronism Active duration.
     bit_offset: 0
     bit_size: 12
 fieldset/VHSACR:
   description: DSI Host video HSA configuration register.
   fields:
   - name: HSA
-    description: HSA.
+    description: Horizontal Synchronism Active duration.
     bit_offset: 0
     bit_size: 12
 fieldset/VLCCR:
   description: DSI Host video line current configuration register.
   fields:
   - name: HLINE
-    description: HLINE.
+    description: Horizontal Line duration.
     bit_offset: 0
     bit_size: 15
 fieldset/VLCR:
   description: DSI Host video line configuration register.
   fields:
   - name: HLINE
-    description: HLINE.
+    description: Horizontal Line duration.
     bit_offset: 0
     bit_size: 15
 fieldset/VMCCR:
   description: DSI Host video mode current configuration register.
   fields:
   - name: VMT
-    description: VMT.
+    description: Video mode Type.
     bit_offset: 0
     bit_size: 2
+    enum: VideoModeType
   - name: LPVSAE
-    description: LPVSAE.
+    description: Low-Power Vertical Sync time Enable.
     bit_offset: 2
     bit_size: 1
   - name: LPVBPE
-    description: LPVBPE.
+    description: Low-power Vertical Back-Porch Enable.
     bit_offset: 3
     bit_size: 1
   - name: LPVFPE
-    description: LPVFPE.
+    description: Low-power Vertical Front-Porch Enable.
     bit_offset: 4
     bit_size: 1
   - name: LPVAE
-    description: LPVAE.
+    description: Low-Power Vertical Active Enable.
     bit_offset: 5
     bit_size: 1
   - name: LPHBPE
-    description: LPHBPE.
+    description: Low-power Horizontal Back-Porch Enable.
     bit_offset: 6
     bit_size: 1
-  - name: LPHFE
+  - name: LPHFPE
     description: LPHFE.
     bit_offset: 7
     bit_size: 1
   - name: FBTAAE
-    description: FBTAAE.
+    description: Frame BTA Acknowledge Enable.
     bit_offset: 8
     bit_size: 1
   - name: LPCE
-    description: LPCE.
+    description: Low-Power Command Enable.
     bit_offset: 9
     bit_size: 1
 fieldset/VMCR:
   description: DSI Host video mode configuration register.
   fields:
   - name: VMT
-    description: VMT.
+    description: Video mode Type.
     bit_offset: 0
     bit_size: 2
+    enum: VideoModeType
   - name: LPVSAE
-    description: LPVSAE.
+    description: Low-Power Vertical Sync Active Enable.
     bit_offset: 8
     bit_size: 1
   - name: LPVBPE
-    description: LPVBPE.
+    description: Low-power Vertical Back-Porch Enable.
     bit_offset: 9
     bit_size: 1
   - name: LPVFPE
-    description: LPVFPE.
+    description: Low-power Vertical Front-porch Enable.
     bit_offset: 10
     bit_size: 1
   - name: LPVAE
-    description: LPVAE.
+    description: Low-Power Vertical Active Enable.
     bit_offset: 11
     bit_size: 1
   - name: LPHBPE
-    description: LPHBPE.
+    description: Low-Power Horizontal Back-Porch Enable.
     bit_offset: 12
     bit_size: 1
   - name: LPHFPE
-    description: LPHFPE.
+    description: Low-Power Horizontal Front-Porch Enable.
     bit_offset: 13
     bit_size: 1
   - name: FBTAAE
-    description: FBTAAE.
+    description: Frame Bus-Turn-Around Acknowledge Enable.
     bit_offset: 14
     bit_size: 1
   - name: LPCE
-    description: LPCE.
+    description: Low-Power Command Enable.
     bit_offset: 15
     bit_size: 1
   - name: PGE
-    description: PGE.
+    description: Pattern Generator Enable.
     bit_offset: 16
     bit_size: 1
   - name: PGM
-    description: PGM.
+    description: Pattern Generator mode.
     bit_offset: 20
     bit_size: 1
   - name: PGO
-    description: PGO.
+    description: Pattern Generator Orientation.
     bit_offset: 24
     bit_size: 1
 fieldset/VNPCCR:
   description: DSI Host video null packet current configuration register.
   fields:
   - name: NPSIZE
-    description: NPSIZE.
+    description: Null Packet Size.
     bit_offset: 0
     bit_size: 13
 fieldset/VNPCR:
   description: DSI Host video null packet configuration register.
   fields:
   - name: NPSIZE
-    description: NPSIZE.
+    description: Null Packet Size.
     bit_offset: 0
     bit_size: 13
 fieldset/VPCCR:
   description: DSI Host video packet current configuration register.
   fields:
   - name: VPSIZE
-    description: VPSIZE.
+    description: Video Packet Size.
     bit_offset: 0
     bit_size: 14
 fieldset/VPCR:
   description: DSI Host video packet configuration register.
   fields:
   - name: VPSIZE
-    description: VPSIZE.
+    description: Video Packet Size.
     bit_offset: 0
     bit_size: 14
 fieldset/VR:
   description: DSI Host version register.
   fields:
   - name: VERSION
-    description: VERSION.
+    description: Version of the DSI Host.
     bit_offset: 0
     bit_size: 32
 fieldset/VSCR:
   description: DSI Host video shadow control register.
   fields:
   - name: EN
-    description: EN.
+    description: Enable.
     bit_offset: 0
     bit_size: 1
   - name: UR
-    description: UR.
+    description: Update Register.
     bit_offset: 8
     bit_size: 1
 fieldset/VVACCR:
   description: DSI Host video VA current configuration register.
   fields:
   - name: VA
-    description: VA.
+    description: Vertical Active duration.
     bit_offset: 0
     bit_size: 14
 fieldset/VVACR:
   description: DSI Host video VA configuration register.
   fields:
   - name: VA
-    description: VA.
+    description: Vertical Active duration.
     bit_offset: 0
     bit_size: 14
 fieldset/VVBPCCR:
   description: DSI Host video VBP current configuration register.
   fields:
   - name: VBP
-    description: VBP.
+    description: Vertical Back-Porch duration.
     bit_offset: 0
     bit_size: 10
 fieldset/VVBPCR:
   description: DSI Host video VBP configuration register.
   fields:
   - name: VBP
-    description: VBP.
+    description: Vertical Back-Porch duration.
     bit_offset: 0
     bit_size: 10
 fieldset/VVFPCCR:
   description: DSI Host video VFP current configuration register.
   fields:
   - name: VFP
-    description: VFP.
+    description: Vertical Front-Porch duration.
     bit_offset: 0
     bit_size: 10
 fieldset/VVFPCR:
   description: DSI Host video VFP configuration register.
   fields:
   - name: VFP
-    description: VFP.
+    description: Vertical Front-Porch duration.
     bit_offset: 0
     bit_size: 10
 fieldset/VVSACCR:
   description: DSI Host video VSA current configuration register.
   fields:
   - name: VSA
-    description: VSA.
+    description: Vertical Synchronism Active duration.
     bit_offset: 0
     bit_size: 10
 fieldset/VVSACR:
   description: DSI Host video VSA configuration register.
   fields:
   - name: VSA
-    description: VSA.
+    description: Vertical Synchronism Active duration.
     bit_offset: 0
     bit_size: 10
 fieldset/WCFGR:
   description: DSI wrapper configuration register.
   fields:
   - name: DSIM
-    description: DSIM.
+    description: DSI Mode.
     bit_offset: 0
     bit_size: 1
   - name: COLMUX
-    description: COLMUX.
+    description: Color Multiplexing.
     bit_offset: 1
     bit_size: 3
+    enum: ColorMux
   - name: TESRC
-    description: TESRC.
+    description: TE Source.
     bit_offset: 4
     bit_size: 1
   - name: TEPOL
-    description: TEPOL.
+    description: TE Polarity.
     bit_offset: 5
     bit_size: 1
   - name: AR
-    description: AR.
+    description: Automatic Refresh.
     bit_offset: 6
     bit_size: 1
   - name: VSPOL
-    description: VSPOL.
+    description: VSync Polarity.
     bit_offset: 7
     bit_size: 1
 fieldset/WCR:
   description: DSI wrapper control register.
   fields:
   - name: COLM
-    description: COLM.
+    description: Color Mode.
     bit_offset: 0
     bit_size: 1
   - name: SHTDN
-    description: SHTDN.
+    description: Shutdown.
     bit_offset: 1
     bit_size: 1
   - name: LTDCEN
-    description: LTDCEN.
+    description: LTDC Enable.
     bit_offset: 2
     bit_size: 1
   - name: DSIEN
-    description: DSIEN.
+    description: DSI Enable.
     bit_offset: 3
     bit_size: 1
 fieldset/WIER:
   description: DSI wrapper interrupt enable register.
   fields:
   - name: TEIE
-    description: TEIE.
+    description: Tearing Effect Interrupt Enable.
     bit_offset: 0
     bit_size: 1
   - name: ERIE
-    description: ERIE.
+    description: End of Refresh Interrupt Enable.
     bit_offset: 1
     bit_size: 1
   - name: PLLLIE
-    description: PLLLIE.
+    description: PLL Lock Interrupt Enable.
     bit_offset: 9
     bit_size: 1
   - name: PLLUIE
-    description: PLLUIE.
+    description: PLL Unlock Interrupt Enable.
     bit_offset: 10
     bit_size: 1
   - name: RRIE
-    description: RRIE.
+    description: Regulator Ready Interrupt Enable.
     bit_offset: 13
     bit_size: 1
 fieldset/WIFCR:
   description: DSI wrapper interrupt flag clear register.
   fields:
   - name: CTEIF
-    description: CTEIF.
+    description: Clear Tearing Effect Interrupt Flag.
     bit_offset: 0
     bit_size: 1
   - name: CERIF
-    description: CERIF.
+    description: Clear End of Refresh Interrupt Flag.
     bit_offset: 1
     bit_size: 1
   - name: CPLLLIF
-    description: CPLLLIF.
+    description: Clear PLL Lock Interrupt Flag.
     bit_offset: 9
     bit_size: 1
   - name: CPLLUIF
-    description: CPLLUIF.
+    description: Clear PLL Unlock Interrupt Flag.
     bit_offset: 10
     bit_size: 1
   - name: CRRIF
-    description: CRRIF.
+    description: Clear Regulator Ready Interrupt Flag.
     bit_offset: 13
     bit_size: 1
 fieldset/WISR:
   description: DSI wrapper interrupt and status register.
   fields:
   - name: TEIF
-    description: TEIF.
+    description: Tearing Effect Interrupt Flag.
     bit_offset: 0
     bit_size: 1
   - name: ERIF
-    description: ERIF.
+    description: End of Refresh Interrupt Flag.
     bit_offset: 1
     bit_size: 1
   - name: BUSY
-    description: BUSY.
+    description: Busy Flag.
     bit_offset: 2
     bit_size: 1
   - name: PLLLS
-    description: PLLLS.
+    description: PLL Lock Status.
     bit_offset: 8
     bit_size: 1
   - name: PLLLIF
-    description: PLLLIF.
+    description: PLL Lock Interrupt Flag.
     bit_offset: 9
     bit_size: 1
   - name: PLLUIF
-    description: PLLUIF.
+    description: PLL Unlock Interrupt Flag.
     bit_offset: 10
     bit_size: 1
   - name: RRS
-    description: RRS.
+    description: Regulator Ready Status.
     bit_offset: 12
     bit_size: 1
   - name: RRIF
-    description: RRIF.
+    description: Regulator Ready Interrupt Flag.
     bit_offset: 13
     bit_size: 1
 fieldset/WPCR0:
   description: DSI wrapper PHY configuration register 0.
   fields:
   - name: UIX4
-    description: UIX4.
+    description: Unit Interval multiplied by 4.
     bit_offset: 0
     bit_size: 6
   - name: SWCL
-    description: SWCL.
+    description: Swap Clock Lane pins.
     bit_offset: 6
     bit_size: 1
-  - name: SWDL0
-    description: SWDL0.
+  - name: SWDL
+    description: Swap data lane x pins. This bit swaps the pins on data lane x.
     bit_offset: 7
     bit_size: 1
-  - name: SWDL1
-    description: SWDL1.
-    bit_offset: 8
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HSICL
-    description: HSICL.
+    description: Invert High-Speed data signal on Clock Lane.
     bit_offset: 9
     bit_size: 1
-  - name: HSIDL0
+  - name: HSIDL
     description: HSIDL0.
     bit_offset: 10
     bit_size: 1
-  - name: HSIDL1
-    description: HSIDL1.
-    bit_offset: 11
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: FTXSMCL
-    description: FTXSMCL.
+    description: Force in TX Stop Mode the Clock Lane.
     bit_offset: 12
     bit_size: 1
   - name: FTXSMDL
-    description: FTXSMDL.
+    description: Force in TX Stop Mode the Data Lanes.
     bit_offset: 13
     bit_size: 1
   - name: CDOFFDL
-    description: CDOFFDL.
+    description: Contention Detection OFF on Data Lanes.
     bit_offset: 14
     bit_size: 1
   - name: TDDL
-    description: TDDL.
+    description: Turn Disable Data Lanes.
     bit_offset: 16
     bit_size: 1
 fieldset/WPCR1:
-  description: This register shall be programmed only when DSI is stopped (CR. DSIEN=0 and CR.EN = 0).
+  description: DSI wrapper PHY configuration register 1. This register shall be programmed only when DSI is stopped (CR.EN = 0 and WCR.DSIEN = 0).
   fields:
   - name: SKEWCL
-    description: SKEWCL.
+    description: Skew on clock lanes. Delay tuner control to change delay (up to DP/DN) in clock path. Default value must be 00.
     bit_offset: 0
     bit_size: 2
   - name: SKEWDL
-    description: SKEWDL.
+    description: Skew on data lanes. Delay tuner control to change delay (up to DP/DN) in data path. Default value must be 00.
     bit_offset: 2
     bit_size: 2
   - name: LPTXSRCL
-    description: LPTXSRCL.
+    description: Low-power TX slew-rate on clock lanes. Default value must be 00.
     bit_offset: 6
     bit_size: 2
   - name: LPTXSRDL
-    description: LPTXSRDL.
+    description: Low-power TX slew-rate on data lanes. Default value must be 00.
     bit_offset: 8
     bit_size: 2
   - name: SDDCCL
-    description: SDDCCL.
+    description: SDD control clock lane. Reduces the impedance on clock lane for SDDTx improvements.
     bit_offset: 12
     bit_size: 1
   - name: SDDCDL
-    description: SDDCDL.
+    description: SDD control data lanes. Current injection on data lanes for SDDTx improvements.
     bit_offset: 13
     bit_size: 1
   - name: HSTXSRUCL
-    description: HSTXSRUCL.
+    description: High-speed TX slew-rate up clock lane.
     bit_offset: 16
     bit_size: 1
   - name: HSTXSRDCL
-    description: HSTXSRDCL.
+    description: High-speed TX slew-rate down clock lane.
     bit_offset: 17
     bit_size: 1
   - name: HSTXSRUDL
-    description: HSTXSRUDL.
+    description: High-speed TX slew-rate up data lane.
     bit_offset: 18
     bit_size: 1
   - name: HSTXSRDDL
-    description: HSTXSRDDL.
+    description: High-speed TX slew-rate down data lane.
     bit_offset: 19
     bit_size: 1
 fieldset/WRPCR:
   description: DSI wrapper regulator and PLL control register.
   fields:
   - name: PLLEN
-    description: PLLEN.
+    description: PLL Enable.
     bit_offset: 0
     bit_size: 1
   - name: NDIV
-    description: NDIV.
+    description: PLL Loop Division Factor.
     bit_offset: 2
     bit_size: 7
   - name: IDF
-    description: IDF.
+    description: PLL Input Division Factor.
     bit_offset: 11
     bit_size: 4
   - name: ODF
-    description: ODF.
+    description: PLL Output Division Factor.
     bit_offset: 16
     bit_size: 2
+    enum: PllOutDiv
   - name: REGEN
-    description: REGEN.
+    description: Regulator Enable.
     bit_offset: 24
     bit_size: 1
   - name: BGREN
-    description: BGREN.
+    description: Band-gap enable. This bit enables the D-PHY band-gap voltage reference.
     bit_offset: 28
     bit_size: 1
+enum/ColorCoding:
+  bit_size: 4
+  variants:
+  - name: Rgb565Config1
+    description: 16-bit configuration 1 (RGB565)
+    value: 0
+  - name: Rgb565Config2
+    description: 16-bit configuration 2 (RGB565)
+    value: 1
+  - name: Rgb565Config3
+    description: 16-bit configuration 3 (RGB565)
+    value: 2
+  - name: Rgb666Config1
+    description: 18-bit configuration 1 (RGB666)
+    value: 3
+  - name: Rgb666Config2
+    description: 18-bit configuration 2 (RGB666)
+    value: 4
+  - name: Rgb888
+    description: 24-bit (RGB888)
+    value: 5
+enum/ColorMux:
+  bit_size: 3
+  variants:
+  - name: Rgb565Config1
+    description: 16-bit configuration 1 (RGB565)
+    value: 0
+  - name: Rgb565Config2
+    description: 16-bit configuration 2 (RGB565)
+    value: 1
+  - name: Rgb565Config3
+    description: 16-bit configuration 3 (RGB565)
+    value: 2
+  - name: Rgb666Config1
+    description: 18-bit configuration 1 (RGB666)
+    value: 3
+  - name: Rgb666Config2
+    description: 18-bit configuration 2 (RGB666)
+    value: 4
+  - name: Rgb888
+    description: 24-bit (RGB888)
+    value: 5
+enum/NumberOfLanes:
+  bit_size: 2
+  variants:
+  - name: OneLane
+    description: One data lane (lane 0)
+    value: 0
+  - name: TwoLanes
+    description: Two data lanes (lanes 0 and 1)
+    value: 1
+enum/PllOutDiv:
+  bit_size: 2
+  variants:
+  - name: Div1
+    description: PLL output divided by 1
+    value: 0
+  - name: Div2
+    description: PLL output divided by 2
+    value: 1
+  - name: Div4
+    description: PLL output divided by 4
+    value: 2
+  - name: Div8
+    description: PLL output divided by 8
+    value: 3
+enum/VideoModeType:
+  bit_size: 2
+  variants:
+  - name: NonBurstSyncPulses
+    description: Non-burst with sync pulses
+    value: 0
+  - name: NonBurstSyncEvents
+    description: Non-burst with sync events
+    value: 1
+  - name: Burst
+    description: Burst mode
+    value: 2
