@@ -78,7 +78,7 @@ block/RTC:
     byte_offset: 68
     fieldset: ALRMSSR
   - name: BKPR
-    description: Backup register
+    description: Backup register (32 on STM32F37x only; other F3 lines have 16 or 5, see the RM)
     array:
       len: 32
       stride: 4
@@ -125,7 +125,7 @@ fieldset/ALRMR:
     description: AM/PM notation
     bit_offset: 22
     bit_size: 1
-    enum: ALRMR_PM
+    enum: AMPM
   - name: MSK3
     description: Alarm hours mask
     bit_offset: 23
@@ -175,20 +175,17 @@ fieldset/CALR:
     bit_offset: 0
     bit_size: 9
   - name: CALW16
-    description: Use a 16-second calibration cycle period
+    description: Use a 16-second calibration cycle period (must not be set if CALW8 = 1)
     bit_offset: 13
     bit_size: 1
-    enum: CALW16
   - name: CALW8
     description: Use an 8-second calibration cycle period
     bit_offset: 14
     bit_size: 1
-    enum: CALW8
   - name: CALP
     description: Increase frequency of RTC by 488.5 ppm
     bit_offset: 15
     bit_size: 1
-    enum: CALP
 fieldset/CR:
   description: Control register
   fields:
@@ -311,14 +308,14 @@ fieldset/ISR:
   description: Initialization and status register
   fields:
   - name: ALRWF
-    description: Alarm write enabled
+    description: Alarm x write flag
     bit_offset: 0
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: WUTWF
-    description: Wakeup timer write enabled
+    description: Wakeup timer write flag
     bit_offset: 2
     bit_size: 1
   - name: SHPF
@@ -338,7 +335,7 @@ fieldset/ISR:
     bit_offset: 6
     bit_size: 1
   - name: INIT
-    description: Enter Initialization mode
+    description: Initialization mode
     bit_offset: 7
     bit_size: 1
   - name: ALRF
@@ -361,7 +358,7 @@ fieldset/ISR:
     bit_offset: 12
     bit_size: 1
   - name: TAMPF
-    description: Tamper detection flag
+    description: Tamper detection flag (TAMP3 not on STM32F301/F302x6/8/F303x6/8/F318/F328/F334)
     bit_offset: 13
     bit_size: 1
     array:
@@ -371,7 +368,6 @@ fieldset/ISR:
     description: Recalibration pending flag
     bit_offset: 16
     bit_size: 1
-    enum: RECALPF
 fieldset/PRER:
   description: Prescaler register
   fields:
@@ -405,7 +401,7 @@ fieldset/TAFCR:
   description: Tamper and alternate function configuration register
   fields:
   - name: TAMPE
-    description: Tamper detection enable
+    description: Tamper detection enable (TAMP3 not on STM32F301/F302x6/8/F303x6/8/F318/F328/F334)
     bit_offset: 0
     bit_size: 1
     array:
@@ -414,7 +410,7 @@ fieldset/TAFCR:
       - 3
       - 5
   - name: TAMPTRG
-    description: Active level for tamper
+    description: Active level for tamper (TAMP3 not on STM32F301/F302x6/8/F303x6/8/F318/F328/F334)
     bit_offset: 1
     bit_size: 1
     array:
@@ -451,12 +447,12 @@ fieldset/TAFCR:
     bit_offset: 15
     bit_size: 1
   - name: PC13VALUE
-    description: PC13 value
+    description: 'RTC_ALARM output type / PC13 value. When RTC_ALARM is output on PC13: 0 = open-drain, 1 = push-pull. When all RTC functions are disabled and PC13MODE = 1: PC13 output data'
     bit_offset: 18
     bit_size: 1
     enum: PCVALUE
   - name: PC13MODE
-    description: PC13 mode
+    description: 'PC13 mode. 1: PC13 is forced to push-pull output if all RTC functions are disabled'
     bit_offset: 19
     bit_size: 1
     enum: PCMODE
@@ -581,6 +577,7 @@ fieldset/WPR:
     description: Write protection key
     bit_offset: 0
     bit_size: 8
+    enum: KEY
 fieldset/WUTR:
   description: Wakeup timer register
   fields:
@@ -592,19 +589,10 @@ enum/ALRMR_MSK:
   bit_size: 1
   variants:
   - name: ToMatch
-    description: Alarm set if the date/day match
+    description: Alarm is set only if this field matches
     value: 0
   - name: NotMatch
-    description: Date/day don’t care in Alarm comparison
-    value: 1
-enum/ALRMR_PM:
-  bit_size: 1
-  variants:
-  - name: AM
-    description: AM or 24-hour format
-    value: 0
-  - name: PM
-    description: PM
+    description: This field is don't care in the alarm comparison
     value: 1
 enum/ALRMR_WDSEL:
   bit_size: 1
@@ -624,27 +612,6 @@ enum/AMPM:
   - name: PM
     description: PM
     value: 1
-enum/CALP:
-  bit_size: 1
-  variants:
-  - name: NoChange
-    description: No RTCCLK pulses are added
-    value: 0
-  - name: IncreaseFreq
-    description: One RTCCLK pulse is effectively inserted every 2^11 pulses (frequency increased by 488.5 ppm)
-    value: 1
-enum/CALW16:
-  bit_size: 1
-  variants:
-  - name: Sixteen_Second
-    description: When CALW16 is set to ‘1’, the 16-second calibration cycle period is selected.This bit must not be set to ‘1’ if CALW8=1
-    value: 1
-enum/CALW8:
-  bit_size: 1
-  variants:
-  - name: Eight_Second
-    description: When CALW8 is set to ‘1’, the 8-second calibration cycle period is selected
-    value: 1
 enum/COSEL:
   bit_size: 1
   variants:
@@ -657,12 +624,24 @@ enum/COSEL:
 enum/FMT:
   bit_size: 1
   variants:
-  - name: Twenty_Four_Hour
+  - name: TwentyFourHour
     description: 24 hour/day format
     value: 0
-  - name: AM_PM
+  - name: AmPm
     description: AM/PM hour format
     value: 1
+enum/KEY:
+  bit_size: 8
+  variants:
+  - name: Activate
+    description: Activate write protection (any value that is not the keys)
+    value: 0
+  - name: Deactivate2
+    description: Key 2
+    value: 83
+  - name: Deactivate1
+    description: Key 1
+    value: 202
 enum/OSEL:
   bit_size: 2
   variants:
@@ -682,19 +661,19 @@ enum/PCMODE:
   bit_size: 1
   variants:
   - name: Floating
-    description: PCx is controlled by the GPIO configuration Register. Consequently PC15 is floating in Standby mode
+    description: PCx is controlled by the GPIO configuration registers. Consequently PCx is floating in Standby mode
     value: 0
   - name: PushPull
-    description: PCx is forced to push-pull output if LSE is disabled
+    description: 'PCx is forced to push-pull output if it is not used by the RTC (PC13: all RTC functions disabled; PC14/PC15: LSE disabled)'
     value: 1
 enum/PCVALUE:
   bit_size: 1
   variants:
   - name: Low
-    description: If the LSE is disabled and PCxMODE = 1, set PCxVALUE to logic low
+    description: PCx output data is low when PCxMODE = 1 and PCx is not used by the RTC
     value: 0
   - name: High
-    description: If the LSE is disabled and PCxMODE = 1, set PCxVALUE to logic high
+    description: PCx output data is high when PCxMODE = 1 and PCx is not used by the RTC
     value: 1
 enum/POL:
   bit_size: 1
@@ -704,12 +683,6 @@ enum/POL:
     value: 0
   - name: Low
     description: The pin is low when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
-    value: 1
-enum/RECALPF:
-  bit_size: 1
-  variants:
-  - name: Pending
-    description: The RECALPF status flag is automatically set to 1 when software writes to the RTC_CALR register, indicating that the RTC_CALR register is blocked. When the new calibration settings are taken into account, this bit returns to 0
     value: 1
 enum/TAMPFLT:
   bit_size: 2
@@ -772,10 +745,10 @@ enum/TAMPTRG:
   bit_size: 1
   variants:
   - name: RisingEdge
-    description: 'If TAMPFLT = 00: RTC_TAMPx input rising edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying low triggers a tamper detection event.'
+    description: 'If TAMPFLT = 00: RTC_TAMPx input rising edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying low triggers a tamper detection event'
     value: 0
   - name: FallingEdge
-    description: 'If TAMPFLT = 00: RTC_TAMPx input staying high triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input falling edge triggers a tamper detection event'
+    description: 'If TAMPFLT = 00: RTC_TAMPx input falling edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying high triggers a tamper detection event'
     value: 1
 enum/TSEDGE:
   bit_size: 1
@@ -804,6 +777,12 @@ enum/WUCKSEL:
   - name: ClockSpare
     description: ck_spre (usually 1 Hz) clock is selected
     value: 4
+  - name: ClockSpareAlt
+    description: ck_spre (usually 1 Hz) clock is selected (same as ClockSpare)
+    value: 5
   - name: ClockSpareWithOffset
     description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value
     value: 6
+  - name: ClockSpareWithOffsetAlt
+    description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value (same as ClockSpareWithOffset)
+    value: 7

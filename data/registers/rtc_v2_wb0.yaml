@@ -106,7 +106,7 @@ fieldset/ALRMR:
     description: AM/PM notation
     bit_offset: 22
     bit_size: 1
-    enum: ALRMR_PM
+    enum: AMPM
   - name: MSK3
     description: Alarm hours mask
     bit_offset: 23
@@ -156,20 +156,17 @@ fieldset/CALR:
     bit_offset: 0
     bit_size: 9
   - name: CALW16
-    description: Use a 16-second calibration cycle period
+    description: Use a 16-second calibration cycle period (must not be set if CALW8 = 1)
     bit_offset: 13
     bit_size: 1
-    enum: CALW16
   - name: CALW8
     description: Use an 8-second calibration cycle period
     bit_offset: 14
     bit_size: 1
-    enum: CALW8
   - name: CALP
     description: Increase frequency of RTC by 488.5 ppm
     bit_offset: 15
     bit_size: 1
-    enum: CALP
 fieldset/CR:
   description: Control register
   fields:
@@ -275,14 +272,14 @@ fieldset/ISR:
   description: Initialization and status register
   fields:
   - name: ALRWF
-    description: Alarm write enabled
+    description: Alarm x write flag
     bit_offset: 0
     bit_size: 1
     array:
       len: 1
       stride: 1
   - name: WUTWF
-    description: Wakeup timer write enabled
+    description: Wakeup timer write flag
     bit_offset: 2
     bit_size: 1
   - name: SHPF
@@ -302,7 +299,7 @@ fieldset/ISR:
     bit_offset: 6
     bit_size: 1
   - name: INIT
-    description: Enter Initialization mode
+    description: Initialization mode
     bit_offset: 7
     bit_size: 1
   - name: ALRF
@@ -320,7 +317,6 @@ fieldset/ISR:
     description: Recalibration pending flag
     bit_offset: 16
     bit_size: 1
-    enum: RECALPF
 fieldset/PRER:
   description: Prescaler register
   fields:
@@ -389,6 +385,7 @@ fieldset/WPR:
     description: Write protection key
     bit_offset: 0
     bit_size: 8
+    enum: KEY
 fieldset/WUTR:
   description: Wakeup timer register
   fields:
@@ -400,19 +397,10 @@ enum/ALRMR_MSK:
   bit_size: 1
   variants:
   - name: ToMatch
-    description: Alarm set if the date/day match
+    description: Alarm is set only if this field matches
     value: 0
   - name: NotMatch
-    description: Date/day don’t care in Alarm comparison
-    value: 1
-enum/ALRMR_PM:
-  bit_size: 1
-  variants:
-  - name: AM
-    description: AM or 24-hour format
-    value: 0
-  - name: PM
-    description: PM
+    description: This field is don't care in the alarm comparison
     value: 1
 enum/ALRMR_WDSEL:
   bit_size: 1
@@ -432,27 +420,6 @@ enum/AMPM:
   - name: PM
     description: PM
     value: 1
-enum/CALP:
-  bit_size: 1
-  variants:
-  - name: NoChange
-    description: No RTCCLK pulses are added
-    value: 0
-  - name: IncreaseFreq
-    description: One RTCCLK pulse is effectively inserted every 2^11 pulses (frequency increased by 488.5 ppm)
-    value: 1
-enum/CALW16:
-  bit_size: 1
-  variants:
-  - name: Sixteen_Second
-    description: When CALW16 is set to ‘1’, the 16-second calibration cycle period is selected.This bit must not be set to ‘1’ if CALW8=1
-    value: 1
-enum/CALW8:
-  bit_size: 1
-  variants:
-  - name: Eight_Second
-    description: When CALW8 is set to ‘1’, the 8-second calibration cycle period is selected
-    value: 1
 enum/COSEL:
   bit_size: 1
   variants:
@@ -465,12 +432,24 @@ enum/COSEL:
 enum/FMT:
   bit_size: 1
   variants:
-  - name: Twenty_Four_Hour
+  - name: TwentyFourHour
     description: 24 hour/day format
     value: 0
-  - name: AM_PM
+  - name: AmPm
     description: AM/PM hour format
     value: 1
+enum/KEY:
+  bit_size: 8
+  variants:
+  - name: Activate
+    description: Activate write protection (any value that is not the keys)
+    value: 0
+  - name: Deactivate2
+    description: Key 2
+    value: 83
+  - name: Deactivate1
+    description: Key 1
+    value: 202
 enum/OSEL:
   bit_size: 2
   variants:
@@ -487,16 +466,10 @@ enum/POL:
   bit_size: 1
   variants:
   - name: High
-    description: The pin is high when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
+    description: The pin is high when ALRAF/WUTF is asserted (depending on OSEL[1:0])
     value: 0
   - name: Low
-    description: The pin is low when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
-    value: 1
-enum/RECALPF:
-  bit_size: 1
-  variants:
-  - name: Pending
-    description: The RECALPF status flag is automatically set to 1 when software writes to the RTC_CALR register, indicating that the RTC_CALR register is blocked. When the new calibration settings are taken into account, this bit returns to 0
+    description: The pin is low when ALRAF/WUTF is asserted (depending on OSEL[1:0])
     value: 1
 enum/WUCKSEL:
   bit_size: 3
@@ -516,6 +489,12 @@ enum/WUCKSEL:
   - name: ClockSpare
     description: ck_spre (usually 1 Hz) clock is selected
     value: 4
+  - name: ClockSpareAlt
+    description: ck_spre (usually 1 Hz) clock is selected (same as ClockSpare)
+    value: 5
   - name: ClockSpareWithOffset
     description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value
     value: 6
+  - name: ClockSpareWithOffsetAlt
+    description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value (same as ClockSpareWithOffset)
+    value: 7
