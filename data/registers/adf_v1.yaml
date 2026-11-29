@@ -9,6 +9,10 @@ block/ADF:
     description: ADF clock generator control register.
     byte_offset: 4
     fieldset: CKGCR
+  - name: TRGISEL
+    description: ADF trigger input selection register (only on STM32U3, reserved on other chips).
+    byte_offset: 32
+    fieldset: TRGISEL
   - name: SITFCR
     description: ADF serial interface control register 0.
     byte_offset: 128
@@ -87,12 +91,10 @@ fieldset/CKGCR:
     description: CCK0 clock enable. This bit is set and reset by software. It is used to control the generation of the bitstream clock on the CCK pin.
     bit_offset: 1
     bit_size: 1
-    enum: CCKEN
   - name: CCK1EN
     description: CCK1 clock enable. This bit is set and reset by software. It is used to control the generation of the bitstream clock on the CCK pin.
     bit_offset: 2
     bit_size: 1
-    enum: CCKEN
   - name: CKGMOD
     description: Clock generator mode. This bit is set and reset by software. It is used to define the way the clock generator is enabled. This bit must not be changed if the filter is enabled (DFTEN = 1).
     bit_offset: 4
@@ -173,10 +175,16 @@ fieldset/DFLTCR:
     bit_offset: 4
     bit_size: 3
     enum: ACQMOD
+  - name: TRGSENS
+    description: DFLT trigger sensitivity selection. When the trigger source is TRGO, TRGSENS is not taken into account (sensitivity forced to falling edge).
+    bit_offset: 8
+    bit_size: 1
+    enum: TRGSENS
   - name: TRGSRC
     description: DFLT trigger signal selection.
     bit_offset: 12
     bit_size: 4
+    enum: TRGSRC
   - name: NBDIS
     description: Number of samples to be discarded.
     bit_offset: 20
@@ -193,7 +201,7 @@ fieldset/DFLTDR:
   description: ADF digital filter data register 0.
   fields:
   - name: DR
-    description: DR. Data processed by DFT
+    description: Data processed by DFLT0.
     bit_offset: 8
     bit_size: 24
 fieldset/DFLTIER:
@@ -298,30 +306,30 @@ fieldset/GCR:
   description: ADF Global Control Register.
   fields:
   - name: TRGO
-    description: Trigger output control Set by software and reset by.
+    description: Trigger output control. Set by software and reset by hardware. Writing 1 generates a positive pulse on adf_trgo and triggers the acquisition on enabled filters having ACQMOD = 01x and TRGO selected as trigger.
     bit_offset: 0
     bit_size: 1
 fieldset/SADANLVR:
-  description: ADF SAD ambient noise level register. This bitfield is set by hardware. It contains the latest ambient noise level computed by the SAD. To refresh this bitfield, the SDLVLF flag must be cleared.
+  description: ADF SAD ambient noise level register.
   fields:
   - name: ANLVL
-    description: ANLVL.
+    description: Ambient noise level estimation. Set by hardware, contains the latest ambient noise level computed by the SAD. To refresh this bitfield, the SDLVLF flag must be cleared.
     bit_offset: 0
     bit_size: 15
 fieldset/SADCFGR:
   description: ADF SAD configuration register.
   fields:
   - name: SNTHR
-    description: SNTHR.
+    description: Signal to noise threshold.
     bit_offset: 0
     bit_size: 4
     enum: SNTHR
   - name: ANSLP
-    description: ANSLP.
+    description: Ambient noise slope control.
     bit_offset: 4
     bit_size: 3
   - name: LFRNB
-    description: LFRNB.
+    description: Number of learning frames.
     bit_offset: 8
     bit_size: 3
     enum: LFRNB
@@ -331,7 +339,7 @@ fieldset/SADCFGR:
     bit_size: 3
     enum: HGOVR
   - name: ANMIN
-    description: ANMIN.
+    description: Minimum noise level.
     bit_offset: 16
     bit_size: 13
 fieldset/SADCR:
@@ -385,13 +393,16 @@ fieldset/SITFCR:
   description: ADF serial interface control register 0.
   fields:
   - name: SITFEN
+    description: Serial interface enable.
     bit_offset: 0
     bit_size: 1
   - name: SCKSRC
+    description: Serial clock source.
     bit_offset: 1
     bit_size: 2
     enum: SCKSRC
   - name: SITFMOD
+    description: Serial interface type.
     bit_offset: 4
     bit_size: 2
     enum: SITFMOD
@@ -400,9 +411,17 @@ fieldset/SITFCR:
     bit_offset: 8
     bit_size: 5
   - name: SITFACTIVE
-    description: SITFACTIVE.
+    description: Serial interface active flag.
     bit_offset: 31
     bit_size: 1
+fieldset/TRGISEL:
+  description: ADF trigger input selection register (only on STM32U3, reserved on other chips).
+  fields:
+  - name: TRGISEL
+    description: Input selection for adf_trgi. The filter must be disabled (DFLTEN = 0) before changing this field.
+    bit_offset: 0
+    bit_size: 3
+    enum: TRGISEL
 enum/ACQMOD:
   description: DFLT trigger mode. This bitfield is set and cleared by software. It is used to select the trigger mode of the DFLT0.
   bit_size: 3
@@ -413,10 +432,10 @@ enum/ACQMOD:
   - name: AsynchronousSingleShot
     description: Asynchronous single-shot acquisition mode
     value: 1
-  - name: SyncronousContinuous
+  - name: SynchronousContinuous
     description: Synchronous continuous acquisition mode.
     value: 2
-  - name: SyncronousSingleShot
+  - name: SynchronousSingleShot
     description: Synchronous single-shot acquisition mode.
     value: 3
   - name: WindowContinuous
@@ -523,7 +542,7 @@ enum/BSSEL:
     description: bsx_f provided to DFLTy (and SCDy).
     value: 31
 enum/CCKDIR:
-  description: CCK1 direction. This bit is set and reset by software. It is used to control the direction of the ADF_CCK1 pin.
+  description: CCKx direction. It is used to control the direction of the ADF_CCKx pin.
   bit_size: 1
   variants:
   - name: Input
@@ -584,16 +603,6 @@ enum/CCKDIV:
   - name: DIV16
     description: The ADF_CCK clock is adf_proc_ck divided by 16.
     value: 15
-enum/CCKEN:
-  description: CCK clock enable. This bit is set and reset by software. It is used to control the generation of the bitstream clock on the CCK pin.
-  bit_size: 1
-  variants:
-  - name: NotGenerated
-    description: Bitstream clock not generated.
-    value: 0
-  - name: Generated
-    description: Bitstream clock generated on the CCK pin.
-    value: 1
 enum/CICMOD:
   description: Select the CIC order. This bitfield is set and cleared by software. It is used to select the MCIC order.
   bit_size: 3
@@ -655,7 +664,7 @@ enum/FRSIZE:
   bit_size: 3
   variants:
   - name: Samples8
-    description: 8 sample.
+    description: 8 samples.
     value: 0
   - name: Samples16
     description: 16 samples.
@@ -679,29 +688,29 @@ enum/HGOVR:
   description: Hangover time window. This bitfield is set and cleared by software. It is used to select the hangover time window.
   bit_size: 3
   variants:
-  - name: Frames 4
+  - name: Frames4
     description: SAD back to MONITOR state if sound is below threshold for 4 frames.
     value: 0
-  - name: Frames 8
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames8
+    description: SAD back to MONITOR state if sound is below threshold for 8 frames.
     value: 1
-  - name: Frames 16
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames16
+    description: SAD back to MONITOR state if sound is below threshold for 16 frames.
     value: 2
-  - name: Frames 32
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames32
+    description: SAD back to MONITOR state if sound is below threshold for 32 frames.
     value: 3
-  - name: Frames 64
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames64
+    description: SAD back to MONITOR state if sound is below threshold for 64 frames.
     value: 4
-  - name: Frames 128
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames128
+    description: SAD back to MONITOR state if sound is below threshold for 128 frames.
     value: 5
-  - name: Frames 256
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames256
+    description: SAD back to MONITOR state if sound is below threshold for 256 frames.
     value: 6
-  - name: Frames 512
-    description: SAD back to MONITOR state if sound is below threshold for 4 frames.
+  - name: Frames512
+    description: SAD back to MONITOR state if sound is below threshold for 512 frames.
     value: 7
 enum/HPFC:
   description: High-pass filter cut-off frequency. This bitfield is set and cleared by software. it is used to select the cut-off frequency of the high-pass filter. F PCM represents the sampling frequency at HPF input.
@@ -720,23 +729,23 @@ enum/HPFC:
     description: Cut-off frequency = 0.00950 x FPCM
     value: 3
 enum/LFRNB:
-  description: LFRNB. This bitfield is set and cleared by software. It is used to define the number of learning frames to perform the first estimate of the noise level.
+  description: Number of learning frames. This bitfield is set and cleared by software. It is used to define the number of learning frames to perform the first estimate of the noise level.
   bit_size: 3
   variants:
-  - name: Frames 2
-    description: 2 samples.
+  - name: Frames2
+    description: 2 frames used to compute the initial noise level.
     value: 0
-  - name: Frames 4
-    description: 4 samples.
+  - name: Frames4
+    description: 4 frames used to compute the initial noise level.
     value: 1
-  - name: Frames 8
-    description: 8 samples.
+  - name: Frames8
+    description: 8 frames used to compute the initial noise level.
     value: 2
-  - name: Frames 16
-    description: 16 samples.
+  - name: Frames16
+    description: 16 frames used to compute the initial noise level.
     value: 3
-  - name: Frames 32
-    description: 32 samples.
+  - name: Frames32
+    description: 32 frames used to compute the initial noise level.
     value: 4
 enum/RSFLTD:
   description: Reshaper filter decimation ratio. This bitfield is set and cleared by software. It is used to select the decimation ratio of the reshaper filter.
@@ -783,7 +792,7 @@ enum/SADST:
     value: 1
   - name: Detect
     description: SAD in DETECT state.
-    value: 2
+    value: 3
 enum/SCKSRC:
   description: Serial clock source. This bitfield is set and cleared by software. It is used to select the clock source of the serial interface.
   bit_size: 2
@@ -817,48 +826,67 @@ enum/SITFMOD:
     description: Manchester mode rising edge = logic 1, falling edge = logic 0.
     value: 3
 enum/SNTHR:
-  description: SNTHR. This bitfield is set and cleared by software. It is used to select the gain to be applied at CIC output. If the application attempts to write a new gain value while the previous one is not yet applied, this new gain value is ignored. Reading back this bitfield informs the application on the current gain value.
+  description: Signal to noise threshold. It is used to define THR_H (and THR_L if hysteresis is enabled).
   bit_size: 4
   variants:
-  - name: NOISE PLUS 3_5
-    description: Threshold is 3.5 dB higher than ANLVL
+  - name: Plus3p5dB
+    description: THR_H is 3.5 dB higher than ANLVL.
     value: 0
-  - name: NOISE PLUS 6_0
-    description: Threshold is 6.0 dB higher than ANLVL
+  - name: Plus6p0dB
+    description: THR_H is 6.0 dB higher than ANLVL.
     value: 1
-  - name: NOISE PLUS 9_5
-    description: Threshold is 9.5 dB higher than ANLVL
+  - name: Plus9p5dB
+    description: THR_H is 9.5 dB higher than ANLVL.
     value: 2
-  - name: NOISE PLUS 12
-    description: Threshold is 12 dB higher than ANLVL
+  - name: Plus12dB
+    description: THR_H is 12 dB higher than ANLVL.
     value: 3
-  - name: NOISE PLUS 15_6
-    description: Threshold is 15.6 dB higher than ANLVL
+  - name: Plus15p6dB
+    description: THR_H is 15.6 dB higher than ANLVL.
     value: 4
-  - name: NOISE PLUS 18
-    description: Threshold is 18 dB higher than ANLVL
+  - name: Plus18dB
+    description: THR_H is 18 dB higher than ANLVL.
     value: 5
-  - name: NOISE PLUS 21_6
-    description: Threshold is 21.6 dB higher than ANLVL
+  - name: Plus21p6dB
+    description: THR_H is 21.6 dB higher than ANLVL.
     value: 6
-  - name: NOISE PLUS 24_1
-    description: Threshold is 24.1 dB higher than ANLVL
+  - name: Plus24p1dB
+    description: THR_H is 24.1 dB higher than ANLVL.
     value: 7
-  - name: NOISE PLUS 27_6
-    description: Threshold is 27.6 dB higher than ANLVL
+  - name: Plus27p6dB
+    description: THR_H is 27.6 dB higher than ANLVL.
     value: 8
-  - name: NOISE PLUS 30_1
-    description: Threshold is 30.1 dB higher than ANLVL
+  - name: Plus30p1dB
+    description: THR_H is 30.1 dB higher than ANLVL.
     value: 9
+enum/TRGISEL:
+  description: Input selection for adf_trgi.
+  bit_size: 3
+  variants:
+  - name: TRGI0
+    description: adf_trgi0 selected.
+    value: 0
+  - name: TRGI1
+    description: adf_trgi1 selected.
+    value: 1
+  - name: TRGI2
+    description: adf_trgi2 selected.
+    value: 2
+  - name: TRGI3
+    description: adf_trgi3 selected.
+    value: 3
+  - name: TRGI4
+    description: adf_trgi4 selected.
+    value: 4
 enum/TRGSENS:
-  description: CKGEN trigger sensitivity selection. This bit is set and cleared by software. It is used to select the trigger sensitivity of the trigger signals. This bit is not significant if the CKGMOD = 0.
+  description: Trigger sensitivity selection.
   bit_size: 1
   variants:
   - name: RisingEdge
-    description: A rising edge event triggers the activation of CKGEN dividers.
+    description: A rising edge event triggers the activation of the CKGEN dividers (CKGCR) or the acquisition (DFLTCR).
     value: 0
   - name: FallingEdge
-    description: A falling edge even triggers the activation of CKGEN dividers.
+    description: A falling edge event triggers the activation of the CKGEN dividers (CKGCR) or the acquisition (DFLTCR).
     value: 1
 enum/TRGSRC:
   description: Digital filter trigger signal selection.
@@ -867,6 +895,6 @@ enum/TRGSRC:
   - name: TRGO
     description: TRGO Selected.
     value: 0
-  - name: TRG1
-    description: adf_trg1 selected.
+  - name: TRGI
+    description: adf_trgi selected.
     value: 2

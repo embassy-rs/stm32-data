@@ -56,14 +56,17 @@ fieldset/CR:
     description: Voltage source selection
     bit_offset: 1
     bit_size: 1
+    enum: VSEL
   - name: DUTY
     description: Duty selection
     bit_offset: 2
     bit_size: 3
+    enum: DUTY
   - name: BIAS
     description: Bias selector
     bit_offset: 5
     bit_size: 2
+    enum: BIAS
   - name: MUX_SEG
     description: Mux segment enable
     bit_offset: 7
@@ -103,16 +106,18 @@ fieldset/FCR:
     description: Blink frequency selection
     bit_offset: 13
     bit_size: 3
+    enum: BLINKF
   - name: BLINK
     description: Blink mode selection
     bit_offset: 16
     bit_size: 2
+    enum: BLINK
   - name: DIV
-    description: DIV clock divider
+    description: Clock divider (ck_div = ck_ps / (16 + DIV))
     bit_offset: 18
     bit_size: 4
   - name: PS
-    description: PS 16-bit prescaler
+    description: Prescaler (ck_ps = LCDCLK / 2^PS)
     bit_offset: 22
     bit_size: 4
 fieldset/SR:
@@ -131,7 +136,7 @@ fieldset/SR:
     bit_offset: 2
     bit_size: 1
   - name: UDD
-    description: Update Display Done
+    description: Update display done
     bit_offset: 3
     bit_size: 1
   - name: RDY
@@ -142,3 +147,84 @@ fieldset/SR:
     description: LCD Frame Control Register Synchronization flag
     bit_offset: 5
     bit_size: 1
+enum/BIAS:
+  bit_size: 2
+  variants:
+  - name: BIAS1_4
+    description: Bias 1/4
+    value: 0
+  - name: BIAS1_2
+    description: Bias 1/2
+    value: 1
+  - name: BIAS1_3
+    description: Bias 1/3
+    value: 2
+enum/BLINK:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Blink disabled
+    value: 0
+  - name: SEG0_COM0
+    description: Blink enabled on SEG[0], COM[0] (1 pixel)
+    value: 1
+  - name: SEG0_ALL_COM
+    description: Blink enabled on SEG[0], all COMs (up to 8 pixels depending on the programmed duty)
+    value: 2
+  - name: ALL_SEG_ALL_COM
+    description: Blink enabled on all SEGs and all COMs (all pixels)
+    value: 3
+enum/BLINKF:
+  bit_size: 3
+  variants:
+  - name: Div8
+    description: fLCD/8
+    value: 0
+  - name: Div16
+    description: fLCD/16
+    value: 1
+  - name: Div32
+    description: fLCD/32
+    value: 2
+  - name: Div64
+    description: fLCD/64
+    value: 3
+  - name: Div128
+    description: fLCD/128
+    value: 4
+  - name: Div256
+    description: fLCD/256
+    value: 5
+  - name: Div512
+    description: fLCD/512
+    value: 6
+  - name: Div1024
+    description: fLCD/1024
+    value: 7
+enum/DUTY:
+  bit_size: 3
+  variants:
+  - name: STATIC
+    description: Static duty
+    value: 0
+  - name: DUTY1_2
+    description: 1/2 duty
+    value: 1
+  - name: DUTY1_3
+    description: 1/3 duty
+    value: 2
+  - name: DUTY1_4
+    description: 1/4 duty
+    value: 3
+  - name: DUTY1_8
+    description: 1/8 duty
+    value: 4
+enum/VSEL:
+  bit_size: 1
+  variants:
+  - name: INTERNAL
+    description: Internal source (voltage step-up converter)
+    value: 0
+  - name: EXTERNAL
+    description: External source (VLCD pin)
+    value: 1

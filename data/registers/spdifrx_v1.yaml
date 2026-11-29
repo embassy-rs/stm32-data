@@ -19,11 +19,21 @@ block/SPDIFRX:
     byte_offset: 12
     access: Write
     fieldset: IFCR
-  - name: DR
+  - name: FMT0_DR
     description: Data input register
     byte_offset: 16
     access: Read
-    fieldset: DR
+    fieldset: FMT0_DR
+  - name: FMT1_DR
+    description: Data input register
+    byte_offset: 16
+    access: Read
+    fieldset: FMT1_DR
+  - name: FMT2_DR
+    description: Data input register
+    byte_offset: 16
+    access: Read
+    fieldset: FMT2_DR
   - name: CSR
     description: Channel Status register
     byte_offset: 20
@@ -37,10 +47,11 @@ block/SPDIFRX:
 fieldset/CR:
   description: Control register
   fields:
-  - name: SPDIFEN
-    description: Peripheral Block Enable
+  - name: SPDIFRXEN
+    description: Peripheral block enable
     bit_offset: 0
     bit_size: 2
+    enum: SPDIFRXEN
   - name: RXDMAEN
     description: Receiver DMA ENable for data flow
     bit_offset: 2
@@ -50,9 +61,10 @@ fieldset/CR:
     bit_offset: 3
     bit_size: 1
   - name: DRFMT
-    description: RX Data format
+    description: RX data format
     bit_offset: 4
     bit_size: 2
+    enum: DRFMT
   - name: PMSK
     description: Mask Parity error bit
     bit_offset: 6
@@ -81,14 +93,16 @@ fieldset/CR:
     description: Maximum allowed re-tries during synchronization phase
     bit_offset: 12
     bit_size: 2
+    enum: NBTR
   - name: WFA
     description: Wait For Activity
     bit_offset: 14
     bit_size: 1
   - name: INSEL
-    description: input selection
+    description: SPDIFRX input selection
     bit_offset: 16
     bit_size: 3
+    enum: INSEL
 fieldset/CSR:
   description: Channel Status register
   fields:
@@ -115,11 +129,11 @@ fieldset/DIR:
     description: Threshold LOW
     bit_offset: 16
     bit_size: 13
-fieldset/DR:
-  description: Data input register
+fieldset/FMT0_DR:
+  description: FMT0 data input register
   fields:
   - name: DR
-    description: Parity Error bit
+    description: Data value
     bit_offset: 0
     bit_size: 24
   - name: PE
@@ -142,6 +156,44 @@ fieldset/DR:
     description: Preamble Type
     bit_offset: 28
     bit_size: 2
+fieldset/FMT1_DR:
+  description: FMT1 data input register
+  fields:
+  - name: PE
+    description: Parity Error bit
+    bit_offset: 0
+    bit_size: 1
+  - name: V
+    description: Validity bit
+    bit_offset: 1
+    bit_size: 1
+  - name: U
+    description: User bit
+    bit_offset: 2
+    bit_size: 1
+  - name: C
+    description: Channel Status bit
+    bit_offset: 3
+    bit_size: 1
+  - name: PT
+    description: Preamble Type
+    bit_offset: 4
+    bit_size: 2
+  - name: DR
+    description: Data value
+    bit_offset: 8
+    bit_size: 24
+fieldset/FMT2_DR:
+  description: FMT2 data input register
+  fields:
+  - name: DRNL1
+    description: Data value (channel B per RM)
+    bit_offset: 0
+    bit_size: 16
+  - name: DRNL2
+    description: Data value (channel A per RM)
+    bit_offset: 16
+    bit_size: 16
 fieldset/IFCR:
   description: Interrupt Flag Clear register
   fields:
@@ -231,7 +283,61 @@ fieldset/SR:
     description: Time-out error
     bit_offset: 8
     bit_size: 1
-  - name: WIDTH
+  - name: WIDTH5
     description: Duration of 5 symbols counted with SPDIF_CLK
     bit_offset: 16
     bit_size: 15
+enum/DRFMT:
+  bit_size: 2
+  variants:
+  - name: RIGHT_ALIGNED
+    description: Data samples are aligned in the right (LSB)
+    value: 0
+  - name: LEFT_ALIGNED
+    description: Data samples are aligned in the left (MSB)
+    value: 1
+  - name: PACKED
+    description: Data samples are packed by setting two 16-bit samples into a 32-bit word
+    value: 2
+enum/INSEL:
+  bit_size: 3
+  variants:
+  - name: IN0
+    description: SPDIFRX_IN0 selected (SPDIFRX_IN1 in older RMs)
+    value: 0
+  - name: IN1
+    description: SPDIFRX_IN1 selected (SPDIFRX_IN2 in older RMs)
+    value: 1
+  - name: IN2
+    description: SPDIFRX_IN2 selected (SPDIFRX_IN3 in older RMs)
+    value: 2
+  - name: IN3
+    description: SPDIFRX_IN3 selected (SPDIFRX_IN4 in older RMs)
+    value: 3
+enum/NBTR:
+  bit_size: 2
+  variants:
+  - name: NO_RETRY
+    description: No re-try is allowed (only one attempt)
+    value: 0
+  - name: RETRY3
+    description: 3 re-tries allowed
+    value: 1
+  - name: RETRY15
+    description: 15 re-tries allowed
+    value: 2
+  - name: RETRY63
+    description: 63 re-tries allowed
+    value: 3
+enum/SPDIFRXEN:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Disable SPDIFRX (STATE_IDLE)
+    value: 0
+  - name: SYNC
+    description: Enable SPDIFRX synchronization only
+    value: 1
+  - name: RECEIVE
+    description: Enable SPDIF receiver
+    value: 3
