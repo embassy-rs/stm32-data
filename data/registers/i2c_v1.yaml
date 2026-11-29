@@ -28,6 +28,7 @@ block/I2C:
   - name: SR2
     description: Status register 2
     byte_offset: 24
+    access: Read
     fieldset: SR2
   - name: CCR
     description: Clock control register
@@ -38,7 +39,7 @@ block/I2C:
     byte_offset: 32
     fieldset: TRISE
   - name: FLTR
-    description: FLTR register
+    description: Filter register. Only on STM32F401/410/411/412/413/423/427/429/437/439/446/469/479; reserved on STM32F1, F2, L1 and F405/407/415/417.
     byte_offset: 36
     fieldset: FLTR
 fieldset/CCR:
@@ -155,7 +156,7 @@ fieldset/DR:
     bit_offset: 0
     bit_size: 8
 fieldset/FLTR:
-  description: FLTR register
+  description: Filter register. Only on STM32F401/410/411/412/413/423/427/429/437/439/446/469/479; reserved on STM32F1, F2, L1 and F405/407/415/417.
   fields:
   - name: DNF
     description: Digital noise filter
@@ -163,11 +164,11 @@ fieldset/FLTR:
     bit_size: 4
     enum: DNF
   - name: ANOFF
-    description: Analog noise filter
+    description: Analog noise filter OFF
     bit_offset: 4
     bit_size: 1
 fieldset/OAR1:
-  description: Own address register 1
+  description: Own address register 1. Bit 14 should always be kept at 1 by software.
   fields:
   - name: ADD
     description: Interface address
@@ -185,7 +186,6 @@ fieldset/OAR2:
     description: Dual addressing mode enable
     bit_offset: 0
     bit_size: 1
-    enum: ENDUAL
   - name: ADD2
     description: Interface address
     bit_offset: 1
@@ -307,49 +307,49 @@ enum/DNF:
     description: Digital filter disabled
     value: 0
   - name: Filter1
-    description: Digital filter enabled and filtering capability up to 1 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 1 tPCLK1
     value: 1
   - name: Filter2
-    description: Digital filter enabled and filtering capability up to 2 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 2 tPCLK1
     value: 2
   - name: Filter3
-    description: Digital filter enabled and filtering capability up to 3 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 3 tPCLK1
     value: 3
   - name: Filter4
-    description: Digital filter enabled and filtering capability up to 4 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 4 tPCLK1
     value: 4
   - name: Filter5
-    description: Digital filter enabled and filtering capability up to 5 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 5 tPCLK1
     value: 5
   - name: Filter6
-    description: Digital filter enabled and filtering capability up to 6 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 6 tPCLK1
     value: 6
   - name: Filter7
-    description: Digital filter enabled and filtering capability up to 7 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 7 tPCLK1
     value: 7
   - name: Filter8
-    description: Digital filter enabled and filtering capability up to 8 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 8 tPCLK1
     value: 8
   - name: Filter9
-    description: Digital filter enabled and filtering capability up to 9 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 9 tPCLK1
     value: 9
   - name: Filter10
-    description: Digital filter enabled and filtering capability up to 10 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 10 tPCLK1
     value: 10
   - name: Filter11
-    description: Digital filter enabled and filtering capability up to 11 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 11 tPCLK1
     value: 11
   - name: Filter12
-    description: Digital filter enabled and filtering capability up to 12 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 12 tPCLK1
     value: 12
   - name: Filter13
-    description: Digital filter enabled and filtering capability up to 13 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 13 tPCLK1
     value: 13
   - name: Filter14
-    description: Digital filter enabled and filtering capability up to 14 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 14 tPCLK1
     value: 14
   - name: Filter15
-    description: Digital filter enabled and filtering capability up to 15 tI2CCLK
+    description: Digital filter enabled, suppressing spikes with a length of up to 15 tPCLK1
     value: 15
 enum/DUTY:
   bit_size: 1
@@ -359,15 +359,6 @@ enum/DUTY:
     value: 0
   - name: Duty16_9
     description: Duty cycle t_low/t_high = 16/9
-    value: 1
-enum/ENDUAL:
-  bit_size: 1
-  variants:
-  - name: Single
-    description: Single addressing mode
-    value: 0
-  - name: Dual
-    description: Dual addressing mode
     value: 1
 enum/F_S:
   bit_size: 1

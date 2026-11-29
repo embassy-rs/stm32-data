@@ -6,7 +6,7 @@ block/FDCAN:
     byte_offset: 0
     fieldset: CREL
   - name: ENDN
-    description: FDCAN Core Release Register
+    description: FDCAN Endian Register
     byte_offset: 4
     fieldset: ENDN
   - name: DBTP
@@ -186,75 +186,75 @@ block/FDCAN:
     byte_offset: 248
     fieldset: TXEFA
   - name: TTTMC
-    description: FDCAN TT Trigger Memory Configuration Register
+    description: FDCAN TT Trigger Memory Configuration Register (FDCAN1 only)
     byte_offset: 256
     fieldset: TTTMC
   - name: TTRMC
-    description: FDCAN TT Reference Message Configuration Register
+    description: FDCAN TT Reference Message Configuration Register (FDCAN1 only)
     byte_offset: 260
     fieldset: TTRMC
   - name: TTOCF
-    description: FDCAN TT Operation Configuration Register
+    description: FDCAN TT Operation Configuration Register (FDCAN1 only)
     byte_offset: 264
     fieldset: TTOCF
   - name: TTMLM
-    description: FDCAN TT Matrix Limits Register
+    description: FDCAN TT Matrix Limits Register (FDCAN1 only)
     byte_offset: 268
     fieldset: TTMLM
   - name: TURCF
-    description: FDCAN TUR Configuration Register
+    description: FDCAN TUR Configuration Register (FDCAN1 only)
     byte_offset: 272
     fieldset: TURCF
   - name: TTOCN
-    description: FDCAN TT Operation Control Register
+    description: FDCAN TT Operation Control Register (FDCAN1 only)
     byte_offset: 276
     fieldset: TTOCN
   - name: TTGTP
-    description: FDCAN TT Global Time Preset Register
+    description: FDCAN TT Global Time Preset Register (FDCAN1 only)
     byte_offset: 280
     fieldset: TTGTP
   - name: TTTMK
-    description: FDCAN TT Time Mark Register
+    description: FDCAN TT Time Mark Register (FDCAN1 only)
     byte_offset: 284
     fieldset: TTTMK
   - name: TTIR
-    description: FDCAN TT Interrupt Register
+    description: FDCAN TT Interrupt Register (FDCAN1 only)
     byte_offset: 288
     fieldset: TTIR
   - name: TTIE
-    description: FDCAN TT Interrupt Enable Register
+    description: FDCAN TT Interrupt Enable Register (FDCAN1 only)
     byte_offset: 292
     fieldset: TTIE
   - name: TTILS
-    description: FDCAN TT Interrupt Line Select Register
+    description: FDCAN TT Interrupt Line Select Register (FDCAN1 only)
     byte_offset: 296
     fieldset: TTILS
   - name: TTOST
-    description: FDCAN TT Operation Status Register
+    description: FDCAN TT Operation Status Register (FDCAN1 only)
     byte_offset: 300
     fieldset: TTOST
   - name: TURNA
-    description: FDCAN TUR Numerator Actual Register
+    description: FDCAN TUR Numerator Actual Register (FDCAN1 only)
     byte_offset: 304
     fieldset: TURNA
   - name: TTLGT
-    description: FDCAN TT Local and Global Time Register
+    description: FDCAN TT Local and Global Time Register (FDCAN1 only)
     byte_offset: 308
     fieldset: TTLGT
   - name: TTCTC
-    description: FDCAN TT Cycle Time and Count Register
+    description: FDCAN TT Cycle Time and Count Register (FDCAN1 only)
     byte_offset: 312
     fieldset: TTCTC
   - name: TTCPT
-    description: FDCAN TT Capture Time Register
+    description: FDCAN TT Capture Time Register (FDCAN1 only)
     byte_offset: 316
     fieldset: TTCPT
   - name: TTCSM
-    description: FDCAN TT Cycle Sync Mark Register
+    description: FDCAN TT Cycle Sync Mark Register (FDCAN1 only)
     byte_offset: 320
     fieldset: TTCSM
   - name: TTTS
-    description: FDCAN TT Trigger Select Register
+    description: FDCAN TT Trigger Select Register (FDCAN1 only)
     byte_offset: 768
     fieldset: TTTS
 fieldset/CCCR:
@@ -296,7 +296,7 @@ fieldset/CCCR:
     description: FD Operation Enable
     bit_offset: 8
     bit_size: 1
-  - name: BSE
+  - name: BRSE
     description: FDCAN Bit Rate Switching
     bit_offset: 9
     bit_size: 1
@@ -355,11 +355,11 @@ fieldset/DBTP:
     bit_offset: 4
     bit_size: 4
   - name: DTSEG1
-    description: Data time segment after sample point
+    description: Data time segment before sample point
     bit_offset: 8
     bit_size: 5
   - name: DBRP
-    description: Data BIt Rate Prescaler
+    description: Data Bit Rate Prescaler
     bit_offset: 16
     bit_size: 5
   - name: TDC
@@ -382,14 +382,14 @@ fieldset/ECR:
     bit_offset: 15
     bit_size: 1
   - name: CEL
-    description: AN Error Logging
+    description: CAN Error Logging
     bit_offset: 16
     bit_size: 8
 fieldset/ENDN:
-  description: FDCAN Core Release Register
+  description: FDCAN Endian Register
   fields:
   - name: ETV
-    description: Endiannes Test Value
+    description: Endianness Test Value
     bit_offset: 0
     bit_size: 32
 fieldset/GFC:
@@ -407,10 +407,12 @@ fieldset/GFC:
     description: Accept Non-matching Frames Extended
     bit_offset: 2
     bit_size: 2
+    enum: ANFE
   - name: ANFS
     description: Accept Non-matching Frames Standard
     bit_offset: 4
     bit_size: 2
+    enum: ANFS
 fieldset/HPMS:
   description: FDCAN High Priority Message Status Register
   fields:
@@ -422,6 +424,7 @@ fieldset/HPMS:
     description: Message Storage Indicator
     bit_offset: 6
     bit_size: 2
+    enum: MSI
   - name: FIDX
     description: Filter Index
     bit_offset: 8
@@ -477,7 +480,7 @@ fieldset/IE:
     description: Transmission Cancellation Finished Enable
     bit_offset: 10
     bit_size: 1
-  - name: TEFE
+  - name: TFEE
     description: Tx FIFO Empty Enable
     bit_offset: 11
     bit_size: 1
@@ -512,14 +515,6 @@ fieldset/IE:
   - name: DRXE
     description: Message stored to Dedicated Rx Buffer Enable
     bit_offset: 19
-    bit_size: 1
-  - name: BECE
-    description: Bit Error Corrected Interrupt Enable
-    bit_offset: 20
-    bit_size: 1
-  - name: BEUE
-    description: Bit Error Uncorrected Interrupt Enable
-    bit_offset: 21
     bit_size: 1
   - name: ELOE
     description: Error Logging Overflow Enable
@@ -611,7 +606,7 @@ fieldset/ILS:
     description: Transmission Cancellation Finished Interrupt Line
     bit_offset: 10
     bit_size: 1
-  - name: TEFL
+  - name: TFEL
     description: Tx FIFO Empty Interrupt Line
     bit_offset: 11
     bit_size: 1
@@ -646,14 +641,6 @@ fieldset/ILS:
   - name: DRXL
     description: Message stored to Dedicated Rx Buffer Interrupt Line
     bit_offset: 19
-    bit_size: 1
-  - name: BECL
-    description: Bit Error Corrected Interrupt Line
-    bit_offset: 20
-    bit_size: 1
-  - name: BEUL
-    description: Bit Error Uncorrected Interrupt Line
-    bit_offset: 21
     bit_size: 1
   - name: ELOL
     description: Error Logging Overflow Interrupt Line
@@ -734,7 +721,7 @@ fieldset/IR:
     description: Transmission Cancellation Finished
     bit_offset: 10
     bit_size: 1
-  - name: TEF
+  - name: TFE
     description: Tx FIFO Empty
     bit_offset: 11
     bit_size: 1
@@ -842,10 +829,12 @@ fieldset/PSR:
     description: Last Error Code
     bit_offset: 0
     bit_size: 3
+    enum: LEC
   - name: ACT
     description: Activity
     bit_offset: 3
     bit_size: 2
+    enum: ACT
   - name: EP
     description: Error Passive
     bit_offset: 5
@@ -862,6 +851,7 @@ fieldset/PSR:
     description: Data Last Error Code
     bit_offset: 8
     bit_size: 3
+    enum: LEC
   - name: RESI
     description: ESI flag of last received FDCAN Message
     bit_offset: 11
@@ -907,6 +897,7 @@ fieldset/RXESC:
     description: Rx FIFO X Data Field Size
     bit_offset: 0
     bit_size: 3
+    enum: DFS
     array:
       offsets:
       - 0
@@ -915,6 +906,7 @@ fieldset/RXESC:
     description: Rx Buffer Data Field Size
     bit_offset: 8
     bit_size: 3
+    enum: DFS
 fieldset/RXFA:
   description: CAN Rx FIFO X Acknowledge Register
   fields:
@@ -941,6 +933,7 @@ fieldset/RXFC:
     description: FIFO X operation mode
     bit_offset: 31
     bit_size: 1
+    enum: FOM
 fieldset/RXFS:
   description: FDCAN Rx FIFO X Status Register
   fields:
@@ -965,9 +958,10 @@ fieldset/RXFS:
     bit_offset: 25
     bit_size: 1
   - name: DMS
-    description: Debug message status
+    description: Debug message status (only valid for RXFS[1], reserved in RXF0S)
     bit_offset: 30
     bit_size: 2
+    enum: DMS
 fieldset/SIDFC:
   description: FDCAN Standard ID Filter Configuration Register
   fields:
@@ -998,11 +992,12 @@ fieldset/TEST:
     bit_offset: 4
     bit_size: 1
   - name: TX
-    description: Loop Back mode
+    description: Control of Transmit Pin
     bit_offset: 5
     bit_size: 2
+    enum: TX
   - name: RX
-    description: Control of Transmit Pin
+    description: Receive Pin
     bit_offset: 7
     bit_size: 1
 fieldset/TOCC:
@@ -1016,6 +1011,7 @@ fieldset/TOCC:
     description: Timeout Select
     bit_offset: 1
     bit_size: 2
+    enum: TOS
   - name: TOP
     description: Timeout Period
     bit_offset: 16
@@ -1034,6 +1030,7 @@ fieldset/TSCC:
     description: Timestamp Select
     bit_offset: 0
     bit_size: 2
+    enum: TSS
   - name: TCP
     description: Timestamp Counter Prescaler
     bit_offset: 16
@@ -1077,7 +1074,7 @@ fieldset/TTCTC:
 fieldset/TTGTP:
   description: FDCAN TT Global Time Preset Register
   fields:
-  - name: NCL
+  - name: TP
     description: Time Preset
     bit_offset: 0
     bit_size: 16
@@ -1344,6 +1341,7 @@ fieldset/TTMLM:
     description: Cycle Start Synchronization
     bit_offset: 6
     bit_size: 2
+    enum: CSS
   - name: TXEW
     description: Tx Enable Window
     bit_offset: 8
@@ -1359,6 +1357,7 @@ fieldset/TTOCF:
     description: Operation Mode
     bit_offset: 0
     bit_size: 2
+    enum: OM
   - name: GAEN
     description: Gap Enable
     bit_offset: 3
@@ -1414,6 +1413,7 @@ fieldset/TTOCN:
     description: Stop Watch Source
     bit_offset: 3
     bit_size: 2
+    enum: SWS
   - name: RTIE
     description: Register Time Mark Interrupt Pulse Enable
     bit_offset: 5
@@ -1422,6 +1422,7 @@ fieldset/TTOCN:
     description: Register Time Mark Compare
     bit_offset: 6
     bit_size: 2
+    enum: TMC
   - name: TTIE
     description: Trigger Time Mark Interrupt Pulse Enable
     bit_offset: 8
@@ -1457,14 +1458,17 @@ fieldset/TTOST:
     description: Error Level
     bit_offset: 0
     bit_size: 2
+    enum: EL
   - name: MS
     description: Master State
     bit_offset: 2
     bit_size: 2
+    enum: MS
   - name: SYS
     description: Synchronization State
     bit_offset: 4
     bit_size: 2
+    enum: SYS
   - name: QGTP
     description: Quality of Global Time Phase
     bit_offset: 6
@@ -1626,7 +1630,7 @@ fieldset/TXBCF:
 fieldset/TXBCIE:
   description: FDCAN Tx Buffer Cancellation Finished Interrupt Enable Register
   fields:
-  - name: CF
+  - name: CFIE
     description: Cancellation Finished Interrupt Enable
     bit_offset: 0
     bit_size: 1
@@ -1725,6 +1729,7 @@ fieldset/TXESC:
     description: Tx Buffer Data Field Size
     bit_offset: 0
     bit_size: 3
+    enum: DFS
 fieldset/TXFQS:
   description: FDCAN Tx FIFO/Queue Status Register
   fields:
@@ -1733,7 +1738,7 @@ fieldset/TXFQS:
     bit_offset: 0
     bit_size: 6
   - name: TFGI
-    description: TFGI
+    description: Tx FIFO Get Index
     bit_offset: 8
     bit_size: 5
   - name: TFQPI
@@ -1755,13 +1760,232 @@ fieldset/XIDFC:
   description: FDCAN Extended ID Filter Configuration Register
   fields:
   - name: FLESA
-    description: Filter List Standard Start Address
+    description: Filter List Extended Start Address
     bit_offset: 2
     bit_size: 14
   - name: LSE
     description: List Size Extended
     bit_offset: 16
     bit_size: 8
+enum/ACT:
+  bit_size: 2
+  variants:
+  - name: SYNC
+    description: 'Synchronizing: node is synchronizing on CAN communication.'
+    value: 0
+  - name: IDLE
+    description: 'Idle: node is neither receiver nor transmitter.'
+    value: 1
+  - name: RX
+    description: 'Receiver: node is operating as receiver.'
+    value: 2
+  - name: TX
+    description: 'Transmitter: node is operating as transmitter.'
+    value: 3
+enum/ANFE:
+  bit_size: 2
+  variants:
+  - name: ACCEPT_FIFO_0
+    description: Accept in Rx FIFO 0
+    value: 0
+  - name: ACCEPT_FIFO_1
+    description: Accept in Rx FIFO 1
+    value: 1
+  - name: REJECT
+    description: Reject (value 3 also rejects)
+    value: 2
+enum/ANFS:
+  bit_size: 2
+  variants:
+  - name: ACCEPT_FIFO_0
+    description: Accept in Rx FIFO 0
+    value: 0
+  - name: ACCEPT_FIFO_1
+    description: Accept in Rx FIFO 1
+    value: 1
+  - name: REJECT
+    description: Reject (value 3 also rejects)
+    value: 2
+enum/CSS:
+  bit_size: 2
+  variants:
+  - name: NoSync
+    description: No sync pulse
+    value: 0
+  - name: BasicCycle
+    description: Sync pulse at start of basic cycle
+    value: 1
+  - name: MatrixCycle
+    description: Sync pulse at start of matrix cycle
+    value: 2
+enum/DFS:
+  bit_size: 3
+  variants:
+  - name: Bytes8
+    description: 8-byte data field
+    value: 0
+  - name: Bytes12
+    description: 12-byte data field
+    value: 1
+  - name: Bytes16
+    description: 16-byte data field
+    value: 2
+  - name: Bytes20
+    description: 20-byte data field
+    value: 3
+  - name: Bytes24
+    description: 24-byte data field
+    value: 4
+  - name: Bytes32
+    description: 32-byte data field
+    value: 5
+  - name: Bytes48
+    description: 48-byte data field
+    value: 6
+  - name: Bytes64
+    description: 64-byte data field
+    value: 7
+enum/DMS:
+  bit_size: 2
+  variants:
+  - name: Idle
+    description: Idle state, wait for reception of debug messages
+    value: 0
+  - name: A
+    description: Debug message A received
+    value: 1
+  - name: AB
+    description: Debug messages A, B received
+    value: 2
+  - name: ABC
+    description: Debug messages A, B, C received
+    value: 3
+enum/EL:
+  bit_size: 2
+  variants:
+  - name: NoError
+    description: Severity 0 - No error
+    value: 0
+  - name: Warning
+    description: Severity 1 - Warning
+    value: 1
+  - name: Error
+    description: Severity 2 - Error
+    value: 2
+  - name: SevereError
+    description: Severity 3 - Severe error
+    value: 3
+enum/FOM:
+  bit_size: 1
+  variants:
+  - name: Blocking
+    description: FIFO blocking mode
+    value: 0
+  - name: Overwrite
+    description: FIFO overwrite mode
+    value: 1
+enum/LEC:
+  bit_size: 3
+  variants:
+  - name: NO_ERROR
+    description: 'No Error: No error occurred since LEC has been reset by successful reception or transmission.'
+    value: 0
+  - name: STUFF
+    description: 'Stuff Error: More than 5 equal bits in a sequence have occurred in a part of a received message where this is not allowed.'
+    value: 1
+  - name: FORM
+    description: 'Form Error: A fixed format part of a received frame has the wrong format.'
+    value: 2
+  - name: ACK
+    description: 'AckError: The message transmitted by the FDCAN was not acknowledged by another node.'
+    value: 3
+  - name: BIT_RECESSIVE
+    description: 'Bit1Error: During the transmission of a message (with the exception of the arbitration field), the device wanted to send a recessive level (bit of logical value 1), but the monitored bus value was dominant.'
+    value: 4
+  - name: BIT_DOMINANT
+    description: 'Bit0Error: During the transmission of a message (or acknowledge bit, or active error flag, or overload flag), the device wanted to send a dominant level (data or identifier bit logical value 0), but the monitored bus value was recessive. During Bus_Off recovery this status is set each time a sequence of 11 recessive bits has been monitored. This enables the CPU to monitor the proceeding of the Bus_Off recovery sequence (indicating the bus is not stuck at dominant or continuously disturbed).'
+    value: 5
+  - name: CRC
+    description: 'CRCError: The CRC check sum of a received message was incorrect. The CRC of an incoming message does not match with the CRC calculated from the received data.'
+    value: 6
+  - name: NO_CHANGE
+    description: 'NoChange: Any read access to the Protocol status register re-initializes the LEC to ‘7’. When the LEC shows the value ‘7’, no CAN bus event was detected since the last CPU read access to the Protocol status register.'
+    value: 7
+enum/MS:
+  bit_size: 2
+  variants:
+  - name: MasterOff
+    description: Master_Off, no master properties relevant
+    value: 0
+  - name: TimeSlave
+    description: Operating as time slave
+    value: 1
+  - name: BackupTimeMaster
+    description: Operating as backup time master
+    value: 2
+  - name: CurrentTimeMaster
+    description: Operating as current time master
+    value: 3
+enum/MSI:
+  bit_size: 2
+  variants:
+  - name: NO_FIFO
+    description: No FIFO selected
+    value: 0
+  - name: OVERRUN
+    description: FIFO overrun
+    value: 1
+  - name: FIFO_0
+    description: Message stored in FIFO 0
+    value: 2
+  - name: FIFO_1
+    description: Message stored in FIFO 1
+    value: 3
+enum/OM:
+  bit_size: 2
+  variants:
+  - name: EventDriven
+    description: Event-driven CAN communication
+    value: 0
+  - name: Level1
+    description: TTCAN level 1
+    value: 1
+  - name: Level2
+    description: TTCAN level 2
+    value: 2
+  - name: Level0
+    description: TTCAN level 0
+    value: 3
+enum/SWS:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: Stop watch disabled
+    value: 0
+  - name: CycleTime
+    description: Actual value of cycle time is copied to TTCPT.SWV
+    value: 1
+  - name: LocalTime
+    description: Actual value of local time is copied to TTCPT.SWV
+    value: 2
+  - name: GlobalTime
+    description: Actual value of global time is copied to TTCPT.SWV
+    value: 3
+enum/SYS:
+  bit_size: 2
+  variants:
+  - name: OutOfSync
+    description: Out of synchronization
+    value: 0
+  - name: Synchronizing
+    description: Synchronizing to FDCAN communication
+    value: 1
+  - name: InGap
+    description: Schedule suspended by gap (In_Gap)
+    value: 2
+  - name: InSchedule
+    description: Synchronized to schedule (In_Schedule)
+    value: 3
 enum/TFQM:
   bit_size: 1
   variants:
@@ -1771,3 +1995,60 @@ enum/TFQM:
   - name: QUEUE
     description: Tx queue operation
     value: 1
+enum/TMC:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: No register time mark interrupt generated
+    value: 0
+  - name: CycleTime
+    description: Register time mark interrupt if time mark = cycle time
+    value: 1
+  - name: LocalTime
+    description: Register time mark interrupt if time mark = local time
+    value: 2
+  - name: GlobalTime
+    description: Register time mark interrupt if time mark = global time
+    value: 3
+enum/TOS:
+  bit_size: 2
+  variants:
+  - name: CONTINUOUS
+    description: Continuous operation
+    value: 0
+  - name: TX_EVENT_FIFO
+    description: Timeout controlled by Tx event FIFO
+    value: 1
+  - name: RX_FIFO_0
+    description: Timeout controlled by Rx FIFO 0
+    value: 2
+  - name: RX_FIFO_1
+    description: Timeout controlled by Rx FIFO 1
+    value: 3
+enum/TSS:
+  bit_size: 2
+  variants:
+  - name: ZERO
+    description: Timestamp counter value always 0x0000
+    value: 0
+  - name: INCREMENT
+    description: Timestamp counter value incremented according to TCP
+    value: 1
+  - name: EXTERNAL
+    description: External timestamp counter from TIM3 value (tim3_cnt[0:15]). Value 3 is the same as ZERO.
+    value: 2
+enum/TX:
+  bit_size: 2
+  variants:
+  - name: RESET
+    description: Reset value, FDCANx_TX TX is controlled by the CAN core, updated at the end of the CAN bit time
+    value: 0
+  - name: SAMPLE_POINT
+    description: Sample point can be monitored at pin FDCANx_TX
+    value: 1
+  - name: DOMINANT
+    description: Dominant (0) level at pin FDCANx_TX
+    value: 2
+  - name: RECESSIVE
+    description: Recessive (1) at pin FDCANx_TX
+    value: 3

@@ -146,7 +146,7 @@ block/FDCAN:
     byte_offset: 232
     fieldset: TXEFA
   - name: CKDIV
-    description: FDCAN CFG clock divider register
+    description: FDCAN CFG clock divider register. Common to all FDCAN instances, only present in FDCAN1.
     byte_offset: 256
     fieldset: CKDIV
 fieldset/CCCR:
@@ -599,6 +599,7 @@ fieldset/PSR:
     description: 'Data last error code. Type of last error that occurred in the data phase of a FDCAN format frame with its BRS flag set. Coding is the same as for LEC. This field is cleared to 0 when a FDCAN format frame with its BRS flag set has been transferred (reception or transmission) without error.  Access type is RS: set on read.'
     bit_offset: 8
     bit_size: 3
+    enum: LEC
   - name: RESI
     description: 'ESI flag of last received FDCAN message. This bit is set together with REDL, independent of acceptance filtering.  Access type is RX: reset on read.'
     bit_offset: 11
@@ -685,10 +686,12 @@ fieldset/RXGFC:
     description: FIFO 1 operation mode (overwrite or blocking). This is a protected write (P) bits, which means that write access by the bits is possible only when the bit 1 [CCE] and bit 0 [INIT] of CCCR register are set to 1
     bit_offset: 8
     bit_size: 1
+    enum: FOM
   - name: F0OM
     description: FIFO 0 operation mode (overwrite or blocking). This is protected write (P) bits, which means that write access by the bits is possible only when the bit 1 [CCE] and bit 0 [INIT] of CCCR register are set to 1
     bit_offset: 9
     bit_size: 1
+    enum: FOM
   - name: LSS
     description: 'List size standard. >28: Values greater than 28 are interpreted as 28.  These are protected write (P) bits, which means that write access by the bits is possible only when the bit 1 [CCE] and bit 0 [INIT] of CCCR register are set to 1.'
     bit_offset: 16
@@ -925,7 +928,7 @@ enum/ANFE:
     description: Accept in Rx FIFO 1
     value: 1
   - name: REJECT
-    description: Reject
+    description: Reject (value 3 also rejects)
     value: 2
 enum/ANFS:
   bit_size: 2
@@ -937,8 +940,17 @@ enum/ANFS:
     description: Accept in Rx FIFO 1
     value: 1
   - name: REJECT
-    description: Reject
+    description: Reject (value 3 also rejects)
     value: 2
+enum/FOM:
+  bit_size: 1
+  variants:
+  - name: Blocking
+    description: FIFO blocking mode
+    value: 0
+  - name: Overwrite
+    description: FIFO overwrite mode
+    value: 1
 enum/LEC:
   bit_size: 3
   variants:
@@ -954,10 +966,10 @@ enum/LEC:
   - name: ACK
     description: 'AckError: The message transmitted by the FDCAN was not acknowledged by another node.'
     value: 3
-  - name: BIT_1
+  - name: BIT_RECESSIVE
     description: 'Bit1Error: During the transmission of a message (with the exception of the arbitration field), the device wanted to send a recessive level (bit of logical value 1), but the monitored bus value was dominant.'
     value: 4
-  - name: BIT_0
+  - name: BIT_DOMINANT
     description: 'Bit0Error: During the transmission of a message (or acknowledge bit, or active error flag, or overload flag), the device wanted to send a dominant level (data or identifier bit logical value 0), but the monitored bus value was recessive. During Bus_Off recovery this status is set each time a sequence of 11 recessive bits has been monitored. This enables the CPU to monitor the proceeding of the Bus_Off recovery sequence (indicating the bus is not stuck at dominant or continuously disturbed).'
     value: 5
   - name: CRC
@@ -1066,7 +1078,7 @@ enum/TSS:
     description: Timestamp counter value incremented according to TCP
     value: 1
   - name: EXTERNAL
-    description: External timestamp counter from TIM3 value (tim3_cnt[0:15])
+    description: External timestamp counter from TIM3 value (tim3_cnt[0:15]). Value 3 is the same as ZERO.
     value: 2
 enum/TX:
   bit_size: 2

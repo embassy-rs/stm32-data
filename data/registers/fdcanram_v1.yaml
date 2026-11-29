@@ -1,39 +1,318 @@
+block/EXTFILTER:
+  description: Extended message ID filter element
+  items:
+  - name: F0
+    description: Extended filter element word 0
+    byte_offset: 0
+    fieldset: F0
+  - name: F1
+    description: Extended filter element word 1
+    byte_offset: 4
+    fieldset: F1
 block/FDCANRAM:
   description: FDCAN Message RAM
   items:
   - name: FLSSA
-    description: 11-bit filter
+    description: Standard (11-bit) message ID filter elements
     array:
       len: 28
       stride: 4
     byte_offset: 0
+    fieldset: S0
   - name: FLESA
-    description: 29-bit filter
+    description: Extended (29-bit) message ID filter elements
+    array:
+      len: 8
+      stride: 8
+    byte_offset: 112
+    block: EXTFILTER
+  - name: RXFIFO0
+    description: Rx FIFO 0 elements
+    array:
+      len: 3
+      stride: 72
+    byte_offset: 176
+    block: RXELEMENT
+  - name: RXFIFO1
+    description: Rx FIFO 1 elements
+    array:
+      len: 3
+      stride: 72
+    byte_offset: 392
+    block: RXELEMENT
+  - name: TXEFIFO
+    description: Tx event FIFO elements
+    array:
+      len: 3
+      stride: 8
+    byte_offset: 608
+    block: TXEVENT
+  - name: TXBUF
+    description: Tx buffer (Tx FIFO or Tx queue) elements
+    array:
+      len: 3
+      stride: 72
+    byte_offset: 632
+    block: TXELEMENT
+block/RXELEMENT:
+  description: Rx FIFO element
+  items:
+  - name: R0
+    description: Rx FIFO element word 0
+    byte_offset: 0
+    fieldset: ID
+  - name: R1
+    description: Rx FIFO element word 1
+    byte_offset: 4
+    fieldset: R1
+  - name: DATA
+    description: Data bytes 4*x to 4*x+3
     array:
       len: 16
       stride: 4
-    byte_offset: 112
-  - name: RXFIFO0
-    description: Rx FIFO 0
+    byte_offset: 8
+    fieldset: DATA
+block/TXELEMENT:
+  description: Tx buffer element
+  items:
+  - name: T0
+    description: Tx buffer element word 0
+    byte_offset: 0
+    fieldset: ID
+  - name: T1
+    description: Tx buffer element word 1
+    byte_offset: 4
+    fieldset: T1
+  - name: DATA
+    description: Data bytes 4*x to 4*x+3
     array:
-      len: 54
+      len: 16
       stride: 4
-    byte_offset: 176
-  - name: RXFIFO1
-    description: Rx FIFO 1
+    byte_offset: 8
+    fieldset: DATA
+block/TXEVENT:
+  description: Tx event FIFO element
+  items:
+  - name: E0
+    description: Tx event FIFO element word 0
+    byte_offset: 0
+    fieldset: ID
+  - name: E1
+    description: Tx event FIFO element word 1
+    byte_offset: 4
+    fieldset: E1
+fieldset/DATA:
+  description: Element data word
+  fields:
+  - name: DB
+    description: Data byte 4*n+x
+    bit_offset: 0
+    bit_size: 8
     array:
-      len: 54
-      stride: 4
-    byte_offset: 392
-  - name: TXEFIFO
-    description: Tx event FIFO
-    array:
-      len: 6
-      stride: 4
-    byte_offset: 608
-  - name: TXBUF
-    description: Tx buffer
-    array:
-      len: 54
-      stride: 4
-    byte_offset: 632
+      len: 4
+      stride: 8
+fieldset/E1:
+  description: Tx event FIFO element word 1
+  fields:
+  - name: TXTS
+    description: Tx timestamp, timestamp counter value captured on start of frame transmission
+    bit_offset: 0
+    bit_size: 16
+  - name: DLC
+    description: Data length code
+    bit_offset: 16
+    bit_size: 4
+  - name: BRS
+    description: Bit rate switching (frame transmitted with bit rate switching)
+    bit_offset: 20
+    bit_size: 1
+  - name: EDL
+    description: Extended data length (frame transmitted in FDCAN frame format)
+    bit_offset: 21
+    bit_size: 1
+  - name: ET
+    description: Event type
+    bit_offset: 22
+    bit_size: 2
+    enum: ET
+  - name: MM
+    description: Message marker, copied from the Tx buffer element
+    bit_offset: 24
+    bit_size: 8
+fieldset/F0:
+  description: Extended filter element word 0
+  fields:
+  - name: EFID1
+    description: Extended filter ID 1
+    bit_offset: 0
+    bit_size: 29
+  - name: EFEC
+    description: Extended filter element configuration
+    bit_offset: 29
+    bit_size: 3
+    enum: FEC
+fieldset/F1:
+  description: Extended filter element word 1
+  fields:
+  - name: EFID2
+    description: Extended filter ID 2
+    bit_offset: 0
+    bit_size: 29
+  - name: EFT
+    description: Extended filter type
+    bit_offset: 30
+    bit_size: 2
+    enum: EFT
+fieldset/ID:
+  description: Element word 0 (R0, T0, E0)
+  fields:
+  - name: ID
+    description: Identifier, standard or extended depending on XTD. A standard identifier is stored in ID[28:18].
+    bit_offset: 0
+    bit_size: 29
+  - name: RTR
+    description: Remote transmission request (remote frame)
+    bit_offset: 29
+    bit_size: 1
+  - name: XTD
+    description: Extended identifier (29-bit identifier)
+    bit_offset: 30
+    bit_size: 1
+  - name: ESI
+    description: Error state indicator (Rx/Tx event - transmitting node is error passive; Tx - ESI transmitted recessive)
+    bit_offset: 31
+    bit_size: 1
+fieldset/R1:
+  description: Rx FIFO element word 1
+  fields:
+  - name: RXTS
+    description: Rx timestamp, timestamp counter value captured on start of frame reception
+    bit_offset: 0
+    bit_size: 16
+  - name: DLC
+    description: Data length code
+    bit_offset: 16
+    bit_size: 4
+  - name: BRS
+    description: Bit rate switch (frame received with bit rate switching)
+    bit_offset: 20
+    bit_size: 1
+  - name: FDF
+    description: FD format (FDCAN frame format)
+    bit_offset: 21
+    bit_size: 1
+  - name: FIDX
+    description: Filter index of the matching Rx acceptance filter element (invalid if ANMF = 1)
+    bit_offset: 24
+    bit_size: 7
+  - name: ANMF
+    description: Accepted non-matching frame (frame did not match any Rx filter element)
+    bit_offset: 31
+    bit_size: 1
+fieldset/S0:
+  description: Standard message ID filter element
+  fields:
+  - name: SFID2
+    description: Standard filter ID 2
+    bit_offset: 0
+    bit_size: 11
+  - name: SFID1
+    description: Standard filter ID 1
+    bit_offset: 16
+    bit_size: 11
+  - name: SFEC
+    description: Standard filter element configuration
+    bit_offset: 27
+    bit_size: 3
+    enum: FEC
+  - name: SFT
+    description: Standard filter type
+    bit_offset: 30
+    bit_size: 2
+    enum: SFT
+fieldset/T1:
+  description: Tx buffer element word 1
+  fields:
+  - name: DLC
+    description: Data length code
+    bit_offset: 16
+    bit_size: 4
+  - name: BRS
+    description: Bit rate switching (CAN FD frame transmitted with bit rate switching)
+    bit_offset: 20
+    bit_size: 1
+  - name: FDF
+    description: FD format (frame transmitted in CAN FD format)
+    bit_offset: 21
+    bit_size: 1
+  - name: EFC
+    description: Event FIFO control (store Tx events)
+    bit_offset: 23
+    bit_size: 1
+  - name: MM
+    description: Message marker, copied into the Tx event FIFO element
+    bit_offset: 24
+    bit_size: 8
+enum/EFT:
+  bit_size: 2
+  variants:
+  - name: Range
+    description: Range filter from EFID1 to EFID2 (EFID2 >= EFID1)
+    value: 0
+  - name: DualId
+    description: Dual ID filter for EFID1 or EFID2
+    value: 1
+  - name: Classic
+    description: 'Classic filter: EFID1 = filter, EFID2 = mask'
+    value: 2
+  - name: RangeNoXidam
+    description: Range filter from EFID1 to EFID2 (EFID2 >= EFID1), XIDAM mask not applied
+    value: 3
+enum/ET:
+  bit_size: 2
+  variants:
+  - name: TxEvent
+    description: Tx event
+    value: 1
+  - name: TxInSpiteOfCancellation
+    description: Transmission in spite of cancellation (always set for transmissions in DAR mode)
+    value: 2
+enum/FEC:
+  bit_size: 3
+  variants:
+  - name: Disable
+    description: Disable filter element
+    value: 0
+  - name: StoreRxFifo0
+    description: Store in Rx FIFO 0 if filter matches
+    value: 1
+  - name: StoreRxFifo1
+    description: Store in Rx FIFO 1 if filter matches
+    value: 2
+  - name: Reject
+    description: Reject ID if filter matches
+    value: 3
+  - name: SetPriority
+    description: Set priority if filter matches
+    value: 4
+  - name: SetPriorityStoreRxFifo0
+    description: Set priority and store in Rx FIFO 0 if filter matches
+    value: 5
+  - name: SetPriorityStoreRxFifo1
+    description: Set priority and store in Rx FIFO 1 if filter matches
+    value: 6
+enum/SFT:
+  bit_size: 2
+  variants:
+  - name: Range
+    description: Range filter from SFID1 to SFID2
+    value: 0
+  - name: DualId
+    description: Dual ID filter for SFID1 or SFID2
+    value: 1
+  - name: Classic
+    description: 'Classic filter: SFID1 = filter, SFID2 = mask'
+    value: 2
+  - name: Disabled
+    description: Filter element disabled
+    value: 3

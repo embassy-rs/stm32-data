@@ -32,19 +32,50 @@ block/I2C:
   - name: ICR
     description: Interrupt clear register
     byte_offset: 28
+    access: Write
     fieldset: ICR
   - name: PECR
     description: PEC register
     byte_offset: 32
+    access: Read
     fieldset: PECR
   - name: RXDR
     description: Receive data register
     byte_offset: 36
+    access: Read
     fieldset: RXDR
   - name: TXDR
     description: Transmit data register
     byte_offset: 40
     fieldset: TXDR
+  - name: AUTOCR
+    description: Autonomous mode control register (only on STM32U3, U5, WBA)
+    byte_offset: 44
+    fieldset: AUTOCR
+fieldset/AUTOCR:
+  description: Autonomous mode control register (only on STM32U3, U5, WBA)
+  fields:
+  - name: TCDMAEN
+    description: DMA request enable on Transfer Complete event
+    bit_offset: 6
+    bit_size: 1
+  - name: TCRDMAEN
+    description: DMA request enable on Transfer Complete Reload event
+    bit_offset: 7
+    bit_size: 1
+  - name: TRIGSEL
+    description: Trigger selection (i2c_trgN, see the I2C interconnection table). Can be written only when PE = 0.
+    bit_offset: 16
+    bit_size: 4
+  - name: TRIGPOL
+    description: Trigger polarity. Can be written only when PE = 0.
+    bit_offset: 20
+    bit_size: 1
+    enum: TRIGPOL
+  - name: TRIGEN
+    description: Trigger enable. When a trigger is detected, a START condition is sent and the transfer is launched as defined in CR2.
+    bit_offset: 21
+    bit_size: 1
 fieldset/CR1:
   description: Control register 1
   fields:
@@ -130,15 +161,19 @@ fieldset/CR1:
     bit_offset: 23
     bit_size: 1
   - name: FMP
-    description: Fast-mode Plus 20 mA drive enable.
+    description: Fast-mode Plus 20 mA drive enable
     bit_offset: 24
     bit_size: 1
+  - name: SMB3
+    description: SMBus specification 3.0 I/O compliance enable (only on STM32H7P)
+    bit_offset: 25
+    bit_size: 1
   - name: ADDRACLR
-    description: Address match flag (ADDR) automatic clear.
+    description: Address match flag (ADDR) automatic clear
     bit_offset: 30
     bit_size: 1
   - name: STOPFACLR
-    description: STOP detection flag (STOPF) automatic clear.
+    description: STOP detection flag (STOPF) automatic clear
     bit_offset: 31
     bit_size: 1
 fieldset/CR2:
@@ -425,10 +460,10 @@ enum/DIR:
   bit_size: 1
   variants:
   - name: Write
-    description: Write transfer, slave enters receiver mode
+    description: Write transfer (CR2, master mode - master requests a write; ISR, slave mode - slave enters receiver mode)
     value: 0
   - name: Read
-    description: Read transfer, slave enters transmitter mode
+    description: Read transfer (CR2, master mode - master requests a read; ISR, slave mode - slave enters transmitter mode)
     value: 1
 enum/DNF:
   bit_size: 4
@@ -525,4 +560,13 @@ enum/RELOAD:
     value: 0
   - name: NotCompleted
     description: The transfer is not completed after the NBYTES data transfer (NBYTES will be reloaded)
+    value: 1
+enum/TRIGPOL:
+  bit_size: 1
+  variants:
+  - name: RisingEdge
+    description: Trigger active on rising edge
+    value: 0
+  - name: FallingEdge
+    description: Trigger active on falling edge
     value: 1

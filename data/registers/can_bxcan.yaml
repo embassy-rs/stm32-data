@@ -14,7 +14,7 @@ block/CAN:
     byte_offset: 8
     fieldset: TSR
   - name: RFR
-    description: receive FIFO 0 register
+    description: receive FIFO x register
     array:
       len: 2
       stride: 4
@@ -67,7 +67,7 @@ block/CAN:
     byte_offset: 540
     fieldset: FA1R
   - name: FB
-    description: CAN Filter Bank cluster
+    description: CAN Filter Bank cluster (only 14 filter banks on single-CAN devices)
     array:
       len: 28
       stride: 8
@@ -77,11 +77,11 @@ block/FB:
   description: CAN Filter Bank cluster
   items:
   - name: FR1
-    description: Filter bank 0 register 1
+    description: Filter bank x register 1
     byte_offset: 0
     fieldset: FR1
   - name: FR2
-    description: Filter bank 0 register 2
+    description: Filter bank x register 2
     byte_offset: 4
     fieldset: FR2
 block/RX:
@@ -93,12 +93,12 @@ block/RX:
     access: Read
     fieldset: RIR
   - name: RDTR
-    description: mailbox data high register
+    description: receive FIFO mailbox data length control and time stamp register
     byte_offset: 4
     access: Read
     fieldset: RDTR
   - name: RDLR
-    description: mailbox data high register
+    description: receive FIFO mailbox data low register
     byte_offset: 8
     access: Read
     fieldset: RDLR
@@ -133,13 +133,14 @@ fieldset/BTR:
     description: BRP
     bit_offset: 0
     bit_size: 10
-  - name: TS
-    description: TS1
+  - name: TS1
+    description: Time segment 1
     bit_offset: 16
     bit_size: 4
-    array:
-      len: 2
-      stride: 4
+  - name: TS2
+    description: Time segment 2
+    bit_offset: 20
+    bit_size: 3
   - name: SJW
     description: SJW
     bit_offset: 24
@@ -154,7 +155,7 @@ fieldset/BTR:
     bit_size: 1
     enum: SILM
 fieldset/ESR:
-  description: interrupt enable register
+  description: error status register
   fields:
   - name: EWGF
     description: EWGF
@@ -185,7 +186,7 @@ fieldset/FA1R:
   description: filter activation register
   fields:
   - name: FACT
-    description: Filter active
+    description: Filter active (only filters 0..13 on single-CAN devices)
     bit_offset: 0
     bit_size: 1
     array:
@@ -195,7 +196,7 @@ fieldset/FFA1R:
   description: filter FIFO assignment register
   fields:
   - name: FFA
-    description: Filter FIFO assignment for filter 0
+    description: Filter FIFO assignment for filter x (only filters 0..13 on single-CAN devices)
     bit_offset: 0
     bit_size: 1
     array:
@@ -205,7 +206,7 @@ fieldset/FM1R:
   description: filter mode register
   fields:
   - name: FBM
-    description: Filter mode
+    description: Filter mode (only filters 0..13 on single-CAN devices)
     bit_offset: 0
     bit_size: 1
     array:
@@ -219,7 +220,7 @@ fieldset/FMR:
     bit_offset: 0
     bit_size: 1
   - name: CAN2SB
-    description: CAN2SB
+    description: CAN2 start bank (CANSB in newer reference manuals). Only on dual-CAN devices, reserved on single-CAN devices.
     bit_offset: 8
     bit_size: 6
 fieldset/FR1:
@@ -246,7 +247,7 @@ fieldset/FS1R:
   description: filter scale register
   fields:
   - name: FSC
-    description: Filter scale configuration
+    description: Filter scale configuration (only filters 0..13 on single-CAN devices)
     bit_offset: 0
     bit_size: 1
     array:
@@ -260,21 +261,21 @@ fieldset/IER:
     bit_offset: 0
     bit_size: 1
   - name: FMPIE
-    description: FMPIE0
+    description: FIFO x message pending interrupt enable
     bit_offset: 1
     bit_size: 1
     array:
       len: 2
       stride: 3
   - name: FFIE
-    description: FFIE0
+    description: FIFO x full interrupt enable
     bit_offset: 2
     bit_size: 1
     array:
       len: 2
       stride: 3
   - name: FOVIE
-    description: FOVIE0
+    description: FIFO x overrun interrupt enable
     bit_offset: 3
     bit_size: 1
     array:
@@ -394,24 +395,24 @@ fieldset/RDHR:
   description: receive FIFO mailbox data high register
   fields:
   - name: DATA
-    description: DATA4
+    description: Data byte 4+x
     bit_offset: 0
     bit_size: 8
     array:
       len: 4
       stride: 8
 fieldset/RDLR:
-  description: mailbox data high register
+  description: receive FIFO mailbox data low register
   fields:
   - name: DATA
-    description: DATA0
+    description: Data byte x
     bit_offset: 0
     bit_size: 8
     array:
       len: 4
       stride: 8
 fieldset/RDTR:
-  description: mailbox data high register
+  description: receive FIFO mailbox data length control and time stamp register
   fields:
   - name: DLC
     description: DLC
@@ -469,7 +470,7 @@ fieldset/TDHR:
   description: mailbox data high register
   fields:
   - name: DATA
-    description: DATA4
+    description: Data byte 4+x
     bit_offset: 0
     bit_size: 8
     array:
@@ -479,7 +480,7 @@ fieldset/TDLR:
   description: mailbox data low register
   fields:
   - name: DATA
-    description: DATA0
+    description: Data byte x
     bit_offset: 0
     bit_size: 8
     array:
@@ -529,35 +530,35 @@ fieldset/TSR:
   description: transmit status register
   fields:
   - name: RQCP
-    description: RQCP0
+    description: Request completed mailbox x
     bit_offset: 0
     bit_size: 1
     array:
       len: 3
       stride: 8
   - name: TXOK
-    description: TXOK0
+    description: Transmission OK of mailbox x
     bit_offset: 1
     bit_size: 1
     array:
       len: 3
       stride: 8
   - name: ALST
-    description: ALST0
+    description: Arbitration lost for mailbox x
     bit_offset: 2
     bit_size: 1
     array:
       len: 3
       stride: 8
   - name: TERR
-    description: TERR0
+    description: Transmission error of mailbox x
     bit_offset: 3
     bit_size: 1
     array:
       len: 3
       stride: 8
   - name: ABRQ
-    description: ABRQ0
+    description: Abort request for mailbox x
     bit_offset: 7
     bit_size: 1
     array:
@@ -568,14 +569,14 @@ fieldset/TSR:
     bit_offset: 24
     bit_size: 2
   - name: TME
-    description: Lowest priority flag for mailbox 0
+    description: Transmit mailbox x empty
     bit_offset: 26
     bit_size: 1
     array:
       len: 3
       stride: 1
   - name: LOW
-    description: Lowest priority flag for mailbox 0
+    description: Lowest priority flag for mailbox x
     bit_offset: 29
     bit_size: 1
     array:
@@ -615,7 +616,7 @@ enum/LEC:
     description: CRC Error
     value: 6
   - name: Custom
-    description: Set by software
+    description: Set by software (value 7 can be written by software to detect LEC updates)
     value: 7
 enum/RTR:
   bit_size: 1
