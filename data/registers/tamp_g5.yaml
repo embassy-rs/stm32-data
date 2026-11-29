@@ -1,0 +1,545 @@
+block/TAMP:
+  description: Tamper and backup.
+  items:
+  - name: CR1
+    description: TAMP control register 1.
+    byte_offset: 0
+    fieldset: CR1
+  - name: CR2
+    description: TAMP control register 2.
+    byte_offset: 4
+    fieldset: CR2
+  - name: CR3
+    description: TAMP control register 3.
+    byte_offset: 8
+    fieldset: CR3
+  - name: FLTCR
+    description: TAMP filter control register.
+    byte_offset: 12
+    fieldset: FLTCR
+  - name: ATCR1
+    description: TAMP active tamper control register 1.
+    byte_offset: 16
+    fieldset: ATCR1
+  - name: ATSEEDR
+    description: TAMP active tamper seed register.
+    byte_offset: 20
+    access: Write
+    fieldset: ATSEEDR
+  - name: ATOR
+    description: TAMP active tamper output register.
+    byte_offset: 24
+    access: Read
+    fieldset: ATOR
+  - name: ATCR2
+    description: TAMP active tamper control register 2.
+    byte_offset: 28
+    fieldset: ATCR2
+  - name: SECCFGR
+    description: TAMP secure configuration register.
+    byte_offset: 32
+    fieldset: SECCFGR
+  - name: PRIVCFGR
+    description: TAMP privilege mode control register.
+    byte_offset: 36
+    fieldset: PRIVCFGR
+  - name: IER
+    description: TAMP interrupt enable register.
+    byte_offset: 44
+    fieldset: IER
+  - name: SR
+    description: TAMP status register.
+    byte_offset: 48
+    access: Read
+    fieldset: SR
+  - name: MISR
+    description: TAMP non-secure masked interrupt status register.
+    byte_offset: 52
+    access: Read
+    fieldset: MISR
+  - name: SMISR
+    description: TAMP secure masked interrupt status register.
+    byte_offset: 56
+    access: Read
+    fieldset: SMISR
+  - name: SCR
+    description: TAMP status clear register.
+    byte_offset: 60
+    access: Write
+    fieldset: SCR
+  - name: COUNTR
+    description: TAMP monotonic counter 1 register.
+    byte_offset: 64
+    fieldset: COUNTR
+  - name: OR
+    description: TAMP option register.
+    byte_offset: 80
+    fieldset: OR
+  - name: RPCFGR
+    description: TAMP resources protection configuration register.
+    byte_offset: 84
+    fieldset: RPCFGR
+  - name: BKPR
+    description: TAMP backup X register. STM32G534/G544 only have BKP0R..BKP15R.
+    array:
+      len: 32
+      stride: 4
+    byte_offset: 256
+    fieldset: BKPR
+fieldset/ATCR1:
+  description: TAMP active tamper control register 1.
+  fields:
+  - name: TAMPAM
+    description: 'Tamper X active mode. 0: passive, 1: active.'
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ATCKSEL
+    description: Active tamper RTC asynchronous prescaler clock selection. The selected clock is CK_ATPRE = RTCCLK / 2^ATCKSEL. In devices with limited active tamper prescaler, values 0x8 to 0xA and 0xC to 0xF are not supported, and 0xB selects RTCCLK/2048 only when (PREDIV_A+1) = 128 and (PREDIV_S+1) is a multiple of 16. These bits can be written only when all active tampers are disabled.
+    bit_offset: 16
+    bit_size: 4
+    enum: ATCKSEL
+  - name: ATPER
+    description: Active tamper output change period. The tamper output is changed every CK_ATPER = (2^ATPER x CK_ATPRE) cycles.
+    bit_offset: 24
+    bit_size: 3
+  - name: ATOSHARE
+    description: 'Active tamper output sharing. 0: each active tamper input TAMP_INx is compared with its dedicated output TAMP_OUTx. 1: each active tamper input TAMP_INx is compared with TAMPOUTSELx defined by the ATOSELx bits.'
+    bit_offset: 30
+    bit_size: 1
+  - name: FLTEN
+    description: Active tamper filter enable. When set, a tamper event is detected when 2 comparison mismatches occur out of 4 consecutive samples.
+    bit_offset: 31
+    bit_size: 1
+fieldset/ATCR2:
+  description: TAMP active tamper control register 2.
+  fields:
+  - name: ATOSEL
+    description: 'Active tamper shared output X selection (0: TAMP_OUT1, 1: TAMP_OUT2).'
+    bit_offset: 8
+    bit_size: 1
+    array:
+      len: 2
+      stride: 3
+fieldset/ATOR:
+  description: TAMP active tamper output register.
+  fields:
+  - name: PRNG
+    description: Pseudo-random generator value This field provides the values of the PRNG output. Because of potential inconsistencies due to synchronization delays, PRNG must be read at least twice. The read value is correct if it is equal to previous read value. This field can only be read when the APB is in secure mode.
+    bit_offset: 0
+    bit_size: 8
+  - name: SEEDF
+    description: Seed running flag This flag is set by hardware when a new seed is written in the TAMP_ATSEEDR. It is cleared by hardware when the PRNG has absorbed this new seed, and by system reset. The TAMP APB cock must not be switched off as long as SEEDF is set.
+    bit_offset: 14
+    bit_size: 1
+  - name: INITS
+    description: Active tamper initialization status This flag is set by hardware when the PRNG has absorbed the first 128-bit seed, meaning that the enabled active tampers are functional. This flag is cleared when the active tampers are disabled.
+    bit_offset: 15
+    bit_size: 1
+fieldset/ATSEEDR:
+  description: TAMP active tamper seed register.
+  fields:
+  - name: SEED
+    description: Pseudo-random generator seed value. This register must be written four times with 32-bit values to provide the 128-bit seed to the PRNG. Writing to this register automatically sends the seed value to the PRNG.
+    bit_offset: 0
+    bit_size: 32
+fieldset/BKPR:
+  description: TAMP backup X register.
+  fields:
+  - name: BKP
+    description: Backup data. The application can write or read data to and from these registers. In the default (ERASE) configuration this register is reset on a tamper detection event. It is forced to reset value as long as there is at least one internal or external tamper flag being set.
+    bit_offset: 0
+    bit_size: 32
+fieldset/COUNTR:
+  description: TAMP monotonic counter 1 register.
+  fields:
+  - name: COUNT
+    description: Monotonic counter value. The counter increments by one when a write access to this register occurs, regardless of the written value. Reading returns the counter value. It does not roll over and freezes upon reaching its maximum value.
+    bit_offset: 0
+    bit_size: 32
+fieldset/CR1:
+  description: TAMP control register 1.
+  fields:
+  - name: TAMPE
+    description: Tamper detection on TAMP_INx enable.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ITAMPE
+    description: Internal tamper X enable. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/CR2:
+  description: TAMP control register 2.
+  fields:
+  - name: TAMPPOM
+    description: Tamper X potential mode.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: TAMPMSK
+    description: Tamper X mask. The tamper X interrupt must not be enabled when TAMPxMSK is set.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: BKBLOCK
+    description: Backup registers and device secrets access blocked.
+    bit_offset: 22
+    bit_size: 1
+  - name: BKERASE
+    description: Backup registers and device secrets erase. Writing 1 to this bit resets the backup registers and device secrets. Writing 0 has no effect. This bit is always read as 0.
+    bit_offset: 23
+    bit_size: 1
+  - name: TAMPTRG
+    description: Active level for tamper X input.
+    bit_offset: 24
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+    enum: TAMPTRG
+fieldset/CR3:
+  description: TAMP control register 3.
+  fields:
+  - name: ITAMPPOM
+    description: Internal tamper X potential mode. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/FLTCR:
+  description: TAMP filter control register.
+  fields:
+  - name: TAMPFREQ
+    description: Tamper sampling frequency. Determines the frequency at which each of the TAMP_INx inputs are sampled.
+    bit_offset: 0
+    bit_size: 3
+    enum: TAMPFREQ
+  - name: TAMPFLT
+    description: TAMP_INx filter count. Determines the number of consecutive samples at the specified level (TAMPxTRG) needed to activate a tamper event. TAMPFLT is valid for each of the TAMP_INx inputs.
+    bit_offset: 3
+    bit_size: 2
+    enum: TAMPFLT
+  - name: TAMPPRCH
+    description: TAMP_INx precharge duration. Determines the duration of time during which the pull-up is activated before each sample. TAMPPRCH is valid for each of the TAMP_INx inputs.
+    bit_offset: 5
+    bit_size: 2
+    enum: TAMPPRCH
+  - name: TAMPPUDIS
+    description: 'TAMP_INx pull-up disable. Determines if each of the TAMP_INx pins are precharged before each sample. 0: precharge TAMP_INx pins before sampling (enable internal pull-up). 1: disable precharge of TAMP_INx pins.'
+    bit_offset: 7
+    bit_size: 1
+fieldset/IER:
+  description: TAMP interrupt enable register.
+  fields:
+  - name: TAMPIE
+    description: Tamper X interrupt enable.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ITAMPIE
+    description: Internal tamper X interrupt enable. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/MISR:
+  description: TAMP non-secure masked interrupt status register.
+  fields:
+  - name: TAMPMF
+    description: TAMPx non-secure interrupt masked flag. This flag is set by hardware when the tamper X non-secure interrupt is raised.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ITAMPMF
+    description: Internal tamper X non-secure interrupt masked flag. This flag is set by hardware when the internal tamper X non-secure interrupt is raised. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/OR:
+  description: TAMP option register.
+  fields:
+  - name: IN1_RMP
+    description: TAMP_IN1 mapping.
+    bit_offset: 0
+    bit_size: 1
+  - name: IN2_RMP
+    description: TAMP_IN2 mapping.
+    bit_offset: 2
+    bit_size: 1
+  - name: OUT1_RMP
+    description: TAMP_OUT1 mapping.
+    bit_offset: 4
+    bit_size: 1
+  - name: OUT2_RMP
+    description: TAMP_OUT2 mapping. Only on STM32G553/G554/G563/G564.
+    bit_offset: 6
+    bit_size: 1
+fieldset/PRIVCFGR:
+  description: TAMP privilege mode control register.
+  fields:
+  - name: CNT1PRIV
+    description: Monotonic counter 1 privilege protection.
+    bit_offset: 15
+    bit_size: 1
+  - name: BKPRWPRIV
+    description: Backup registers zone 1 privilege protection.
+    bit_offset: 29
+    bit_size: 1
+  - name: BKPWPRIV
+    description: Backup registers zone 2 privilege protection.
+    bit_offset: 30
+    bit_size: 1
+  - name: TAMPPRIV
+    description: Tamper privilege protection (excluding monotonic counters and backup registers).
+    bit_offset: 31
+    bit_size: 1
+fieldset/RPCFGR:
+  description: TAMP resources protection configuration register.
+  fields:
+  - name: RPCFG1
+    description: Configurable resource 1 protection.
+    bit_offset: 1
+    bit_size: 1
+  - name: RPCFG2
+    description: Configurable resource 2 protection.
+    bit_offset: 2
+    bit_size: 1
+  - name: RPCFG3
+    description: Configurable resource 3 protection.
+    bit_offset: 3
+    bit_size: 1
+  - name: RPCFG4
+    description: Configurable resource 4 protection.
+    bit_offset: 4
+    bit_size: 1
+  - name: RPCFG5
+    description: Configurable resource 5 protection.
+    bit_offset: 5
+    bit_size: 1
+  - name: RPCFG6
+    description: Configurable resource 6 protection.
+    bit_offset: 6
+    bit_size: 1
+  - name: RPCFG7
+    description: Configurable resource 7 protection.
+    bit_offset: 7
+    bit_size: 1
+  - name: RPCFG8
+    description: Configurable resource 8 protection.
+    bit_offset: 8
+    bit_size: 1
+  - name: RPCFG31
+    description: Backup register protection.
+    bit_offset: 31
+    bit_size: 1
+fieldset/SCR:
+  description: TAMP status clear register.
+  fields:
+  - name: CTAMPF
+    description: Clear TAMPx detection flag. Writing 1 in this bit clears the TAMPxF bit in the SR register.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: CITAMPF
+    description: Clear ITAMPx detection flag. Writing 1 in this bit clears the ITAMPxF bit in the SR register. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/SECCFGR:
+  description: TAMP secure configuration register.
+  fields:
+  - name: BKPRWSEC
+    description: Backup registers read/write protection offset. Protection zone 1 is defined for backup registers from BKP0R to BKPxR (x = BKPRWSEC-1). BKPRWSEC value must be from 0 to 32. If TZEN=1, these backup registers can be read and written only with secure access. If TZEN=0, protection zone 1 can be read and written with non-secure access. If BKPRWSEC = 0, there is no protection zone 1. If BKPRWPRIV is set, BKPRWSEC can be written only in privileged mode.
+    bit_offset: 0
+    bit_size: 8
+  - name: CNT1SEC
+    description: Monotonic counter 1 secure protection.
+    bit_offset: 15
+    bit_size: 1
+  - name: BKPWSEC
+    description: Backup registers write protection offset. Protection zone 2 is defined for backup registers from BKPyR (y = BKPRWSEC) to BKPzR (z = BKPWSEC-1, BKPWSEC >= BKPRWSEC). BKPWSEC value must be from 0 to 32. If TZEN=1, these backup registers can be written only with secure access; they can be read with secure or non-secure access. Protection zone 3 is defined for backup registers from BKPtR (t = BKPWSEC); they can be read or written with secure or non-secure access. If TZEN=0, protection zone 2 can be read and written with non-secure access. If BKPWSEC = 0 or BKPWSEC <= BKPRWSEC, there is no protection zone 2. If BKPWPRIV is set, BKPWSEC can be written only in privileged mode.
+    bit_offset: 16
+    bit_size: 8
+  - name: BHKLOCK
+    description: Boot hardware key lock. This bit can be read and can only be written to 1 by software. It is cleared by hardware together with the backup registers following a tamper detection event or when the product state is opened (or the readout protection is disabled).
+    bit_offset: 30
+    bit_size: 1
+  - name: TAMPSEC
+    description: Tamper protection (excluding monotonic counters and backup registers).
+    bit_offset: 31
+    bit_size: 1
+fieldset/SMISR:
+  description: TAMP secure masked interrupt status register.
+  fields:
+  - name: TAMPMF
+    description: TAMPx secure interrupt masked flag. This flag is set by hardware when the tamper X secure interrupt is raised.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ITAMPMF
+    description: Internal tamper X secure interrupt masked flag. This flag is set by hardware when the internal tamper X secure interrupt is raised. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+fieldset/SR:
+  description: TAMP status register.
+  fields:
+  - name: TAMPF
+    description: TAMPx detection flag. This flag is set by hardware when a tamper detection event is detected on the TAMPx input.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: ITAMPF
+    description: Internal tamper X detection flag. This flag is set by hardware when a tamper detection event is detected on the internal tamper X. ITAMP10 does not exist. ITAMP13/14 only on STM32G553/G554/G563/G564.
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+enum/ATCKSEL:
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: RTCCLK is selected
+    value: 0
+  - name: Div2
+    description: RTCCLK/2 is selected
+    value: 1
+  - name: Div4
+    description: RTCCLK/4 is selected
+    value: 2
+  - name: Div8
+    description: RTCCLK/8 is selected
+    value: 3
+  - name: Div16
+    description: RTCCLK/16 is selected
+    value: 4
+  - name: Div32
+    description: RTCCLK/32 is selected
+    value: 5
+  - name: Div64
+    description: RTCCLK/64 is selected
+    value: 6
+  - name: Div128
+    description: RTCCLK/128 is selected
+    value: 7
+  - name: Div256
+    description: RTCCLK/256 is selected
+    value: 8
+  - name: Div512
+    description: RTCCLK/512 is selected
+    value: 9
+  - name: Div1024
+    description: RTCCLK/1024 is selected
+    value: 10
+  - name: Div2048
+    description: RTCCLK/2048 is selected
+    value: 11
+  - name: Div4096
+    description: RTCCLK/4096 is selected
+    value: 12
+  - name: Div8192
+    description: RTCCLK/8192 is selected
+    value: 13
+  - name: Div16384
+    description: RTCCLK/16384 is selected
+    value: 14
+  - name: Div32768
+    description: RTCCLK/32768 is selected
+    value: 15
+enum/TAMPFLT:
+  bit_size: 2
+  variants:
+  - name: NoFilter
+    description: Tamper event is activated on edge of TAMP_INx input transitions to the active level (no internal pull-up on TAMP_INx input).
+    value: 0
+  - name: Filter2
+    description: Tamper event is activated after 2 consecutive samples at the active level.
+    value: 1
+  - name: Filter4
+    description: Tamper event is activated after 4 consecutive samples at the active level.
+    value: 2
+  - name: Filter8
+    description: Tamper event is activated after 8 consecutive samples at the active level.
+    value: 3
+enum/TAMPFREQ:
+  bit_size: 3
+  variants:
+  - name: Hz_1
+    description: RTCCLK / 32768 (1 Hz when RTCCLK = 32768 Hz)
+    value: 0
+  - name: Hz_2
+    description: RTCCLK / 16384 (2 Hz when RTCCLK = 32768 Hz)
+    value: 1
+  - name: Hz_4
+    description: RTCCLK / 8192 (4 Hz when RTCCLK = 32768 Hz)
+    value: 2
+  - name: Hz_8
+    description: RTCCLK / 4096 (8 Hz when RTCCLK = 32768 Hz)
+    value: 3
+  - name: Hz_16
+    description: RTCCLK / 2048 (16 Hz when RTCCLK = 32768 Hz)
+    value: 4
+  - name: Hz_32
+    description: RTCCLK / 1024 (32 Hz when RTCCLK = 32768 Hz)
+    value: 5
+  - name: Hz_64
+    description: RTCCLK / 512 (64 Hz when RTCCLK = 32768 Hz)
+    value: 6
+  - name: Hz_128
+    description: RTCCLK / 256 (128 Hz when RTCCLK = 32768 Hz)
+    value: 7
+enum/TAMPPRCH:
+  bit_size: 2
+  variants:
+  - name: Cycles1
+    description: 1 RTCCLK cycle
+    value: 0
+  - name: Cycles2
+    description: 2 RTCCLK cycles
+    value: 1
+  - name: Cycles4
+    description: 4 RTCCLK cycles
+    value: 2
+  - name: Cycles8
+    description: 8 RTCCLK cycles
+    value: 3
+enum/TAMPTRG:
+  bit_size: 1
+  variants:
+  - name: FilteredLowOrUnfilteredHigh
+    description: If TAMPFLT != 00, tamper x input staying low triggers a tamper detection event. If TAMPFLT = 00, tamper x input rising edge triggers a tamper detection event.
+    value: 0
+  - name: FilteredHighOrUnfilteredLow
+    description: If TAMPFLT != 00, tamper x input staying high triggers a tamper detection event. If TAMPFLT = 00, tamper x input falling edge triggers a tamper detection event.
+    value: 1
