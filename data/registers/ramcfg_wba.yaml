@@ -1,111 +1,97 @@
 block/RAMCFG:
-  description: RAMCFG address block description.
+  description: RAMs configuration controller.
   items:
   - name: M1CR
-    description: RAMCFG SRAM1 control register.
+    description: RAMCFG memory 1 (SRAM1) control register.
     byte_offset: 0
-    fieldset: M1CR
+    fieldset: CR_NOECC
   - name: M1ISR
-    description: RAMCFG SRAM1 interrupt status register.
+    description: RAMCFG memory 1 (SRAM1) interrupt status register.
     byte_offset: 8
     access: Read
-    fieldset: M1ISR
+    fieldset: ISR_NOECC
   - name: M1ERKEYR
-    description: RAMCFG SRAM1 erase key register.
+    description: RAMCFG memory 1 (SRAM1) erase key register.
     byte_offset: 40
     access: Write
-    fieldset: M1ERKEYR
+    fieldset: ERKEYR
   - name: M2CR
-    description: RAMCFG SRAM2 control register.
+    description: RAMCFG memory 2 (SRAM2) control register.
     byte_offset: 64
-    fieldset: M2CR
+    fieldset: CR
   - name: M2IER
-    description: RAMCFG SRAM2 interrupt enable register.
+    description: RAMCFG memory 2 (SRAM2) interrupt enable register.
     byte_offset: 68
-    fieldset: M2IER
+    fieldset: IER
   - name: M2ISR
-    description: RAMCFG SRAM2 interrupt status register.
+    description: RAMCFG memory 2 (SRAM2) interrupt status register.
     byte_offset: 72
     access: Read
-    fieldset: M2ISR
+    fieldset: ISR
   - name: M2PEAR
-    description: RAMCFG SRAM2 parity error address register.
+    description: RAMCFG memory 2 (SRAM2) parity error address register.
     byte_offset: 80
     access: Read
-    fieldset: M2PEAR
+    fieldset: PEAR
   - name: M2ICR
-    description: RAMCFG SRAM2 interrupt clear register.
+    description: RAMCFG memory 2 (SRAM2) interrupt clear register.
     byte_offset: 84
-    fieldset: M2ICR
+    fieldset: ICR
   - name: M2WPR1
-    description: RAMCFG SRAM2 write protection register 1.
+    description: RAMCFG memory 2 (SRAM2) write protection register 1.
     byte_offset: 88
-    fieldset: M2WPR1
+    fieldset: WPR
   - name: M2WPR2
-    description: RAMCFG SRAM2 write protection register 2.
+    description: RAMCFG memory 2 (SRAM2) write protection register 2. Not on STM32WBA2.
     byte_offset: 92
-    fieldset: M2WPR2
+    fieldset: WPR
   - name: M2ERKEYR
-    description: RAMCFG SRAM2 erase key register.
+    description: RAMCFG memory 2 (SRAM2) erase key register.
     byte_offset: 104
     access: Write
-    fieldset: M2ERKEYR
-fieldset/M1CR:
-  description: RAMCFG SRAM1 control register.
-  fields:
-  - name: SRAMER
-    description: SRAM1 erase.
-    bit_offset: 8
-    bit_size: 1
-  - name: WSC
-    description: SRAM1 wait state configuration.
-    bit_offset: 16
-    bit_size: 3
-fieldset/M1ERKEYR:
-  description: RAMCFG SRAM1 erase key register.
-  fields:
-  - name: ERASEKEY
-    description: Erase write protection key.
-    bit_offset: 0
-    bit_size: 8
-fieldset/M1ISR:
-  description: RAMCFG SRAM1 interrupt status register.
-  fields:
-  - name: SRAMBUSY
-    description: SRAM busy with erase operation.
-    bit_offset: 8
-    bit_size: 1
-fieldset/M2CR:
-  description: RAMCFG SRAM2 control register.
+    fieldset: ERKEYR
+fieldset/CR:
+  description: RAMCFG memory control register (memories with parity).
   fields:
   - name: ALE
-    description: SRAM2 parity fail address latch enable.
+    description: Address latch enable in case of parity error.
     bit_offset: 4
     bit_size: 1
   - name: SRAMER
-    description: SRAM2 erase.
+    description: SRAM erase.
     bit_offset: 8
     bit_size: 1
   - name: WSC
-    description: SRAM2 wait state configuration.
+    description: Wait state configuration (number of wait states, 0 to 7).
     bit_offset: 16
     bit_size: 3
-fieldset/M2ERKEYR:
-  description: RAMCFG SRAM2 erase key register.
+fieldset/CR_NOECC:
+  description: RAMCFG memory control register (memories without parity).
+  fields:
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+  - name: WSC
+    description: Wait state configuration (number of wait states, 0 to 7).
+    bit_offset: 16
+    bit_size: 3
+fieldset/ERKEYR:
+  description: RAMCFG memory erase key register.
   fields:
   - name: ERASEKEY
     description: Erase write protection key.
     bit_offset: 0
     bit_size: 8
-fieldset/M2ICR:
-  description: RAMCFG SRAM2 interrupt clear register.
+fieldset/ICR:
+  description: RAMCFG memory interrupt clear register.
   fields:
   - name: CPED
-    description: Clear parity error detect bit.
+    description: Clear parity error detected.
     bit_offset: 1
     bit_size: 1
-fieldset/M2IER:
-  description: RAMCFG SRAM2 interrupt enable register.
+fieldset/IER:
+  description: RAMCFG memory interrupt enable register.
   fields:
   - name: PEIE
     description: Parity error interrupt enable.
@@ -115,19 +101,26 @@ fieldset/M2IER:
     description: Parity error NMI.
     bit_offset: 3
     bit_size: 1
-fieldset/M2ISR:
-  description: RAMCFG SRAM2 interrupt status register.
+fieldset/ISR:
+  description: RAMCFG memory interrupt status register (memories with parity).
   fields:
   - name: PED
     description: Parity error detected.
     bit_offset: 1
     bit_size: 1
   - name: SRAMBUSY
-    description: SRAM2 busy with erase operation.
+    description: SRAM busy with erase operation.
     bit_offset: 8
     bit_size: 1
-fieldset/M2PEAR:
-  description: RAMCFG SRAM2 parity error address register.
+fieldset/ISR_NOECC:
+  description: RAMCFG memory interrupt status register (memories without parity).
+  fields:
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/PEAR:
+  description: RAMCFG memory parity error address register.
   fields:
   - name: PEA
     description: Parity error SRAM word aligned address offset.
@@ -139,24 +132,14 @@ fieldset/M2PEAR:
     bit_size: 4
     enum: ID
   - name: BYTE
-    description: Byte parity error flag.
+    description: Byte parity error flags, one bit per byte of the word (bit 0 = first byte).
     bit_offset: 28
     bit_size: 4
-fieldset/M2WPR1:
-  description: RAMCFG SRAM2 write protection register 1.
+fieldset/WPR:
+  description: RAMCFG memory write protection register.
   fields:
   - name: PWP
-    description: SRAM2 1-Kbyte write protect page y write protection.
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
-fieldset/M2WPR2:
-  description: RAMCFG SRAM2 write protection register 2.
-  fields:
-  - name: PWP
-    description: SRAM2 1-Kbyte write protect page y write protection.
+    description: SRAM 1-Kbyte page write protection (index 0 is the lowest page covered by this register).
     bit_offset: 0
     bit_size: 1
     array:
@@ -166,14 +149,14 @@ enum/ID:
   bit_size: 4
   variants:
   - name: Cpu
-    description: parity error detected on CPU access.
+    description: Parity error detected on CPU access.
     value: 2
   - name: Debugger
-    description: parity error detected on Debugger access.
+    description: Parity error detected on debugger access.
     value: 3
   - name: DmaPort0
-    description: parity error detected on DMA master port 0 access.
+    description: Parity error detected on DMA master port 0 access.
     value: 6
   - name: DmaPort1
-    description: parity error detected on DMA master port 1 access.
+    description: Parity error detected on DMA master port 1 access (not on STM32WBA2).
     value: 7

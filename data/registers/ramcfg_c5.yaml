@@ -1,75 +1,75 @@
 block/RAMCFG:
-  description: RAMCFG register block.
+  description: RAMs configuration controller.
   items:
   - name: M1CR
-    description: RAMCFG memory 1 control register.
+    description: RAMCFG memory 1 (SRAM1) control register.
     byte_offset: 0
-    fieldset: M1CR
+    fieldset: CR_NOECC
   - name: M1ISR
-    description: RAMCFG memory 1 interrupt status register.
+    description: RAMCFG memory 1 (SRAM1) interrupt status register.
     byte_offset: 8
     access: Read
-    fieldset: M1ISR
+    fieldset: ISR_NOECC
   - name: M1ERKEYR
-    description: RAMCFG memory 1 erase key register.
+    description: RAMCFG memory 1 (SRAM1) erase key register.
     byte_offset: 40
     access: Write
-    fieldset: M1ERKEYR
+    fieldset: ERKEYR
   - name: M2CR
-    description: RAMCFG memory 2 control register.
+    description: RAMCFG memory 2 (SRAM2) control register.
     byte_offset: 64
-    fieldset: M2CR
+    fieldset: CR
   - name: M2IER
-    description: RAMCFG memory 2 interrupt enable register.
+    description: RAMCFG memory 2 (SRAM2) interrupt enable register.
     byte_offset: 68
-    fieldset: M2IER
+    fieldset: IER
   - name: M2ISR
-    description: RAMCFG memory 2 interrupt status register.
+    description: RAMCFG memory 2 (SRAM2) interrupt status register.
     byte_offset: 72
     access: Read
-    fieldset: M2ISR
+    fieldset: ISR
   - name: M2SEAR
-    description: RAMCFG memory 2 ECC single error address register.
+    description: RAMCFG memory 2 (SRAM2) ECC single error address register.
     byte_offset: 76
     access: Read
-    fieldset: M2SEAR
+    fieldset: SEAR
   - name: M2DEAR
-    description: RAMCFG memory 2 ECC double error address register.
+    description: RAMCFG memory 2 (SRAM2) ECC double error address register.
     byte_offset: 80
     access: Read
-    fieldset: M2DEAR
+    fieldset: DEAR
   - name: M2ICR
-    description: RAMCFG memory 2 interrupt clear register 2.
+    description: RAMCFG memory 2 (SRAM2) interrupt clear register.
     byte_offset: 84
-    fieldset: M2ICR
+    fieldset: ICR
   - name: M2WPR1
-    description: RAMCFG memory 2 write protection register 1.
+    description: RAMCFG memory 2 (SRAM2) write protection register 1.
     byte_offset: 88
-    fieldset: M2WPR1
+    fieldset: WPR
   - name: M2WPR2
-    description: RAMCFG memory 2 write protection register 2.
+    description: RAMCFG memory 2 (SRAM2) write protection register 2.
     byte_offset: 92
-    fieldset: M2WPR2
+    fieldset: WPR
   - name: M2ECCKEYR
-    description: RAMCFG memory 2 ECC key register.
+    description: RAMCFG memory 2 (SRAM2) ECC key register.
     byte_offset: 100
     access: Write
-    fieldset: M2ECCKEYR
+    fieldset: ECCKEYR
   - name: M2ERKEYR
-    description: RAMCFG memory 2 erase key register.
+    description: RAMCFG memory 2 (SRAM2) erase key register.
     byte_offset: 104
     access: Write
-    fieldset: M2ERKEYR
+    fieldset: ERKEYR
   - name: M2WPR3
-    description: RAMCFG memory 2 write protection register 3.
+    description: RAMCFG memory 2 (SRAM2) write protection register 3. Only on STM32C59x/5A3.
     byte_offset: 112
-    fieldset: M2WPR3
+    fieldset: WPR
   - name: M2WPR4
-    description: RAMCFG memory 2 write protection register 4.
+    description: RAMCFG memory 2 (SRAM2) write protection register 4. Only on STM32C59x/5A3.
     byte_offset: 116
-    fieldset: M2WPR4
-fieldset/M1CR:
-  description: RAMCFG memory 1 control register.
+    fieldset: WPR
+fieldset/CR:
+  description: RAMCFG memory control register (memories with ECC).
   fields:
   - name: ECCE
     description: ECC enable.
@@ -83,66 +83,36 @@ fieldset/M1CR:
     description: SRAM erase.
     bit_offset: 8
     bit_size: 1
-fieldset/M1ERKEYR:
-  description: RAMCFG memory 1 erase key register.
+fieldset/CR_NOECC:
+  description: RAMCFG memory control register (memories without ECC).
   fields:
-  - name: ERASEKEY
-    description: Erase write protection key.
-    bit_offset: 0
-    bit_size: 8
-fieldset/M1ISR:
-  description: RAMCFG memory 1 interrupt status register.
-  fields:
-  - name: SEDC
-    description: ECC single error detected and corrected.
-    bit_offset: 0
-    bit_size: 1
-  - name: DED
-    description: ECC double error detected.
-    bit_offset: 1
-    bit_size: 1
-  - name: SRAMBUSY
-    description: SRAM busy with erase operation.
-    bit_offset: 8
-    bit_size: 1
-fieldset/M2CR:
-  description: RAMCFG memory 2 control register.
-  fields:
-  - name: ECCE
-    description: ECC enable.
-    bit_offset: 0
-    bit_size: 1
-  - name: ALE
-    description: Address latch enable.
-    bit_offset: 4
-    bit_size: 1
   - name: SRAMER
     description: SRAM erase.
     bit_offset: 8
     bit_size: 1
-fieldset/M2DEAR:
-  description: RAMCFG memory 2 ECC double error address register.
+fieldset/DEAR:
+  description: RAMCFG memory ECC double error address register.
   fields:
   - name: EDEA
     description: ECC double error address.
     bit_offset: 0
     bit_size: 32
-fieldset/M2ECCKEYR:
-  description: RAMCFG memory 2ECC key register.
+fieldset/ECCKEYR:
+  description: RAMCFG memory ECC key register.
   fields:
   - name: ECCKEY
     description: ECC write protection key.
     bit_offset: 0
     bit_size: 8
-fieldset/M2ERKEYR:
-  description: RAMCFG memory 2 erase key register.
+fieldset/ERKEYR:
+  description: RAMCFG memory erase key register.
   fields:
   - name: ERASEKEY
     description: Erase write protection key.
     bit_offset: 0
     bit_size: 8
-fieldset/M2ICR:
-  description: RAMCFG memory 2 interrupt clear register.
+fieldset/ICR:
+  description: RAMCFG memory interrupt clear register.
   fields:
   - name: CSEDC
     description: Clear ECC single error detected and corrected.
@@ -152,8 +122,8 @@ fieldset/M2ICR:
     description: Clear ECC double error detected.
     bit_offset: 1
     bit_size: 1
-fieldset/M2IER:
-  description: RAMCFG memory 2 interrupt enable register.
+fieldset/IER:
+  description: RAMCFG memory interrupt enable register.
   fields:
   - name: SEIE
     description: ECC single error interrupt enable.
@@ -167,8 +137,8 @@ fieldset/M2IER:
     description: Double error NMI.
     bit_offset: 3
     bit_size: 1
-fieldset/M2ISR:
-  description: RAMCFG memory 2 interrupt status register.
+fieldset/ISR:
+  description: RAMCFG memory interrupt status register (memories with ECC).
   fields:
   - name: SEDC
     description: ECC single error detected and corrected.
@@ -182,48 +152,25 @@ fieldset/M2ISR:
     description: SRAM busy with erase operation.
     bit_offset: 8
     bit_size: 1
-fieldset/M2SEAR:
-  description: RAMCFG memory 2 ECC single error address register.
+fieldset/ISR_NOECC:
+  description: RAMCFG memory interrupt status register (memories without ECC).
+  fields:
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/SEAR:
+  description: RAMCFG memory ECC single error address register.
   fields:
   - name: ESEA
     description: ECC single error address.
     bit_offset: 0
     bit_size: 32
-fieldset/M2WPR1:
-  description: RAMCFG memory 2 write protection register 1.
+fieldset/WPR:
+  description: RAMCFG memory write protection register.
   fields:
   - name: PWP
-    description: SRAM2 1-Kbyte page y write protection.
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
-fieldset/M2WPR2:
-  description: RAMCFG memory 2 write protection register 2.
-  fields:
-  - name: PWP
-    description: SRAM2 1-Kbyte page y write protection.
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
-fieldset/M2WPR3:
-  description: RAMCFG memory 2 write protection register 3.
-  fields:
-  - name: PWP
-    description: SRAM2 1-Kbyte page y write protection.
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
-fieldset/M2WPR4:
-  description: RAMCFG memory 2 write protection register 4.
-  fields:
-  - name: PWP
-    description: SRAM2 1-Kbyte page y write protection.
+    description: SRAM 1-Kbyte page write protection (index 0 is the lowest page covered by this register).
     bit_offset: 0
     bit_size: 1
     array:
