@@ -36,14 +36,14 @@ block/CRYP:
     access: Read
     fieldset: MISR
   - name: KEY
-    description: Cluster KEY%s, containing K?LR, K?RR.
+    description: Key registers (KxLR/KxRR).
     array:
       len: 4
       stride: 8
     byte_offset: 32
     block: KEY
   - name: INIT
-    description: Cluster INIT%s, containing IV?LR, IV?RR.
+    description: Initialization vector registers (IVxLR/IVxRR).
     array:
       len: 2
       stride: 8
@@ -62,7 +62,7 @@ block/CRYP:
       stride: 4
     byte_offset: 112
 block/INIT:
-  description: Cluster INIT%s, containing IV?LR, IV?RR.
+  description: Initialization vector registers (IVxLR/IVxRR).
   items:
   - name: IVLR
     description: initialization vector registers.
@@ -71,7 +71,7 @@ block/INIT:
     description: initialization vector registers.
     byte_offset: 4
 block/KEY:
-  description: Cluster KEY%s, containing K?LR, K?RR.
+  description: Key registers (KxLR/KxRR).
   items:
   - name: KLR
     description: key registers.
@@ -88,18 +88,26 @@ fieldset/CR:
     description: Algorithm direction.
     bit_offset: 2
     bit_size: 1
-  - name: ALGOMODE0
-    description: Algorithm mode.
-    bit_offset: 3
-    bit_size: 3
+    enum: ALGODIR
+  - name: ALGOMODE
+    description: Algorithm mode (ALGOMODE[2:0] in bits 5:3, ALGOMODE[3] in bit 19).
+    bit_offset:
+    - start: 3
+      end: 5
+    - start: 19
+      end: 19
+    bit_size: 4
+    enum: ALGOMODE
   - name: DATATYPE
     description: Data type selection.
     bit_offset: 6
     bit_size: 2
+    enum: DATATYPE
   - name: KEYSIZE
     description: Key size selection (AES mode only).
     bit_offset: 8
     bit_size: 2
+    enum: KEYSIZE
   - name: FFLUSH
     description: FIFO flush.
     bit_offset: 14
@@ -109,13 +117,10 @@ fieldset/CR:
     bit_offset: 15
     bit_size: 1
   - name: GCM_CCMPH
-    description: GCM_CCMPH.
+    description: GCM or CCM phase selection.
     bit_offset: 16
     bit_size: 2
-  - name: ALGOMODE3
-    description: ALGOMODE.
-    bit_offset: 19
-    bit_size: 1
+    enum: GCM_CCMPH
   - name: NPBLB
     description: Number of Padding Bytes in Last Block of payload.
     bit_offset: 20
@@ -197,13 +202,85 @@ fieldset/SR:
     bit_offset: 4
     bit_size: 1
   - name: KERF
-    description: 'Key error flag This read-only bit is set by hardware when key information failed to load into key registers. KERF is triggered upon any of the following errors: CRYP_KxR/LR register write does not respect the correct order (refer to Section 60.4.16: CRYP key registers for details). CRYP fails to load the key shared by SAES peripheral (KMOD = 0x2). KERF must be cleared by the application software, otherwise KEYVALID cannot be set. It can be done through IPRST bit of CRYP_CR, or when a correct key writing sequence starts.'
+    description: 'Key error flag This read-only bit is set by hardware when key information failed to load into key registers. KERF is triggered upon any of the following errors: CRYP_KxR/LR register write does not respect the correct order (refer to the CRYP key registers section for details). CRYP fails to load the key shared by SAES peripheral (KMOD = 0x2). KERF must be cleared by the application software, otherwise KEYVALID cannot be set. It can be done through IPRST bit of CRYP_CR, or when a correct key writing sequence starts.'
     bit_offset: 6
     bit_size: 1
   - name: KEYVALID
-    description: 'Key valid flag This read-only bit is set by hardware when the key of size defined by KEYSIZE is loaded in CRYP_KxR/LR key registers. The CRYPEN bit can only be set when KEYVALID is set. In normal mode when KMOD[1:0] is at zero, the key must be written in the key registers in the correct sequence, otherwise the KERF flag is set and KEYVALID remains cleared. When KMOD[1:0] is different from zero, the BUSY flag is automatically set by CRYP. When the key is loaded successfully, BUSY is cleared and KEYVALID set. Upon an error, KERF is set, BUSY cleared and KEYVALID remains cleared. If set, KERF must be cleared, otherwise KEYVALID cannot be set. For further information on key loading, refer to Section 60.4.16: CRYP key registers.'
+    description: 'Key valid flag This read-only bit is set by hardware when the key of size defined by KEYSIZE is loaded in CRYP_KxR/LR key registers. The CRYPEN bit can only be set when KEYVALID is set. In normal mode when KMOD[1:0] is at zero, the key must be written in the key registers in the correct sequence, otherwise the KERF flag is set and KEYVALID remains cleared. When KMOD[1:0] is different from zero, the BUSY flag is automatically set by CRYP. When the key is loaded successfully, BUSY is cleared and KEYVALID set. Upon an error, KERF is set, BUSY cleared and KEYVALID remains cleared. If set, KERF must be cleared, otherwise KEYVALID cannot be set. For further information on key loading, refer to the CRYP key registers section.'
     bit_offset: 7
     bit_size: 1
+enum/ALGODIR:
+  bit_size: 1
+  variants:
+  - name: Encryption
+    description: Encryption.
+    value: 0
+  - name: Decryption
+    description: Decryption.
+    value: 1
+enum/ALGOMODE:
+  bit_size: 4
+  variants:
+  - name: AES_ECB
+    description: AES electronic codebook.
+    value: 4
+  - name: AES_CBC
+    description: AES cipher block chaining.
+    value: 5
+  - name: AES_CTR
+    description: AES counter mode.
+    value: 6
+  - name: AES_KEY
+    description: AES key preparation for ECB or CBC decryption.
+    value: 7
+  - name: AES_GCM
+    description: AES Galois counter mode (GCM) and Galois message authentication code (GMAC).
+    value: 8
+  - name: AES_CCM
+    description: AES counter with CBC-MAC (CCM).
+    value: 9
+enum/DATATYPE:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No swapping (32-bit data).
+    value: 0
+  - name: HalfWord
+    description: Half-word swapping (16-bit data).
+    value: 1
+  - name: Byte
+    description: Byte swapping (8-bit data).
+    value: 2
+  - name: Bit
+    description: Bit-level swapping.
+    value: 3
+enum/GCM_CCMPH:
+  bit_size: 2
+  variants:
+  - name: InitPhase
+    description: Initialization phase.
+    value: 0
+  - name: HeaderPhase
+    description: Header phase.
+    value: 1
+  - name: PayloadPhase
+    description: Payload phase.
+    value: 2
+  - name: FinalPhase
+    description: Final phase.
+    value: 3
+enum/KEYSIZE:
+  bit_size: 2
+  variants:
+  - name: Bits128
+    description: 128-bit key.
+    value: 0
+  - name: Bits192
+    description: 192-bit key.
+    value: 1
+  - name: Bits256
+    description: 256-bit key.
+    value: 2
 enum/KMOD:
   bit_size: 2
   variants:

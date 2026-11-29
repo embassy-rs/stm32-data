@@ -1,0 +1,66 @@
+block/PKA:
+  description: Public key accelerator (ECC scalar multiplication).
+  items:
+  - name: CSR
+    description: PKA command and status register.
+    byte_offset: 0
+    fieldset: CSR
+  - name: ISR
+    description: PKA interrupt status register.
+    byte_offset: 4
+    fieldset: ISR
+  - name: IEN
+    description: PKA interrupt enable register.
+    byte_offset: 8
+    fieldset: IEN
+  - name: RAM
+    description: PKA internal memory.
+    array:
+      len: 256
+      stride: 4
+    byte_offset: 1024
+fieldset/CSR:
+  description: PKA command and status register.
+  fields:
+  - name: GO
+    description: PKA start processing command. Writing 1 starts the engine. This bit must be written back to zero before the end of the calculation.
+    bit_offset: 0
+    bit_size: 1
+  - name: READY
+    description: PKA readiness status. 0 - the PKA is still computing, 1 - the PKA is ready to start a new calculation.
+    bit_offset: 1
+    bit_size: 1
+  - name: SFT_RST
+    description: PKA software reset. Writing 1 resets the PKA block, writing 0 releases the reset. The PKA RAM content is not changed.
+    bit_offset: 7
+    bit_size: 1
+fieldset/IEN:
+  description: PKA interrupt enable register.
+  fields:
+  - name: READY_EN
+    description: READY interrupt enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: RAMERR_EN
+    description: RAM access error interrupt enable.
+    bit_offset: 2
+    bit_size: 1
+  - name: ADDERR_EN
+    description: AHB address error interrupt enable.
+    bit_offset: 3
+    bit_size: 1
+fieldset/ISR:
+  description: PKA interrupt status register. To clear a pending interrupt, write 1 then 0 to the corresponding bit.
+  fields:
+  - name: PROC_END
+    description: PKA process ending interrupt. Set when PKA_CSR.READY rises.
+    bit_offset: 0
+    bit_size: 1
+  - name: RAM_ERR
+    description: RAM read/write access error interrupt (PKA RAM accessed while the PKA was computing).
+    bit_offset: 2
+    bit_size: 1
+  - name: ADD_ERR
+    description: AHB address error interrupt (PKA RAM accessed in an unmapped address range).
+    bit_offset: 3
+    bit_size: 1

@@ -14,7 +14,7 @@ block/HASH:
     byte_offset: 8
     fieldset: STR
   - name: HRA
-    description: digest registers.
+    description: aliased digest registers.
     array:
       len: 5
       stride: 4
@@ -35,9 +35,9 @@ block/HASH:
       stride: 4
     byte_offset: 248
   - name: HR
-    description: HASH digest register.
+    description: HASH digest registers. HR16 to HR41 only exist on the SHA-3 capable parts (STM32H543/553, STM32H5E4/5E5/5F4/5F5); the other parts have HR0 to HR15.
     array:
-      len: 16
+      len: 42
       stride: 4
     byte_offset: 784
     access: Read
@@ -56,10 +56,12 @@ fieldset/CR:
     description: Data type selection.
     bit_offset: 4
     bit_size: 2
+    enum: DATATYPE
   - name: MODE
     description: Mode selection.
     bit_offset: 6
     bit_size: 1
+    enum: MODE
   - name: NBW
     description: Number of words already pushed.
     bit_offset: 8
@@ -80,6 +82,7 @@ fieldset/CR:
     description: Algorithm selection.
     bit_offset: 17
     bit_size: 4
+    enum: ALGO
 fieldset/IMR:
   description: interrupt enable register.
   fields:
@@ -111,17 +114,17 @@ fieldset/SR:
     bit_offset: 3
     bit_size: 1
   - name: NBWP
-    description: Number of words already pushed.
+    description: Number of words already pushed. Bit 14 (NBWP[5]) only exists on the SHA-3 capable parts (STM32H543/553, STM32H5E4/5E5/5F4/5F5).
     bit_offset: 9
-    bit_size: 5
+    bit_size: 6
   - name: DINNE
     description: DIN not empty.
     bit_offset: 15
     bit_size: 1
   - name: NBWE
-    description: Number of words expected.
+    description: Number of words expected. Bit 21 (NBWE[5]) only exists on the SHA-3 capable parts (STM32H543/553, STM32H5E4/5E5/5F4/5F5).
     bit_offset: 16
-    bit_size: 5
+    bit_size: 6
 fieldset/STR:
   description: start register.
   fields:
@@ -133,3 +136,69 @@ fieldset/STR:
     description: Digest calculation.
     bit_offset: 8
     bit_size: 1
+enum/ALGO:
+  bit_size: 4
+  variants:
+  - name: Sha1
+    description: SHA-1.
+    value: 0
+  - name: Sha224
+    description: SHA2-224.
+    value: 2
+  - name: Sha256
+    description: SHA2-256.
+    value: 3
+  - name: Sha3_224
+    description: SHA3-224 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 4
+  - name: Sha3_256
+    description: SHA3-256 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 5
+  - name: Sha3_384
+    description: SHA3-384 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 6
+  - name: Sha3_512
+    description: SHA3-512 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 7
+  - name: Shake128
+    description: SHAKE128 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 8
+  - name: Shake256
+    description: SHAKE256 (only on STM32H543/553 and STM32H5E4/5E5/5F4/5F5).
+    value: 9
+  - name: Sha384
+    description: SHA2-384.
+    value: 12
+  - name: Sha512_224
+    description: SHA2-512/224.
+    value: 13
+  - name: Sha512_256
+    description: SHA2-512/256.
+    value: 14
+  - name: Sha512
+    description: SHA2-512.
+    value: 15
+enum/DATATYPE:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No swapping (32-bit data).
+    value: 0
+  - name: HalfWord
+    description: Half-word swapping (16-bit data).
+    value: 1
+  - name: Byte
+    description: Byte swapping (8-bit data).
+    value: 2
+  - name: Bit
+    description: Bit swapping (bit-string data).
+    value: 3
+enum/MODE:
+  bit_size: 1
+  variants:
+  - name: Hash
+    description: Hash mode.
+    value: 0
+  - name: Hmac
+    description: HMAC mode.
+    value: 1

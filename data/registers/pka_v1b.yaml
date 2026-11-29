@@ -8,13 +8,15 @@ block/PKA:
   - name: SR
     description: PKA status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: CLRFR
     description: PKA clear flag register.
     byte_offset: 8
+    access: Write
     fieldset: CLRFR
   - name: RAM
-    description: PKA internal memeory.
+    description: PKA internal memory.
     array:
       len: 1334
       stride: 4
@@ -46,13 +48,14 @@ fieldset/CR:
     bit_offset: 0
     bit_size: 1
   - name: START
-    description: start the operation Writing 1 to this bit starts the operation which is selected by MODE[5:0], using the operands and data already written to the PKA RAM. This bit is always read as 0. When an illegal operation is selected while START bit is set no operation is started, and OPERRF bit is set in PKA_SR. START is ignored if PKA is busy.
+    description: Start the operation Writing 1 to this bit starts the operation which is selected by MODE[5:0], using the operands and data already written to the PKA RAM. This bit is always read as 0. When an illegal operation is selected while START bit is set no operation is started, and OPERRF bit is set in PKA_SR. START is ignored if PKA is busy.
     bit_offset: 1
     bit_size: 1
   - name: MODE
-    description: PKA operation code When an operation not listed here is written by the application with EN bit set, OPERRF bit is set in PKA_SR register, and the write to MODE bitfield is ignored. When PKA is configured in limited mode (LMF = 1 in PKA_SR), writing a MODE different from 0x26 with EN bit to 1 triggers OPERRF bit to be set and write to MODE bit is ignored.
+    description: PKA operation code When an operation not listed here is written by the application with EN bit set, OPERRF bit is set in PKA_SR register, and the write to MODE bitfield is ignored.
     bit_offset: 8
     bit_size: 6
+    enum: MODE
   - name: PROCENDIE
     description: End of operation interrupt enable.
     bit_offset: 17
@@ -96,3 +99,69 @@ fieldset/SR:
     description: Operation error flag This bit is cleared using OPERRFC bit in PKA_CLRFR.
     bit_offset: 21
     bit_size: 1
+enum/MODE:
+  bit_size: 6
+  variants:
+  - name: MontgomeryParamModularExp
+    description: Montgomery parameter computation then modular exponentiation.
+    value: 0
+  - name: MontgomeryParam
+    description: Montgomery parameter computation only.
+    value: 1
+  - name: ModularExpFast
+    description: Modular exponentiation only (Montgomery parameter must be loaded first).
+    value: 2
+  - name: ModularExpProtect
+    description: Modular exponentiation (protected, used when manipulating secrets).
+    value: 3
+  - name: RsaCrtExp
+    description: RSA CRT exponentiation.
+    value: 7
+  - name: ModularInv
+    description: Modular inversion.
+    value: 8
+  - name: ArithmeticAdd
+    description: Arithmetic addition.
+    value: 9
+  - name: ArithmeticSub
+    description: Arithmetic subtraction.
+    value: 10
+  - name: ArithmeticMul
+    description: Arithmetic multiplication.
+    value: 11
+  - name: Comparison
+    description: Arithmetic comparison.
+    value: 12
+  - name: ModularRed
+    description: Modular reduction.
+    value: 13
+  - name: ModularAdd
+    description: Modular addition.
+    value: 14
+  - name: ModularSub
+    description: Modular subtraction.
+    value: 15
+  - name: MontgomeryMul
+    description: Montgomery multiplication.
+    value: 16
+  - name: EccMul
+    description: Montgomery parameter computation then ECC scalar multiplication.
+    value: 32
+  - name: EccCompleteAdd
+    description: ECC complete addition.
+    value: 35
+  - name: EcdsaSign
+    description: ECDSA sign.
+    value: 36
+  - name: EcdsaVerification
+    description: ECDSA verification.
+    value: 38
+  - name: EccDoubleBaseLadder
+    description: ECC double base ladder.
+    value: 39
+  - name: PointCheck
+    description: Point on elliptic curve Fp check.
+    value: 40
+  - name: EccProjectiveToAffine
+    description: ECC projective to affine.
+    value: 47

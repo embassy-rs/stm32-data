@@ -14,11 +14,12 @@ block/HASH:
     byte_offset: 8
     fieldset: STR
   - name: HRA
-    description: digest registers.
+    description: aliased digest registers.
     array:
       len: 5
       stride: 4
     byte_offset: 12
+    access: Read
   - name: IMR
     description: interrupt enable register.
     byte_offset: 32
@@ -55,10 +56,12 @@ fieldset/CR:
     description: Data type selection.
     bit_offset: 4
     bit_size: 2
+    enum: DATATYPE
   - name: MODE
     description: Mode selection.
     bit_offset: 6
     bit_size: 1
+    enum: MODE
   - name: NBW
     description: Number of words already pushed.
     bit_offset: 8
@@ -78,7 +81,8 @@ fieldset/CR:
   - name: ALGO
     description: Algorithm selection.
     bit_offset: 17
-    bit_size: 4
+    bit_size: 2
+    enum: ALGO
 fieldset/IMR:
   description: interrupt enable register.
   fields:
@@ -132,3 +136,42 @@ fieldset/STR:
     description: Digest calculation.
     bit_offset: 8
     bit_size: 1
+enum/ALGO:
+  bit_size: 2
+  variants:
+  - name: Sha1
+    description: SHA-1.
+    value: 0
+  - name: Md5
+    description: MD5 (reserved on STM32WBA2x, STM32H503 and STM32C5).
+    value: 1
+  - name: Sha224
+    description: SHA2-224.
+    value: 2
+  - name: Sha256
+    description: SHA2-256.
+    value: 3
+enum/DATATYPE:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No swapping (32-bit data).
+    value: 0
+  - name: HalfWord
+    description: Half-word swapping (16-bit data).
+    value: 1
+  - name: Byte
+    description: Byte swapping (8-bit data).
+    value: 2
+  - name: Bit
+    description: Bit swapping (bit-string data).
+    value: 3
+enum/MODE:
+  bit_size: 1
+  variants:
+  - name: Hash
+    description: Hash mode.
+    value: 0
+  - name: Hmac
+    description: HMAC mode.
+    value: 1
