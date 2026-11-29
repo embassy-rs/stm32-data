@@ -89,10 +89,12 @@ fieldset/CR:
     description: Frame capture rate control
     bit_offset: 8
     bit_size: 2
+    enum: FCRC
   - name: EDM
     description: Extended data mode
     bit_offset: 10
     bit_size: 2
+    enum: EDM
   - name: ENABLE
     description: DCMI enable
     bit_offset: 14
@@ -122,22 +124,13 @@ fieldset/CWSTRT:
 fieldset/DR:
   description: data register
   fields:
-  - name: Byte0
-    description: Data byte 0
+  - name: BYTE
+    description: Data byte n
     bit_offset: 0
     bit_size: 8
-  - name: Byte1
-    description: Data byte 1
-    bit_offset: 8
-    bit_size: 8
-  - name: Byte2
-    description: Data byte 2
-    bit_offset: 16
-    bit_size: 8
-  - name: Byte3
-    description: Data byte 3
-    bit_offset: 24
-    bit_size: 8
+    array:
+      len: 4
+      stride: 8
 fieldset/ESCR:
   description: embedded synchronization code register
   fields:
@@ -272,14 +265,41 @@ fieldset/SR:
   description: status register
   fields:
   - name: HSYNC
-    description: HSYNC
+    description: 'Horizontal synchronization. State of the HSYNC pin with the programmed polarity; with embedded synchronization codes 0: active line, 1: synchronization between lines'
     bit_offset: 0
     bit_size: 1
   - name: VSYNC
-    description: VSYNC
+    description: 'Vertical synchronization. State of the VSYNC pin with the programmed polarity; with embedded synchronization codes 0: active frame, 1: synchronization between frames'
     bit_offset: 1
     bit_size: 1
   - name: FNE
     description: FIFO not empty
     bit_offset: 2
     bit_size: 1
+enum/EDM:
+  bit_size: 2
+  variants:
+  - name: BitWidth8
+    description: Interface captures 8-bit data on every pixel clock
+    value: 0
+  - name: BitWidth10
+    description: Interface captures 10-bit data on every pixel clock
+    value: 1
+  - name: BitWidth12
+    description: Interface captures 12-bit data on every pixel clock
+    value: 2
+  - name: BitWidth14
+    description: Interface captures 14-bit data on every pixel clock
+    value: 3
+enum/FCRC:
+  bit_size: 2
+  variants:
+  - name: All
+    description: All frames are captured
+    value: 0
+  - name: OneOfTwo
+    description: Every alternate frame captured (50% bandwidth reduction)
+    value: 1
+  - name: OneOfFour
+    description: One frame out of 4 captured (75% bandwidth reduction)
+    value: 2
