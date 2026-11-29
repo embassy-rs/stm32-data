@@ -6,6 +6,14 @@ block/DESIG:
       byte_offset: 0
       access: Read
       fieldset: PKGR
+    - name: UIDR
+      description: 96-bit unique device ID registers 1 to 3
+      byte_offset: 0x200
+      array:
+        len: 3
+        stride: 4
+      access: Read
+      fieldset: UIDR
     - name: TSCAL1R
       description: temperature calibration 1 register
       byte_offset: 0x210
@@ -21,18 +29,23 @@ block/DESIG:
       byte_offset: 0x2A0
       access: Read
       fieldset: FLASHSIZER
+    - name: VREFINTCALR
+      description: internal voltage reference calibration register
+      byte_offset: 0x2A4
+      access: Read
+      fieldset: VREFINTCALR
     - name: VREFBUFCALR
-      description: voltage reference buffer calibration register
+      description: voltage reference buffer calibration register (only on STM32WBA6)
       byte_offset: 0x2A8
       access: Read
       fieldset: VREFBUFCALR
     - name: RCALR
-      description: resistor calibration register
+      description: resistor calibration register (not on STM32WBA2)
       byte_offset: 0x2F0
       access: Read
       fieldset: RCALR
     - name: RFGAINCALR
-      description: radio gain calibration register
+      description: radio gain calibration register (not on STM32WBA2)
       byte_offset: 0x2F4
       access: Read
       fieldset: RFGAINCALR
@@ -51,14 +64,17 @@ fieldset/PKGR:
   description: package data register
   fields:
     - name: PKG
-      description: Package type
+      description: 'Package type. Codes differ per line. STM32WBA2: 1 UFQFPN32, 2 UFQFPN48, 3 WLCSP37, 5 UFQFPN32 USB, 6 UFQFPN48 USB, 13 WLCSP37 SMPS USB, 14 UFQFPN48 SMPS USB. STM32WBA5: 0 UFQFPN32, 2 UFQFPN48, 9 WLCSP41 SMPS, 10 UFQFPN48 SMPS, 11 UFBGA59 SMPS. STM32WBA6: 3 UFQFPN48 USB, 5 WLCSP88 USB, 7 UFBGA121 USB, 10 UFQFPN48 SMPS, 11 UFQFPN48 SMPS USB, 12 VFQFPN68 SMPS USB, 13 WLCSP88 SMPS USB, 15 UFBGA121 SMPS USB.'
       bit_offset: 0
       bit_size: 5
-      enum: PKG
-    - name: RESERVED
-      description: Reserved, must be kept at reset value
-      bit_offset: 5
-      bit_size: 27
+
+fieldset/UIDR:
+  description: 96-bit unique device ID register
+  fields:
+    - name: UID
+      description: 'Unique ID bits. UIDR1: X and Y coordinates on the wafer (BCD). UIDR2: lot and wafer number. UIDR3: LOT_NUM[55:24] (ASCII).'
+      bit_offset: 0
+      bit_size: 32
 
 fieldset/TSCAL1R:
   description: temperature calibration 1 register
@@ -88,24 +104,32 @@ fieldset/FLASHSIZER:
       bit_offset: 16
       bit_size: 16
 
+fieldset/VREFINTCALR:
+  description: internal voltage reference calibration register
+  fields:
+    - name: VREFINT_CAL
+      description: Factory internal voltage reference calibration value for ADC4
+      bit_offset: 8
+      bit_size: 12
+
 fieldset/VREFBUFCALR:
   description: voltage reference buffer calibration register
   fields:
     - name: VREFBUF0_TRIM
       description: VREFBUF0 factory voltage reference buffer calibration value
-      bit_offset: 0
+      bit_offset: 24
       bit_size: 6
     - name: VREFBUF1_TRIM
       description: VREFBUF1 factory voltage reference buffer calibration value
-      bit_offset: 8
+      bit_offset: 16
       bit_size: 6
     - name: VREFBUF2_TRIM
       description: VREFBUF2 factory voltage reference buffer calibration value
-      bit_offset: 16
+      bit_offset: 8
       bit_size: 6
     - name: VREFBUF3_TRIM
       description: VREFBUF3 factory voltage reference buffer calibration value
-      bit_offset: 24
+      bit_offset: 0
       bit_size: 6
 
 fieldset/RCALR:
@@ -158,39 +182,13 @@ fieldset/UID64R2:
       bit_size: 24
       enum: STID
 
-enum/PKG:
-  description: Package encoding for STM32WBA devices
-  bit_size: 5
-  variants:
-    - name: UFQFPN48_USB
-      description: UFQFPN48 USB
-      value: 3
-    - name: WLSCP88_USB
-      description: WLSCP88 USB
-      value: 5
-    - name: UFBGA121_USB
-      description: UFBGA121 USB
-      value: 7
-    - name: UFQFPN48_SMPS
-      description: UFQFPN48 SMPS
-      value: 10
-    - name: UFQFPN48_SMPS_USB
-      description: UFQFPN48 SMPS USB
-      value: 11
-    - name: VFQFPN68_SMPS_USB
-      description: VFQFPN68 SMPS USB
-      value: 12
-    - name: WLSCP88_SMPS_USB
-      description: WLSCP88 SMPS USB
-      value: 13
-    - name: UFBGA121_SMPS_USB
-      description: UFBGA121 SMPS USB
-      value: 15
-
 enum/DEVID:
   description: IEEE device ID encoding for STM32WBA devices
   bit_size: 8
   variants:
+    - name: STM32WBA2
+      description: STM32WBA2xxx
+      value: 0x20
     - name: STM32WBA5
       description: STM32WBA5xxx
       value: 0x2A

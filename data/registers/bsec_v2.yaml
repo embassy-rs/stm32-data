@@ -1,5 +1,5 @@
 block/BSEC:
-  description: Boot and security and OTP control.
+  description: Boot and security control.
   items:
   - name: FVR
     description: BSEC fuse value register.
@@ -14,21 +14,21 @@ block/BSEC:
     array:
       len: 12
       stride: 4
-    fieldset: LOCKR
+    fieldset: WORDLOCK
   - name: SWLOCK
     description: BSEC sticky write lock register.
     byte_offset: 0x840
     array:
       len: 12
       stride: 4
-    fieldset: LOCKR
+    fieldset: WORDLOCK
   - name: SRLOCK
     description: BSEC sticky read lock register.
     byte_offset: 0x880
     array:
       len: 12
       stride: 4
-    fieldset: LOCKR
+    fieldset: WORDLOCK
   - name: OTPVLDR
     description: BSEC OTP valid status register.
     byte_offset: 0x8C0
@@ -36,7 +36,7 @@ block/BSEC:
       len: 12
       stride: 4
     access: Read
-    fieldset: VLDR
+    fieldset: OTPVLDR
   - name: SFSR
     description: BSEC shadow fuse status register.
     byte_offset: 0x940
@@ -52,6 +52,7 @@ block/BSEC:
   - name: WDR
     description: BSEC OTP write data register.
     byte_offset: 0xC08
+    access: Write
     fieldset: WDR
   - name: SCRATCHR
     description: BSEC scratch register.
@@ -62,13 +63,15 @@ block/BSEC:
   - name: LOCKR
     description: BSEC global lock register.
     byte_offset: 0xE10
-    fieldset: GLOCKR
+    fieldset: LOCKR
   - name: JTAGINR
     description: BSEC JTAG input register.
     byte_offset: 0xE14
+    access: Read
   - name: JTAGOUTR
     description: BSEC JTAG output register.
     byte_offset: 0xE18
+    access: Write
   - name: UNMAPR
     description: BSEC unmap register.
     byte_offset: 0xE24
@@ -81,6 +84,7 @@ block/BSEC:
   - name: OTPSR
     description: BSEC OTP status register.
     byte_offset: 0xE44
+    access: Read
     fieldset: OTPSR
   - name: EPOCHR
     description: BSEC epoch register.
@@ -89,10 +93,10 @@ block/BSEC:
       len: 2
       stride: 4
     access: Read
-  - name: EPOCH_SELR
-    description: BSEC epoch select register.
+  - name: EPOCHSELCR
+    description: BSEC epoch selection control register.
     byte_offset: 0xE88
-    fieldset: EPOCH_SELR
+    fieldset: EPOCHSELCR
   - name: DBGCR
     description: BSEC debug control register.
     byte_offset: 0xE8C
@@ -109,11 +113,12 @@ block/BSEC:
   - name: HDPLCR
     description: BSEC HDPL control register.
     byte_offset: 0xE98
+    access: Write
     fieldset: HDPLCR
-  - name: NEXTLR
-    description: BSEC next HDPL register.
+  - name: NEXTHDPLCR
+    description: BSEC next HDPL control register.
     byte_offset: 0xE9C
-    fieldset: NEXTLR
+    fieldset: NEXTHDPLCR
   - name: WOSCR
     description: BSEC write-once scratch register.
     byte_offset: 0xF40
@@ -135,31 +140,31 @@ fieldset/FVR:
     description: Fuse value.
     bit_offset: 0
     bit_size: 32
-fieldset/LOCKR:
-  description: BSEC lock register.
+fieldset/WORDLOCK:
+  description: BSEC sticky lock register (SPLOCK, SWLOCK, SRLOCK).
   fields:
   - name: LOCK
-    description: Lock bits for fuse words 0 to 31 of the corresponding group.
+    description: Sticky lock bit for fuse word i + 32 * x (programming lock in SPLOCK, shadow write lock in SWLOCK, reload lock in SRLOCK).
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
-fieldset/VLDR:
-  description: BSEC OTP valid status register.
+fieldset/OTPVLDR:
+  description: BSEC OTP valid register.
   fields:
-  - name: OTPVLD
-    description: OTP valid status bits.
+  - name: VLDF
+    description: Valid flag for shadow register i + 32 * x. 0 = an error occurred while the fuse word was last reloaded, 1 = last reload done without error.
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
 fieldset/SFSR:
-  description: BSEC shadow fuse status register.
+  description: BSEC shadowed fuses status register.
   fields:
-  - name: SFSR
-    description: Shadow fuse status bits.
+  - name: SFW
+    description: Shadowed fuse word i + 32 * x. 1 = the fuse word is shadowed in BSEC_FVR.
     bit_offset: 0
     bit_size: 1
     array:
@@ -173,38 +178,42 @@ fieldset/OTPCR:
     bit_offset: 0
     bit_size: 9
   - name: PROG
-    description: Fuse word programming.
+    description: Fuse word programming. 0 = read operation, 1 = programming operation.
     bit_offset: 13
     bit_size: 1
   - name: PPLOCK
     description: Permanent programming lock.
     bit_offset: 14
     bit_size: 1
-  - name: BKPSEC
-    description: Backup registers security.
-    bit_offset: 16
-    bit_size: 1
+  - name: LASTCID
+    description: Last CID. Always reads 001.
+    bit_offset: 19
+    bit_size: 3
 fieldset/WDR:
   description: BSEC write data register.
   fields:
-  - name: WDATA
-    description: Write data value to program in OTP.
+  - name: WRDATA
+    description: OTP write data.
     bit_offset: 0
     bit_size: 32
-fieldset/GLOCKR:
-  description: BSEC global lock register.
+fieldset/LOCKR:
+  description: BSEC lock register.
   fields:
-  - name: GLOCK
-    description: Global lock. When set, all writes to BSEC are ignored until next reset.
+  - name: GWLOCK
+    description: Global write lock. When set, writes to BSEC registers are ignored (fuse programming and fuse reload disabled).
     bit_offset: 0
+    bit_size: 1
+  - name: HKLOCK
+    description: Hardware key lock. When set, the derived hardware unique key (DHUK) in SAES is not usable.
+    bit_offset: 2
     bit_size: 1
 fieldset/UNMAPR:
   description: BSEC unmap register.
   fields:
   - name: UNMAP
-    description: Unmap OTP area.
+    description: Unmap key. If equal to 0xA1C0DE0D the whole ROM is visible, else ROM is partially hidden.
     bit_offset: 0
-    bit_size: 1
+    bit_size: 32
 fieldset/SR:
   description: BSEC status register.
   fields:
@@ -220,66 +229,95 @@ fieldset/SR:
     description: Non-volatile state.
     bit_offset: 26
     bit_size: 6
+    enum: NVSTATE
 fieldset/OTPSR:
   description: BSEC OTP status register.
   fields:
   - name: BUSY
-    description: OTP busy flag.
+    description: Busy flag.
     bit_offset: 0
     bit_size: 1
-  - name: HIDEUP
-    description: Hide-up status.
+  - name: INIT_DONE
+    description: Initialization done. Set when BSEC reset operations are completed.
     bit_offset: 1
     bit_size: 1
-  - name: PPLOCK
-    description: Programming permanent lock status.
+  - name: HIDEUP
+    description: Hide upper fuse words. Set when fuse words 256 to 383 are hidden.
     bit_offset: 2
     bit_size: 1
-  - name: OTPERR
-    description: OTP error.
-    bit_offset: 3
-    bit_size: 1
-  - name: OTPSEC
-    description: OTP security.
+  - name: OTPNVIR
+    description: OTP not virgin. Set when fuse word 0 is non-zero after BSEC reset operations.
     bit_offset: 4
     bit_size: 1
-fieldset/EPOCH_SELR:
-  description: BSEC epoch select register.
+  - name: OTPERR
+    description: OTP with error. Set when at least one error is detected during BSEC reset operations.
+    bit_offset: 5
+    bit_size: 1
+  - name: OTPSEC
+    description: OTP with single error correction during BSEC reset operations.
+    bit_offset: 6
+    bit_size: 1
+  - name: PROGFAIL
+    description: Programming failed. Set when the last OTP programming by BSEC failed.
+    bit_offset: 16
+    bit_size: 1
+  - name: DISTURBF
+    description: Disturb flag.
+    bit_offset: 17
+    bit_size: 1
+  - name: DEDF
+    description: Double error detection flag.
+    bit_offset: 18
+    bit_size: 1
+  - name: SECF
+    description: Single error correction flag.
+    bit_offset: 19
+    bit_size: 1
+  - name: PPLF
+    description: Permanent programming lock flag. Set when the most recently read word is permanently locked.
+    bit_offset: 20
+    bit_size: 1
+  - name: PPLMF
+    description: Permanent programming lock mismatch flag.
+    bit_offset: 21
+    bit_size: 1
+  - name: AMEF
+    description: Addresses mismatch error flag.
+    bit_offset: 22
+    bit_size: 1
+fieldset/EPOCHSELCR:
+  description: BSEC epoch selection control register.
   fields:
   - name: EPOCH_SEL
-    description: Epoch select.
+    description: Selection of the epoch value sent to SAES. 0 = BSEC_EPOCHR0, 1 = BSEC_EPOCHR1.
     bit_offset: 0
     bit_size: 1
 fieldset/DBGCR:
   description: BSEC debug control register.
   fields:
-  - name: DBGEN
-    description: Debug enable.
-    bit_offset: 0
-    bit_size: 1
-  - name: NIDEN
-    description: Non-invasive debug enable.
-    bit_offset: 1
-    bit_size: 1
-  - name: SPIDEN
-    description: Secure privileged invasive debug enable.
-    bit_offset: 2
-    bit_size: 1
-  - name: SPNIDEN
-    description: Secure privileged non-invasive debug enable.
-    bit_offset: 3
-    bit_size: 1
-  - name: DBGSWEN
-    description: Debug software enable.
-    bit_offset: 4
-    bit_size: 1
+  - name: UNLOCK
+    description: Nonsecure debug authorized when 0xB4 and the level in BSEC_HDPLSR is greater than or equal to AUTH_HDPL.
+    bit_offset: 8
+    bit_size: 8
+    enum: UNLOCK
+  - name: AUTH_HDPL
+    description: Level at which debug may be opened.
+    bit_offset: 16
+    bit_size: 8
+    enum: HDPL
+  - name: AUTH_SEC
+    description: Secure debug authorized when 0xB4, UNLOCK is 0xB4 and the level in BSEC_HDPLSR is greater than or equal to AUTH_HDPL.
+    bit_offset: 24
+    bit_size: 8
+    enum: UNLOCK
 fieldset/AP_UNLOCK:
   description: BSEC AP unlock register.
   fields:
-  - name: AP_UNLOCK
-    description: Access port unlock key.
+  - name: UNLOCK
+    description: Unlock debug access port when 0xB4.
     bit_offset: 0
-    bit_size: 32
+    bit_size: 8
+    enum: UNLOCK
 fieldset/HDPLSR:
   description: BSEC HDPL status register.
   fields:
@@ -287,17 +325,57 @@ fieldset/HDPLSR:
     description: Current hardware device protection level.
     bit_offset: 0
     bit_size: 8
+    enum: HDPL
 fieldset/HDPLCR:
   description: BSEC HDPL control register.
   fields:
   - name: INCR_HDPL
-    description: Increment HDPL. Write HDPL_INCR_CODE to increment HDPL.
+    description: Increment HDPL. When HDPL is less than 3, writing 0x60B166E7 increments HDPL by one. Other writes are ignored.
     bit_offset: 0
-    bit_size: 8
-fieldset/NEXTLR:
-  description: BSEC next HDPL register.
+    bit_size: 32
+fieldset/NEXTHDPLCR:
+  description: BSEC next HDPL control register.
   fields:
-  - name: NEXTL
-    description: Next HDPL level.
+  - name: INCR
+    description: Amount to add to BSEC_HDPLSR to generate the obk_hdpl output to SAES (clamped at 3).
     bit_offset: 0
     bit_size: 2
+enum/HDPL:
+  bit_size: 8
+  variants:
+  - name: LEVEL0
+    description: Level 0.
+    value: 0xB4
+  - name: LEVEL1
+    description: Level 1.
+    value: 0x51
+  - name: LEVEL2
+    description: Level 2.
+    value: 0x8A
+  - name: LEVEL3
+    description: Level 3.
+    value: 0x6F
+enum/NVSTATE:
+  bit_size: 6
+  variants:
+  - name: INVALID
+    description: BSEC-invalid state.
+    value: 0x07
+  - name: CLOSED
+    description: BSEC-closed state.
+    value: 0x0D
+  - name: OPEN
+    description: BSEC-open state.
+    value: 0x16
+  - name: INVALID_TAMPER
+    description: BSEC-invalid state, with an active confirmed tamper.
+    value: 0x23
+enum/UNLOCK:
+  bit_size: 8
+  variants:
+  - name: LOCKED
+    description: Not authorized / not unlocked (any value other than 0xB4).
+    value: 0x00
+  - name: UNLOCKED
+    description: Authorized / unlocked.
+    value: 0xB4
