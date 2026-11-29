@@ -66,7 +66,10 @@ block/SDMMC:
     access: Read
     fieldset: FIFOCNT
   - name: FIFOR
-    description: data FIFO register
+    description: data FIFO register (32 entries on sequential addresses)
+    array:
+      len: 32
+      stride: 4
     byte_offset: 128
     fieldset: FIFOR
 fieldset/ARGR:
@@ -99,6 +102,7 @@ fieldset/CLKCR:
     description: Wide bus mode enable bit
     bit_offset: 11
     bit_size: 2
+    enum: WIDBUS
   - name: NEGEDGE
     description: SDIO_CK dephasing selection bit
     bit_offset: 13
@@ -118,6 +122,7 @@ fieldset/CMDR:
     description: Wait for response bits
     bit_offset: 6
     bit_size: 2
+    enum: WAITRESP
   - name: WAITINT
     description: CPSM waits for interrupt request
     bit_offset: 8
@@ -130,9 +135,21 @@ fieldset/CMDR:
     description: Command path state machine (CPSM) Enable bit
     bit_offset: 10
     bit_size: 1
-  - name: SDIOSuspend
+  - name: SDIOSUSPEND
     description: SD I/O suspend command
     bit_offset: 11
+    bit_size: 1
+  - name: ENCMDCOMPL
+    description: Enable CMD completion (CE-ATA) (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 12
+    bit_size: 1
+  - name: NIEN
+    description: not interrupt enable (CE-ATA) (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 13
+    bit_size: 1
+  - name: ATACMD
+    description: CE-ATA command, CPSM transfers CMD61 (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 14
     bit_size: 1
 fieldset/DCNTR:
   description: data counter register
@@ -145,7 +162,7 @@ fieldset/DCTRL:
   description: data control register
   fields:
   - name: DTEN
-    description: DTEN
+    description: Data transfer enabled bit
     bit_offset: 0
     bit_size: 1
   - name: DTDIR
@@ -153,7 +170,7 @@ fieldset/DCTRL:
     bit_offset: 1
     bit_size: 1
   - name: DTMODE
-    description: 'Data transfer mode selection 1: Stream or SDIO multibyte data transfer'
+    description: 'Data transfer mode selection (0: block data transfer, 1: stream or SDIO multibyte data transfer)'
     bit_offset: 2
     bit_size: 1
   - name: DMAEN
@@ -161,7 +178,7 @@ fieldset/DCTRL:
     bit_offset: 3
     bit_size: 1
   - name: DBLOCKSIZE
-    description: Data block size
+    description: Data block size, as log2 of the block length in bytes (0 = 1 byte ... 14 = 16384 bytes, 15 reserved)
     bit_offset: 4
     bit_size: 4
   - name: RWSTART
@@ -204,7 +221,7 @@ fieldset/FIFOCNT:
 fieldset/FIFOR:
   description: data FIFO register
   fields:
-  - name: FIFOData
+  - name: FIFODATA
     description: Receive and transmit FIFO data
     bit_offset: 0
     bit_size: 32
@@ -248,7 +265,7 @@ fieldset/ICR:
     bit_offset: 8
     bit_size: 1
   - name: STBITERRC
-    description: STBITERR flag clear bit
+    description: STBITERR flag clear bit (not present on STM32F412/F413/F446/F469/F479/F7/L4)
     bit_offset: 9
     bit_size: 1
   - name: DBCKENDC
@@ -258,6 +275,10 @@ fieldset/ICR:
   - name: SDIOITC
     description: SDIOIT flag clear bit
     bit_offset: 22
+    bit_size: 1
+  - name: CEATAENDC
+    description: CEATAEND flag clear bit (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 23
     bit_size: 1
 fieldset/MASKR:
   description: mask register
@@ -299,7 +320,7 @@ fieldset/MASKR:
     bit_offset: 8
     bit_size: 1
   - name: STBITERRE
-    description: STBITERR interrupt enable
+    description: STBITERR interrupt enable (not present on STM32F412/F413/F446/F469/F479/F7/L4)
     bit_offset: 9
     bit_size: 1
   - name: DBCKENDIE
@@ -354,13 +375,18 @@ fieldset/MASKR:
     description: SDIO mode interrupt received interrupt enable
     bit_offset: 22
     bit_size: 1
+  - name: CEATAENDIE
+    description: CE-ATA command completion signal received interrupt enable (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 23
+    bit_size: 1
 fieldset/POWER:
   description: power control register
   fields:
   - name: PWRCTRL
-    description: PWRCTRL
+    description: Power supply control bits
     bit_offset: 0
     bit_size: 2
+    enum: PWRCTRL
 fieldset/RESPCMDR:
   description: command response register
   fields:
@@ -372,7 +398,7 @@ fieldset/RESPxR:
   description: response 1..4 register
   fields:
   - name: CARDSTATUS
-    description: see Table 132
+    description: Card status (part of the received response)
     bit_offset: 0
     bit_size: 32
 fieldset/STAR:
@@ -415,7 +441,7 @@ fieldset/STAR:
     bit_offset: 8
     bit_size: 1
   - name: STBITERR
-    description: Start bit not detected on all data signals in wide bus mode
+    description: Start bit not detected on all data signals in wide bus mode (not present on STM32F412/F413/F446/F469/F479/F7/L4)
     bit_offset: 9
     bit_size: 1
   - name: DBCKEND
@@ -470,3 +496,40 @@ fieldset/STAR:
     description: SDIO interrupt received
     bit_offset: 22
     bit_size: 1
+  - name: CEATAEND
+    description: CE-ATA command completion signal received for CMD61 (only on STM32F1/F2/L1/F401/F405/F407/F411/F415/F417/F427/F429/F437/F439; reserved on STM32F412/F413/F446/F469/F479/F7/L4)
+    bit_offset: 23
+    bit_size: 1
+enum/PWRCTRL:
+  bit_size: 2
+  variants:
+  - name: POWER_OFF
+    description: Power-off, the clock to card is stopped
+    value: 0
+  - name: POWER_ON
+    description: Power-on, the card is clocked
+    value: 3
+enum/WAITRESP:
+  bit_size: 2
+  variants:
+  - name: NO_RESPONSE
+    description: No response, expect CMDSENT flag
+    value: 0
+  - name: SHORT_RESPONSE
+    description: Short response, expect CMDREND or CCRCFAIL flag
+    value: 1
+  - name: LONG_RESPONSE
+    description: Long response, expect CMDREND or CCRCFAIL flag
+    value: 3
+enum/WIDBUS:
+  bit_size: 2
+  variants:
+  - name: BUS_WIDTH_1
+    description: Default bus mode, D0 used
+    value: 0
+  - name: BUS_WIDTH_4
+    description: 4-wide bus mode, D[3:0] used
+    value: 1
+  - name: BUS_WIDTH_8
+    description: 8-wide bus mode, D[7:0] used
+    value: 2

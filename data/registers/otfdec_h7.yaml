@@ -1,0 +1,136 @@
+block/OTFDEC:
+  description: On-The-Fly Decryption engine (STM32H7 AXI variant).
+  items:
+  - name: Region
+    array:
+      len: 4
+      stride: 48
+    byte_offset: 32
+    block: Region
+  - name: ISR
+    description: OTFDEC interrupt status register.
+    byte_offset: 768
+    access: Read
+    fieldset: ISR
+  - name: ICR
+    description: OTFDEC interrupt clear register.
+    byte_offset: 772
+    access: Write
+    fieldset: ICR
+  - name: IER
+    description: OTFDEC interrupt enable register.
+    byte_offset: 776
+    fieldset: IER
+block/Region:
+  items:
+  - name: CFGR
+    description: OTFDEC region x configuration register.
+    byte_offset: 0
+    fieldset: RegionCFGR
+  - name: STARTADDR
+    description: OTFDEC region x start address register.
+    byte_offset: 4
+  - name: ENDADDR
+    description: OTFDEC region x end address register.
+    byte_offset: 8
+  - name: NONCER
+    description: OTFDEC region x nonce registers (NONCER0 = nonce bits 31:0, NONCER1 = bits 63:32).
+    array:
+      len: 2
+      stride: 4
+    byte_offset: 12
+  - name: KEYR
+    description: OTFDEC region x key registers (KEYR0 = key bits 31:0 ... KEYR3 = bits 127:96). Write-only, reads return zero.
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 20
+    access: Write
+fieldset/ICR:
+  description: OTFDEC interrupt clear register.
+  fields:
+  - name: SEIF
+    description: Security error interrupt flag clear This bit is written by application, and always read as 0.
+    bit_offset: 0
+    bit_size: 1
+  - name: XONEIF
+    description: Execute-only execute-never error interrupt flag clear This bit is written by application, and always read as 0.
+    bit_offset: 1
+    bit_size: 1
+  - name: KEIF
+    description: 'Key error interrupt flag clear This bit is written by application, and always read as 0. Note: Clearing KEIF does not solve the source of the problem (bad key registers). To be able to access again any encrypted region, OTFDEC key registers must be properly initialized again.'
+    bit_offset: 2
+    bit_size: 1
+fieldset/IER:
+  description: OTFDEC interrupt enable register.
+  fields:
+  - name: SEIE
+    description: Security error interrupt enable This bit is read and written by application. It controls the OTFDEC interrupt generation when SEIF flag status is set.
+    bit_offset: 0
+    bit_size: 1
+  - name: XONEIE
+    description: Execute-only execute-never error interrupt enable This bit is read and written by application. It controls the OTFDEC interrupt generation when XONEIF flag status is set.
+    bit_offset: 1
+    bit_size: 1
+  - name: KEIE
+    description: Key error interrupt enable This bit is read and written by application. It controls the OTFDEC interrupt generation when KEIF flag status is set.
+    bit_offset: 2
+    bit_size: 1
+fieldset/ISR:
+  description: OTFDEC interrupt status register.
+  fields:
+  - name: SEIF
+    description: 'Security error interrupt flag status. Set by hardware when at least one security error has been detected (illegal access to keys, illegal write on locked configuration). Cleared by writing 1 to the corresponding bit in OTFDEC_ICR.'
+    bit_offset: 0
+    bit_size: 1
+  - name: XONEIF
+    description: 'Execute-only execute-never error interrupt flag status. Set by hardware when a read access and not an instruction fetch is detected on any encrypted region with MODE = 00 or 11, or when an instruction fetch is detected on any encrypted region with MODE = 01. Cleared by writing 1 to the corresponding bit in OTFDEC_ICR.'
+    bit_offset: 1
+    bit_size: 1
+  - name: KEIF
+    description: 'Key error interrupt flag status. Set by hardware when a read access occurs on any encrypted region following the reset of the key registers by an abort event (tamper detection, unauthorized debugger connection, untrusted boot, RDP level regression). After KEIF is set any subsequent read to any enabled encrypted region returns a zeroed value, until OTFDEC keys are initialized again. Cleared by writing 1 to the corresponding bit in OTFDEC_ICR.'
+    bit_offset: 2
+    bit_size: 1
+fieldset/RegionCFGR:
+  description: OTFDEC region x configuration register.
+  fields:
+  - name: REG_EN
+    description: 'region on-the-fly decryption enable Note: Garbage is decrypted if region context (version, key, nonce) is not valid when this bit is set.'
+    bit_offset: 0
+    bit_size: 1
+  - name: CONFIGLOCK
+    description: 'region config lock Note: This bit is set once. If this bit is set, it can only be reset to 0 if OTFDEC is reset. Setting this bit forces KEYLOCK bit to 1.'
+    bit_offset: 1
+    bit_size: 1
+  - name: KEYLOCK
+    description: 'region key lock Note: This bit is set once: if this bit is set, it can only be reset to 0 if the OTFDEC is reset.'
+    bit_offset: 2
+    bit_size: 1
+  - name: MODE
+    description: 'operating mode. Selects the OTFDEC operating mode for this region. When MODE != 11, the standard AES encryption mode is activated. When either of the MODE bits are changed, the region key and associated CRC are zeroed.'
+    bit_offset: 4
+    bit_size: 2
+    enum: MODE
+  - name: KEYCRC
+    description: 'region key 8-bit CRC When KEYLOCK = 0, KEYCRC bitfield is automatically computed by hardware while loading the key of this region in this exact sequence: KEYR0 then KEYR1 then KEYR2 then finally KEYR3 (all written once). A new computation starts as soon as a new valid sequence is initiated, and KEYCRC is read as zero until a valid sequence is completed. When KEYLOCK = 1, KEYCRC remains unchanged until the next reset. CRC computation is an 8-bit checksum using the standard CRC-8-CCITT algorithm X8 + X2 + X + 1 (according the convention). This field is read only. Note: CRC information is updated only after the last bit of the key has been written.'
+    bit_offset: 8
+    bit_size: 8
+  - name: REG_VERSION
+    description: region firmware version This 16-bit bitfield must be correctly initialized before the region corresponding REG_EN bit is set in OTFDEC_RxCFGR.
+    bit_offset: 16
+    bit_size: 16
+enum/MODE:
+  bit_size: 2
+  variants:
+  - name: InstructionOnly
+    description: Only instruction accesses are decrypted.
+    value: 0
+  - name: DataOnly
+    description: Only data accesses are decrypted.
+    value: 1
+  - name: Standard
+    description: All read accesses are decrypted (instruction or data).
+    value: 2
+  - name: Enhanced
+    description: Only instruction accesses are decrypted, and enhanced encryption mode is activated.
+    value: 3
