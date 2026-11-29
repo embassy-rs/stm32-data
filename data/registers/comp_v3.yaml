@@ -6,88 +6,123 @@ block/COMP:
     byte_offset: 0
     fieldset: CSR
 fieldset/CSR:
-  description: control and status register.
+  description: Comparator control and status register.
   fields:
   - name: EN
-    description: Enable
+    description: Comparator enable.
     bit_offset: 0
     bit_size: 1
   - name: PWRMODE
-    description: Power Mode.
+    description: Comparator power mode selector.
     bit_offset: 2
     bit_size: 2
-    enum: PWRMODE
+    enum: PowerMode
   - name: INMSEL
-    description: Input minus selection bits.
+    description: Comparator signal selector for inverting input INM.
     bit_offset: 4
     bit_size: 3
+    enum: INM
   - name: INPSEL
-    description: Input plus selection bit.
+    description: Comparator signal selector for non-inverting input INP. Bit 8 (INPSEL[1]) only on STM32L41x-L46x, WB, WL and L5 COMP1; reserved on STM32L47x-L4Ax, L4+ and L5 COMP2.
     bit_offset: 7
     bit_size: 2
   - name: WINMODE
-    description: Window mode selection bit (COMP2 only).
+    description: Window mode selection bit (COMP2 only). Connects the non-inverting input of COMP2 to the one of COMP1.
     bit_offset: 9
     bit_size: 1
   - name: POLARITY
-    description: Polarity selection bit.
+    description: Comparator polarity selector.
     bit_offset: 15
     bit_size: 1
-    enum: POLARITY
+    enum: Polarity
   - name: HYST
-    description: Hysteresis selection bits.
+    description: Comparator hysteresis selector.
     bit_offset: 16
     bit_size: 2
-    enum: HYST
+    enum: Hysteresis
   - name: BLANKING
-    description: Blanking source selection bits.
+    description: Comparator blanking source selector.
     bit_offset: 18
     bit_size: 3
-    enum: BLANKING
+    enum: Blanking
   - name: BRGEN
     description: Scaler bridge enable.
     bit_offset: 22
     bit_size: 1
   - name: SCALEN
-    description: Voltage scaler enable bit.
+    description: Voltage scaler enable.
     bit_offset: 23
     bit_size: 1
   - name: INMESEL
-    description: Input minus extended selection bits.
+    description: Inverting input extended selection, used when INMSEL = INM2. Only on STM32L41x-L46x, WB and WL; reserved on STM32L47x-L4Ax, L4+ and L5.
     bit_offset: 25
     bit_size: 2
   - name: VALUE
-    description: Output status bit.
+    description: Comparator output status.
     bit_offset: 30
     bit_size: 1
   - name: LOCK
-    description: Register lock bit.
+    description: CSR register lock (set only, cleared by system reset).
     bit_offset: 31
     bit_size: 1
-enum/BLANKING:
+enum/Blanking:
   bit_size: 3
   variants:
   - name: NoBlanking
     description: No blanking.
     value: 0
-  - name: TIM1OC5
-    description: TIM1 OC5 selected as blanking source.
+  - name: Blank1
+    description: 'COMP1: TIM1 OC5. COMP2: TIM1 OC5 on WB/WL, TIM3 OC4 on L5, reserved on L4/L4+.'
     value: 1
-  - name: TIM2OC3
-    description: TIM2 OC3 selected as blanking source.
+  - name: Blank2
+    description: 'COMP1: TIM2 OC3. COMP2: TIM2 OC3 on WB/WL, TIM8 OC5 on L5, reserved on L4/L4+.'
     value: 2
-enum/HYST:
+  - name: Blank3
+    description: 'COMP1: TIM3 OC3 on L5, reserved elsewhere. COMP2: TIM15 OC1 on L4/L4+/L5, reserved on WB/WL.'
+    value: 4
+enum/Hysteresis:
   bit_size: 2
   variants:
   - name: None
+    description: No hysteresis.
     value: 0
   - name: Low
+    description: Low hysteresis.
     value: 1
   - name: Medium
+    description: Medium hysteresis.
     value: 2
   - name: High
+    description: High hysteresis.
     value: 3
-enum/POLARITY:
+enum/INM:
+  bit_size: 3
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DAC1
+    description: DAC channel 1 (reserved on WB).
+    value: 4
+  - name: DAC2
+    description: DAC channel 2 (reserved on WB and WL).
+    value: 5
+  - name: INM1
+    description: COMPx_INM1 GPIO.
+    value: 6
+  - name: INM2
+    description: COMPx_INM2 GPIO. On STM32L41x-L46x, WB and WL the GPIO is selected by INMESEL.
+    value: 7
+enum/Polarity:
   bit_size: 1
   variants:
   - name: NotInverted
@@ -96,18 +131,18 @@ enum/POLARITY:
   - name: Inverted
     description: Output is inverted.
     value: 1
-enum/PWRMODE:
+enum/PowerMode:
   bit_size: 2
   variants:
   - name: HighSpeed
-    description: High speed / full power.
+    description: High speed.
     value: 0
   - name: MediumSpeed
-    description: Medium speed / medium power.
+    description: Medium speed.
     value: 1
-  - name: LowSpeed
-    description: Low speed / low power.
+  - name: MediumSpeed2
+    description: Medium speed (same as MediumSpeed).
     value: 2
-  - name: VeryLowSpeed
-    description: Very-low speed / ultra-low power.
+  - name: UltraLow
+    description: Ultra-low power.
     value: 3

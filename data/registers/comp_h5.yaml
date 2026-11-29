@@ -1,14 +1,16 @@
 block/COMP:
-  description: Comparator.
+  description: Comparator (single comparator, STM32H503).
   items:
   - name: SR
     description: Comparator status register.
     byte_offset: 0
-    fieldset: SR
+    access: Read
+    fieldset: SR_SINGLE
   - name: ICFR
     description: Comparator interrupt clear flag register.
     byte_offset: 4
-    fieldset: ICFR
+    access: Write
+    fieldset: ICFR_SINGLE
   - name: CFGR1
     description: Comparator configuration register 1.
     byte_offset: 12
@@ -21,158 +23,180 @@ fieldset/CFGR1:
   description: Comparator configuration register 1.
   fields:
   - name: EN
-    description: COMP Channel1 enable This bit is set and cleared by software (only if LOCK not set). It enables the COMP-Channel1.
+    description: COMP channel enable.
     bit_offset: 0
     bit_size: 1
   - name: BRGEN
-    description: Scaler bridge enable This bit is set and cleared by software (only if LOCK not set). This bit enables the bridge of the scaler. If SCALEN is set and BRGEN is reset, all four scaler outputs provide the same level V<sub>REF_COMP</sub> (similar to V<sub>REFINT</sub>). If SCALEN and BRGEN are set, the four scaler outputs provide V<sub>REF_COMP</sub>, 3/4-V<sub>REF_COMP</sub>, 1/2-V<sub>REF_COMP</sub> and 1/4-V<sub>REF_COMP</sub> levels, respectively.
+    description: Scaler bridge enable. If SCALEN is set and BRGEN is reset, all four scaler outputs provide the same level VREF_COMP. If SCALEN and BRGEN are set, the four scaler outputs provide VREF_COMP, 3/4, 1/2 and 1/4 VREF_COMP.
     bit_offset: 1
     bit_size: 1
   - name: SCALEN
-    description: Voltage scaler enable This bit is set and cleared by software (only if LOCK not set). This bit enables the V<sub>REFINT</sub> scaler for the COMP channels.
+    description: Voltage scaler enable. Enables the VREFINT scaler for the COMP channel.
     bit_offset: 2
     bit_size: 1
   - name: POLARITY
-    description: COMP channel1 polarity selection This bit is set and cleared by software (only if LOCK not set). It inverts COMP channel1 polarity.
+    description: COMP channel polarity selection.
     bit_offset: 3
     bit_size: 1
+    enum: Polarity
   - name: ITEN
-    description: COMP channel1 interrupt enable This bit is set and cleared by software (only if LOCK not set). This bit enable the interrupt generation of the COMP channel1.
+    description: COMP channel interrupt enable.
     bit_offset: 6
     bit_size: 1
   - name: HYST
-    description: COMP channel1 hysteresis selection These bits are set and cleared by software (only if LOCK not set). They select the hysteresis voltage of the COMP channel1.
+    description: COMP channel hysteresis selection.
     bit_offset: 8
     bit_size: 2
-    enum: HYST
+    enum: Hysteresis
   - name: PWRMODE
-    description: Power mode of the COMP channel1 These bits are set and cleared by software (only if LOCK not set). They control the power/speed of the COMP channel1.
+    description: Power mode of the COMP channel.
     bit_offset: 12
     bit_size: 2
-    enum: PWRMODE
+    enum: PowerMode
   - name: INMSEL
-    description: 'COMP channel1 inverting input selection These bits are set and cleared by software (only if LOCK not set). They select which input is connected to the input minus of the COMP channel. Note: See Table-146: COMP1 inverting input assignment for more details.'
+    description: COMP channel inverting input selection. See RM0492 Table 143.
     bit_offset: 16
     bit_size: 4
-    enum: INMSEL
+    enum: INM
   - name: INPSEL1
-    description: 'COMP noninverting input selection This bit is set and cleared by software (only if LOCK not set). They select which input is connected to the positive input of COMP channel. Note: See Table-145: COMP1 noninverting input assignment for more details.'
+    description: 'COMP non-inverting input selection bit 1. See RM0492 Table 142: INPSEL0 (CFGR2) = 1: COMP1_INP1; else INPSEL2/INPSEL1 = 00: COMP1_INP2, 01: COMP1_INP3, 1x: dac1_out1.'
     bit_offset: 20
     bit_size: 1
   - name: INPSEL2
-    description: 'COMP noninverting input selection This bit is set and cleared by software (only if LOCK not set). They select which input is connected to the positive input of the COMP channel. See Table-145: COMP1 noninverting input assignment for more details.'
+    description: COMP non-inverting input selection bit 2. See INPSEL1 and RM0492 Table 142.
     bit_offset: 22
     bit_size: 1
   - name: BLANKING
-    description: 'COMP Channel1 blanking source selection Bits of this field are set and cleared by software (only if LOCK not set). The field selects the input source for COMP Channel1 output blanking: All other values: reserved.'
+    description: COMP channel blanking source selection.
     bit_offset: 24
     bit_size: 4
-    enum: BLANKING
+    enum: Blanking
   - name: LOCK
-    description: Lock This bit is set by software and cleared by a hardware system reset. It locks the whole content of the COMP Channel1 configuration register COMP_CFGR1[31:0].
+    description: Lock. Set by software, cleared by system reset. Makes COMP_CFGR1 read-only.
     bit_offset: 31
     bit_size: 1
 fieldset/CFGR2:
   description: Comparator configuration register 2.
   fields:
   - name: INPSEL0
-    description: 'COMP non-inverting input selection This bit is set and cleared by software (only if LOCK not set). They select which input is connected to the positive input of COMP channel. See Table-145: COMP1 noninverting input assignment for more details.'
+    description: COMP non-inverting input selection bit 0. See INPSEL1 and RM0492 Table 142.
     bit_offset: 4
     bit_size: 1
   - name: LOCK
-    description: Lock This bit is set by software and cleared by a hardware system reset. It locks the whole content of the COMP Channel1 configuration register COMP_CFGR2[31:0].
+    description: Lock. Set by software, cleared by system reset. Makes COMP_CFGR2 read-only.
     bit_offset: 31
     bit_size: 1
-fieldset/ICFR:
+fieldset/ICFR_SINGLE:
   description: Comparator interrupt clear flag register.
   fields:
   - name: CCIF
-    description: Clear COMP Channel1 interrupt flag Writing 1 clears the C1IF flag in the COMP_SR register.
+    description: Clear COMP channel interrupt flag. Writing 1 clears the CIF flag in COMP_SR.
     bit_offset: 16
     bit_size: 1
-    array:
-      len: 1
-      stride: 0
-fieldset/SR:
+fieldset/SR_SINGLE:
   description: Comparator status register.
   fields:
   - name: CVAL
-    description: COMP Channel1 output status bit This bit is read-only. It reflects the current COMP Channel1 output taking into account POLARITY and BLANKING bits effect.
+    description: COMP channel output status, taking POLARITY and BLANKING into account.
     bit_offset: 0
     bit_size: 1
-    array:
-      len: 1
-      stride: 0
   - name: CIF
-    description: COMP Channel1 interrupt flag This bit is set by hardware when the COMP Channel1 output is set This bit is cleared by software writing 1 the CC1IF bit in the COMP_ICFR register.
+    description: COMP channel interrupt flag. Set by hardware when the COMP channel output is set, cleared by writing 1 to CCIF in COMP_ICFR.
     bit_offset: 16
     bit_size: 1
-    array:
-      len: 1
-      stride: 0
-enum/BLANKING:
+enum/Blanking:
   bit_size: 4
   variants:
   - name: NoBlanking
+    description: No blanking.
     value: 0
-  - name: Tim1Oc5
+  - name: Blank1
+    description: tim1_oc5.
     value: 1
-  - name: Tim2Oc3
+  - name: Blank2
+    description: tim2_oc3.
     value: 2
-  - name: Tim3Oc3
+  - name: Blank3
+    description: tim3_oc3.
     value: 3
-  - name: Tim3Oc4
+  - name: Blank4
+    description: tim3_oc4.
     value: 4
-  - name: Lptim1Ch2
+  - name: Blank5
+    description: lptim1_ch2.
     value: 5
-  - name: Lptim2Ch2
+  - name: Blank6
+    description: lptim2_ch2.
     value: 6
-enum/HYST:
+enum/Hysteresis:
   bit_size: 2
   variants:
   - name: None
+    description: No hysteresis.
     value: 0
   - name: Low
+    description: Low hysteresis.
     value: 1
   - name: Medium
+    description: Medium hysteresis.
     value: 2
   - name: High
+    description: High hysteresis.
     value: 3
-enum/INMSEL:
+enum/INM:
   bit_size: 4
   variants:
-  - name: VRef_1over4
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
     value: 0
-  - name: VRef_1over2
+  - name: HalfVRef
+    description: 1/2 VREFINT.
     value: 1
-  - name: VRef_3over4
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
     value: 2
   - name: VRef
+    description: VREFINT.
     value: 3
-  - name: Dac1Out1
+  - name: DAC1
+    description: dac1_out1.
     value: 4
-  - name: Inm1
+  - name: INM1
+    description: COMP1_INM1 GPIO.
     value: 5
-  - name: Inm2
+  - name: INM2
+    description: COMP1_INM2 GPIO.
     value: 6
-  - name: Inm3
+  - name: INM3
+    description: COMP1_INM3 GPIO.
     value: 7
   - name: VSense
+    description: VSENSE (temperature sensor).
     value: 8
-  - name: VBat_1over4
+  - name: QuarterVBat
+    description: VBAT/4.
     value: 9
-enum/PWRMODE:
+enum/Polarity:
+  bit_size: 1
+  variants:
+  - name: NotInverted
+    description: Output is not inverted.
+    value: 0
+  - name: Inverted
+    description: Output is inverted.
+    value: 1
+enum/PowerMode:
   bit_size: 2
   variants:
-  - name: High
-    description: High speed / full power
+  - name: HighSpeed
+    description: High speed / high power.
     value: 0
-  - name: Medium
-    description: Medium speed / medium power
+  - name: MediumSpeed
+    description: Medium speed / medium power.
     value: 1
-  - name: MediumEither
-    description: Medium speed / medium power
+  - name: MediumSpeed2
+    description: Medium speed / medium power (same as MediumSpeed).
     value: 2
-  - name: Low
-    description: Ultra low power / ultra-low-power
+  - name: UltraLow
+    description: Ultra-low power.
     value: 3

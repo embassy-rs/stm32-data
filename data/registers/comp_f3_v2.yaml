@@ -16,18 +16,19 @@ fieldset/CSR:
     description: Comparator non-inverting input connection to DAC output.
     bit_offset: 1
     bit_size: 1
-  - name: MODE
-    description: Comparator mode (encoding differs between COMP1/2 and COMP3..7; see reference manual).
+  - name: PWRMODE
+    description: 'Comparator power mode (STM32F303xB/C, F358 only). COMP1/2: 00 high speed, 01 medium, 10 low, 11 ultra-low power; COMP3..7: reversed (00 ultra-low power .. 11 high speed).'
     bit_offset: 2
     bit_size: 2
   - name: INMSEL
-    description: Comparator inverting input selection.
+    description: Comparator inverting input selection. INMSEL[3] (bit 22) only on COMP2/4/6 of STM32F303x6/8, F328 and F334.
     bit_offset:
     - start: 4
       end: 6
     - start: 22
       end: 22
     bit_size: 4
+    enum: INM
   - name: INPSEL
     description: Comparator non-inverting input selection.
     bit_offset: 7
@@ -40,7 +41,7 @@ fieldset/CSR:
     description: Comparator output selection.
     bit_offset: 10
     bit_size: 4
-  - name: POL
+  - name: POLARITY
     description: Comparator output polarity.
     bit_offset: 15
     bit_size: 1
@@ -48,12 +49,12 @@ fieldset/CSR:
     description: Comparator hysteresis.
     bit_offset: 16
     bit_size: 2
-    enum: HYST
+    enum: Hysteresis
   - name: BLANKING
     description: Comparator blanking source.
     bit_offset: 18
     bit_size: 3
-  - name: OUT
+  - name: VALUE
     description: Comparator output.
     bit_offset: 30
     bit_size: 1
@@ -61,10 +62,11 @@ fieldset/CSR:
     description: Comparator lock.
     bit_offset: 31
     bit_size: 1
-enum/HYST:
+enum/Hysteresis:
   bit_size: 2
   variants:
   - name: None
+    description: No hysteresis
     value: 0
   - name: Low
     description: Low hysteresis
@@ -75,3 +77,33 @@ enum/HYST:
   - name: High
     description: High hysteresis
     value: 3
+enum/INM:
+  bit_size: 4
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DAC1
+    description: PA4 or DAC1_CH1 output if enabled.
+    value: 4
+  - name: DAC2
+    description: PA5 or DAC1_CH2 output if enabled.
+    value: 5
+  - name: INM1
+    description: 'GPIO. COMP1: PA0, COMP2: PA2, COMP3: PD15, COMP4: PE8, COMP5: PD13, COMP6: PD10, COMP7: PC0.'
+    value: 6
+  - name: INM2
+    description: 'GPIO. COMP3: PB12, COMP4: PB2, COMP5: PB10, COMP6: PB15. Reserved on COMP1/2/7.'
+    value: 7
+  - name: DAC2_CH1
+    description: DAC2_CH1 output (COMP2/4/6 of STM32F303x6/8, F328 and F334 only).
+    value: 8

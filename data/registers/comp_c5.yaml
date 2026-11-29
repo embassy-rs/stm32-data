@@ -9,6 +9,7 @@ block/COMP:
   - name: ICFR
     description: Comparator interrupt clear flag register.
     byte_offset: 4
+    access: Write
     fieldset: ICFR_SINGLE
   - name: CFGR
     description: Comparator configuration register.
@@ -32,6 +33,7 @@ block/COMP_COMMON:
   - name: ICFR
     description: Comparator interrupt clear flag register.
     byte_offset: 4
+    access: Write
     fieldset: ICFR_DUAL
   - name: CFGR
     description: Comparator configuration register.
@@ -59,10 +61,12 @@ fieldset/CFGR_DUAL:
     description: Comparator channel polarity selection.
     bit_offset: 3
     bit_size: 1
+    enum: Polarity
   - name: WINMODE
     description: Comparator non-inverting input selector for window mode.
     bit_offset: 4
     bit_size: 1
+    enum: WindowMode
   - name: ITEN
     description: Comparator channel interrupt enable.
     bit_offset: 6
@@ -71,22 +75,24 @@ fieldset/CFGR_DUAL:
     description: Comparator channel hysteresis selection.
     bit_offset: 8
     bit_size: 2
-    enum: HYST
+    enum: Hysteresis
   - name: PWRMODE
     description: Power mode of the comparator channel.
     bit_offset: 12
     bit_size: 2
-    enum: PWRMODE
+    enum: PowerMode
   - name: WINOUT
     description: Comparator output selector for window mode.
     bit_offset: 14
     bit_size: 1
+    enum: WindowOut
   - name: INMSEL
     description: Comparator channel inverting input selection.
     bit_offset: 16
     bit_size: 4
+    enum: INM
   - name: INPSEL
-    description: Comparator channel non-inverting input selection.
+    description: 'Comparator channel non-inverting input selection. Split field: logical bit 0 is bit 20, logical bit 1 is bit 22 (RM0522 INPSEL[2:0] codes 000/001/100/101 map to logical 0..3; bit 21 is reserved). 0: COMPx_INP1, 1: COMPx_INP2, 2: COMPx_INP3, 3: dac1_ch1 (COMP1) / dac1_ch2 (COMP2). Same logical values as the single-comparator INPSEL.'
     bit_offset:
     - start: 20
       end: 20
@@ -97,6 +103,7 @@ fieldset/CFGR_DUAL:
     description: Comparator channel blanking source selection.
     bit_offset: 24
     bit_size: 4
+    enum: Blanking
   - name: LOCK
     description: Comparator configuration register lock.
     bit_offset: 31
@@ -120,6 +127,7 @@ fieldset/CFGR_SINGLE:
     description: Comparator channel polarity selection.
     bit_offset: 3
     bit_size: 1
+    enum: Polarity
   - name: ITEN
     description: Comparator channel interrupt enable.
     bit_offset: 6
@@ -128,24 +136,26 @@ fieldset/CFGR_SINGLE:
     description: Comparator channel hysteresis selection.
     bit_offset: 8
     bit_size: 2
-    enum: HYST
+    enum: Hysteresis
   - name: PWRMODE
     description: Power mode of the comparator channel.
     bit_offset: 12
     bit_size: 2
-    enum: PWRMODE
+    enum: PowerMode
   - name: INMSEL
     description: Comparator channel inverting input selection.
     bit_offset: 16
     bit_size: 4
+    enum: INM
   - name: INPSEL
-    description: Comparator channel non-inverting input selection.
+    description: 'Comparator channel non-inverting input selection (INPSEL[2:0] bits 22:20 in RM0522; only codes 000..011 are valid). 0: COMP1_INP1, 1: COMP1_INP2, 2: COMP1_INP3, 3: dac1_ch1.'
     bit_offset: 20
     bit_size: 2
   - name: BLANKING
     description: Comparator channel blanking source selection.
     bit_offset: 24
     bit_size: 4
+    enum: Blanking
   - name: LOCK
     description: Comparator configuration register lock.
     bit_offset: 31
@@ -195,18 +205,85 @@ fieldset/SR_SINGLE:
     description: Comparator channel interrupt flag.
     bit_offset: 16
     bit_size: 1
-enum/HYST:
+enum/Blanking:
+  bit_size: 4
+  variants:
+  - name: NoBlanking
+    description: No blanking.
+    value: 0
+  - name: Blank1
+    description: 'COMP1: tim1_oc5. COMP2: tim1_oc6.'
+    value: 1
+  - name: Blank2
+    description: 'COMP1: tim2_oc3. COMP2: tim2_oc3.'
+    value: 2
+  - name: Blank3
+    description: 'COMP1: tim5_oc3. COMP2: reserved.'
+    value: 3
+  - name: Blank4
+    description: 'COMP1: tim5_oc4. COMP2: reserved.'
+    value: 4
+  - name: Blank5
+    description: 'COMP1: tim8_oc5 (not on STM32C53x/C542). COMP2: tim8_oc5.'
+    value: 5
+  - name: Blank6
+    description: 'COMP1: tim15_oc2. COMP2: lptim1_ch1.'
+    value: 6
+  - name: Blank7
+    description: 'COMP1: reserved. COMP2: lptim1_ch2.'
+    value: 7
+enum/Hysteresis:
   bit_size: 2
   variants:
   - name: None
+    description: No hysteresis.
     value: 0
   - name: Low
+    description: Low hysteresis.
     value: 1
   - name: Medium
+    description: Medium hysteresis.
     value: 2
   - name: High
+    description: High hysteresis.
     value: 3
-enum/PWRMODE:
+enum/INM:
+  bit_size: 4
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DAC1
+    description: 'DAC1 output. COMP1: dac1_ch1, COMP2: dac1_ch2.'
+    value: 4
+  - name: INM1
+    description: COMPx_INM1 GPIO.
+    value: 5
+  - name: INM2
+    description: COMPx_INM2 GPIO.
+    value: 6
+  - name: INM3
+    description: COMPx_INM3 GPIO.
+    value: 7
+enum/Polarity:
+  bit_size: 1
+  variants:
+  - name: NotInverted
+    description: Output is not inverted.
+    value: 0
+  - name: Inverted
+    description: Output is inverted.
+    value: 1
+enum/PowerMode:
   bit_size: 2
   variants:
   - name: HighSpeed
@@ -214,4 +291,22 @@ enum/PWRMODE:
     value: 0
   - name: MediumSpeed
     description: Medium speed and medium power.
+    value: 1
+enum/WindowMode:
+  bit_size: 1
+  variants:
+  - name: ThisInpsel
+    description: Signal selected with the INPSEL bitfield of this register.
+    value: 0
+  - name: OtherInpsel
+    description: INP signal of the other comparator of the pair (required for window mode).
+    value: 1
+enum/WindowOut:
+  bit_size: 1
+  variants:
+  - name: OwnValue
+    description: This comparator's VALUE.
+    value: 0
+  - name: XorValue
+    description: COMP1_VALUE XOR COMP2_VALUE (required for window mode).
     value: 1
