@@ -17,11 +17,11 @@ block/CH:
     access: Read
     fieldset: ESR
   - name: CR
-    description: This register is used to control the concerned channel.
+    description: MDMA channel x control register
     byte_offset: 12
     fieldset: CR
   - name: TCR
-    description: This register is used to configure the concerned channel.
+    description: MDMA channel x transfer configuration register. In linked-list mode, at the end of a block (single or last block in repeated block transfer mode), this register is loaded from memory (from address given by current LAR[31:0] + 0x00).
     byte_offset: 16
     fieldset: TCR
   - name: BNDTR
@@ -75,7 +75,7 @@ fieldset/BNDTR:
   description: MDMA Channel x block number of data register.
   fields:
   - name: BNDT
-    description: block number of data to transfer.
+    description: Block number of data bytes to transfer (0 up to 65536) in the current block.
     bit_offset: 0
     bit_size: 17
   - name: BRSUM
@@ -96,7 +96,7 @@ fieldset/BRUR:
   description: MDMA channel x Block Repeat address Update register.
   fields:
   - name: SUV
-    description: source adresse update value.
+    description: source address update value.
     bit_offset: 0
     bit_size: 16
   - name: DUV
@@ -104,7 +104,7 @@ fieldset/BRUR:
     bit_offset: 16
     bit_size: 16
 fieldset/CR:
-  description: This register is used to control the concerned channel.
+  description: MDMA channel x control register.
   fields:
   - name: EN
     description: channel enable.
@@ -140,7 +140,7 @@ fieldset/CR:
     bit_offset: 12
     bit_size: 1
   - name: HEX
-    description: Half word Endianes exchange.
+    description: Half-word endianness exchange.
     bit_offset: 13
     bit_size: 1
   - name: WEX
@@ -286,15 +286,15 @@ fieldset/TBR:
     bit_size: 1
     enum: BUS
   - name: DBUS
-    description: Destination BUS slect This bit is protected and can be written only if EN is 0.
+    description: Destination bus select. This bit is protected and can be written only if EN is 0.
     bit_offset: 17
     bit_size: 1
     enum: BUS
 fieldset/TCR:
-  description: This register is used to configure the concerned channel.
+  description: MDMA channel x transfer configuration register.
   fields:
   - name: SINC
-    description: 'Source increment mode These bits are set and cleared by software. These bits are protected and can be written only if EN is 0 Note: When source is AHB (SBUS=1), SINC = 00 is forbidden. In Linked List Mode, at the end of a block (single or last block in repeated block transfer mode), this register will be loaded from memory (from address given by current LAR[31:0] + 0x00).'
+    description: 'Source increment mode These bits are set and cleared by software. These bits are protected and can be written only if EN is 0 Note: When source is AHB (SBUS=1), SINC = 00 is forbidden.'
     bit_offset: 0
     bit_size: 2
     enum: INCMODE
@@ -334,11 +334,11 @@ fieldset/TCR:
     bit_size: 3
     enum: BURST
   - name: TLEN
-    description: buffer transfer lengh.
+    description: Buffer transfer length (number of bytes - 1).
     bit_offset: 18
     bit_size: 7
   - name: PKE
-    description: PacK Enable These bit is set and cleared by software. If the Source Size is smaller than the destination, it will be padded according to the PAM value. If the Source data size is larger than the destination one, it will be truncated. The alignment will be done according to the PAM[0] value. This bit is protected and can be written only if EN is 0.
+    description: PacK Enable These bit is set and cleared by software. If the Source Size is smaller than the destination, it will be padded according to the PAM value. If the Source data size is larger than the destination one, it will be truncated. The alignment will be done according to the PAM[1:0] value. When set, the source data is packed/unpacked into the destination data size; all data are right aligned, in little-endian mode. This bit is protected and can be written only if EN is 0.
     bit_offset: 25
     bit_size: 1
   - name: PAM
@@ -359,15 +359,48 @@ fieldset/TCR:
     description: 'Bufferable Write Mode This bit is set and cleared by software. This bit is protected and can be written only if EN is 0. Note: All MDMA destination accesses are non-cacheable.'
     bit_offset: 31
     bit_size: 1
+enum/BURST:
+  bit_size: 3
+  variants:
+  - name: Single
+    description: Single transfer
+    value: 0
+  - name: INCR2
+    description: Incremental burst of 2 beats
+    value: 1
+  - name: INCR4
+    description: Incremental burst of 4 beats
+    value: 2
+  - name: INCR8
+    description: Incremental burst of 8 beats
+    value: 3
+  - name: INCR16
+    description: Incremental burst of 16 beats
+    value: 4
+  - name: INCR32
+    description: Incremental burst of 32 beats
+    value: 5
+  - name: INCR64
+    description: Incremental burst of 64 beats
+    value: 6
+  - name: INCR128
+    description: Incremental burst of 128 beats
+    value: 7
+enum/BUS:
+  bit_size: 1
+  variants:
+  - name: System
+    description: System/AXI bus
+    value: 0
+  - name: AHB
+    description: AHB bus/TCM
+    value: 1
 enum/INCMODE:
   bit_size: 2
   variants:
   - name: Fixed
     description: Address pointer is fixed
     value: 0
-  - name: Reserved
-    description: Reserved
-    value: 1
   - name: Increment
     description: Address pointer is incremented after each data transfer
     value: 2
@@ -416,6 +449,15 @@ enum/TRGM:
   - name: WholeData
     description: Each MDMA request (software or hardware) triggers the transfer of the whole data for the respective channel (for example linked list) until the channel reach the end and it is disabled.
     value: 3
+enum/UPDATEMODE:
+  bit_size: 1
+  variants:
+  - name: Add
+    description: Add
+    value: 0
+  - name: Subtract
+    description: Subtract
+    value: 1
 enum/WORDSIZE:
   bit_size: 2
   variants:
@@ -431,48 +473,3 @@ enum/WORDSIZE:
   - name: DoubleWord
     description: DoubleWord (64-bit)
     value: 3
-enum/BURST:
-  bit_size: 3
-  variants:
-  - name: Single
-    description: Single transfer
-    value: 0
-  - name: INCR4
-    description: Incremental burst of 4 beats
-    value: 1
-  - name: INCR8
-    description: Incremental burst of 8 beats
-    value: 2
-  - name: INCR16
-    description: Incremental burst of 16 beats
-    value: 3
-  - name: INCR32
-    description: Incremental burst of 32 beats
-    value: 4
-  - name: INCR64
-    description: Incremental burst of 64 beats
-    value: 5
-  - name: INCR128
-    description: Incremental burst of 128 beats
-    value: 6
-  - name: INCR256
-    description: Incremental burst of 256 beats
-    value: 7
-enum/BUS:
-  bit_size: 1
-  variants:
-  - name: System
-    description: System/AXI bus 
-    value: 0
-  - name: AHB
-    description: AHB bus/TCM
-    value: 1
-enum/UPDATEMODE:
-  bit_size: 1
-  variants:
-  - name: Add
-    description: Add
-    value: 0
-  - name: Subtract
-    description: Subtract
-    value: 1
