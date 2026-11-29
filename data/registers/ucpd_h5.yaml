@@ -10,7 +10,7 @@ block/UCPD:
     byte_offset: 4
     fieldset: CFGR2
   - name: CFGR3
-    description: configuration register 3
+    description: configuration register 3 (software trimming; reserved on devices with fully automatic trimming, e.g. STM32H543/553, H5E/H5F, G5)
     byte_offset: 8
     fieldset: CFGR3
   - name: CR
@@ -24,10 +24,12 @@ block/UCPD:
   - name: SR
     description: status register
     byte_offset: 20
+    access: Read
     fieldset: SR
   - name: ICR
     description: interrupt clear register
     byte_offset: 24
+    access: Write
     fieldset: ICR
   - name: TX_ORDSETR
     description: Tx ordered set type register
@@ -42,21 +44,29 @@ block/UCPD:
     byte_offset: 36
     fieldset: TXDR
   - name: RX_ORDSETR
+    description: Rx ordered set register
     byte_offset: 40
+    access: Read
     fieldset: RX_ORDSETR
   - name: RX_PAYSZR
+    description: Rx payload size register
     byte_offset: 44
+    access: Read
     fieldset: RX_PAYSZR
   - name: RXDR
+    description: Rx data register
     byte_offset: 48
+    access: Read
     fieldset: RXDR
   - name: RX_ORDEXTR1
     description: Rx ordered set extension register 1
     byte_offset: 52
+    access: Read
     fieldset: RX_ORDEXTR1
   - name: RX_ORDEXTR2
     description: Rx ordered set extension register 2
     byte_offset: 56
+    access: Read
     fieldset: RX_ORDEXTR2
 fieldset/CFGR1:
   description: configuration register 1
@@ -98,13 +108,14 @@ fieldset/CFGR2:
   description: configuration register 2
   fields:
   - name: RXFILTDIS
-    description: "BMC decoder Rx pre-filter enable\r The sampling clock is that of the receiver (that is, after pre-scaler)."
+    description: "BMC decoder Rx pre-filter disable\r The sampling clock is that of the receiver (that is, after pre-scaler)."
     bit_offset: 0
     bit_size: 1
   - name: RXFILT2N3
     description: "BMC decoder Rx pre-filter sampling method\r Number of consistent consecutive samples before confirming a new value."
     bit_offset: 1
     bit_size: 1
+    enum: RXFILT2N3
   - name: FORCECLK
     description: Force ClkReq clock request
     bit_offset: 2
@@ -156,6 +167,7 @@ fieldset/CR:
     description: "Receiver mode\r Determines the mode of the receiver.\r When the bit is set, RXORDSET behaves normally, RXDR no longer receives bytes yet the CRC checking still proceeds as for a normal message."
     bit_offset: 4
     bit_size: 1
+    enum: RXMODE
   - name: PHYRXEN
     description: "USB Power Delivery receiver enable\r Both CC1 and CC2 receivers are disabled when the bit is cleared. Only the CC receiver selected via the PHYCCSEL bit is enabled when the bit is set."
     bit_offset: 5
@@ -169,6 +181,7 @@ fieldset/CR:
     description: "Analog PHY sub-mode\r Refer to TYPEC_VSTATE_CCx for the effect of this bitfield."
     bit_offset: 7
     bit_size: 2
+    enum: ANASUBMODE
   - name: ANAMODE
     description: "Analog PHY operating mode\r The use of CC1 and CC2 depends on CCENABLE. Refer to ANAMODE, ANASUBMODE and link with TYPEC_VSTATE_CCx for the effect of this bitfield in conjunction with ANASUBMODE[1:0]."
     bit_offset: 9
@@ -415,7 +428,7 @@ fieldset/SR:
     bit_offset: 13
     bit_size: 1
   - name: TYPECEVT1
-    description: "Type-C voltage level event on CC1 line\r The flag indicates a change of the TYPEC_VSTATE_CC1[1:0] bitfield value, which corresponds to a new Type-C event. It is cleared by setting the TYPECEVT2CF bit."
+    description: "Type-C voltage level event on CC1 line\r The flag indicates a change of the TYPEC_VSTATE_CC1[1:0] bitfield value, which corresponds to a new Type-C event. It is cleared by setting the TYPECEVT1CF bit."
     bit_offset: 14
     bit_size: 1
   - name: TYPECEVT2
@@ -466,6 +479,21 @@ enum/ANAMODE:
   - name: Sink
     description: Sink
     value: 1
+enum/ANASUBMODE:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Disabled (sink mode, or no Rp in source mode)
+    value: 0
+  - name: RpDefaultUsb
+    description: Source mode, default USB Rp
+    value: 1
+  - name: Rp1_5A
+    description: Source mode, 1.5A Rp
+    value: 2
+  - name: Rp3_0A
+    description: Source mode, 3.0A Rp
+    value: 3
 enum/CCENABLE:
   bit_size: 2
   variants:
@@ -580,3 +608,21 @@ enum/TYPEC_VSTATE_CC:
   - name: Highest
     description: Highest
     value: 3
+enum/RXFILT2N3:
+  bit_size: 1
+  variants:
+  - name: Samples3
+    description: 3 samples
+    value: 0
+  - name: Samples2
+    description: 2 samples
+    value: 1
+enum/RXMODE:
+  bit_size: 1
+  variants:
+  - name: Normal
+    description: Normal receive mode
+    value: 0
+  - name: Bist
+    description: BIST receive mode (BIST test data mode)
+    value: 1

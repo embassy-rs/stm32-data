@@ -41,7 +41,7 @@ fieldset/BCDR:
     bit_offset: 0
     bit_size: 1
   - name: DCDEN
-    description: Data contact detection (DCD) mode enable Device mode This bit is set by the software to put the BCD into DCD mode. Only one detection mode (DCD, PD, SD or OFF) should be selected to work correctly.
+    description: Data contact detection (DCD) mode enable Device mode This bit is set by the software to put the BCD into DCD mode. Only one detection mode (DCD, PD, SD or OFF) should be selected to work correctly. Not available on STM32C0, U0, G5 and WBA2.
     bit_offset: 1
     bit_size: 1
   - name: PDEN
@@ -53,7 +53,7 @@ fieldset/BCDR:
     bit_offset: 3
     bit_size: 1
   - name: DCDET
-    description: Data contact detection (DCD) status Device mode This bit gives the result of DCD.
+    description: Data contact detection (DCD) status Device mode This bit gives the result of DCD. Not available on STM32C0, U0, G5 and WBA2.
     bit_offset: 4
     bit_size: 1
   - name: PDET
@@ -77,7 +77,7 @@ fieldset/CNTR:
   description: control register
   fields:
   - name: FRES
-    description: Force a reset of the USB peripheral, exactly like a RESET signaling on the USB
+    description: Force a reset of the USB peripheral, exactly like a RESET signaling on the USB (RM name USBRST)
     bit_offset: 0
     bit_size: 1
   - name: PDWN
@@ -85,19 +85,19 @@ fieldset/CNTR:
     bit_offset: 1
     bit_size: 1
   - name: LPMODE
-    description: Suspend state effective This bit is set by hardware as soon as the suspend state entered through the SUSPEN control gets internally effective. In this state USB activity is suspended, USB clock is gated, transceiver is set in low power mode by disabling the differential receiver. Only asynchronous wakeup logic and single ended receiver is kept alive to detect remote wakeup or resume events. Software must poll this bit to confirm it to be set before any STOP mode entry. This bit is cleared by hardware simultaneously to the WAKEUP flag being set.
+    description: Suspend state effective (RM name SUSPRDY; set by hardware here, unlike LPMODE on usb v1-v3) This bit is set by hardware as soon as the suspend state entered through the SUSPEN control gets internally effective. In this state USB activity is suspended, USB clock is gated, transceiver is set in low power mode by disabling the differential receiver. Only asynchronous wakeup logic and single ended receiver is kept alive to detect remote wakeup or resume events. Software must poll this bit to confirm it to be set before any STOP mode entry. This bit is cleared by hardware simultaneously to the WAKEUP flag being set.
     bit_offset: 2
     bit_size: 1
   - name: FSUSP
-    description: Suspend state enable Device mode Software can set this bit when the SUSP interrupt is received, which is issued when no traffic is received by the USB peripheral for 3 ms. Software can also set this bit when the L1REQ interrupt is received with positive acknowledge sent. As soon as the suspend state is propagated internally all device activity is stopped, USB clock is gated, USB transceiver is set into low power mode and the SUSPRDY bit is set by hardware. In the case that device application wants to purse more aggressive power saving by stopping the USB clock source and by moving the microcontroller to stop mode, as in the case of bus powered device application, it must first wait few cycles to see the SUSPRDY=1 acknowledge the suspend request. This bit is cleared by hardware simultaneous with the WAKEUP flag set. Host mode Software can set this bit when Host application has nothing scheduled for the next frames and wants to enter long term power saving. When set, it stops immediately SOF generation and any other host activity, gates the USB clock and sets the transceiver in low power mode. If any USB transaction is on-going at the time SUSPEN is set, suspend is entered at the end of the current transaction. As soon as suspend state is propagated internally and gets effective the SUSPRDY bit is set. In the case that host application wants to purse more aggressive power saving by stopping the USB clock source and by moving the micro-controller to STOP mode, it must first wait few cycles to see SUSPRDY=1 acknowledge to the suspend request. This bit is cleared by hardware simultaneous with the WAKEUP flag set.
+    description: Suspend state enable (RM name SUSPEN) Device mode Software can set this bit when the SUSP interrupt is received, which is issued when no traffic is received by the USB peripheral for 3 ms. Software can also set this bit when the L1REQ interrupt is received with positive acknowledge sent. As soon as the suspend state is propagated internally all device activity is stopped, USB clock is gated, USB transceiver is set into low power mode and the SUSPRDY bit is set by hardware. In the case that device application wants to purse more aggressive power saving by stopping the USB clock source and by moving the microcontroller to stop mode, as in the case of bus powered device application, it must first wait few cycles to see the SUSPRDY=1 acknowledge the suspend request. This bit is cleared by hardware simultaneous with the WAKEUP flag set. Host mode Software can set this bit when Host application has nothing scheduled for the next frames and wants to enter long term power saving. When set, it stops immediately SOF generation and any other host activity, gates the USB clock and sets the transceiver in low power mode. If any USB transaction is on-going at the time SUSPEN is set, suspend is entered at the end of the current transaction. As soon as suspend state is propagated internally and gets effective the SUSPRDY bit is set. In the case that host application wants to purse more aggressive power saving by stopping the USB clock source and by moving the micro-controller to STOP mode, it must first wait few cycles to see SUSPRDY=1 acknowledge to the suspend request. This bit is cleared by hardware simultaneous with the WAKEUP flag set.
     bit_offset: 3
     bit_size: 1
   - name: RESUME
-    description: L2 Remote Wakeup / Resume driver Device mode The microcontroller can set this bit to send remote wake-up signaling to the Host. It must be activated, according to USB specifications, for no less than 1ms and no more than 15ms after which the Host PC is ready to drive the resume sequence up to its end. Host mode Software sets this bit to send resume signaling to the device. Software clears this bit to send end of resume to device and restart SOF generation. In the context of remote wake up, this bit is to be set following the WAKEUP interrupt.
+    description: L2 Remote Wakeup / Resume driver (RM name L2RES) Device mode The microcontroller can set this bit to send remote wake-up signaling to the Host. It must be activated, according to USB specifications, for no less than 1ms and no more than 15ms after which the Host PC is ready to drive the resume sequence up to its end. Host mode Software sets this bit to send resume signaling to the device. Software clears this bit to send end of resume to device and restart SOF generation. In the context of remote wake up, this bit is to be set following the WAKEUP interrupt.
     bit_offset: 4
     bit_size: 1
   - name: L1RESUME
-    description: L1 Remote Wakeup / Resume driver Device mode Software sets this bit to send a LPM L1 50us remote wakeup signaling to the host. After the signaling ends, this bit is cleared by hardware. Host mode Software sets this bit to send L1 resume signaling to device. Resume duration and next SOF generation is automatically driven to set the restart of USB activity timely aligned with the programmed BESL value. In the context of remote wake up, this bit is to be set following the WAKEUP interrupt. This bit is cleared by hardware at the end of resume.
+    description: L1 remote wake-up / resume driver - Device mode. Software sets this bit to send a LPM L1 50 us remote wake-up signaling to the host. After the signaling ends, this bit is cleared by hardware.
     bit_offset: 5
     bit_size: 1
   - name: L1REQM
@@ -113,7 +113,7 @@ fieldset/CNTR:
     bit_offset: 9
     bit_size: 1
   - name: RESETM
-    description: reset interrupt mask
+    description: reset / device connection interrupt mask (RM name RST_DCONM)
     bit_offset: 10
     bit_size: 1
   - name: SUSPM
@@ -139,6 +139,10 @@ fieldset/CNTR:
   - name: THR512M
     description: 512 byte threshold interrupt mask
     bit_offset: 16
+    bit_size: 1
+  - name: DDISCM
+    description: 'Device disconnection interrupt mask - Host mode (not documented on STM32G0)'
+    bit_offset: 17
     bit_size: 1
   - name: HOST
     description: HOST mode HOST bit selects betweens Host or Device USB mode of operation. It must be set before enabling the USB peripheral by the function enable bit.
@@ -221,6 +225,16 @@ fieldset/EPR:
     description: Receive error Host mode This bit is set by the hardware when an error (e.g. no answer by the device, CRC error, bit stuffing error, framing format violation, etc.) has occurred during an IN transaction on this channel. The software can only clear this bit. If the ERRM bit in USB_CNTR register is set a generic interrupt condition is generated together with the channel related flag, which is always activated.
     bit_offset: 26
     bit_size: 1
+  - name: THREE_ERR_TX
+    description: 'Three errors for an OUT or SETUP transaction - Host mode. Software can only clear this field (reserved on STM32G0x0 per RM0454).'
+    bit_offset: 27
+    bit_size: 2
+    enum: THREE_ERR
+  - name: THREE_ERR_RX
+    description: 'Three errors for an IN transaction - Host mode. Not generated for isochronous transactions. Software can only clear this field (reserved on STM32G0x0 per RM0454).'
+    bit_offset: 29
+    bit_size: 2
+    enum: THREE_ERR
 fieldset/FNR:
   description: frame number register
   fields:
@@ -277,7 +291,7 @@ fieldset/ISTR:
     bit_offset: 11
     bit_size: 1
   - name: WKUP
-    description: Wakeup This bit is set to 1 by the hardware when, during suspend mode, activity is detected that wakes up the USB peripheral. This event asynchronously clears the LP_MODE bit in the CTLR register and activates the USB_WAKEUP line, which can be used to notify the rest of the device (e.g. wakeup unit) about the start of the resume process. This bit is read/write but only '0 can be written and writing '1 has no effect.
+    description: Wakeup This bit is set to 1 by the hardware when, during suspend mode, activity is detected that wakes up the USB peripheral. This event asynchronously clears the SUSPRDY (LPMODE) bit in the CNTR register and activates the USB_WAKEUP line, which can be used to notify the rest of the device (e.g. wakeup unit) about the start of the resume process. This bit is read/write but only '0 can be written and writing '1 has no effect.
     bit_offset: 12
     bit_size: 1
   - name: ERR
@@ -296,6 +310,10 @@ fieldset/ISTR:
     description: 512 byte threshold interrupt This bit is set to 1 by the hardware when 512 bytes have been transmitted or received during isochronous transfers. This bit is read/write but only 0 can be written and writing 1 has no effect. Note that no information is available to indicate the associated channel/endpoint, however in practice only one ISO endpoint/channel with such large packets can be supported, so that channel.
     bit_offset: 16
     bit_size: 1
+  - name: DDISC
+    description: 'Device connection - Host mode. Set when a device connection is detected; only 0 can be written (not documented on STM32G0).'
+    bit_offset: 17
+    bit_size: 1
   - name: DCON_STAT
     description: 'Device connection status Host mode: This bit contains information about device connection status. It is set by hardware when a LS/FS device is attached to the host while it is reset when the device is disconnected.'
     bit_offset: 29
@@ -308,20 +326,20 @@ fieldset/LPMCSR:
   description: LPM control and status register
   fields:
   - name: LPMEN
-    description: LPM support enable Device mode This bit is set by the software to enable the LPM support within the USB device. If this bit is at '0 no LPM transactions are handled. Host mode Software sets this bit to transmit an LPM transaction to device. This bit is cleared by hardware, simultaneous with L1REQ flag set, when device answer is received
+    description: LPM support enable - Device mode. This bit is set by the software to enable the LPM support within the USB device. If this bit is at 0 no LPM transactions are handled.
     bit_offset: 0
     bit_size: 1
   - name: LPMACK
-    description: 'LPM Token acknowledge enable The NYET/ACK will be returned only on a successful LPM transaction: No errors in both the EXT token and the LPM token (else ERROR) A valid bLinkState = 0001B (L1) is received (else STALL) This bit contains the device answer to the LPM transaction. It mast be evaluated following the L1REQ interrupt.'
+    description: 'LPM token acknowledge enable - Device mode. The NYET/ACK is returned only on a successful LPM transaction: no errors in both the EXT token and the LPM token (else ERROR), and a valid bLinkState = 0001B (L1) is received (else STALL).'
     bit_offset: 1
     bit_size: 1
     enum: LPMACK
   - name: REMWAKE
-    description: bRemoteWake value Device mode This bit contains the bRemoteWake value received with last ACKed LPM Token Host mode This bit contains the bRemoteWake value transmitted with the LPM transaction
+    description: bRemoteWake value - Device mode. This bit contains the bRemoteWake value received with last ACKed LPM Token
     bit_offset: 3
     bit_size: 1
   - name: BESL
-    description: BESL value Device mode These bits contain the BESL value received with last ACKed LPM Token Host mode These bits contain the BESL value transmitted with the LPM transaction
+    description: BESL value - Device mode. These bits contain the BESL value received with last ACKed LPM Token
     bit_offset: 4
     bit_size: 4
 enum/DIR:
@@ -380,4 +398,19 @@ enum/STAT:
     value: 2
   - name: Valid
     description: this endpoint is enabled, requests are ACKed
+    value: 3
+enum/THREE_ERR:
+  bit_size: 2
+  variants:
+  - name: LessThan3
+    description: Less than 3 errors received
+    value: 0
+  - name: Timeout
+    description: More than 3 errors received, last error is timeout error
+    value: 1
+  - name: Data
+    description: More than 3 errors received, last error is data error (CRC error)
+    value: 2
+  - name: Protocol
+    description: More than 3 errors received, last error is protocol error (invalid PID, false EOP, bitstuffing error, SYNC error)
     value: 3

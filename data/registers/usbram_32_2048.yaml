@@ -1,9 +1,63 @@
 block/USBRAM:
-  description: USB Endpoint memory
+  description: USB packet memory (PMA), 2048 bytes, 32-bit word access only
   items:
+  - name: TXRXBD
+    description: Channel/endpoint transmit buffer descriptor (CHEP_TXRXBD_n). When the channel/endpoint is double-buffered in receive mode, this word holds the receive buffer descriptor instead (RXBD layout).
+    array:
+      len: 8
+      stride: 8
+    byte_offset: 0
+    fieldset: TXBD
+  - name: RXTXBD
+    description: Channel/endpoint receive buffer descriptor (CHEP_RXTXBD_n). When the channel/endpoint is double-buffered in transmit mode, this word holds the transmit buffer descriptor instead (TXBD layout).
+    array:
+      len: 8
+      stride: 8
+    byte_offset: 4
+    fieldset: RXBD
   - name: MEM
-    description: USB Endpoint memory
+    description: USB packet memory (PMA), 2048 bytes, 32-bit word access only
     array:
       len: 512
       stride: 4
     byte_offset: 0
+fieldset/RXBD:
+  description: Channel/endpoint receive buffer descriptor
+  fields:
+  - name: ADDR
+    description: Reception buffer address (bits 1:0 must be 0)
+    bit_offset: 0
+    bit_size: 16
+  - name: COUNT
+    description: Reception byte count
+    bit_offset: 16
+    bit_size: 10
+  - name: NUM_BLOCK
+    description: Number of memory blocks allocated to this packet buffer
+    bit_offset: 26
+    bit_size: 5
+  - name: BLSIZE
+    description: Block size
+    bit_offset: 31
+    bit_size: 1
+    enum: BLSIZE
+fieldset/TXBD:
+  description: Channel/endpoint transmit buffer descriptor
+  fields:
+  - name: ADDR
+    description: Transmission buffer address (bits 1:0 must be 0)
+    bit_offset: 0
+    bit_size: 16
+  - name: COUNT
+    description: Transmission byte count
+    bit_offset: 16
+    bit_size: 10
+enum/BLSIZE:
+  bit_size: 1
+  variants:
+  - name: Bytes2
+    description: 2-byte memory blocks (buffer size 2 to 62 bytes)
+    value: 0
+  - name: Bytes32
+    description: 32-byte memory blocks (buffer size 32 to 1024 bytes)
+    value: 1

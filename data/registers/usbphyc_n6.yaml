@@ -34,62 +34,63 @@ fieldset/CR:
     bit_size: 3
     enum: FSEL
   - name: OTGDISABLE0
-    description: OTG disable control
+    description: 'OTG disable: power down the VBUS valid comparator (session valid comparator stays on). Must be kept at reset value in OTG1PHYCTL.'
     bit_offset: 16
     bit_size: 1
   - name: DRVVBUS0
-    description: VBUS drive control
+    description: Keep the VBUS valid comparator on in Suspend and Sleep modes. Must be kept at reset value in OTG1PHYCTL.
     bit_offset: 17
     bit_size: 1
   - name: SELOTGDBG
     description: High-speed PHY debug port selection. Only available in USBPHYC2.
     bit_offset: 31
     bit_size: 1
+    enum: SELOTGDBG
 fieldset/TRIM1CR:
   description: USB PHY trimming control register 1
   fields:
   - name: PLLITUNE
-    description: PHY PLL integral tuning
+    description: 'PHY PLL integral path tuning (0: 0.5x, 1: 1.0x, 2: 1.5x, 3: 2.0x)'
     bit_offset: 0
     bit_size: 2
   - name: PLLPTUNE
-    description: PHY PLL proportional tuning
+    description: 'PHY PLL proportional path tuning'
     bit_offset: 2
     bit_size: 4
   - name: COMPDISTUNE
-    description: Disconnect threshold adjustment
+    description: 'Disconnect threshold adjustment (3: nominal)'
     bit_offset: 6
     bit_size: 3
   - name: SQRXTUNE
-    description: Squelch threshold adjustment
+    description: 'Squelch threshold adjustment (3: nominal)'
     bit_offset: 9
     bit_size: 3
   - name: VDATREFTUNE
-    description: Data voltage reference tuning
+    description: 'Data detect voltage adjustment (1: nominal)'
     bit_offset: 12
     bit_size: 2
   - name: OTGTUNE
-    description: VBUS valid threshold adjustment
+    description: 'VBUS valid threshold adjustment (3: nominal)'
     bit_offset: 14
     bit_size: 3
   - name: TXHSXVTUNE
-    description: High-speed transmitter crossover adjustment
+    description: 'High-speed transmitter crossover adjustment (3: nominal, 0: reserved)'
     bit_offset: 17
     bit_size: 2
   - name: TXFSLSTUNE
-    description: Full-speed and low-speed transmitter tuning
+    description: 'FS/LS source impedance adjustment (3: nominal; only 0, 1, 3, 7 and 15 are valid)'
     bit_offset: 19
     bit_size: 4
   - name: TXVREFTUNE
-    description: Transmitter voltage reference tuning
+    description: 'HS DC voltage level adjustment (3: nominal)'
     bit_offset: 23
     bit_size: 4
   - name: TXRISETUNE
-    description: Transmitter rise-time tuning
+    description: 'HS transmitter rise/fall time adjustment (1: nominal)'
     bit_offset: 27
     bit_size: 2
   - name: TXRESTUNE
-    description: Transmitter resistance tuning
+    description: 'USB source impedance adjustment (1: nominal)'
     bit_offset: 29
     bit_size: 2
 fieldset/TRIM2CR:
@@ -99,10 +100,12 @@ fieldset/TRIM2CR:
     description: High-speed transmitter pre-emphasis current control
     bit_offset: 0
     bit_size: 2
+    enum: TXPREEMPAMPTUNE
   - name: TXPREEMPPULSETUNE
-    description: High-speed transmitter pre-emphasis pulse control
+    description: High-speed transmitter pre-emphasis duration control
     bit_offset: 2
     bit_size: 1
+    enum: TXPREEMPPULSETUNE
 enum/FSEL:
   bit_size: 3
   variants:
@@ -115,3 +118,36 @@ enum/FSEL:
   - name: Mhz24
     description: 24 MHz PHY reference clock
     value: 2
+enum/SELOTGDBG:
+  bit_size: 1
+  variants:
+  - name: OTGPHY1
+    description: Debug signals from OTGPHY1 are routed to the HDP
+    value: 0
+  - name: OTGPHY2
+    description: Debug signals from OTGPHY2 are routed to the HDP
+    value: 1
+enum/TXPREEMPAMPTUNE:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: HS transmitter pre-emphasis disabled
+    value: 0
+  - name: X1
+    description: 1x pre-emphasis current (approximately 600 uA)
+    value: 1
+  - name: X2
+    description: 2x pre-emphasis current
+    value: 2
+  - name: X3
+    description: 3x pre-emphasis current
+    value: 3
+enum/TXPREEMPPULSETUNE:
+  bit_size: 1
+  variants:
+  - name: LONG
+    description: 2x, long pre-emphasis current duration
+    value: 0
+  - name: SHORT
+    description: 1x, short pre-emphasis current duration
+    value: 1

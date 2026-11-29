@@ -9,10 +9,6 @@ block/UCPD:
     description: configuration register 2
     byte_offset: 4
     fieldset: CFGR2
-  - name: CFGR3
-    description: configuration register 3
-    byte_offset: 8
-    fieldset: CFGR3
   - name: CR
     description: control register
     byte_offset: 12
@@ -24,10 +20,12 @@ block/UCPD:
   - name: SR
     description: status register
     byte_offset: 20
+    access: Read
     fieldset: SR
   - name: ICR
     description: interrupt clear register
     byte_offset: 24
+    access: Write
     fieldset: ICR
   - name: TX_ORDSETR
     description: Tx ordered set type register
@@ -42,37 +40,30 @@ block/UCPD:
     byte_offset: 36
     fieldset: TXDR
   - name: RX_ORDSETR
+    description: Rx ordered set register
     byte_offset: 40
+    access: Read
     fieldset: RX_ORDSETR
   - name: RX_PAYSZR
+    description: Rx payload size register
     byte_offset: 44
+    access: Read
     fieldset: RX_PAYSZR
   - name: RXDR
+    description: Rx data register
     byte_offset: 48
+    access: Read
     fieldset: RXDR
   - name: RX_ORDEXTR1
     description: Rx ordered set extension register 1
     byte_offset: 52
+    access: Read
     fieldset: RX_ORDEXTR1
   - name: RX_ORDEXTR2
     description: Rx ordered set extension register 2
     byte_offset: 56
+    access: Read
     fieldset: RX_ORDEXTR2
-  - name: IPVER
-    description: UCPD IP ID register
-    byte_offset: 1012
-    access: Read
-    fieldset: IPVER
-  - name: IPID
-    description: UCPD IP ID register
-    byte_offset: 1016
-    access: Read
-    fieldset: IPID
-  - name: MID
-    description: UCPD IP ID register
-    byte_offset: 1020
-    access: Read
-    fieldset: MID
 fieldset/CFGR1:
   description: configuration register 1
   fields:
@@ -113,13 +104,14 @@ fieldset/CFGR2:
   description: configuration register 2
   fields:
   - name: RXFILTDIS
-    description: "BMC decoder Rx pre-filter enable\r The sampling clock is that of the receiver (that is, after pre-scaler)."
+    description: "BMC decoder Rx pre-filter disable\r The sampling clock is that of the receiver (that is, after pre-scaler)."
     bit_offset: 0
     bit_size: 1
   - name: RXFILT2N3
     description: "BMC decoder Rx pre-filter sampling method\r Number of consistent consecutive samples before confirming a new value."
     bit_offset: 1
     bit_size: 1
+    enum: RXFILT2N3
   - name: FORCECLK
     description: Force ClkReq clock request
     bit_offset: 2
@@ -128,25 +120,6 @@ fieldset/CFGR2:
     description: "Wakeup from Stop mode enable\r Setting the bit enables the ASYNC_INT signal."
     bit_offset: 3
     bit_size: 1
-fieldset/CFGR3:
-  description: configuration register 3
-  fields:
-  - name: TRIM_CC1_RD
-    description: SW trim value for Rd resistor on the CC1 line
-    bit_offset: 0
-    bit_size: 4
-  - name: TRIM_CC1_RP
-    description: SW trim value for Rp current sources on the CC1 line
-    bit_offset: 9
-    bit_size: 4
-  - name: TRIM_CC2_RD
-    description: SW trim value for Rd resistor on the CC2 line
-    bit_offset: 16
-    bit_size: 4
-  - name: TRIM_CC2_RP
-    description: SW trim value for Rp current sources on the CC2 line
-    bit_offset: 25
-    bit_size: 4
 fieldset/CR:
   description: control register
   fields:
@@ -167,6 +140,7 @@ fieldset/CR:
     description: "Receiver mode\r Determines the mode of the receiver.\r When the bit is set, RXORDSET behaves normally, RXDR no longer receives bytes yet the CRC checking still proceeds as for a normal message."
     bit_offset: 4
     bit_size: 1
+    enum: RXMODE
   - name: PHYRXEN
     description: "USB Power Delivery receiver enable\r Both CC1 and CC2 receivers are disabled when the bit is cleared. Only the CC receiver selected via the PHYCCSEL bit is enabled when the bit is set."
     bit_offset: 5
@@ -180,6 +154,7 @@ fieldset/CR:
     description: "Analog PHY sub-mode\r Refer to TYPEC_VSTATE_CCx for the effect of this bitfield."
     bit_offset: 7
     bit_size: 2
+    enum: ANASUBMODE
   - name: ANAMODE
     description: "Analog PHY operating mode\r The use of CC1 and CC2 depends on CCENABLE. Refer to ANAMODE, ANASUBMODE and link with TYPEC_VSTATE_CCx for the effect of this bitfield in conjunction with ANASUBMODE[1:0]."
     bit_offset: 9
@@ -190,20 +165,12 @@ fieldset/CR:
     bit_offset: 10
     bit_size: 2
     enum: CCENABLE
-  - name: CC1VCONNEN
-    description: VCONN switch enable for CC1
-    bit_offset: 13
-    bit_size: 1
-  - name: CC2VCONNEN
-    description: VCONN switch enable for CC2
-    bit_offset: 14
-    bit_size: 1
   - name: DBATTEN
-    description: "Dead battery function enable\r The bit takes effect upon setting the USBPDstrobe bit of the SYS_CONFIG register.\r Dead battery function only operates if the external circuit is appropriately configured."
+    description: "Dead battery function enable (only on STM32G0)\r The bit takes effect upon setting the USBPDstrobe bit of the SYS_CONFIG register.\r Dead battery function only operates if the external circuit is appropriately configured."
     bit_offset: 15
     bit_size: 1
   - name: FRSRXEN
-    description: "FRS event detection enable\r Setting the bit enables FRS Rx event (FRSEVT) detection on the CC line selected through the PHYCCSEL bit. 0: Disable\r Clear the bit when the device is attached to an FRS-incapable source/sink."
+    description: "FRS event detection enable (not on STM32N6)\r Setting the bit enables FRS Rx event (FRSEVT) detection on the CC line selected through the PHYCCSEL bit. 0: Disable\r Clear the bit when the device is attached to an FRS-incapable source/sink."
     bit_offset: 16
     bit_size: 1
   - name: FRSTX
@@ -274,7 +241,7 @@ fieldset/ICR:
     bit_offset: 15
     bit_size: 1
   - name: FRSEVTCF
-    description: "FRS event flag (FRSEVT) clear\r Setting the bit clears the FRSEVT flag in the SR register."
+    description: "FRS event flag (FRSEVT) clear (not on STM32N6)\r Setting the bit clears the FRSEVT flag in the SR register."
     bit_offset: 20
     bit_size: 1
 fieldset/IMR:
@@ -337,30 +304,9 @@ fieldset/IMR:
     bit_offset: 15
     bit_size: 1
   - name: FRSEVTIE
-    description: FRSEVT interrupt enable
+    description: FRSEVT interrupt enable (not on STM32N6)
     bit_offset: 20
     bit_size: 1
-fieldset/IPID:
-  description: UCPD IP ID register
-  fields:
-  - name: IPID
-    description: IPID
-    bit_offset: 0
-    bit_size: 32
-fieldset/IPVER:
-  description: UCPD IP ID register
-  fields:
-  - name: IPVER
-    description: IPVER
-    bit_offset: 0
-    bit_size: 32
-fieldset/MID:
-  description: UCPD IP ID register
-  fields:
-  - name: IPID
-    description: IPID
-    bit_offset: 0
-    bit_size: 32
 fieldset/RXDR:
   fields:
   - name: RXDATA
@@ -459,7 +405,7 @@ fieldset/SR:
     bit_offset: 13
     bit_size: 1
   - name: TYPECEVT1
-    description: "Type-C voltage level event on CC1 line\r The flag indicates a change of the TYPEC_VSTATE_CC1[1:0] bitfield value, which corresponds to a new Type-C event. It is cleared by setting the TYPECEVT2CF bit."
+    description: "Type-C voltage level event on CC1 line\r The flag indicates a change of the TYPEC_VSTATE_CC1[1:0] bitfield value, which corresponds to a new Type-C event. It is cleared by setting the TYPECEVT1CF bit."
     bit_offset: 14
     bit_size: 1
   - name: TYPECEVT2
@@ -477,7 +423,7 @@ fieldset/SR:
     bit_size: 2
     enum: TYPEC_VSTATE_CC
   - name: FRSEVT
-    description: "FRS detection event\r The flag is cleared by setting the FRSEVTCF bit."
+    description: "FRS detection event (not on STM32N6)\r The flag is cleared by setting the FRSEVTCF bit."
     bit_offset: 20
     bit_size: 1
 fieldset/TXDR:
@@ -510,6 +456,21 @@ enum/ANAMODE:
   - name: Sink
     description: Sink
     value: 1
+enum/ANASUBMODE:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Disabled (sink mode, or no Rp in source mode)
+    value: 0
+  - name: RpDefaultUsb
+    description: Source mode, default USB Rp
+    value: 1
+  - name: Rp1_5A
+    description: Source mode, 1.5A Rp
+    value: 2
+  - name: Rp3_0A
+    description: Source mode, 3.0A Rp
+    value: 3
 enum/CCENABLE:
   bit_size: 2
   variants:
@@ -624,3 +585,21 @@ enum/TYPEC_VSTATE_CC:
   - name: Highest
     description: Highest
     value: 3
+enum/RXFILT2N3:
+  bit_size: 1
+  variants:
+  - name: Samples3
+    description: 3 samples
+    value: 0
+  - name: Samples2
+    description: 2 samples
+    value: 1
+enum/RXMODE:
+  bit_size: 1
+  variants:
+  - name: Normal
+    description: Normal receive mode
+    value: 0
+  - name: Bist
+    description: BIST receive mode (BIST test data mode)
+    value: 1
