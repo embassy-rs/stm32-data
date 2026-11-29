@@ -78,6 +78,17 @@ block/DAC:
     description: sample and hold refresh time register
     byte_offset: 76
     fieldset: SHRR
+  - name: AUTOCR
+    description: autonomous mode control register (only on STM32U5/U3, reserved on STM32H5)
+    byte_offset: 84
+    fieldset: AUTOCR
+fieldset/AUTOCR:
+  description: autonomous mode control register (only on STM32U5/U3, reserved on STM32H5)
+  fields:
+  - name: AUTOMODE
+    description: DAC autonomous mode (only in sample and hold mode)
+    bit_offset: 22
+    bit_size: 1
 fieldset/CCR:
   description: calibration control register
   fields:
@@ -251,6 +262,7 @@ fieldset/MCR:
     description: high frequency interface mode selection
     bit_offset: 14
     bit_size: 2
+    enum: HFSEL
 fieldset/SHHR:
   description: sample and hold hold time register
   fields:
@@ -326,13 +338,18 @@ fieldset/SWTRIGR:
     array:
       len: 2
       stride: 1
-  - name: SWTRIGB
-    description: channel software trigger B
-    bit_offset: 16
-    bit_size: 1
-    array:
-      len: 2
-      stride: 1
+enum/HFSEL:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: High frequency interface mode disabled
+    value: 0
+  - name: More80Mhz
+    description: High frequency interface mode enabled for AHB clock frequency > 80 MHz
+    value: 1
+  - name: More160Mhz
+    description: High frequency interface mode enabled for AHB clock frequency > 160 MHz
+    value: 2
 enum/MODE:
   bit_size: 3
   variants:

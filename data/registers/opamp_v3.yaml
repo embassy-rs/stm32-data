@@ -35,7 +35,7 @@ fieldset/CSR:
     bit_size: 2
     enum: PGA_GAIN
   - name: VM_SEL
-    description: Inverting input selection
+    description: 'Inverting input selection. On STM32U3 only bit 9 exists (bit 8 is reserved): use GPIO or NOT_CONNECTED'
     bit_offset: 8
     bit_size: 2
     enum: VM_SEL
@@ -61,8 +61,12 @@ fieldset/CSR:
     description: Calibration output
     bit_offset: 15
     bit_size: 1
+  - name: OPAHSM
+    description: High-speed mode enable (only on STM32U5/U3)
+    bit_offset: 30
+    bit_size: 1
   - name: OPA_RANGE
-    description: Power supply range for stability
+    description: Power supply range for stability. Only in OPAMP1_CSR (reserved in OPAMP2), affects all OPAMP instances. On STM32U5/U3 this bit must be set to 1 before enabling the OPAMP
     bit_offset: 31
     bit_size: 1
     enum: OPA_RANGE
@@ -101,13 +105,13 @@ enum/OPAMODE:
   bit_size: 2
   variants:
   - name: Disable
-    description: Internal PGA disable
+    description: Internal PGA disabled (standalone mode)
     value: 0
   - name: Disable2
-    description: Internal PGA disable (duplicate)
+    description: Internal PGA disabled (standalone mode, same as value 0)
     value: 1
-  - name: Enable
-    description: Internal PGA enable, gain programmed in PGA_GAIN
+  - name: PGA
+    description: Internal PGA enabled, gain programmed in PGA_GAIN
     value: 2
   - name: Follower
     description: Internal follower
@@ -116,10 +120,10 @@ enum/OPA_RANGE:
   bit_size: 1
   variants:
   - name: Low
-    description: Low range (VDDA < 2.4 V)
+    description: Low range (VDDA < 2.4 V). Reserved on STM32U5/U3
     value: 0
   - name: High
-    description: High range (VDDA > 2.4 V)
+    description: High range (VDDA > 2.4 V). On STM32U5/U3 this value must always be used
     value: 1
 enum/PGA_GAIN:
   bit_size: 2
@@ -143,10 +147,10 @@ enum/VM_SEL:
     description: GPIO connected to VINM (valid also in PGA mode for filtering)
     value: 0
   - name: LOW_LEAKAGE
-    description: Low leakage inputs connected (only available in certain packages)
+    description: Dedicated low-leakage input connected to VINM (valid also in PGA mode for filtering). Package-dependent on STM32L47x/L48x/L49x/L4Ax and (OPAMP2) STM32L4+/L5; available on STM32U5; reserved on STM32L41x-L46x, STM32U0 and STM32U3
     value: 1
   - name: NOT_CONNECTED
-    description: VINM not externally connected, valid only in PGA mode
+    description: Inverting input not externally connected, valid only in PGA mode (1x, value 3 is equivalent)
     value: 2
 enum/VP_SEL:
   bit_size: 1
