@@ -1,5 +1,5 @@
 block/CH:
-  description: Cluster CH%s, containing ?CR1, ?CR2, ?FRCR, ?SLOTR, ?IM, ?SR, ?CLRFR, ?DR
+  description: Audio sub-block (A or B)
   items:
   - name: CR1
     description: Configuration register 1
@@ -10,15 +10,15 @@ block/CH:
     byte_offset: 4
     fieldset: CR2
   - name: FRCR
-    description: This register has no meaning in AC97 and SPDIF audio protocol
+    description: Frame configuration register
     byte_offset: 8
     fieldset: FRCR
   - name: SLOTR
-    description: This register has no meaning in AC97 and SPDIF audio protocol
+    description: Slot register
     byte_offset: 12
     fieldset: SLOTR
   - name: IM
-    description: Interrupt mask register 2
+    description: Interrupt mask register
     byte_offset: 16
     fieldset: IM
   - name: SR
@@ -39,11 +39,11 @@ block/SAI:
   description: Serial audio interface
   items:
   - name: GCR
-    description: Global configuration register
+    description: Global configuration register. Not present on STM32F42x/43x, F469/479, F413/423 and L43x/44x/45x/46x (single-SAI parts, offset 0x00 is reserved)
     byte_offset: 0
     fieldset: GCR
   - name: CH
-    description: Cluster CH%s, containing ?CR1, ?CR2, ?FRCR, ?SLOTR, ?IM, ?SR, ?CLRFR, ?DR
+    description: Audio sub-block (A or B)
     array:
       len: 2
       stride: 32
@@ -57,7 +57,7 @@ fieldset/CLRFR:
     bit_offset: 0
     bit_size: 1
   - name: CMUTEDET
-    description: Mute detection flag. This bit is write only. Programming this bit to 1 clears the MUTEDET flag in the SAI_xSR register. Reading this bit always returns the value 0.
+    description: Clear mute detection flag. This bit is write only. Programming this bit to 1 clears the MUTEDET flag in the SAI_xSR register. Reading this bit always returns the value 0.
     bit_offset: 1
     bit_size: 1
   - name: CWCKCFG
@@ -80,7 +80,7 @@ fieldset/CR1:
   description: Configuration register 1
   fields:
   - name: MODE
-    description: SAIx audio block mode immediately
+    description: Audio block mode
     bit_offset: 0
     bit_size: 2
     enum: MODE
@@ -128,11 +128,11 @@ fieldset/CR1:
     bit_offset: 17
     bit_size: 1
   - name: NODIV
-    description: No fixed divider between MCLK and FS
+    description: 'No divider. 0: Master clock generator is enabled. 1: No divider used in the clock generator (in this case MCKDIV has no effect).'
     bit_offset: 19
     bit_size: 1
   - name: MCKDIV
-    description: 'Master clock divider. These bits are set and cleared by software. These bits are meaningless when the audio block operates in slave mode. They have to be configured when the audio block is disabled. Others: the master clock frequency is calculated accordingly to the following formula:'
+    description: 'Master clock divider. These bits are set and cleared by software. These bits are meaningless when the audio block operates in slave mode. They have to be configured when the audio block is disabled. 0000: MCLK = sai_x_ker_ck. Others: MCLK = sai_x_ker_ck / (MCKDIV * 2).'
     bit_offset: 20
     bit_size: 4
     enum: MCKDIV
@@ -166,12 +166,12 @@ fieldset/CR2:
     bit_offset: 7
     bit_size: 6
   - name: CPL
-    description: 'Complement bit. This bit is set and cleared by software. It defines the type of complement to be used for companding mode Note: This bit has effect only when the companding mode is -Law algorithm or A-Law algorithm.'
+    description: 'Complement bit. This bit is set and cleared by software. It defines the type of complement to be used for companding mode Note: This bit has effect only when the companding mode is μ-Law algorithm or A-Law algorithm.'
     bit_offset: 13
     bit_size: 1
     enum: CPL
   - name: COMP
-    description: 'Companding mode. These bits are set and cleared by software. The -Law and the A-Law log are a part of the CCITT G.711 recommendation, the type of complement that will be used depends on CPL bit. The data expansion or data compression are determined by the state of bit MODE[0]. The data compression is applied if the audio block is configured as a transmitter. The data expansion is automatically applied when the audio block is configured as a receiver. Refer to Section: Companding mode for more details. Note: Companding mode is applicable only when TDM is selected.'
+    description: 'Companding mode. These bits are set and cleared by software. The μ-Law and the A-Law log are a part of the CCITT G.711 recommendation, the type of complement that will be used depends on CPL bit. The data expansion or data compression are determined by the state of bit MODE[0]. The data compression is applied if the audio block is configured as a transmitter. The data expansion is automatically applied when the audio block is configured as a receiver. Refer to Section: Companding mode for more details. Note: Companding mode is applicable only when TDM is selected.'
     bit_offset: 14
     bit_size: 2
     enum: COMP
@@ -183,7 +183,7 @@ fieldset/DR:
     bit_offset: 0
     bit_size: 32
 fieldset/FRCR:
-  description: This register has no meaning in AC97 and SPDIF audio protocol
+  description: Frame configuration register. Not used in AC'97 and SPDIF audio protocols
   fields:
   - name: FRL
     description: 'Frame length. These bits are set and cleared by software. They define the audio frame length expressed in number of SCK clock cycles: the number of bits in the frame is equal to FRL[7:0] + 1. The minimum number of bits to transfer in an audio frame must be equal to 8, otherwise the audio block will behaves in an unexpected way. This is the case when the data size is 8 bits and only one slot 0 is defined in NBSLOT[4:0] of SAI_xSLOTR register (NBSLOT[3:0] = 0000). In master mode, if the master clock (available on MCLK_x pin) is used, the frame length should be aligned with a number equal to a power of 2, ranging from 8 to 256. When the master clock is not used (NODIV = 1), it is recommended to program the frame length to an value ranging from 8 to 256. These bits are meaningless and are not used in AC97 or SPDIF audio block configuration.'
@@ -211,15 +211,16 @@ fieldset/GCR:
   description: Global configuration register
   fields:
   - name: SYNCIN
-    description: Synchronization inputs
+    description: Synchronization inputs. Selects which external SAI the audio sub-blocks configured with SYNCEN = External synchronize with; the encoding depends on the SAI instance (see the "External synchronization selection" table in the reference manual)
     bit_offset: 0
     bit_size: 2
   - name: SYNCOUT
-    description: Synchronization outputs These bits are set and cleared by software.
+    description: Synchronization outputs. These bits are set and cleared by software.
     bit_offset: 4
     bit_size: 2
+    enum: SYNCOUT
 fieldset/IM:
-  description: Interrupt mask register 2
+  description: Interrupt mask register
   fields:
   - name: OVRUDRIE
     description: Overrun/underrun interrupt enable. This bit is set and cleared by software. When this bit is set, an interrupt is generated if the OVRUDR bit in the SAI_xSR register is set.
@@ -250,7 +251,7 @@ fieldset/IM:
     bit_offset: 6
     bit_size: 1
 fieldset/SLOTR:
-  description: This register has no meaning in AC97 and SPDIF audio protocol
+  description: Slot register. Not used in AC'97 and SPDIF audio protocols
   fields:
   - name: FBOFF
     description: First bit offset These bits are set and cleared by software. The value set in this bitfield defines the position of the first data transfer bit in the slot. It represents an offset value. In transmission mode, the bits outside the data field are forced to 0. In reception mode, the extra received bits are discarded. These bits must be set when the audio block is disabled. They are ignored in AC97 or SPDIF mode.
@@ -269,7 +270,6 @@ fieldset/SLOTR:
     description: Slot enable. These bits are set and cleared by software. Each SLOTEN bit corresponds to a slot position from 0 to 15 (maximum 16 slots). The slot must be enabled when the audio block is disabled. They are ignored in AC97 or SPDIF mode.
     bit_offset: 16
     bit_size: 16
-    enum: SLOTEN
 fieldset/SR:
   description: Status register
   fields:
@@ -285,7 +285,6 @@ fieldset/SR:
     description: Wrong clock configuration flag. This bit is read only. This bit is used only when the audio block operates in master mode (MODE[1] = 0) and NODIV = 0. It can generate an interrupt if WCKCFGIE bit is set in SAI_xIM register. This flag is cleared when the software sets CWCKCFG bit in SAI_xCLRFR register.
     bit_offset: 2
     bit_size: 1
-    enum: WCKCFG
   - name: FREQ
     description: 'FIFO request. This bit is read only. The request depends on the audio block configuration: If the block is configured in transmission mode, the FIFO request is related to a write request operation in the SAI_xDR. If the block configured in reception, the FIFO request related to a read request operation from the SAI_xDR. This flag can generate an interrupt if FREQIE bit is set in SAI_xIM register.'
     bit_offset: 3
@@ -294,7 +293,6 @@ fieldset/SR:
     description: Codec not ready. This bit is read only. This bit is used only when the AC97 audio protocol is selected in the SAI_xCR1 register and configured in receiver mode. It can generate an interrupt if CNRDYIE bit is set in SAI_xIM register. This flag is cleared when the software sets CCNRDY bit in SAI_xCLRFR register.
     bit_offset: 4
     bit_size: 1
-    enum: CNRDY
   - name: AFSDET
     description: Anticipated frame synchronization detection. This bit is read only. This flag can be set only if the audio block is configured in slave mode. It is not used in AC97or SPDIF mode. It can generate an interrupt if AFSDETIE bit is set in SAI_xIM register. This flag is cleared when the software sets CAFSDET bit in SAI_xCLRFR register.
     bit_offset: 5
@@ -304,7 +302,7 @@ fieldset/SR:
     bit_offset: 6
     bit_size: 1
   - name: FLVL
-    description: 'FIFO level threshold. This bit is read only. The FIFO level threshold flag is managed only by hardware and its setting depends on SAI block configuration (transmitter or receiver mode). If the SAI block is configured as transmitter: If SAI block is configured as receiver:'
+    description: 'FIFO level threshold. This bit is read only. The FIFO level threshold flag is managed only by hardware and its setting depends on SAI block configuration (transmitter or receiver mode).'
     bit_offset: 16
     bit_size: 3
     enum: FLVL
@@ -316,15 +314,6 @@ enum/CKSTR:
     value: 0
   - name: RisingEdge
     description: Data strobing edge is rising edge of SCK
-    value: 1
-enum/CNRDY:
-  bit_size: 1
-  variants:
-  - name: Ready
-    description: External AC’97 Codec is ready
-    value: 0
-  - name: NotReady
-    description: External AC’97 Codec is not ready
     value: 1
 enum/COMP:
   bit_size: 2
@@ -342,10 +331,10 @@ enum/CPL:
   bit_size: 1
   variants:
   - name: OnesComplement
-    description: 1’s complement representation
+    description: 1's complement representation
     value: 0
   - name: TwosComplement
-    description: 2’s complement representation
+    description: 2's complement representation
     value: 1
 enum/DS:
   bit_size: 3
@@ -375,16 +364,16 @@ enum/FLVL:
     description: FIFO empty
     value: 0
   - name: Quarter1
-    description: FIFO <= 1⁄4 but not empty
+    description: FIFO <= 1/4 but not empty
     value: 1
   - name: Quarter2
-    description: 1⁄4 < FIFO <= 1⁄2
+    description: 1/4 < FIFO <= 1/2
     value: 2
   - name: Quarter3
-    description: 1⁄2 < FIFO <= 3⁄4
+    description: 1/2 < FIFO <= 3/4
     value: 3
   - name: Quarter4
-    description: 3⁄4 < FIFO but not full
+    description: 3/4 < FIFO but not full
     value: 4
   - name: Full
     description: FIFO full
@@ -414,13 +403,13 @@ enum/FTH:
     description: FIFO empty
     value: 0
   - name: Quarter1
-    description: 1⁄4 FIFO
+    description: 1/4 FIFO
     value: 1
   - name: Quarter2
-    description: 1⁄2 FIFO
+    description: 1/2 FIFO
     value: 2
   - name: Quarter3
-    description: 3⁄4 FIFO
+    description: 3/4 FIFO
     value: 3
   - name: Full
     description: FIFO full
@@ -518,20 +507,11 @@ enum/PRTCFG:
     description: Free protocol. Free protocol allows to use the powerful configuration of the audio block to address a specific audio protocol
     value: 0
   - name: Spdif
-    description: SPDIF protocol
+    description: SPDIF protocol. Not available on STM32F42x/43x and F413/423
     value: 1
   - name: Ac97
-    description: AC’97 protocol
+    description: AC'97 protocol
     value: 2
-enum/SLOTEN:
-  bit_size: 16
-  variants:
-  - name: Inactive
-    description: Inactive slot
-    value: 0
-  - name: Active
-    description: Active slot
-    value: 1
 enum/SLOTSZ:
   bit_size: 2
   variants:
@@ -554,14 +534,17 @@ enum/SYNCEN:
     description: audio sub-block is synchronous with the other internal audio sub-block. In this case, the audio sub-block must be configured in slave mode
     value: 1
   - name: External
-    description: audio sub-block is synchronous with an external SAI embedded peripheral. In this case the audio sub-block should be configured in Slave mode
+    description: audio sub-block is synchronous with an external SAI embedded peripheral. In this case the audio sub-block should be configured in Slave mode. Reserved on STM32F42x/43x, F469/479, F413/423 and L43x/44x/45x/46x
     value: 2
-enum/WCKCFG:
-  bit_size: 1
+enum/SYNCOUT:
+  bit_size: 2
   variants:
-  - name: Correct
-    description: Clock configuration is correct
+  - name: DISABLE
+    description: No synchronization output signals. SYNCOUT[1:0] must be configured as "No synchronization output signals" when the audio block is configured as SPDIF
     value: 0
-  - name: Wrong
-    description: Clock configuration does not respect the rule concerning the frame length specification
+  - name: BLOCK_A
+    description: Block A used for further synchronization for other SAI
     value: 1
+  - name: BLOCK_B
+    description: Block B used for further synchronization for other SAI
+    value: 2
