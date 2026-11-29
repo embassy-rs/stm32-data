@@ -63,10 +63,6 @@ block/ADC:
     description: Calibration factor register
     byte_offset: 196
     fieldset: CALFACT
-  - name: OR
-    description: Option register
-    byte_offset: 208
-    fieldset: OR
   - name: CCR
     description: Common configuration register
     byte_offset: 776
@@ -79,7 +75,7 @@ fieldset/AWD2CR:
     bit_offset: 0
     bit_size: 1
     array:
-      len: 24
+      len: 14
       stride: 1
 fieldset/AWD3CR:
   description: Analog watchdog 3 configuration register
@@ -89,7 +85,7 @@ fieldset/AWD3CR:
     bit_offset: 0
     bit_size: 1
     array:
-      len: 24
+      len: 14
       stride: 1
 fieldset/CALFACT:
   description: Calibration factor register
@@ -111,20 +107,8 @@ fieldset/CCR:
     bit_offset: 22
     bit_size: 1
   - name: TSEN
-    description: Temperature sensor enable
+    description: Temperature sensor enable (VSENSESEL in the RM)
     bit_offset: 23
-    bit_size: 1
-  - name: VBATEN
-    description: VBAT enable
-    bit_offset: 24
-    bit_size: 1
-  - name: LFMEN
-    description: Low frequency mode enable
-    bit_offset: 25
-    bit_size: 1
-  - name: VDDCOREN
-    description: VDDCORE enable
-    bit_offset: 26
     bit_size: 1
 fieldset/CFGR1:
   description: Configuration register 1
@@ -211,9 +195,10 @@ fieldset/CFGR2:
     bit_offset: 5
     bit_size: 4
   - name: TOVS
-    description: 'Triggered oversampling (0: all oversampled conversions are run after a single trigger, 1: each oversampled conversion needs a trigger)'
+    description: Triggered oversampling
     bit_offset: 9
     bit_size: 1
+    enum: TROVS
   - name: LFTRIG
     description: Low frequency trigger mode enable
     bit_offset: 29
@@ -226,7 +211,7 @@ fieldset/CHSELR:
     bit_offset: 0
     bit_size: 1
     array:
-      len: 24
+      len: 14
       stride: 1
 fieldset/CHSELR_SQ:
   description: Channel selection register (CHSELRMOD = 1)
@@ -348,13 +333,6 @@ fieldset/ISR:
     description: Voltage regulator ready flag
     bit_offset: 12
     bit_size: 1
-fieldset/OR:
-  description: Option register
-  fields:
-  - name: CHN21SEL
-    description: 'Channel 21 selection (0: DAC1 OUT1, 1: DAC1 OUT2)'
-    bit_offset: 0
-    bit_size: 1
 fieldset/PWRR:
   description: Power register
   fields:
@@ -365,14 +343,6 @@ fieldset/PWRR:
   - name: DPD
     description: Deep-power-down mode
     bit_offset: 1
-    bit_size: 1
-  - name: VREFPROT
-    description: 'VREF+ protection: prevents the internal reference buffer from being disturbed by a conversion'
-    bit_offset: 2
-    bit_size: 1
-  - name: VREFSECSMP
-    description: 'VREF+ second sample: doubles the sampling time of the reference'
-    bit_offset: 3
     bit_size: 1
 fieldset/SMPR:
   description: Sampling time register
@@ -390,7 +360,7 @@ fieldset/SMPR:
     bit_offset: 8
     bit_size: 1
     array:
-      len: 24
+      len: 14
       stride: 1
 fieldset/TR:
   description: Analog watchdog threshold register
@@ -552,4 +522,13 @@ enum/SCANDIR:
     value: 0
   - name: Backward
     description: Backward scan (from the highest channel to channel 0)
+    value: 1
+enum/TROVS:
+  bit_size: 1
+  variants:
+  - name: Automatic
+    description: All oversampled conversions for a channel are done consecutively after a trigger
+    value: 0
+  - name: Triggered
+    description: Each oversampled conversion for a channel needs a trigger
     value: 1
