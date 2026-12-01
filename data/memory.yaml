@@ -5,6 +5,12 @@
 #   size_kb (kibibytes) or size_bytes, and an optional access ("rwx").
 # flash_info: flash geometry per chip pattern; `erase_size` is a list of
 #   [sector size in bytes, sector count] pairs, biggest sector type last.
+# dma_access: memory regions each DMA controller is allowed to access, per
+#   chip pattern. Only list DMA controllers whose access is restricted; a
+#   controller absent from the matched entry (or a chip with no matching
+#   entry) can access every region of the chip and gets no field in the
+#   generated JSON. Listed region names must exist in every variant of the
+#   matching `mems` entry.
 #
 # Entries are matched in order: the first pattern matching the chip name
 # wins (this is why this file is a list, not a map).
@@ -2139,3 +2145,40 @@ flash_info:
   - pattern: "STM32.*"
     variants:
       - {erase_value: 0xFF, write_size: 8, erase_size: [[2048, 0]]}
+
+# DMA controllers that cannot reach every region of the chip. Each entry is
+# a showcase verified against the reference manual of that line; the list is
+# deliberately incomplete - families not yet audited keep the default (all
+# regions) and produce no data.
+dma_access:
+  # RM0090 (STM32F405/407): "The 64-Kbyte CCM data RAM is not part of the bus
+  # matrix and can be accessed only through the CPU".
+  - pattern: "STM32F4(0..G|(05|07).E)"
+    dma:
+      DMA1: [BANK_1_REGION_1, BANK_1_REGION_2, BANK_1_REGION_3, OTP, SRAM, SRAM2]
+      DMA2: [BANK_1_REGION_1, BANK_1_REGION_2, BANK_1_REGION_3, OTP, SRAM, SRAM2]
+  # RM0433 (STM32H742): DMA1/DMA2 can access all internal memories except
+  # ITCM and DTCM; BDMA is limited to the D3 domain (SRAM4 + backup SRAM).
+  # MDMA reaches every memory, so it gets no entry.
+  - pattern: "STM32H742.*"
+    dma:
+      DMA1: [BANK_1, BANK_2, AXISRAM, SRAM1, SRAM2, SRAM4, BKPSRAM]
+      DMA2: [BANK_1, BANK_2, AXISRAM, SRAM1, SRAM2, SRAM4, BKPSRAM]
+      BDMA: [SRAM4, BKPSRAM]
+  # RM0433 (STM32H743/753): as above, these dies also have SRAM3.
+  - pattern: "STM32H7[45]3.*"
+    dma:
+      DMA1: [BANK_1, BANK_2, AXISRAM, SRAM1, SRAM2, SRAM3, SRAM4, BKPSRAM]
+      DMA2: [BANK_1, BANK_2, AXISRAM, SRAM1, SRAM2, SRAM3, SRAM4, BKPSRAM]
+      BDMA: [SRAM4, BKPSRAM]
+  # RM0433 (STM32H750xB): single flash bank, no BANK_2.
+  - pattern: "STM32H750.*"
+    dma:
+      DMA1: [BANK_1, AXISRAM, SRAM1, SRAM2, SRAM3, SRAM4, BKPSRAM]
+      DMA2: [BANK_1, AXISRAM, SRAM1, SRAM2, SRAM3, SRAM4, BKPSRAM]
+      BDMA: [SRAM4, BKPSRAM]
+  # RM0456 (STM32U5): "SRAM4 is the only SRAM that can be accessed by the
+  # LPDMA1" (section 2.1.13); GPDMA1 can reach every region.
+  - pattern: "STM32U5.*"
+    dma:
+      LPDMA1: [SRAM4]

@@ -231,6 +231,15 @@ pub mod chip {
             pub interrupts: Vec<peripheral::Interrupt>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             pub dma_channels: Vec<peripheral::DmaChannel>,
+            /// Memory regions a DMA controller is allowed to access, by name
+            /// (names match the entries of `Chip::memory`).
+            ///
+            /// Only DMA controllers whose access is restricted carry this
+            /// field (e.g. H7 `BDMA`, U5 `LPDMA1`). Absent (the default,
+            /// never serialized) means the controller can access every
+            /// region of the chip.
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub dma_memory_regions: Option<Vec<String>>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             pub triggers: Vec<peripheral::Trigger>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -555,5 +564,39 @@ mod tests {
         let parsed: KernelClock = serde_json::from_str(r#""PCLK2""#).unwrap();
         assert!(matches!(parsed, KernelClock::Clock(_)));
         assert_eq!(serde_json::to_string(&parsed).unwrap(), r#""PCLK2""#);
+    }
+
+    /// The DMA memory-region whitelist is opt-in: a controller that can
+    /// reach every region of the chip serializes without the field (the
+    /// default), while a restricted controller carries it.
+    #[test]
+    fn dma_memory_regions_shape() {
+        use crate::chip::core::Peripheral;
+
+        let mut p = Peripheral {
+            name: "BDMA".into(),
+            address: 0x4002_0000,
+            registers: None,
+            rcc: None,
+            pins: Vec::new(),
+            interrupts: Vec::new(),
+            dma_channels: Vec::new(),
+            dma_memory_regions: None,
+            triggers: Vec::new(),
+            afio: None,
+        };
+
+        // default (all regions): not serialized, round-trips to None
+        let json = serde_json::to_string(&p).unwrap();
+        assert!(!json.contains("dma_memory_regions"), "{json}");
+        let back: Peripheral = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.dma_memory_regions, None);
+
+        // restricted controller: field present with the allowed regions
+        p.dma_memory_regions = Some(vec!["SRAM4".into(), "BKPSRAM".into()]);
+        let json = serde_json::to_string(&p).unwrap();
+        assert!(json.contains(r#""dma_memory_regions":["SRAM4","BKPSRAM"]"#), "{json}");
+        let back: Peripheral = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.dma_memory_regions, p.dma_memory_regions);
     }
 }

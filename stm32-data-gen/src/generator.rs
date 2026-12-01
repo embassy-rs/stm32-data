@@ -330,6 +330,7 @@ fn create_peripherals_for_chip(
             rcc,
             interrupts: Vec::new(),
             dma_channels: Vec::new(),
+            dma_memory_regions: None,
             triggers,
             pins,
             afio,
@@ -899,6 +900,43 @@ fn associate_peripherals_dma_channels(
     }
 }
 
+/// Stamp the `dma_access` entries of `data/memory.yaml` onto the chip's DMA
+/// controllers.
+///
+/// Each entry maps a DMA controller instance to the memory regions it is
+/// allowed to access; the regions themselves are validated against the chip's
+/// memory map in [`crate::check::check`]. An entry naming a controller the
+/// chip does not have is a config error, so panic instead of silently
+/// ignoring it.
+fn apply_dma_access(
+    chip_name: &str,
+    access: &HashMap<String, Vec<String>>,
+    cores: &mut [stm32_data_serde::chip::Core],
+) {
+    let mut applied: HashSet<&str> = HashSet::new();
+    for core in cores.iter_mut() {
+        let instances: HashSet<&str> = core.dma_channels.iter().map(|ch| ch.dma.as_str()).collect();
+        for (instance, regions) in access {
+            if !instances.contains(instance.as_str()) {
+                continue;
+            }
+            let peri = core
+                .peripherals
+                .iter_mut()
+                .find(|p| p.name == *instance)
+                .unwrap_or_else(|| panic!("{chip_name}: {instance} has DMA channels but no peripheral entry"));
+            peri.dma_memory_regions = Some(regions.clone());
+            applied.insert(instance);
+        }
+    }
+    for instance in access.keys() {
+        assert!(
+            applied.contains(instance.as_str()),
+            "{chip_name}: dma_access in data/memory.yaml names {instance}, which is not a DMA controller of this chip"
+        );
+    }
+}
+
 fn process_chip(
     ctx: &GenCtx<'_>,
     chip_name: &str,
@@ -922,6 +960,9 @@ fn process_chip(
     let stopwuck = peripheral_to_clock.has_stopwuck(rcc_version);
     let power = low_power.chip_power(chip_name, stopwuck);
     let mut cores = cores.to_vec();
+    if let Some(access) = chip_memories.dma_access(chip_name) {
+        apply_dma_access(chip_name, access, &mut cores);
+    }
     if let Some(power) = &power {
         let mut supported = stm32_data_serde::chip::core::peripheral::rcc::StopModes::default();
         for mode in &power.modes {

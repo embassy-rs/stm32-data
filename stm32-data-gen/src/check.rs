@@ -27,6 +27,15 @@ pub fn check(chip: &Chip) {
         }
     }
 
+    // DMA controllers that may only reach part of the chip's memory, collected
+    // across all cores (dual-core chips list their DMA controllers per core).
+    let dma_instances: HashSet<&str> = chip
+        .cores
+        .iter()
+        .flat_map(|core| &core.dma_channels)
+        .map(|ch| ch.dma.as_str())
+        .collect();
+
     for core in &chip.cores {
         let peris = mapify(&core.peripherals, |p| &p.name);
         // Each channel should have its own interrupt signal, except for MDMA, which uses one GLOBAL interrupt
@@ -35,6 +44,37 @@ pub fn check(chip: &Chip) {
             let signal = ch.name.strip_prefix(&format!("{}_", dma.name)).unwrap();
             if !dma.interrupts.iter().any(|i| i.signal == signal) {
                 panic!("{}: missing irq for ch {}", chip.name, ch.name);
+            }
+        }
+
+        // A DMA controller with restricted memory access carries an explicit
+        // list of the regions it may reach. It must be non-empty, must only be
+        // set on an actual DMA controller, and every listed region must exist
+        // in every memory variant of the chip. Absent (the default, not
+        // serialized) means the controller can access all regions.
+        for p in &core.peripherals {
+            let Some(regions) = &p.dma_memory_regions else { continue };
+            assert!(
+                !regions.is_empty(),
+                "{}: {}.dma_memory_regions is empty; omit the field to mean all regions",
+                chip.name,
+                p.name
+            );
+            assert!(
+                dma_instances.contains(p.name.as_str()),
+                "{}: {}.dma_memory_regions set on a peripheral that is not a DMA controller",
+                chip.name,
+                p.name
+            );
+            for variant in &chip.memory {
+                for region in regions {
+                    assert!(
+                        variant.iter().any(|m| &m.name == region),
+                        "{}: {}.dma_memory_regions lists region {region:?} that is missing from a memory variant",
+                        chip.name,
+                        p.name
+                    );
+                }
             }
         }
 
