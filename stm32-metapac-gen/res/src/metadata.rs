@@ -257,6 +257,9 @@ pub struct Peripheral {
     pub rcc: Option<PeripheralRcc>,
     pub pins: &'static [PeripheralPin],
     pub dma_channels: &'static [PeripheralDmaChannel],
+    /// Memory regions this DMA controller is allowed to access, by name
+    /// (matching the chip's `Memory` entries). `None` means every region.
+    pub dma_memory_regions: Option<&'static [&'static str]>,
     pub triggers: &'static [PeripheralTrigger],
     pub interrupts: &'static [PeripheralInterrupt],
     pub afio: Option<PeripheralAfio>,
