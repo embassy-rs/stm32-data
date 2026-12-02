@@ -463,6 +463,11 @@ pub struct Peripheral {
     pub pins: Vec<PeripheralPin>,
     #[serde(default)]
     pub dma_channels: Vec<PeripheralDmaChannel>,
+    /// Memory regions this DMA controller is allowed to access, by name
+    /// (matching the chip's `Memory` entries). `None` (the default) means
+    /// every region.
+    #[serde(default)]
+    pub dma_memory_regions: Option<Vec<String>>,
     #[serde(default)]
     pub triggers: Vec<PeripheralTrigger>,
     #[serde(default)]
@@ -482,10 +487,39 @@ impl std::fmt::Debug for Peripheral {
             .field("rcc", &self.rcc)
             .field("pins", &self.pins)
             .field("dma_channels", &self.dma_channels)
+            .field(
+                "dma_memory_regions",
+                &DmaMemoryRegions(self.dma_memory_regions.as_deref()),
+            )
             .field("triggers", &self.triggers)
             .field("interrupts", &self.interrupts)
             .field("afio", &self.afio)
             .finish()
+    }
+}
+
+/// Debug shim for [`Peripheral::dma_memory_regions`]: renders the regions as
+/// the metadata literal `None` or `Some(&["A", "B"])`.
+///
+/// The generated metadata stores them as `Option<&'static [&'static str]>`.
+/// Plain `{:#?}` output would be `Some(` / `[` / `...` across lines, which is
+/// neither a slice reference nor something `stringify`'s `: [` -> `: &[`
+/// rewrite can repair.
+struct DmaMemoryRegions<'a>(Option<&'a [String]>);
+
+impl std::fmt::Debug for DmaMemoryRegions<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let Some(regions) = self.0 else {
+            return f.write_str("None");
+        };
+        f.write_str("Some(&[")?;
+        for (i, region) in regions.iter().enumerate() {
+            if i > 0 {
+                f.write_str(", ")?;
+            }
+            std::fmt::Debug::fmt(region, f)?;
+        }
+        f.write_str("])")
     }
 }
 
