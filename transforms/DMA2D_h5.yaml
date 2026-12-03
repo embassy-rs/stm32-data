@@ -1,0 +1,154 @@
+# STM32H5E/F DMA2D (CubeMX "STM32H5_v1_0"). Names follow dma2d_v2 where the
+# fields are the same, so the existing driver can be shared.
+transforms:
+  - !RenameRegisters
+    block: .*
+    from: ^DMA2D_(.+)$
+    to: $1
+  - !Rename
+    from: ^DMA2D_(.+)$
+    to: $1
+    type: Fieldset
+  - !Rename
+    from: ^DMA2D_(.+)$
+    to: $1
+    type: Enum
+
+  - !MergeFieldsets
+    from: ^(FG|BG)CLUT\d+$
+    to: CLUT
+  - !MakeRegisterArray
+    blocks: ^DMA2D$
+    from: ^FGCLUT\d+$
+    to: FGCLUT
+  - !MakeRegisterArray
+    blocks: ^DMA2D$
+    from: ^BGCLUT\d+$
+    to: BGCLUT
+
+  - !Rename
+    from: ^CR_ABORT$
+    to: ABORT
+    type: Enum
+  - !Rename
+    from: ^CR_MODE$
+    to: MODE
+    type: Enum
+  - !Rename
+    from: ^IFCR_CTCIF$
+    to: CTCIF
+    type: Enum
+  - !Rename
+    from: ^SBCR_MODE$
+    to: SBCR_BPP
+    type: Enum
+
+  # Single-bit enums with no dma2d_v2 counterpart only have placeholder names.
+  - !DeleteEnums
+    from: ^(CR_SUSP|CLCR_.+|SUSPS|LCLRE|LCLIE|LCLMSE|GPF\d|GPF\dS|GPF\dSC|RGPF\d|SGPF\d|.+IE|TEIF|TCIF|TWIF|CAEIF|ISR_CTCIF|CEIF|RBCIF|RBEIF|CLSIF|CLEIF|GPF\dIF|CRBCIF|CRBEIF|CCLSIF|CCLEIF|CGPF\dIF|.+_APOS|SBCR_AI|XMEN|YMEN|XYSEN)$
+    bit_size: 1
+
+  - !MergeEnums
+    from: ^(SBCR|SCR|TBCR)_SRC$
+    to: SRC
+    check: Layout
+  - !MergeEnums
+    from: ^GPF\dIC$
+    to: GPFIC
+    check: Layout
+
+  - !DeleteEnumVariants
+    enum: ^(CR_START|ABORT|(FG|BG)PFCCR_START|CTEIF|CTCIF|CTWIF|CCAEIF|CCTCIF|CCEIF)$
+    from: ^B_0x0$
+  - !MapEnumVariants
+    enum: ^(CR_START|(FG|BG)PFCCR_START)$
+    variants:
+      B_0x1: Start
+  - !MapEnumVariants
+    enum: ^ABORT$
+    variants:
+      B_0x1: AbortRequest
+  - !MapEnumVariants
+    enum: ^(CTEIF|CTCIF|CTWIF|CCAEIF|CCTCIF|CCEIF)$
+    variants:
+      B_0x1: Clear
+  - !MapEnumVariants
+    enum: ^LOM$
+    variants:
+      B_0x0: Pixels
+      B_0x1: Bytes
+  - !MapEnumVariants
+    enum: ^(FGPFCCR|BGPFCCR|OPFCCR)_AI$
+    variants:
+      B_0x0: RegularAlpha
+      B_0x1: InvertedAlpha
+  - !MapEnumVariants
+    enum: ^(FGPFCCR|BGPFCCR|OPFCCR)_RBS$
+    variants:
+      B_0x0: Regular
+      B_0x1: Swap
+  - !MapEnumVariants
+    enum: ^SB$
+    variants:
+      B_0x0: Regular
+      B_0x1: SwapBytes
+  - !MapEnumVariants
+    enum: ^(FGPFCCR|BGPFCCR|OPFCCR)_CM$
+    variants:
+      B_0x0: ARGB8888
+      B_0x1: RGB888
+      B_0x2: RGB565
+      B_0x3: ARGB1555
+      B_0x4: ARGB4444
+      B_0x5: L8
+      B_0x6: AL44
+      B_0x7: AL88
+      B_0x8: L4
+      B_0x9: A8
+      B_0xA: A4
+      B_0xB: YCbCr
+      B_0xC: A2
+      B_0xD: A1
+      B_0xE: ARGB2222
+  - !MapEnumVariants
+    enum: ^(FG|BG)PFCCR_AM$
+    variants:
+      B_0x0: NoModify
+      B_0x1: Replace
+      B_0x2: Multiply
+  - !MapEnumVariants
+    enum: ^(FG|BG)PFCCR_CSS$
+    variants:
+      B_0x0: Cs444
+      B_0x1: Cs422
+      B_0x2: Cs420
+  - !MapEnumVariants
+    enum: ^MODE$
+    variants:
+      B_0x0: MemoryToMemory
+      B_0x1: MemoryToMemoryPFC
+      B_0x2: MemoryToMemoryPFCBlending
+      B_0x3: RegisterToMemory
+      B_0x4: MemoryToMemoryPFCBlendingFixedColorFG
+      B_0x5: MemoryToMemoryPFCBlendingFixedColorBG
+  - !MapEnumVariants
+    enum: ^SRC$
+    variants:
+      B_0x0: Disabled
+      B_0x1: Foreground
+      B_0x2: Background
+      B_0x3: Blender
+  - !MapEnumVariants
+    enum: ^SBCR_BPP$
+    variants:
+      B_0x0: Bpp1
+      B_0x1: Bpp2
+      B_0x2: Bpp4
+      B_0x3: Bpp8
+  - !MapEnumVariants
+    enum: ^GPFIC$
+    variants:
+      B_0x0: Never
+      B_0x1: RisingEdge
+      B_0x2: FallingEdge
+      B_0x3: BothEdges
