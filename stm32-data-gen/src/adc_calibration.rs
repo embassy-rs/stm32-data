@@ -62,5 +62,8 @@ mod tests {
         assert_eq!(cal.get("STM32H743ZI").unwrap().vrefint.unwrap().cal_bits, 16);
         assert_eq!(cal.get("STM32H7S3L8").unwrap().vrefint.unwrap().cal_bits, 12);
         assert_eq!(cal.get("STM32L010C6").unwrap().temp, None);
+        assert_eq!(cal.get("STM32WB55RG").unwrap().vrefint.unwrap().vref_mv, 3600);
+        assert_eq!(cal.get("STM32WBA52CG").unwrap().vrefint.unwrap().vref_mv, 3000);
+        assert_eq!(cal.get("STM32WL55JC").unwrap().vrefint.unwrap().vref_mv, 3300);
     }
 }
