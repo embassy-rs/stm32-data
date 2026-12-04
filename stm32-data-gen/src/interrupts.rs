@@ -410,6 +410,8 @@ impl ChipInterrupts {
                 ("TIM6_DAC", &["TIM6", "DAC"]),
                 ("DMA1_Ch4_7_DMA2_Ch1_5_DMAMUX_OVR", &["DMA1_Ch4_7_DMAMUX_OVR"]),
                 ("USB", &["USB_DRD_FS"]),
+                // STM32H5E/F: the cube NVIC XML names it ADF1_IRQn, the CMSIS header ADF1_FLT0_IRQn.
+                ("ADF1", &["ADF1_FLT0"]),
             ];
             let mut header_name = name.clone();
             if !exists_irq.contains(&name) {
