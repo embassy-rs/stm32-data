@@ -99,8 +99,31 @@
       cal1_temp_c: 30
       cal2_temp_c: 110
 
-# G4, L0 (non-L010), L4, L4+, L5, U0, WB, WBA, WL: VDDA = 3.0 V, 12-bit, 30 C / 130 C.
-- match: 'STM32(G4|L0|L4|L5|U0|WB|WL).*'
+# WB (not WB0/WBA): VREFINT_CAL at VDDA = 3.6 V, TS_CAL1/TS_CAL2 at VDDA = 3.0 V,
+# 30 C / 130 C (DS11929 Tables 11-12, DS13047, DS13258, DS13259).
+- match: 'STM32WB[1-5].*'
+  calibration:
+    vrefint: { vref_mv: 3600, cal_bits: 12 }
+    temp:
+      equation: two_point
+      vref_mv: 3000
+      cal_bits: 12
+      cal1_temp_c: 30
+      cal2_temp_c: 130
+
+# WL: VREFINT_CAL and TS_CAL1/TS_CAL2 at VDDA = 3.3 V, 30 C / 130 C (DS13293, DS13105).
+- match: 'STM32WL.*'
+  calibration:
+    vrefint: { vref_mv: 3300, cal_bits: 12 }
+    temp:
+      equation: two_point
+      vref_mv: 3300
+      cal_bits: 12
+      cal1_temp_c: 30
+      cal2_temp_c: 130
+
+# G4, L0 (non-L010), L4, L4+, L5, U0, WBA: VDDA = 3.0 V, 12-bit, 30 C / 130 C.
+- match: 'STM32(G4|L0|L4|L5|U0|WBA).*'
   calibration:
     vrefint: { vref_mv: 3000, cal_bits: 12 }
     temp:
