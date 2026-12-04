@@ -1,8 +1,8 @@
 block/FLASH:
-  description: FLASH register block.
+  description: Flash
   items:
   - name: ACR
-    description: Each register is assigned a offset address and a reset value. In case of registers representing option byte value, the reset value is determined by the OBL process. In case of success the reset value is loaded from OB. In case of OBL failure, a highly restrictive default value is set.FLASH access control register.
+    description: FLASH access control register.
     byte_offset: 0
     fieldset: ACR
   - name: KEYR
@@ -70,7 +70,6 @@ block/FLASH:
   - name: BOOTR_PRG
     description: FLASH unique boot entry address.
     byte_offset: 132
-    access: Read
     fieldset: BOOTR
   - name: OTPBLR_CUR
     description: FLASH OTP block lock.
@@ -89,51 +88,36 @@ block/FLASH:
   - name: BL_COM_CFG_PRG
     description: FLASH Bootloader interface selection.
     byte_offset: 156
-    access: Read
     fieldset: BL_COM_CFG
-  - name: OEMKEYR1_PRG
-    description: FLASH OEM Key register 1.
+  - name: OEMKEYR_PRG
+    description: FLASH OEM key register (OEMKEY[127:0], least significant word first).
+    array:
+      len: 4
+      stride: 8
     byte_offset: 164
     access: Write
-    fieldset: OEMKEYR1_PRG
-  - name: OEMKEYR2_PRG
-    description: FLASH OEM Key register 2.
-    byte_offset: 172
-    access: Write
-    fieldset: OEMKEYR2_PRG
-  - name: OEMKEYR3_PRG
-    description: FLASH OEM Key register 3.
-    byte_offset: 180
-    access: Write
-    fieldset: OEMKEYR3_PRG
-  - name: OEMKEYR4_PRG
-    description: FLASH OEM Key register 4.
-    byte_offset: 188
-    access: Write
-    fieldset: OEMKEYR4_PRG
   - name: BSKEYR_PRG
     description: FLASH Boundary Scan key register.
     byte_offset: 196
     access: Write
-    fieldset: BSKEYR_PRG
   - name: WRP1R_CUR
     description: FLASH write page protection for bank1.
     byte_offset: 232
     access: Read
-    fieldset: WRP1R
+    fieldset: WRP
   - name: WRP1R_PRG
     description: FLASH write page protection for bank1.
     byte_offset: 236
-    fieldset: WRP1R
+    fieldset: WRP
   - name: HDP1R_CUR
     description: FLASH HDP bank1 register.
     byte_offset: 248
     access: Read
-    fieldset: HDP1R
+    fieldset: HDP
   - name: HDP1R_PRG
     description: FLASH HDP bank1 register.
     byte_offset: 252
-    fieldset: HDP1R
+    fieldset: HDP
   - name: ECCCORR
     description: FLASH ECC correction register.
     byte_offset: 256
@@ -151,22 +135,22 @@ block/FLASH:
     description: FLASH write page protection for bank2.
     byte_offset: 488
     access: Read
-    fieldset: WRP2R
+    fieldset: WRP
   - name: WRP2R_PRG
     description: FLASH write page protection for bank2.
     byte_offset: 492
-    fieldset: WRP2R
+    fieldset: WRP
   - name: HDP2R_CUR
     description: FLASH HDP bank2 register.
     byte_offset: 504
     access: Read
-    fieldset: HDP2R
+    fieldset: HDP
   - name: HDP2R_PRG
     description: FLASH HDP bank2 register.
     byte_offset: 508
-    fieldset: HDP2R
+    fieldset: HDP
 fieldset/ACR:
-  description: Each register is assigned a offset address and a reset value.
+  description: FLASH access control register.
   fields:
   - name: LATENCY
     description: Read latency.
@@ -203,13 +187,6 @@ fieldset/BOOTR:
     description: unique boot entry address.
     bit_offset: 8
     bit_size: 24
-fieldset/BSKEYR_PRG:
-  description: FLASH Boundary Scan key register.
-  fields:
-  - name: BSKEY
-    description: Boundary Scan KEY.
-    bit_offset: 0
-    bit_size: 32
 fieldset/CCR:
   description: FLASH clear control register.
   fields:
@@ -267,7 +244,7 @@ fieldset/CR:
   - name: PNB
     description: page erase selection number.
     bit_offset: 6
-    bit_size: 6
+    bit_size: 7
   - name: MER
     description: Mass erase request.
     bit_offset: 15
@@ -313,10 +290,6 @@ fieldset/ECCCORR:
     description: ECC error address.
     bit_offset: 0
     bit_size: 16
-  - name: DATA_ECC
-    description: ECC fail for corrected ECC error in flash data area.
-    bit_offset: 21
-    bit_size: 1
   - name: EDATA_ECC
     description: ECC fail for corrected ECC error in flash data area.
     bit_offset: 21
@@ -333,8 +306,8 @@ fieldset/ECCCORR:
     description: OTP ECC error bit.
     bit_offset: 24
     bit_size: 1
-  - name: ECCCIE
-    description: ECC single correction error interrupt enable bit When ECCCIE bit is set to 1, an interrupt is generated when an ECC single correction error occurs during a read operation.
+  - name: ECCIE
+    description: ECC single correction error interrupt enable bit. When ECCIE bit is set to 1, an interrupt is generated when an ECC single correction error occurs during a read operation.
     bit_offset: 25
     bit_size: 1
   - name: ECCC
@@ -348,10 +321,6 @@ fieldset/ECCDETR:
     description: ECC error address.
     bit_offset: 0
     bit_size: 16
-  - name: DATA_ECC
-    description: ECC fail for double ECC error in flash data area.
-    bit_offset: 21
-    bit_size: 1
   - name: EDATA_ECC
     description: ECC fail for double ECC error in flash data area.
     bit_offset: 21
@@ -384,67 +353,28 @@ fieldset/ECCDR:
     bit_offset: 16
     bit_size: 3
     enum: DATA_ADDR_ECC
-fieldset/HDP1R:
-  description: FLASH HDP bank1 register.
+fieldset/HDP:
+  description: FLASH HDP bank register.
   fields:
-  - name: HDP1_STRT
-    description: Bank 1 HDPL barrier start set in number of 8Kbytes pages.
+  - name: STRT
+    description: HDPL barrier start set in number of 8-Kbyte pages.
     bit_offset: 0
-    bit_size: 4
-  - name: HDP1_END
-    description: Bank 1 HDPL barrier end set in number of 8Kbytes pages.
+    bit_size: 6
+  - name: END
+    description: HDPL barrier end set in number of 8-Kbyte pages.
     bit_offset: 16
-    bit_size: 4
-fieldset/HDP2R:
-  description: FLASH HDP bank2 register.
-  fields:
-  - name: HDP2_STRT
-    description: Bank 2 HDPL barrier start set in number of 8Kbytes pages.
-    bit_offset: 0
-    bit_size: 4
-  - name: HDP2_END
-    description: Bank 2 HDPL barrier end set in number of 8Kbytes pages.
-    bit_offset: 16
-    bit_size: 4
+    bit_size: 6
 fieldset/HDPEXTR:
   description: FLASH HDP extension register.
   fields:
   - name: HDP1_EXT
     description: HDP area extension in 8Kbytes pages in bank1. Extension is added after the HDP1_END page (included).
     bit_offset: 0
-    bit_size: 4
+    bit_size: 6
   - name: HDP2_EXT
     description: HDP area extension in 8Kbytes pages in bank2. Extension is added after the HDP2_END page (included).
     bit_offset: 16
-    bit_size: 4
-fieldset/OEMKEYR1_PRG:
-  description: FLASH OEM Key register 1.
-  fields:
-  - name: OEMKEY
-    description: Least significants bytes of OEMKEY.
-    bit_offset: 0
-    bit_size: 32
-fieldset/OEMKEYR2_PRG:
-  description: FLASH OEM Key register 2.
-  fields:
-  - name: OEMKEY
-    description: Mid-least significants bytes of OEMKEY.
-    bit_offset: 0
-    bit_size: 32
-fieldset/OEMKEYR3_PRG:
-  description: FLASH OEM Key register 3.
-  fields:
-  - name: OEMKEY
-    description: Mid-most significants bytes of OEMKEY.
-    bit_offset: 0
-    bit_size: 32
-fieldset/OEMKEYR4_PRG:
-  description: FLASH OEM Key register 4.
-  fields:
-  - name: OEMKEY
-    description: Most significants bytes of OEMKEY.
-    bit_offset: 0
-    bit_size: 32
+    bit_size: 6
 fieldset/OPSR:
   description: FLASH operation status register.
   fields:
@@ -459,10 +389,6 @@ fieldset/OPSR:
   - name: BK_OP
     description: Interrupted operation bank.
     bit_offset: 22
-    bit_size: 1
-  - name: SYSF_OP
-    description: Operation in system flash memory interrupted.
-    bit_offset: 23
     bit_size: 1
   - name: OTP_OP
     description: OTP operation interrupted.
@@ -495,46 +421,42 @@ fieldset/OPTSR:
     description: IWDG control mode option status bit.
     bit_offset: 3
     bit_size: 1
-    enum: OPTSR_IWDG_SW
+    enum: IWDG_SW
   - name: WWDG_SW
     description: WWDG control mode option status bit.
     bit_offset: 4
     bit_size: 1
-    enum: OPTSR_WWDG_SW
+    enum: WWDG_SW
   - name: NRST_STOP
-    description: Core domain Stop entry reset option status bit.
+    description: 'Core domain Stop entry reset option status bit (0: reset generated when entering Stop mode, 1: no reset).'
     bit_offset: 6
     bit_size: 1
-    enum: OPTSR_NRST_STOP
   - name: NRST_STDBY
-    description: Core domain Standby entry reset option status bit.
+    description: 'Core domain Standby entry reset option status bit (0: reset generated when entering Standby mode, 1: no reset).'
     bit_offset: 7
     bit_size: 1
-    enum: OPTSR_NRST_STDBY
   - name: RDP_LEVEL
-    description: RDP level code (based on Hamming 8,4). See Section7.5.8.
+    description: RDP level code (based on Hamming 8,4). See RM0522 section 6.5.8. Any value other than Level0 or Level2BoundaryScan is interpreted as Level2.
     bit_offset: 8
     bit_size: 8
+    enum: RDP_LEVEL
   - name: IWDG_STOP
-    description: IWDG Stop mode freeze option status bit.
+    description: 'IWDG Stop mode freeze option status bit (0: IWDG frozen in Stop mode, 1: IWDG running).'
     bit_offset: 20
     bit_size: 1
-    enum: OPTSR_IWDG_STOP
   - name: IWDG_STDBY
-    description: IWDG Standby mode freeze option status bit.
+    description: 'IWDG Standby mode freeze option status bit (0: IWDG frozen in Standby mode, 1: IWDG running).'
     bit_offset: 21
     bit_size: 1
-    enum: OPTSR_IWDG_STDBY
   - name: BOOT_SEL
     description: Boot 0 source selection.
     bit_offset: 22
     bit_size: 1
-    enum: OPTSR_BOOT_SEL
+    enum: BOOT_SEL
   - name: BOOT0
-    description: Boot 0 option bit.
+    description: Boot 0 option bit (used when BOOT_SEL is 0).
     bit_offset: 23
     bit_size: 1
-    enum: OPTSR_BOOT0
   - name: EDATA_EN
     description: Flash data area enable.
     bit_offset: 29
@@ -566,9 +488,12 @@ fieldset/OTPBLR:
   description: FLASH OTP block lock.
   fields:
   - name: LOCKBL
-    description: OTP block lock.
+    description: 'OTP block lock (1: the OTP block is locked against programming).'
     bit_offset: 0
-    bit_size: 24
+    bit_size: 1
+    array:
+      len: 24
+      stride: 1
 fieldset/PRIVCFGR:
   description: FLASH privilege configuration register.
   fields:
@@ -624,22 +549,16 @@ fieldset/SR:
     description: Option-byte change error flag.
     bit_offset: 23
     bit_size: 1
-fieldset/WRP1R:
-  description: FLASH write page protection for bank1.
+fieldset/WRP:
+  description: FLASH write page protection register.
   fields:
-  - name: WRPSG1
-    description: Bank1 page protection option status byte.
+  - name: WRPSG
+    description: 'Page group write protection (0: write protected, 1: not write protected). Each bit is a group of pages, see the reference manual for the group definition.'
     bit_offset: 0
-    bit_size: 32
-    enum: WRP1R_WRPSG1
-fieldset/WRP2R:
-  description: FLASH write page protection for bank2.
-  fields:
-  - name: WRPSG2
-    description: Bank2 page protection option status byte.
-    bit_offset: 0
-    bit_size: 32
-    enum: WRP2R_WRPSG2
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 enum/BKSEL:
   bit_size: 1
   variants:
@@ -658,6 +577,15 @@ enum/BOOT_LOCK:
   - name: Unlocked
     description: The BOOT0, BOOT_SEL, SWAP_BANK and BOOTADD can still be modified following their individual rules.
     value: 195
+enum/BOOT_SEL:
+  bit_size: 1
+  variants:
+  - name: OptionBit
+    description: BOOT0 signal is defined by the BOOT0 option bit.
+    value: 0
+  - name: Pin
+    description: BOOT0 signal is defined by BOOT0 pin value (legacy mode).
+    value: 1
 enum/CODE_OP:
   bit_size: 3
   variants:
@@ -667,7 +595,7 @@ enum/CODE_OP:
   - name: SingleWrInt
     description: Single write operation interrupted.
     value: 1
-  - name: PgEraseInt
+  - name: PageEraseInt
     description: Page erase operation interrupted.
     value: 3
   - name: BankEraseInt
@@ -709,43 +637,7 @@ enum/EDATASEL:
   - name: EDATA
     description: Flash data area EDATA page erase.
     value: 1
-enum/OPTSR_BOOT0:
-  bit_size: 1
-  variants:
-  - name: Low
-    description: BOOT0 = 0.
-    value: 0
-  - name: High
-    description: BOOT0 = 1.
-    value: 1
-enum/OPTSR_BOOT_SEL:
-  bit_size: 1
-  variants:
-  - name: OptionBit
-    description: BOOT0 signal is defined by the BOOT0 option bit.
-    value: 0
-  - name: Pin
-    description: BOOT0 signal is defined by BOOT0 pin value (legacy mode).
-    value: 1
-enum/OPTSR_IWDG_STDBY:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in Standby mode.
-    value: 0
-  - name: Running
-    description: Independent watchdog keep running in Standby mode.
-    value: 1
-enum/OPTSR_IWDG_STOP:
-  bit_size: 1
-  variants:
-  - name: Frozen
-    description: Independent watchdog frozen in system Stop mode.
-    value: 0
-  - name: Running
-    description: Independent watchdog keep running in system Stop mode.
-    value: 1
-enum/OPTSR_IWDG_SW:
+enum/IWDG_SW:
   bit_size: 1
   variants:
   - name: Hardware
@@ -753,33 +645,6 @@ enum/OPTSR_IWDG_SW:
     value: 0
   - name: Software
     description: IWDG watchdog is controlled by software.
-    value: 1
-enum/OPTSR_NRST_STDBY:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: a reset is generated when entering Standby mode on core domain.
-    value: 0
-  - name: NoReset
-    description: no reset generated when entering Standby mode on core domain.
-    value: 1
-enum/OPTSR_NRST_STOP:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: a reset is generated when entering Stop mode on core domain.
-    value: 0
-  - name: NoReset
-    description: no reset generated when entering Stop mode on core domain.
-    value: 1
-enum/OPTSR_WWDG_SW:
-  bit_size: 1
-  variants:
-  - name: Hardware
-    description: WWDG watchdog is controlled by hardware.
-    value: 0
-  - name: Software
-    description: WWDG watchdog is controlled by software.
     value: 1
 enum/PRIV:
   bit_size: 1
@@ -790,21 +655,24 @@ enum/PRIV:
   - name: Privileged
     description: Access to registers is denied in case of unprivileged access.
     value: 1
-enum/WRP1R_WRPSG1:
-  bit_size: 32
+enum/RDP_LEVEL:
+  bit_size: 8
   variants:
-  - name: Protected
-    description: write protected;.
-    value: 0
-  - name: Unprotected
-    description: not write protected.
-    value: 1
-enum/WRP2R_WRPSG2:
-  bit_size: 32
+  - name: Level0
+    description: 'L0 (Open): full debug capabilities.'
+    value: 237
+  - name: Level2BoundaryScan
+    description: 'L2_wBS (Closed + boundary scan): no debug, boundary scan available under reset.'
+    value: 209
+  - name: Level2
+    description: 'L2 (Closed): no debug.'
+    value: 114
+enum/WWDG_SW:
+  bit_size: 1
   variants:
-  - name: Protected
-    description: write protected.
+  - name: Hardware
+    description: WWDG watchdog is controlled by hardware.
     value: 0
-  - name: Unprotected
-    description: not write protected.
+  - name: Software
+    description: WWDG watchdog is controlled by software.
     value: 1

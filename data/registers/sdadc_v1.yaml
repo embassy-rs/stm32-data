@@ -41,23 +41,27 @@ block/SDADC:
     access: Read
     fieldset: RDATAR
   - name: JDATA12R
-    description: SDADC1 and SDADC2 injected data register.
+    description: SDADC1 and SDADC2 injected data register (only in SDADC1).
     byte_offset: 112
     access: Read
+    fieldset: JDATA12R
   - name: RDATA12R
-    description: SDADC1 and SDADC2 regular data register.
+    description: SDADC1 and SDADC2 regular data register (only in SDADC1).
     byte_offset: 116
     access: Read
+    fieldset: RDATA12R
   - name: JDATA13R
-    description: SDADC1 and SDADC3 injected data register.
+    description: SDADC1 and SDADC3 injected data register (only in SDADC1).
     byte_offset: 120
     access: Read
+    fieldset: JDATA13R
   - name: RDATA13R
-    description: SDADC1 and SDADC3 regular data register.
+    description: SDADC1 and SDADC3 regular data register (only in SDADC1).
     byte_offset: 124
     access: Read
+    fieldset: RDATA13R
   - name: CONFR
-    description: configuration 0 register.
+    description: configuration register (CONF0R..CONF2R).
     array:
       len: 3
       stride: 4
@@ -82,9 +86,10 @@ fieldset/CONFCHR1:
   description: channel configuration register 1.
   fields:
   - name: CONFCH
-    description: CONFCH0.
+    description: Channel i configuration (selects CONF0R..CONF2R), for channels 0..7.
     bit_offset: 0
     bit_size: 2
+    enum: CONFCH
     array:
       len: 8
       stride: 4
@@ -92,31 +97,35 @@ fieldset/CONFCHR2:
   description: channel configuration register 2.
   fields:
   - name: CONFCH
-    description: Channel 8 configuration.
+    description: Channel 8 configuration (selects CONF0R..CONF2R). Index 0 is channel 8.
     bit_offset: 0
     bit_size: 2
+    enum: CONFCH
     array:
       len: 1
       stride: 0
 fieldset/CONFR:
-  description: configuration 0 register.
+  description: configuration register (CONF0R..CONF2R).
   fields:
   - name: OFFSET
-    description: Twelve-bit calibration offset for configuration 0.
+    description: Twelve-bit calibration offset.
     bit_offset: 0
     bit_size: 12
   - name: GAIN
-    description: Gain setting for configuration 0.
+    description: Gain setting.
     bit_offset: 20
     bit_size: 3
+    enum: GAIN
   - name: SE
-    description: Single-ended mode for configuration 0.
+    description: Single-ended mode.
     bit_offset: 26
     bit_size: 2
+    enum: SE
   - name: COMMON
-    description: Common mode for configuration 0.
+    description: Common mode.
     bit_offset: 30
     bit_size: 2
+    enum: COMMON
 fieldset/CR1:
   description: control register 1.
   fields:
@@ -141,9 +150,10 @@ fieldset/CR1:
     bit_offset: 4
     bit_size: 1
   - name: REFV
-    description: Reference voltage selection.
+    description: Reference voltage selection (only in SDADC1).
     bit_offset: 8
     bit_size: 2
+    enum: REFV
   - name: SLOWCK
     description: Slow clock mode enable.
     bit_offset: 10
@@ -157,11 +167,11 @@ fieldset/CR1:
     bit_offset: 12
     bit_size: 1
   - name: JSYNC
-    description: Launch a injected conversion synchronously with SDADC1.
+    description: Launch an injected conversion synchronously with SDADC1 (not available in SDADC1).
     bit_offset: 14
     bit_size: 1
   - name: RSYNC
-    description: Launch regular conversion synchronously with SDADC1.
+    description: Launch regular conversion synchronously with SDADC1 (not available in SDADC1).
     bit_offset: 15
     bit_size: 1
   - name: JDMAEN
@@ -187,6 +197,7 @@ fieldset/CR2:
     description: Number of calibration sequences to be performed (number of valid configurations).
     bit_offset: 1
     bit_size: 2
+    enum: CALIBCNT
   - name: STARTCALIB
     description: Start calibration.
     bit_offset: 4
@@ -200,13 +211,14 @@ fieldset/CR2:
     bit_offset: 6
     bit_size: 1
   - name: JEXTSEL
-    description: Trigger signal selection for launching injected conversions.
+    description: Trigger signal selection for launching injected conversions. The trigger mapping differs per SDADC instance (see RM0313 SDADC_CR2).
     bit_offset: 8
-    bit_size: 4
+    bit_size: 3
   - name: JEXTEN
     description: Trigger enable and trigger edge selection for injected conversions.
     bit_offset: 13
     bit_size: 2
+    enum: JEXTEN
   - name: JSWSTART
     description: Start a conversion of the injected group of channels.
     bit_offset: 15
@@ -277,6 +289,28 @@ fieldset/JCHGR:
     description: Injected channel group selection.
     bit_offset: 0
     bit_size: 9
+fieldset/JDATA12R:
+  description: SDADC1 and SDADC2 injected data register (only in SDADC1).
+  fields:
+  - name: JDATA1
+    description: Injected group conversion data for SDADC1.
+    bit_offset: 0
+    bit_size: 16
+  - name: JDATA2
+    description: Injected group conversion data for SDADC2.
+    bit_offset: 16
+    bit_size: 16
+fieldset/JDATA13R:
+  description: SDADC1 and SDADC3 injected data register (only in SDADC1).
+  fields:
+  - name: JDATA1
+    description: Injected group conversion data for SDADC1.
+    bit_offset: 0
+    bit_size: 16
+  - name: JDATA3
+    description: Injected group conversion data for SDADC3.
+    bit_offset: 16
+    bit_size: 16
 fieldset/JDATAR:
   description: data register for injected group.
   fields:
@@ -288,6 +322,28 @@ fieldset/JDATAR:
     description: Injected channel most recently converted.
     bit_offset: 24
     bit_size: 4
+fieldset/RDATA12R:
+  description: SDADC1 and SDADC2 regular data register (only in SDADC1).
+  fields:
+  - name: RDATA1
+    description: Regular conversion data for SDADC1.
+    bit_offset: 0
+    bit_size: 16
+  - name: RDATA2
+    description: Regular conversion data for SDADC2.
+    bit_offset: 16
+    bit_size: 16
+fieldset/RDATA13R:
+  description: SDADC1 and SDADC3 regular data register (only in SDADC1).
+  fields:
+  - name: RDATA1
+    description: Regular conversion data for SDADC1.
+    bit_offset: 0
+    bit_size: 16
+  - name: RDATA3
+    description: Regular conversion data for SDADC3.
+    bit_offset: 16
+    bit_size: 16
 fieldset/RDATAR:
   description: data register for the regular channel.
   fields:
@@ -295,3 +351,105 @@ fieldset/RDATAR:
     description: Regular channel conversion data.
     bit_offset: 0
     bit_size: 16
+enum/CALIBCNT:
+  bit_size: 2
+  variants:
+  - name: ONE
+    description: One calibration sequence to calculate OFFSET0[11:0] (for SDADC_CONF0R).
+    value: 0
+  - name: TWO
+    description: Two calibration sequences to calculate OFFSET0[11:0] and OFFSET1[11:0].
+    value: 1
+  - name: THREE
+    description: Three calibration sequences to calculate OFFSET0[11:0], OFFSET1[11:0] and OFFSET2[11:0].
+    value: 2
+enum/COMMON:
+  bit_size: 2
+  variants:
+  - name: VSSSD
+    description: Common mode is ground (VSSSD).
+    value: 0
+  - name: VDDSD_DIV2
+    description: Common mode is VCM (VDDSDx/2).
+    value: 1
+  - name: VDDSD
+    description: Common mode is VDDSDx.
+    value: 2
+enum/CONFCH:
+  bit_size: 2
+  variants:
+  - name: CONF0
+    description: Channel uses the configuration specified in SDADC_CONF0R.
+    value: 0
+  - name: CONF1
+    description: Channel uses the configuration specified in SDADC_CONF1R.
+    value: 1
+  - name: CONF2
+    description: Channel uses the configuration specified in SDADC_CONF2R.
+    value: 2
+enum/GAIN:
+  bit_size: 3
+  variants:
+  - name: X1
+    description: 1x gain.
+    value: 0
+  - name: X2
+    description: 2x gain.
+    value: 1
+  - name: X4
+    description: 4x gain.
+    value: 2
+  - name: X8
+    description: 8x gain.
+    value: 3
+  - name: X16
+    description: 16x gain.
+    value: 4
+  - name: X32
+    description: 32x gain.
+    value: 5
+  - name: X0_5
+    description: 0.5x gain.
+    value: 7
+enum/JEXTEN:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Trigger detection is disabled.
+    value: 0
+  - name: RISING_EDGE
+    description: Each rising edge on the selected trigger makes a request to launch an injected conversion.
+    value: 1
+  - name: FALLING_EDGE
+    description: Each falling edge on the selected trigger makes a request to launch an injected conversion.
+    value: 2
+  - name: BOTH_EDGES
+    description: Both rising and falling edges on the selected trigger make requests to launch injected conversions.
+    value: 3
+enum/REFV:
+  bit_size: 2
+  variants:
+  - name: EXTERNAL
+    description: External reference, the VREFSD+ pin must be forced externally.
+    value: 0
+  - name: INTERNAL_1V2
+    description: Internal reference forced to the 1.2 V bandgap voltage.
+    value: 1
+  - name: INTERNAL_1V8
+    description: Internal reference forced to the 1.8 V bandgap voltage.
+    value: 2
+  - name: VDDSD
+    description: Internal reference forced to VDDSDx.
+    value: 3
+enum/SE:
+  bit_size: 2
+  variants:
+  - name: DIFFERENTIAL
+    description: Conversions are executed in differential mode.
+    value: 0
+  - name: SINGLE_ENDED_OFFSET
+    description: Conversions are executed in single-ended offset mode.
+    value: 1
+  - name: SINGLE_ENDED_ZERO_REFERENCE
+    description: Conversions are executed in single-ended zero-volt reference mode.
+    value: 3

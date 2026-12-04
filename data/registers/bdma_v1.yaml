@@ -1,20 +1,23 @@
 block/CH:
-  description: 'Channel cluster: CCR?, CNDTR?, CPAR?, and CMAR? registers'
+  description: 'Channel cluster: CCR?, CNDTR?, CPAR?, CMAR? (CM0AR?) and CM1AR? registers'
   items:
   - name: CR
-    description: DMA channel configuration register (DMA_CCR)
+    description: DMA channel x configuration register (DMA_CCR)
     byte_offset: 0
     fieldset: CR
   - name: NDTR
-    description: DMA channel 1 number of data register
+    description: DMA channel x number of data register
     byte_offset: 4
     fieldset: NDTR
   - name: PAR
-    description: DMA channel 1 peripheral address register
+    description: DMA channel x peripheral address register
     byte_offset: 8
   - name: MAR
-    description: DMA channel 1 memory address register
+    description: DMA channel x memory address register (memory 0 address register CM0AR on STM32H7 BDMA and STM32L5)
     byte_offset: 12
+  - name: M1AR
+    description: DMA channel x memory 1 address register, used in double-buffer mode (only on STM32H7 BDMA and STM32L5; reserved on other chips)
+    byte_offset: 16
 block/DMA:
   description: DMA controller
   items:
@@ -29,14 +32,14 @@ block/DMA:
     access: Write
     fieldset: ISR
   - name: CH
-    description: 'Channel cluster: CCR?, CNDTR?, CPAR?, and CMAR? registers'
+    description: 'Channel cluster: CCR?, CNDTR?, CPAR?, CMAR? (CM0AR?) and CM1AR? registers'
     array:
       len: 8
       stride: 20
     byte_offset: 8
     block: CH
 fieldset/CR:
-  description: DMA channel configuration register (DMA_CCR)
+  description: DMA channel x configuration register (DMA_CCR)
   fields:
   - name: EN
     description: Channel enable
@@ -90,44 +93,78 @@ fieldset/CR:
     description: Memory to memory mode enabled
     bit_offset: 14
     bit_size: 1
+  - name: DBM
+    description: Double-buffer mode (only on STM32H7 BDMA and STM32L5)
+    bit_offset: 15
+    bit_size: 1
+  - name: CT
+    description: Current target memory of DMA transfer in double-buffer mode (only on STM32H7 BDMA and STM32L5)
+    bit_offset: 16
+    bit_size: 1
+    enum: CT
+  - name: SECM
+    description: Secure mode (only on STM32L5 and STM32WL5x)
+    bit_offset: 17
+    bit_size: 1
+  - name: SSEC
+    description: Security of the DMA transfer from the source (only on STM32L5 and STM32WL5x)
+    bit_offset: 18
+    bit_size: 1
+  - name: DSEC
+    description: Security of the DMA transfer to the destination (only on STM32L5 and STM32WL5x)
+    bit_offset: 19
+    bit_size: 1
+  - name: PRIV
+    description: Privileged mode (only on STM32L5 and STM32WL)
+    bit_offset: 20
+    bit_size: 1
 fieldset/ISR:
-  description: DMA interrupt status register (DMA_ISR)
+  description: DMA interrupt status register (DMA_ISR) / interrupt flag clear register (DMA_IFCR)
   fields:
   - name: GIF
-    description: Channel 1 Global interrupt flag
+    description: Channel x global interrupt flag
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 4
   - name: TCIF
-    description: Channel 1 Transfer Complete flag
+    description: Channel x transfer complete flag
     bit_offset: 1
     bit_size: 1
     array:
       len: 8
       stride: 4
   - name: HTIF
-    description: Channel 1 Half Transfer Complete flag
+    description: Channel x half transfer flag
     bit_offset: 2
     bit_size: 1
     array:
       len: 8
       stride: 4
   - name: TEIF
-    description: Channel 1 Transfer Error flag
+    description: Channel x transfer error flag
     bit_offset: 3
     bit_size: 1
     array:
       len: 8
       stride: 4
 fieldset/NDTR:
-  description: DMA channel 1 number of data register
+  description: DMA channel x number of data register
   fields:
   - name: NDT
-    description: Number of data to transfer
+    description: Number of data to transfer (bits 17:16 only on STM32L5 and STM32WL; 16-bit on other chips)
     bit_offset: 0
-    bit_size: 16
+    bit_size: 18
+enum/CT:
+  bit_size: 1
+  variants:
+  - name: Memory0
+    description: The current target memory is Memory 0 (addressed by MAR)
+    value: 0
+  - name: Memory1
+    description: The current target memory is Memory 1 (addressed by M1AR)
+    value: 1
 enum/DIR:
   bit_size: 1
   variants:

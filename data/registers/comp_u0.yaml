@@ -1,131 +1,172 @@
 block/COMP:
   description: Comparator.
   items:
-    - name: CSR
-      description: Comparator control and status register.
-      byte_offset: 0
-      fieldset: CSR
+  - name: CSR
+    description: Comparator control and status register.
+    byte_offset: 0
+    fieldset: CSR
 fieldset/CSR:
-  description: control and status register.
+  description: Comparator control and status register.
   fields:
-    - name: EN
-      description: Enable
-      bit_offset: 0
-      bit_size: 1
-    - name: INMSEL
-      description: Input minus selection bits.
-      bit_offset: 4
-      bit_size: 4
-    - name: INPSEL
-      description: Input plus selection bit.
-      bit_offset: 8
-      bit_size: 3
-    - name: WINMODE
-      description: Comparator 1 noninverting input selector for window mode.
-      bit_offset: 11
-      bit_size: 1
-      enum: WindowMode
-    - name: WINOUT
-      description: Comparator 1 output selector.
-      bit_offset: 14
-      bit_size: 1
-      enum: WindowOut
-    - name: POLARITY
-      description: Polarity selection bit.
-      bit_offset: 15
-      bit_size: 1
-      enum: Polarity
-    - name: HYST
-      description: Hysteresis selection bits.
-      bit_offset: 16
-      bit_size: 2
-      enum: HYST
-    - name: PWRMODE
-      description: Power Mode.
-      bit_offset: 18
-      bit_size: 2
-      enum: PWRMODE
-    - name: BLANKSEL
-      description: Blanking source selection bits.
-      bit_offset: 20
-      bit_size: 5
-      enum: BLANKING
-    - name: VALUE
-      description: Output status bit.
-      bit_offset: 30
-      bit_size: 1
-    - name: LOCK
-      description: Register lock bit.
-      bit_offset: 31
-      bit_size: 1
-enum/BLANKING:
+  - name: EN
+    description: Comparator enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: INMSEL
+    description: Comparator signal selector for inverting input INM.
+    bit_offset: 4
+    bit_size: 4
+    enum: INM
+  - name: INPSEL
+    description: Comparator signal selector for non-inverting input INP. 3 bits on COMP1, 2 bits (bit 10 reserved) on COMP2.
+    bit_offset: 8
+    bit_size: 3
+  - name: WINMODE
+    description: Comparator non-inverting input selector for window mode.
+    bit_offset: 11
+    bit_size: 1
+    enum: WindowMode
+  - name: WINOUT
+    description: Comparator output selector.
+    bit_offset: 14
+    bit_size: 1
+    enum: WindowOut
+  - name: POLARITY
+    description: Comparator polarity selector.
+    bit_offset: 15
+    bit_size: 1
+    enum: Polarity
+  - name: HYST
+    description: Comparator hysteresis selector.
+    bit_offset: 16
+    bit_size: 2
+    enum: Hysteresis
+  - name: PWRMODE
+    description: Comparator power mode selector.
+    bit_offset: 18
+    bit_size: 2
+    enum: PowerMode
+  - name: BLANKSEL
+    description: Comparator blanking source selector.
+    bit_offset: 20
+    bit_size: 5
+    enum: Blanking
+  - name: VALUE
+    description: Comparator output status.
+    bit_offset: 30
+    bit_size: 1
+  - name: LOCK
+    description: CSR register lock (set only, cleared by system reset).
+    bit_offset: 31
+    bit_size: 1
+enum/Blanking:
   bit_size: 5
   variants:
-    - name: NoBlanking
-      description: No blanking.
-      value: 0
-    - name: TIM1OC4
-      description: TIM1 OC4 enabled as blanking source
-      value: 1
-    - name: TIM1OC5
-      description: TIM1 OC5 enabled as blanking source
-      value: 2
-    - name: TIM2OC3
-      description: TIM5 OC3 enabled as blanking source
-      value: 4
-    - name: TIM3OC3
-      description: TIM3 OC3 enabled as blanking source
-      value: 8
-    - name: TIM15OC2
-      description: TIM15 OC2 enabled as blanking source
-      value: 16
-enum/HYST:
+  - name: NoBlanking
+    description: No blanking.
+    value: 0
+  - name: Blank1
+    description: TIM1 OC4.
+    value: 1
+  - name: Blank2
+    description: TIM1 OC5.
+    value: 2
+  - name: Blank3
+    description: TIM2 OC3.
+    value: 4
+  - name: Blank4
+    description: TIM3 OC3.
+    value: 8
+  - name: Blank5
+    description: TIM15 OC2.
+    value: 16
+enum/Hysteresis:
   bit_size: 2
   variants:
-    - name: None
-      value: 0
-    - name: Low
-      value: 1
-    - name: Medium
-      value: 2
-    - name: High
-      value: 3
+  - name: None
+    description: No hysteresis.
+    value: 0
+  - name: Low
+    description: Low hysteresis.
+    value: 1
+  - name: Medium
+    description: Medium hysteresis.
+    value: 2
+  - name: High
+    description: High hysteresis.
+    value: 3
+enum/INM:
+  bit_size: 4
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DAC1
+    description: DAC channel 1.
+    value: 4
+  - name: INM1
+    description: COMPx_INM1 GPIO.
+    value: 5
+  - name: INM2
+    description: COMPx_INM2 GPIO.
+    value: 6
+  - name: INM3
+    description: COMPx_INM3 GPIO.
+    value: 7
+  - name: INM4
+    description: COMPx_INM4 GPIO.
+    value: 8
+  - name: INM5
+    description: COMPx_INM5 GPIO.
+    value: 9
 enum/Polarity:
   bit_size: 1
   variants:
-    - name: NotInverted
-      description: Output is not inverted.
-      value: 0
-    - name: Inverted
-      description: Output is inverted.
-      value: 1
-enum/PWRMODE:
+  - name: NotInverted
+    description: Output is not inverted.
+    value: 0
+  - name: Inverted
+    description: Output is inverted.
+    value: 1
+enum/PowerMode:
   bit_size: 2
   variants:
-    - name: HighSpeed
-      description: High speed / full power.
-      value: 0
-    - name: MediumSpeed
-      description: Medium speed / medium power.
-      value: 1
-    - name: LowSpeed
-      description: Very-low speed / ultra-low power.
-      value: 3
+  - name: HighSpeed
+    description: High speed / high power.
+    value: 0
+  - name: MediumSpeed
+    description: Medium speed / medium power.
+    value: 1
+  - name: MediumSpeed2
+    description: Medium speed / medium power (same as MediumSpeed).
+    value: 2
+  - name: UltraLow
+    description: Low speed / low power.
+    value: 3
 enum/WindowMode:
   bit_size: 1
   variants:
-    - name: ThisInpsel
-      description: Signal selected with INPSEL[2:0] bitfield of this register.
-      value: 0
-    - name: OtherInpsel
-      description: Signal selected with INPSEL[2:0] bitfield of the other register (required for window mode).
-      value: 1
+  - name: ThisInpsel
+    description: Signal selected with the INPSEL bitfield of this register.
+    value: 0
+  - name: OtherInpsel
+    description: INP signal of the other comparator of the pair (required for window mode).
+    value: 1
 enum/WindowOut:
   bit_size: 1
   variants:
-    - name: COMP1_VALUE
-      description: Comparator 1 value.
-      value: 0
-    - name: COMP1_VALUE XOR COMP2_VALUE
-      description: Comparator 1 value XOR comparator 2 value (required for window mode).
-      value: 1
+  - name: OwnValue
+    description: This comparator's VALUE.
+    value: 0
+  - name: XorValue
+    description: COMP1_VALUE XOR COMP2_VALUE (required for window mode).
+    value: 1

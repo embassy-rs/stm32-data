@@ -105,25 +105,27 @@ fieldset/OPTCR:
     bit_offset: 1
     bit_size: 1
   - name: BOR_LEV
-    description: BOR reset Level
+    description: BOR reset level
     bit_offset: 2
     bit_size: 2
+    enum: BOR_LEV
   - name: WDG_SW
-    description: WDG_SW User option bytes
+    description: 'Watchdog selection (0: hardware watchdog, 1: software watchdog)'
     bit_offset: 5
     bit_size: 1
   - name: nRST_STOP
-    description: nRST_STOP User option bytes
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 6
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY User option bytes
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 7
     bit_size: 1
   - name: RDP
-    description: Read protect
+    description: Read protection level
     bit_offset: 8
     bit_size: 8
+    enum: RDP
   - name: nWRP
     description: Not write protect
     bit_offset: 16
@@ -159,6 +161,21 @@ fieldset/SR:
     description: Busy
     bit_offset: 16
     bit_size: 1
+enum/BOR_LEV:
+  bit_size: 2
+  variants:
+  - name: Level3
+    description: BOR level 3 (VBOR3)
+    value: 0
+  - name: Level2
+    description: BOR level 2 (VBOR2)
+    value: 1
+  - name: Level1
+    description: BOR level 1 (VBOR1)
+    value: 2
+  - name: DISABLE
+    description: BOR off, POR/PDR reset threshold level is applied
+    value: 3
 enum/LATENCY:
   bit_size: 3
   variants:
@@ -201,3 +218,15 @@ enum/PSIZE:
   - name: PSIZE64
     description: Program x64
     value: 3
+enum/RDP:
+  bit_size: 8
+  variants:
+  - name: Level0
+    description: Level 0, no protection
+    value: 170
+  - name: Level1
+    description: Level 1, read protection (any value other than 0xAA and 0xCC)
+    value: 187
+  - name: Level2
+    description: Level 2, chip protection
+    value: 204

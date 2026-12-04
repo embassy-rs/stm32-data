@@ -36,21 +36,21 @@ block/CRYP:
     access: Read
     fieldset: MISR
   - name: KEY
-    description: Cluster KEY%s, containing K?LR, K?RR.
+    description: Key registers (KxLR/KxRR).
     array:
       len: 4
       stride: 8
     byte_offset: 32
     block: KEY
   - name: INIT
-    description: Cluster INIT%s, containing IV?LR, IV?RR.
+    description: Initialization vector registers (IVxLR/IVxRR).
     array:
       len: 2
       stride: 8
     byte_offset: 64
     block: INIT
 block/INIT:
-  description: Cluster INIT%s, containing IV?LR, IV?RR.
+  description: Initialization vector registers (IVxLR/IVxRR).
   items:
   - name: IVLR
     description: initialization vector registers.
@@ -59,7 +59,7 @@ block/INIT:
     description: initialization vector registers.
     byte_offset: 4
 block/KEY:
-  description: Cluster KEY%s, containing K?LR, K?RR.
+  description: Key registers (KxLR/KxRR).
   items:
   - name: KLR
     description: key registers.
@@ -76,18 +76,22 @@ fieldset/CR:
     description: Algorithm direction.
     bit_offset: 2
     bit_size: 1
+    enum: ALGODIR
   - name: ALGOMODE
     description: Algorithm mode.
     bit_offset: 3
     bit_size: 3
+    enum: ALGOMODE
   - name: DATATYPE
     description: Data type selection.
     bit_offset: 6
     bit_size: 2
+    enum: DATATYPE
   - name: KEYSIZE
     description: Key size selection (AES mode only).
     bit_offset: 8
     bit_size: 2
+    enum: KEYSIZE
   - name: FFLUSH
     description: FIFO flush.
     bit_offset: 14
@@ -163,3 +167,66 @@ fieldset/SR:
     description: Busy bit.
     bit_offset: 4
     bit_size: 1
+enum/ALGODIR:
+  bit_size: 1
+  variants:
+  - name: Encryption
+    description: Encryption.
+    value: 0
+  - name: Decryption
+    description: Decryption.
+    value: 1
+enum/ALGOMODE:
+  bit_size: 3
+  variants:
+  - name: TDES_ECB
+    description: Triple-DES electronic codebook.
+    value: 0
+  - name: TDES_CBC
+    description: Triple-DES cipher block chaining.
+    value: 1
+  - name: DES_ECB
+    description: Simple DES electronic codebook.
+    value: 2
+  - name: DES_CBC
+    description: Simple DES cipher block chaining.
+    value: 3
+  - name: AES_ECB
+    description: AES electronic codebook.
+    value: 4
+  - name: AES_CBC
+    description: AES cipher block chaining.
+    value: 5
+  - name: AES_CTR
+    description: AES counter mode.
+    value: 6
+  - name: AES_KEY
+    description: AES key preparation for ECB or CBC decryption.
+    value: 7
+enum/DATATYPE:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No swapping (32-bit data).
+    value: 0
+  - name: HalfWord
+    description: Half-word swapping (16-bit data).
+    value: 1
+  - name: Byte
+    description: Byte swapping (8-bit data).
+    value: 2
+  - name: Bit
+    description: Bit-level swapping.
+    value: 3
+enum/KEYSIZE:
+  bit_size: 2
+  variants:
+  - name: Bits128
+    description: 128-bit key.
+    value: 0
+  - name: Bits192
+    description: 192-bit key.
+    value: 1
+  - name: Bits256
+    description: 256-bit key.
+    value: 2

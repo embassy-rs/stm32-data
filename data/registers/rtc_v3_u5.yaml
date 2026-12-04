@@ -30,12 +30,12 @@ block/RTC:
     description: Control register
     byte_offset: 24
     fieldset: CR
-  - name: PRIVCR
+  - name: PRIVCFGR
     description: Privilege mode control register
     byte_offset: 28
-    fieldset: PRIVCR
+    fieldset: PRIVCFGR
   - name: SECCFGR
-    description: Secure mode control register
+    description: Secure configuration register
     byte_offset: 32
     fieldset: SECCFGR
   - name: WPR
@@ -87,7 +87,7 @@ block/RTC:
     access: Read
     fieldset: SR
   - name: MISR
-    description: Masked interrupt status register
+    description: Nonsecure masked interrupt status register
     byte_offset: 84
     access: Read
     fieldset: MISR
@@ -109,7 +109,7 @@ block/RTC:
     byte_offset: 112
     fieldset: ALRBINR
 fieldset/ALRBINR:
-  description: RTC alarm A binary mode register
+  description: Alarm binary mode register
   fields:
   - name: SS
     description: Synchronous counter alarm value in Binary mode
@@ -127,7 +127,7 @@ fieldset/ALRMR:
     bit_offset: 4
     bit_size: 3
   - name: MSK1
-    description: Alarm A seconds mask
+    description: Alarm seconds mask
     bit_offset: 7
     bit_size: 1
     enum: ALRMR_MSK
@@ -140,7 +140,7 @@ fieldset/ALRMR:
     bit_offset: 12
     bit_size: 3
   - name: MSK2
-    description: Alarm A minutes mask
+    description: Alarm minutes mask
     bit_offset: 15
     bit_size: 1
     enum: ALRMR_MSK
@@ -156,9 +156,9 @@ fieldset/ALRMR:
     description: AM/PM notation
     bit_offset: 22
     bit_size: 1
-    enum: ALRMR_PM
+    enum: AMPM
   - name: MSK3
-    description: Alarm A hours mask
+    description: Alarm hours mask
     bit_offset: 23
     bit_size: 1
     enum: ALRMR_MSK
@@ -176,7 +176,7 @@ fieldset/ALRMR:
     bit_size: 1
     enum: ALRMR_WDSEL
   - name: MSK4
-    description: Alarm A date mask
+    description: Alarm date mask
     bit_offset: 31
     bit_size: 1
     enum: ALRMR_MSK
@@ -209,20 +209,17 @@ fieldset/CALR:
     bit_size: 1
     enum: LPCAL
   - name: CALW16
-    description: Use a 16-second calibration cycle period
+    description: Use a 16-second calibration cycle period (must not be set if CALW8 = 1)
     bit_offset: 13
     bit_size: 1
-    enum: CALW16
   - name: CALW8
     description: Use an 8-second calibration cycle period
     bit_offset: 14
     bit_size: 1
-    enum: CALW8
   - name: CALP
     description: Increase frequency of RTC by 488.5 ppm
     bit_offset: 15
     bit_size: 1
-    enum: CALP
 fieldset/CR:
   description: Control register
   fields:
@@ -327,7 +324,7 @@ fieldset/CR:
     bit_offset: 26
     bit_size: 1
   - name: ALRFCLR
-    description: ALRFCLR
+    description: Alarm x flag automatic clear
     bit_offset: 27
     bit_size: 1
     array:
@@ -381,7 +378,7 @@ fieldset/ICSR:
   description: Initialization control and status register
   fields:
   - name: WUTWF
-    description: Wakeup timer write enabled
+    description: Wakeup timer write flag
     bit_offset: 2
     bit_size: 1
   - name: SHPF
@@ -401,7 +398,7 @@ fieldset/ICSR:
     bit_offset: 6
     bit_size: 1
   - name: INIT
-    description: Enter Initialization mode
+    description: Initialization mode
     bit_offset: 7
     bit_size: 1
   - name: BIN
@@ -418,43 +415,36 @@ fieldset/ICSR:
     description: Recalibration pending Flag
     bit_offset: 16
     bit_size: 1
-    enum: RECALPF
 fieldset/MISR:
-  description: Masked interrupt status register
+  description: Nonsecure masked interrupt status register
   fields:
   - name: ALRMF
-    description: Alarm masked flag
+    description: Alarm x masked flag
     bit_offset: 0
     bit_size: 1
     array:
       len: 2
       stride: 1
-    enum: ALRMF
   - name: WUTMF
     description: Wakeup timer masked flag
     bit_offset: 2
     bit_size: 1
-    enum: WUTMF
   - name: TSMF
     description: Timestamp masked flag
     bit_offset: 3
     bit_size: 1
-    enum: TSMF
   - name: TSOVMF
     description: Timestamp overflow masked flag
     bit_offset: 4
     bit_size: 1
-    enum: TSOVMF
   - name: ITSMF
     description: Internal timestamp masked flag
     bit_offset: 5
     bit_size: 1
-    enum: ITSMF
   - name: SSRUMF
     description: SSR underflow masked flag
     bit_offset: 6
     bit_size: 1
-    enum: SSRUMF
 fieldset/PRER:
   description: Prescaler register
   fields:
@@ -466,34 +456,34 @@ fieldset/PRER:
     description: Asynchronous prescaler factor
     bit_offset: 16
     bit_size: 7
-fieldset/PRIVCR:
+fieldset/PRIVCFGR:
   description: Privilege mode control register
   fields:
   - name: ALRPRIV
-    description: ALRPRIV
+    description: Alarm x privilege protection (alarm A also covers SSR underflow)
     bit_offset: 0
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: WUTPRIV
-    description: WUTPRIV
+    description: Wakeup timer privilege protection
     bit_offset: 2
     bit_size: 1
   - name: TSPRIV
-    description: TSPRIV
+    description: Timestamp privilege protection
     bit_offset: 3
     bit_size: 1
   - name: CALPRIV
-    description: CALPRIV
+    description: Shift register, daylight saving, calibration and reference clock privilege protection
     bit_offset: 13
     bit_size: 1
   - name: INITPRIV
-    description: INITPRIV
+    description: Initialization privilege protection
     bit_offset: 14
     bit_size: 1
   - name: PRIV
-    description: PRIV
+    description: RTC privilege protection
     bit_offset: 15
     bit_size: 1
 fieldset/SCR:
@@ -506,61 +496,54 @@ fieldset/SCR:
     array:
       len: 2
       stride: 1
-    enum: CALRF
   - name: CWUTF
     description: Clear wakeup timer flag
     bit_offset: 2
     bit_size: 1
-    enum: CALRF
   - name: CTSF
     description: Clear timestamp flag
     bit_offset: 3
     bit_size: 1
-    enum: CALRF
   - name: CTSOVF
     description: Clear timestamp overflow flag
     bit_offset: 4
     bit_size: 1
-    enum: CALRF
   - name: CITSF
     description: Clear internal timestamp flag
     bit_offset: 5
     bit_size: 1
-    enum: CALRF
   - name: CSSRUF
     description: Clear SSR underflow flag
     bit_offset: 6
     bit_size: 1
-    enum: CALRF
 fieldset/SECCFGR:
-  description: Secure mode control register
+  description: Secure configuration register
   fields:
-  - name: ALRASEC
-    description: ALRASEC
+  - name: ALRSEC
+    description: Alarm x protection (alarm A also covers SSR underflow)
     bit_offset: 0
     bit_size: 1
-  - name: ALRBSEC
-    description: ALRBSEC
-    bit_offset: 1
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: WUTSEC
-    description: WUTSEC
+    description: Wakeup timer protection
     bit_offset: 2
     bit_size: 1
   - name: TSSEC
-    description: TSSEC
+    description: Timestamp protection
     bit_offset: 3
     bit_size: 1
   - name: CALSEC
-    description: CALSEC
+    description: Shift register, daylight saving, calibration and reference clock protection
     bit_offset: 13
     bit_size: 1
   - name: INITSEC
-    description: INITSEC
+    description: Initialization protection
     bit_offset: 14
     bit_size: 1
   - name: SEC
-    description: SEC
+    description: RTC global protection
     bit_offset: 15
     bit_size: 1
 fieldset/SHIFTR:
@@ -585,23 +568,23 @@ fieldset/SMISR:
       len: 2
       stride: 1
   - name: WUTMF
-    description: WUTMF
+    description: Wakeup timer interrupt secure masked flag
     bit_offset: 2
     bit_size: 1
   - name: TSMF
-    description: TSMF
+    description: Timestamp interrupt secure masked flag
     bit_offset: 3
     bit_size: 1
   - name: TSOVMF
-    description: TSOVMF
+    description: Timestamp overflow interrupt secure masked flag
     bit_offset: 4
     bit_size: 1
   - name: ITSMF
-    description: ITSMF
+    description: Internal timestamp interrupt secure masked flag
     bit_offset: 5
     bit_size: 1
   - name: SSRUMF
-    description: SSRUMF
+    description: SSR underflow interrupt secure masked flag
     bit_offset: 6
     bit_size: 1
 fieldset/SR:
@@ -614,32 +597,26 @@ fieldset/SR:
     array:
       len: 2
       stride: 1
-    enum: ALRF
   - name: WUTF
     description: Wakeup timer flag
     bit_offset: 2
     bit_size: 1
-    enum: WUTF
   - name: TSF
     description: Timestamp flag
     bit_offset: 3
     bit_size: 1
-    enum: TSF
   - name: TSOVF
     description: Timestamp overflow flag
     bit_offset: 4
     bit_size: 1
-    enum: TSOVF
   - name: ITSF
     description: Internal timestamp flag
     bit_offset: 5
     bit_size: 1
-    enum: ITSF
   - name: SSRUF
     description: SSR underflow flag
     bit_offset: 6
     bit_size: 1
-    enum: SSRUF
 fieldset/SSR:
   description: Sub second register
   fields:
@@ -740,6 +717,7 @@ fieldset/TSTR:
     description: AM/PM notation
     bit_offset: 22
     bit_size: 1
+    enum: AMPM
 fieldset/WPR:
   description: Write protection register
   fields:
@@ -759,35 +737,14 @@ fieldset/WUTR:
     description: Wakeup auto-reload output clear value
     bit_offset: 16
     bit_size: 16
-enum/ALRF:
-  bit_size: 1
-  variants:
-  - name: Match
-    description: This flag is set by hardware when the time/date registers (RTC_TR and RTC_DR) match the Alarm A register (RTC_ALRMAR)
-    value: 1
-enum/ALRMF:
-  bit_size: 1
-  variants:
-  - name: Match
-    description: This flag is set by hardware when the time/date registers (RTC_TR and RTC_DR) match the Alarm A register (RTC_ALRMAR)
-    value: 1
 enum/ALRMR_MSK:
   bit_size: 1
   variants:
   - name: ToMatch
-    description: Alarm set if the date/day match
+    description: Alarm is set only if this field matches
     value: 0
   - name: NotMatch
-    description: Date/day don’t care in Alarm comparison
-    value: 1
-enum/ALRMR_PM:
-  bit_size: 1
-  variants:
-  - name: AM
-    description: AM or 24-hour format
-    value: 0
-  - name: PM
-    description: PM
+    description: This field is don't care in the alarm comparison
     value: 1
 enum/ALRMR_WDSEL:
   bit_size: 1
@@ -805,7 +762,7 @@ enum/ALRMSSR_SSCLR:
     description: The synchronous binary counter (SS[31:0] in RTC_SSR) is free-running
     value: 0
   - name: ALRMBINR
-    description: The synchronous binary counter (SS[31:0] in RTC_SSR) is running from 0xFFFF FFFF to RTC_ALRMABINR → SS[31:0] value and is automatically reloaded with 0xFFFF FFFF when reaching RTC_ALRMABINR → SS[31:0]
+    description: The synchronous binary counter (SS[31:0] in RTC_SSR) is running from 0xFFFF FFFF to the RTC_ALRxBINR.SS[31:0] value and is automatically reloaded with 0xFFFF FFFF when reaching it
     value: 1
 enum/AMPM:
   bit_size: 1
@@ -856,35 +813,8 @@ enum/BIN:
     description: Free running BCD calendar and Binary modes
     value: 2
   - name: BinBCD2
-    description: Free running BCD calendar and Binary modes
+    description: Free running BCD calendar and Binary modes (same as BinBCD)
     value: 3
-enum/CALP:
-  bit_size: 1
-  variants:
-  - name: NoChange
-    description: No RTCCLK pulses are added
-    value: 0
-  - name: IncreaseFreq
-    description: One RTCCLK pulse is effectively inserted every 2^11 pulses (frequency increased by 488.5 ppm)
-    value: 1
-enum/CALRF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear interrupt flag by writing 1
-    value: 1
-enum/CALW16:
-  bit_size: 1
-  variants:
-  - name: SixteenSeconds
-    description: When CALW16 is set to ‘1’, the 16-second calibration cycle period is selected.This bit must not be set to ‘1’ if CALW8=1
-    value: 1
-enum/CALW8:
-  bit_size: 1
-  variants:
-  - name: EightSeconds
-    description: When CALW8 is set to ‘1’, the 8-second calibration cycle period is selected
-    value: 1
 enum/COSEL:
   bit_size: 1
   variants:
@@ -903,18 +833,6 @@ enum/FMT:
   - name: AmPm
     description: AM/PM hour format
     value: 1
-enum/ITSF:
-  bit_size: 1
-  variants:
-  - name: TimestampEvent
-    description: This flag is set by hardware when a timestamp on the internal event occurs
-    value: 1
-enum/ITSMF:
-  bit_size: 1
-  variants:
-  - name: TimestampEvent
-    description: This flag is set by hardware when a timestamp on the internal event occurs
-    value: 1
 enum/KEY:
   bit_size: 8
   variants:
@@ -931,10 +849,10 @@ enum/LPCAL:
   bit_size: 1
   variants:
   - name: RTCCLK
-    description: Calibration window is 220 RTCCLK, which is a high-consumption mode. This mode should be set only when less than 32s calibration window is required
+    description: Calibration window is 2^20 RTCCLK, which is a high-consumption mode. This mode should be set only when less than 32s calibration window is required
     value: 0
   - name: CkApre
-    description: Calibration window is 220 ck_apre, which is the required configuration for ultra-low consumption mode
+    description: Calibration window is 2^20 ck_apre, which is the required configuration for ultra-low consumption mode
     value: 1
 enum/OSEL:
   bit_size: 2
@@ -955,28 +873,10 @@ enum/POL:
   bit_size: 1
   variants:
   - name: High
-    description: The pin is high when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
+    description: The pin is high when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0]), or when a TAMPxF/ITAMPxF is asserted (if TAMPOE = 1)
     value: 0
   - name: Low
-    description: The pin is low when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
-    value: 1
-enum/RECALPF:
-  bit_size: 1
-  variants:
-  - name: Pending
-    description: The RECALPF status flag is automatically set to 1 when software writes to the RTC_CALR register, indicating that the RTC_CALR register is blocked. When the new calibration settings are taken into account, this bit returns to 0
-    value: 1
-enum/SSRUF:
-  bit_size: 1
-  variants:
-  - name: Underflow
-    description: This flag is set by hardware when the SSR rolls under 0. SSRUF is not set when SSCLR=1
-    value: 1
-enum/SSRUMF:
-  bit_size: 1
-  variants:
-  - name: Underflow
-    description: This flag is set by hardware when the SSR rolls under 0. SSRUF is not set when SSCLR=1
+    description: The pin is low when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0]), or when a TAMPxF/ITAMPxF is asserted (if TAMPOE = 1)
     value: 1
 enum/TAMPALRM_TYPE:
   bit_size: 1
@@ -996,30 +896,6 @@ enum/TSEDGE:
   - name: FallingEdge
     description: RTC_TS input falling edge generates a time-stamp event
     value: 1
-enum/TSF:
-  bit_size: 1
-  variants:
-  - name: TimestampEvent
-    description: This flag is set by hardware when a time-stamp event occurs
-    value: 1
-enum/TSMF:
-  bit_size: 1
-  variants:
-  - name: TimestampEvent
-    description: This flag is set by hardware when a time-stamp event occurs
-    value: 1
-enum/TSOVF:
-  bit_size: 1
-  variants:
-  - name: Overflow
-    description: This flag is set by hardware when a time-stamp event occurs while TSF is already set
-    value: 1
-enum/TSOVMF:
-  bit_size: 1
-  variants:
-  - name: Overflow
-    description: This flag is set by hardware when a time-stamp event occurs while TSF is already set
-    value: 1
 enum/WUCKSEL:
   bit_size: 3
   variants:
@@ -1038,18 +914,12 @@ enum/WUCKSEL:
   - name: ClockSpare
     description: ck_spre (usually 1 Hz) clock is selected
     value: 4
+  - name: ClockSpareAlt
+    description: ck_spre (usually 1 Hz) clock is selected (same as ClockSpare)
+    value: 5
   - name: ClockSpareWithOffset
     description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value
     value: 6
-enum/WUTF:
-  bit_size: 1
-  variants:
-  - name: Zero
-    description: This flag is set by hardware when the wakeup auto-reload counter reaches 0
-    value: 1
-enum/WUTMF:
-  bit_size: 1
-  variants:
-  - name: Zero
-    description: This flag is set by hardware when the wakeup auto-reload counter reaches 0
-    value: 1
+  - name: ClockSpareWithOffsetAlt
+    description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value (same as ClockSpareWithOffset)
+    value: 7

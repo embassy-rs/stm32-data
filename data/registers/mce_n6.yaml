@@ -8,14 +8,17 @@ block/MCE:
   - name: SR
     description: MCE status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: IASR
     description: MCE illegal access status register.
     byte_offset: 8
+    access: Read
     fieldset: IASR
   - name: IACR
     description: MCE illegal access clear register.
     byte_offset: 12
+    access: Write
     fieldset: IACR
   - name: IAIER
     description: MCE illegal access interrupt enable register.
@@ -24,80 +27,71 @@ block/MCE:
   - name: IADDR
     description: MCE illegal address register.
     byte_offset: 36
+    access: Read
     fieldset: IADDR
   - name: REGCR
-    description: MCE region 1 configuration register.
+    description: MCE region x configuration register.
     array:
       len: 4
       stride: 16
     byte_offset: 64
     fieldset: REGCR
   - name: SADDR
-    description: MCE start address for region 1 register.
+    description: MCE start address for region x register.
     array:
       len: 4
       stride: 16
     byte_offset: 68
     fieldset: SADDR
   - name: EADDR
-    description: MCE end address for region 1 register.
+    description: MCE end address for region x register.
     array:
       len: 4
       stride: 16
     byte_offset: 72
     fieldset: EADDR
   - name: MKEYR
-    description: .MCE master key 0.
+    description: MCE master key registers (MKEYR0 = key bits 31:0 ... MKEYR7 = bits 255:224; MKEYR4..7 only used with AES-256). Write-only, reads return zero.
     array:
       len: 8
       stride: 4
     byte_offset: 512
-    fieldset: MKEYR
+    access: Write
   - name: FMKEYR
-    description: MCE fast master key 0.
+    description: MCE fast master key registers (FMKEYR0 = key bits 31:0 ... FMKEYR7 = bits 255:224; FMKEYR4..7 only used with AES-256). Write-only, reads return zero.
     array:
       len: 8
       stride: 4
     byte_offset: 544
-    fieldset: FMKEYR
-  - name: CC1CFGR
-    description: MCE cipher context 1 configuration register.
+    access: Write
+  - name: CC
+    description: MCE cipher contexts (index 0 = cipher context 1, index 1 = cipher context 2).
+    array:
+      len: 2
+      stride: 48
     byte_offset: 576
-    fieldset: CC1CFGR
-  - name: CC1NR
-    description: MCE cipher context 1 nonce register 0.
+    block: CC
+block/CC:
+  items:
+  - name: CFGR
+    description: MCE cipher context z configuration register.
+    byte_offset: 0
+    fieldset: CCCFGR
+  - name: NR
+    description: MCE cipher context z nonce registers (NR0 = stream cipher nonce bits 31:0, NR1 = bits 63:32).
     array:
       len: 2
       stride: 4
-    byte_offset: 580
-    fieldset: CC1NR
-  - name: CC1KEYR
-    description: MCE cipher context 1 key register 0.
+    byte_offset: 4
+  - name: KEYR
+    description: MCE cipher context z key registers (KEYR0 = key bits 31:0 ... KEYR3 = bits 127:96). Write-only, reads return zero.
     array:
       len: 4
       stride: 4
-    byte_offset: 588
-    fieldset: CC1KEYR
-  - name: CC2CFGR
-    description: MCE cipher context 2 configuration register.
-    byte_offset: 624
-    fieldset: CC2CFGR
-  - name: CC2NR
-    description: MCE cipher context 2 nonce register 0.
-    array:
-      len: 2
-      stride: 4
-    byte_offset: 628
-    fieldset: CC2NR
-  - name: CC2KEYR
-    description: MCE cipher context 2 key register 0.
-    array:
-      len: 4
-      stride: 4
-    byte_offset: 636
-    fieldset: CC2KEYR
-fieldset/CC1CFGR:
-  description: MCE cipher context 1 configuration register.
+    byte_offset: 12
+    access: Write
+fieldset/CCCFGR:
+  description: MCE cipher context z configuration register.
   fields:
   - name: CCEN
     description: Cipher context enable.
@@ -112,9 +106,10 @@ fieldset/CC1CFGR:
     bit_offset: 2
     bit_size: 1
   - name: MODE
-    description: Authorized cipher mode.
+    description: Authorized cipher mode. Must match REGCR.ENC of the regions using this context.
     bit_offset: 4
     bit_size: 2
+    enum: MODE
   - name: KEYCRC
     description: Key CRC.
     bit_offset: 8
@@ -123,61 +118,6 @@ fieldset/CC1CFGR:
     description: Version.
     bit_offset: 16
     bit_size: 16
-fieldset/CC1KEYR:
-  description: MCE cipher context 1 key register 0.
-  fields:
-  - name: KEY
-    description: cipher key, bits [31:0].
-    bit_offset: 0
-    bit_size: 32
-fieldset/CC1NR:
-  description: MCE cipher context 1 nonce register 0.
-  fields:
-  - name: SCNONCE
-    description: Stream cipher nonce, bits [31:0].
-    bit_offset: 0
-    bit_size: 32
-fieldset/CC2CFGR:
-  description: MCE cipher context 2 configuration register.
-  fields:
-  - name: CCEN
-    description: Cipher context enable.
-    bit_offset: 0
-    bit_size: 1
-  - name: CCLOCK
-    description: Cipher context lock.
-    bit_offset: 1
-    bit_size: 1
-  - name: KEYLOCK
-    description: Key lock.
-    bit_offset: 2
-    bit_size: 1
-  - name: MODE
-    description: Authorized cipher mode.
-    bit_offset: 4
-    bit_size: 2
-  - name: KEYCRC
-    description: Key CRC.
-    bit_offset: 8
-    bit_size: 8
-  - name: VERSION
-    description: Version.
-    bit_offset: 16
-    bit_size: 16
-fieldset/CC2KEYR:
-  description: MCE cipher context 2 key register 0.
-  fields:
-  - name: KEY
-    description: cipher key, bits [31:0].
-    bit_offset: 0
-    bit_size: 32
-fieldset/CC2NR:
-  description: MCE cipher context 2 nonce register 0.
-  fields:
-  - name: SCNONCE
-    description: Stream cipher nonce, bits [31:0].
-    bit_offset: 0
-    bit_size: 32
 fieldset/CR:
   description: MCE configuration register.
   fields:
@@ -193,23 +133,14 @@ fieldset/CR:
     description: Cipher selection.
     bit_offset: 4
     bit_size: 2
+    enum: CIPHERSEL
 fieldset/EADDR:
-  description: MCE end address for region 1 register.
+  description: MCE end address for region x register.
   fields:
   - name: BADDEND
     description: Region address end.
     bit_offset: 12
     bit_size: 20
-fieldset/FMKEYR:
-  description: MCE fast master key 0.
-  fields:
-  - name: FMKEY
-    description: Fast master key bit 0 (i = 31 to 0).
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
 fieldset/IACR:
   description: MCE illegal access clear register.
   fields:
@@ -238,33 +169,24 @@ fieldset/IASR:
     description: Illegal access error flag.
     bit_offset: 1
     bit_size: 1
-fieldset/MKEYR:
-  description: .MCE master key 0.
-  fields:
-  - name: MKEY
-    description: Master key bit 0 (i = 31 to 0).
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
 fieldset/REGCR:
-  description: MCE region 1 configuration register.
+  description: MCE region x configuration register.
   fields:
   - name: BREN
     description: Base region enable.
     bit_offset: 0
     bit_size: 1
   - name: CTXID
-    description: Context ID.
+    description: Context ID (0 = master keys MKEYR/FMKEYR, 1 = cipher context 1, 2 = cipher context 2, 3 reserved).
     bit_offset: 9
     bit_size: 2
   - name: ENC
     description: Encrypted region.
     bit_offset: 14
     bit_size: 2
+    enum: ENC
 fieldset/SADDR:
-  description: MCE start address for region 1 register.
+  description: MCE start address for region x register.
   fields:
   - name: BADDSTART
     description: Region address start.
@@ -285,3 +207,45 @@ fieldset/SR:
     description: encryption disabled.
     bit_offset: 4
     bit_size: 1
+enum/CIPHERSEL:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: No cipher selected. Accesses to encrypted regions with BREN = 1 return zero / are ignored and set IAEF.
+    value: 0
+  - name: AES128
+    description: AES-128 cipher selected for all encrypted regions
+    value: 1
+  - name: NOEKEON
+    description: Noekeon cipher selected for all encrypted regions
+    value: 2
+  - name: AES256
+    description: AES-256 cipher selected for all encrypted regions
+    value: 3
+enum/ENC:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: No effect (region not encrypted)
+    value: 0
+  - name: STREAM
+    description: Stream cipher
+    value: 1
+  - name: BLOCK
+    description: SCA resistant block cipher
+    value: 2
+  - name: FAST_BLOCK
+    description: Fast block cipher
+    value: 3
+enum/MODE:
+  bit_size: 2
+  variants:
+  - name: STREAM
+    description: Stream cipher is allowed with this cipher context (MODE = 0X)
+    value: 0
+  - name: BLOCK
+    description: Block cipher is allowed with this cipher context
+    value: 2
+  - name: FAST_BLOCK
+    description: Fast block cipher is allowed with this cipher context
+    value: 3

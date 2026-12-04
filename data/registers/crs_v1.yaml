@@ -33,6 +33,7 @@ fieldset/CFGR:
     description: SYNC divider
     bit_offset: 24
     bit_size: 3
+    enum: SYNCDIV
   - name: SYNCSRC
     description: SYNC signal source selection
     bit_offset: 28
@@ -42,6 +43,7 @@ fieldset/CFGR:
     description: SYNC polarity selection
     bit_offset: 31
     bit_size: 1
+    enum: SYNCPOL
 fieldset/CR:
   description: control register
   fields:
@@ -74,9 +76,9 @@ fieldset/CR:
     bit_offset: 7
     bit_size: 1
   - name: TRIM
-    description: HSI48 oscillator smooth trimming
+    description: 'Oscillator (HSI48, HSIUSB48 on C0, HSI144 on C5) smooth trimming. 7 bits (14:8) on C0, C5, G0, G4, L4P5/L4Q5, L5, U0, U3 and U5; 6 bits (13:8, bit 14 reserved) on the other lines.'
     bit_offset: 8
-    bit_size: 6
+    bit_size: 7
 fieldset/ICR:
   description: interrupt flag clear register
   fields:
@@ -131,6 +133,7 @@ fieldset/ISR:
     description: Frequency error direction
     bit_offset: 15
     bit_size: 1
+    enum: FEDIR
   - name: FECAP
     description: Frequency error capture
     bit_offset: 16
@@ -145,5 +148,53 @@ enum/SYNCSRC:
     description: LSE selected as SYNC signal source
     value: 1
   - name: USB
-    description: USB SOF selected as SYNC signal source
+    description: USB SOF selected as SYNC signal source (OTG HS1 SOF on H72x..H75x, OTG_FS SOF on H7Rx/7Sx and H5E/H5F; reserved on STM32U59x/5Ax/5Fx/5Gx)
     value: 2
+  - name: SYNC_IN3
+    description: crs_sync_in_3 selected as SYNC signal source (OTG HS2 SOF on H74x/75x (and measured to work on H743/753), OTG_HS SOF on H7Rx/7Sx and H5E/H5F, HSE_1MHz (RTCPRE output) on C5; reserved on other lines)
+    value: 3
+enum/SYNCDIV:
+  bit_size: 3
+  variants:
+  - name: Div1
+    description: SYNC not divided
+    value: 0
+  - name: Div2
+    description: SYNC divided by 2
+    value: 1
+  - name: Div4
+    description: SYNC divided by 4
+    value: 2
+  - name: Div8
+    description: SYNC divided by 8
+    value: 3
+  - name: Div16
+    description: SYNC divided by 16
+    value: 4
+  - name: Div32
+    description: SYNC divided by 32
+    value: 5
+  - name: Div64
+    description: SYNC divided by 64
+    value: 6
+  - name: Div128
+    description: SYNC divided by 128
+    value: 7
+enum/SYNCPOL:
+  bit_size: 1
+  variants:
+  - name: RISING_EDGE
+    description: SYNC active on rising edge
+    value: 0
+  - name: FALLING_EDGE
+    description: SYNC active on falling edge
+    value: 1
+enum/FEDIR:
+  bit_size: 1
+  variants:
+  - name: UP
+    description: Up-counting direction, the actual frequency is above the target
+    value: 0
+  - name: DOWN
+    description: Down-counting direction, the actual frequency is below the target
+    value: 1

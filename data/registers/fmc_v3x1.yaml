@@ -20,7 +20,7 @@ block/FMC:
     byte_offset: 8
     fieldset: BCR
   - name: PCR
-    description: PC Card/NAND Flash control register
+    description: NAND Flash control register
     byte_offset: 128
     fieldset: PCR
   - name: SR
@@ -211,9 +211,10 @@ fieldset/BCR1:
     bit_offset: 21
     bit_size: 1
   - name: BMAP
-    description: 'FMC bank mapping These bits allows different to remap SDRAM bank2 or swap the FMC NOR/PSRAM and SDRAM banks.Refer to Table 10 for Note: The BMAP bits of the FMC_BCR2..4 registers are dont care. It is only enabled through the FMC_BCR1 register.'
+    description: FMC bank mapping. Allows remapping SDRAM bank 2 or swapping the NOR/PSRAM and SDRAM banks. Only in BCR1, don't care in BCR2..4.
     bit_offset: 24
     bit_size: 2
+    enum: BMAP
   - name: FMCEN
     description: FMC controller enable
     bit_offset: 31
@@ -301,7 +302,7 @@ fieldset/PATT:
     bit_offset: 24
     bit_size: 8
 fieldset/PCR:
-  description: PC Card/NAND Flash control register
+  description: NAND Flash control register
   fields:
   - name: PWAITEN
     description: Wait feature enable bit
@@ -373,9 +374,9 @@ fieldset/SDCMR:
     bit_offset: 5
     bit_size: 4
   - name: MRD
-    description: Mode Register definition
+    description: Mode Register definition (14 bits; bits 13:12 drive BA[1:0] for the extended mode register of mobile SDRAM)
     bit_offset: 9
-    bit_size: 13
+    bit_size: 14
 fieldset/SDCR:
   description: SDRAM Control Register
   fields:
@@ -531,6 +532,18 @@ enum/ACCMOD:
   - name: D
     description: Access mode D
     value: 3
+enum/BMAP:
+  bit_size: 2
+  variants:
+  - name: Default
+    description: Default mapping
+    value: 0
+  - name: SwapNorSdram
+    description: NOR/PSRAM bank and SDRAM bank 1/bank 2 are swapped
+    value: 1
+  - name: RemapSdramBank2
+    description: SDRAM bank 2 remapped on FMC bank 2 and still accessible at default mapping
+    value: 2
 enum/CAS:
   bit_size: 2
   variants:
@@ -598,7 +611,7 @@ enum/MODE:
     description: Auto-refresh command
     value: 3
   - name: LoadModeRegister
-    description: Load Mode Resgier
+    description: Load Mode Register
     value: 4
   - name: SelfRefreshCommand
     description: Self-refresh command
@@ -702,14 +715,14 @@ enum/RPIPE:
 enum/SDCLK:
   bit_size: 2
   variants:
-  - name: Disabled
+  - name: DISABLE
     description: SDCLK clock disabled
     value: 0
   - name: Div2
-    description: SDCLK period = 2 x HCLK period
+    description: SDCLK period = 2 x fmc_ker_ck period
     value: 2
   - name: Div3
-    description: SDCLK period = 3 x HCLK period
+    description: SDCLK period = 3 x fmc_ker_ck period
     value: 3
 enum/WAITCFG:
   bit_size: 1

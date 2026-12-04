@@ -286,6 +286,7 @@ block/DSIHOST:
   - name: WIFCR
     description: DSI Wrapper Interrupt Flag Clear Register.
     byte_offset: 1040
+    access: Write
     fieldset: WIFCR
   - name: WPCR0
     description: DSI Wrapper PHY Configuration Register 0.
@@ -355,30 +356,20 @@ fieldset/CMCR:
     description: Acknowledge Request Enable.
     bit_offset: 1
     bit_size: 1
-  - name: GSW0TX
-    description: Generic Short Write Zero parameters Transmission.
+  - name: GSWTX
+    description: 'Generic short write x parameters transmission (x = 0, 1, 2). Configures the transmission type (0: high-speed, 1: low-power) of generic short write packets with x parameters.'
     bit_offset: 8
     bit_size: 1
-  - name: GSW1TX
-    description: Generic Short Write One parameters Transmission.
-    bit_offset: 9
-    bit_size: 1
-  - name: GSW2TX
-    description: Generic Short Write Two parameters Transmission.
-    bit_offset: 10
-    bit_size: 1
-  - name: GSR0TX
-    description: Generic Short Read Zero parameters Transmission.
+    array:
+      len: 3
+      stride: 1
+  - name: GSRTX
+    description: 'Generic short read x parameters transmission (x = 0, 1, 2). Configures the transmission type (0: high-speed, 1: low-power) of generic short read packets with x parameters.'
     bit_offset: 11
     bit_size: 1
-  - name: GSR1TX
-    description: Generic Short Read One parameters Transmission.
-    bit_offset: 12
-    bit_size: 1
-  - name: GSR2TX
-    description: Generic Short Read Two parameters Transmission.
-    bit_offset: 13
-    bit_size: 1
+    array:
+      len: 3
+      stride: 1
   - name: GLWTX
     description: Generic Long Write Transmission.
     bit_offset: 14
@@ -388,7 +379,7 @@ fieldset/CMCR:
     bit_offset: 16
     bit_size: 1
   - name: DSW1TX
-    description: DCS Short Read One parameter Transmission.
+    description: DCS Short Write One parameter Transmission.
     bit_offset: 17
     bit_size: 1
   - name: DSR0TX
@@ -428,90 +419,20 @@ fieldset/DLTCR:
 fieldset/FIR0:
   description: DSI Host Force Interrupt Register 0.
   fields:
-  - name: FAE0
-    description: Force Acknowledge Error 0.
+  - name: FAE
+    description: Force Acknowledge Error x.
     bit_offset: 0
     bit_size: 1
-  - name: FAE1
-    description: Force Acknowledge Error 1.
-    bit_offset: 1
-    bit_size: 1
-  - name: FAE2
-    description: Force Acknowledge Error 2.
-    bit_offset: 2
-    bit_size: 1
-  - name: FAE3
-    description: Force Acknowledge Error 3.
-    bit_offset: 3
-    bit_size: 1
-  - name: FAE4
-    description: Force Acknowledge Error 4.
-    bit_offset: 4
-    bit_size: 1
-  - name: FAE5
-    description: Force Acknowledge Error 5.
-    bit_offset: 5
-    bit_size: 1
-  - name: FAE6
-    description: Force Acknowledge Error 6.
-    bit_offset: 6
-    bit_size: 1
-  - name: FAE7
-    description: Force Acknowledge Error 7.
-    bit_offset: 7
-    bit_size: 1
-  - name: FAE8
-    description: Force Acknowledge Error 8.
-    bit_offset: 8
-    bit_size: 1
-  - name: FAE9
-    description: Force Acknowledge Error 9.
-    bit_offset: 9
-    bit_size: 1
-  - name: FAE10
-    description: Force Acknowledge Error 10.
-    bit_offset: 10
-    bit_size: 1
-  - name: FAE11
-    description: Force Acknowledge Error 11.
-    bit_offset: 11
-    bit_size: 1
-  - name: FAE12
-    description: Force Acknowledge Error 12.
-    bit_offset: 12
-    bit_size: 1
-  - name: FAE13
-    description: Force Acknowledge Error 13.
-    bit_offset: 13
-    bit_size: 1
-  - name: FAE14
-    description: Force Acknowledge Error 14.
-    bit_offset: 14
-    bit_size: 1
-  - name: FAE15
-    description: Force Acknowledge Error 15.
-    bit_offset: 15
-    bit_size: 1
-  - name: FPE0
-    description: Force PHY Error 0.
+    array:
+      len: 16
+      stride: 1
+  - name: FPE
+    description: Force PHY Error x.
     bit_offset: 16
     bit_size: 1
-  - name: FPE1
-    description: Force PHY Error 1.
-    bit_offset: 17
-    bit_size: 1
-  - name: FPE2
-    description: Force PHY Error 2.
-    bit_offset: 18
-    bit_size: 1
-  - name: FPE3
-    description: Force PHY Error 3.
-    bit_offset: 19
-    bit_size: 1
-  - name: FPE4
-    description: Force PHY Error 4.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/FIR1:
   description: DSI Host Force Interrupt Register 1.
   fields:
@@ -589,22 +510,13 @@ fieldset/GHCR:
 fieldset/GPDR:
   description: DSI Host Generic Payload Data Register.
   fields:
-  - name: DATA1
-    description: Payload Byte 1.
+  - name: DATA
+    description: Payload byte x+1 (DATA[0] is the RM's DATA1, the first byte).
     bit_offset: 0
     bit_size: 8
-  - name: DATA2
-    description: Payload Byte 2.
-    bit_offset: 8
-    bit_size: 8
-  - name: DATA3
-    description: Payload Byte 3.
-    bit_offset: 16
-    bit_size: 8
-  - name: DATA4
-    description: Payload Byte 4.
-    bit_offset: 24
-    bit_size: 8
+    array:
+      len: 4
+      stride: 8
 fieldset/GPSR:
   description: DSI Host Generic Packet Status Register.
   fields:
@@ -646,90 +558,20 @@ fieldset/GVCIDR:
 fieldset/IER0:
   description: DSI Host Interrupt Enable Register 0.
   fields:
-  - name: AE0IE
-    description: Acknowledge Error 0 Interrupt Enable.
+  - name: AEIE
+    description: Acknowledge Error x Interrupt Enable.
     bit_offset: 0
     bit_size: 1
-  - name: AE1IE
-    description: Acknowledge Error 1 Interrupt Enable.
-    bit_offset: 1
-    bit_size: 1
-  - name: AE2IE
-    description: Acknowledge Error 2 Interrupt Enable.
-    bit_offset: 2
-    bit_size: 1
-  - name: AE3IE
-    description: Acknowledge Error 3 Interrupt Enable.
-    bit_offset: 3
-    bit_size: 1
-  - name: AE4IE
-    description: Acknowledge Error 4 Interrupt Enable.
-    bit_offset: 4
-    bit_size: 1
-  - name: AE5IE
-    description: Acknowledge Error 5 Interrupt Enable.
-    bit_offset: 5
-    bit_size: 1
-  - name: AE6IE
-    description: Acknowledge Error 6 Interrupt Enable.
-    bit_offset: 6
-    bit_size: 1
-  - name: AE7IE
-    description: Acknowledge Error 7 Interrupt Enable.
-    bit_offset: 7
-    bit_size: 1
-  - name: AE8IE
-    description: Acknowledge Error 8 Interrupt Enable.
-    bit_offset: 8
-    bit_size: 1
-  - name: AE9IE
-    description: Acknowledge Error 9 Interrupt Enable.
-    bit_offset: 9
-    bit_size: 1
-  - name: AE10IE
-    description: Acknowledge Error 10 Interrupt Enable.
-    bit_offset: 10
-    bit_size: 1
-  - name: AE11IE
-    description: Acknowledge Error 11 Interrupt Enable.
-    bit_offset: 11
-    bit_size: 1
-  - name: AE12IE
-    description: Acknowledge Error 12 Interrupt Enable.
-    bit_offset: 12
-    bit_size: 1
-  - name: AE13IE
-    description: Acknowledge Error 13 Interrupt Enable.
-    bit_offset: 13
-    bit_size: 1
-  - name: AE14IE
-    description: Acknowledge Error 14 Interrupt Enable.
-    bit_offset: 14
-    bit_size: 1
-  - name: AE15IE
-    description: Acknowledge Error 15 Interrupt Enable.
-    bit_offset: 15
-    bit_size: 1
-  - name: PE0IE
-    description: PHY Error 0 Interrupt Enable.
+    array:
+      len: 16
+      stride: 1
+  - name: PEIE
+    description: PHY Error x Interrupt Enable.
     bit_offset: 16
     bit_size: 1
-  - name: PE1IE
-    description: PHY Error 1 Interrupt Enable.
-    bit_offset: 17
-    bit_size: 1
-  - name: PE2IE
-    description: PHY Error 2 Interrupt Enable.
-    bit_offset: 18
-    bit_size: 1
-  - name: PE3IE
-    description: PHY Error 3 Interrupt Enable.
-    bit_offset: 19
-    bit_size: 1
-  - name: PE4IE
-    description: PHY Error 4 Interrupt Enable.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/IER1:
   description: DSI Host Interrupt Enable Register 1.
   fields:
@@ -788,90 +630,20 @@ fieldset/IER1:
 fieldset/ISR0:
   description: DSI Host Interrupt & Status Register 0.
   fields:
-  - name: AE0
-    description: Acknowledge Error 0.
+  - name: AE
+    description: Acknowledge Error x.
     bit_offset: 0
     bit_size: 1
-  - name: AE1
-    description: Acknowledge Error 1.
-    bit_offset: 1
-    bit_size: 1
-  - name: AE2
-    description: Acknowledge Error 2.
-    bit_offset: 2
-    bit_size: 1
-  - name: AE3
-    description: Acknowledge Error 3.
-    bit_offset: 3
-    bit_size: 1
-  - name: AE4
-    description: Acknowledge Error 4.
-    bit_offset: 4
-    bit_size: 1
-  - name: AE5
-    description: Acknowledge Error 5.
-    bit_offset: 5
-    bit_size: 1
-  - name: AE6
-    description: Acknowledge Error 6.
-    bit_offset: 6
-    bit_size: 1
-  - name: AE7
-    description: Acknowledge Error 7.
-    bit_offset: 7
-    bit_size: 1
-  - name: AE8
-    description: Acknowledge Error 8.
-    bit_offset: 8
-    bit_size: 1
-  - name: AE9
-    description: Acknowledge Error 9.
-    bit_offset: 9
-    bit_size: 1
-  - name: AE10
-    description: Acknowledge Error 10.
-    bit_offset: 10
-    bit_size: 1
-  - name: AE11
-    description: Acknowledge Error 11.
-    bit_offset: 11
-    bit_size: 1
-  - name: AE12
-    description: Acknowledge Error 12.
-    bit_offset: 12
-    bit_size: 1
-  - name: AE13
-    description: Acknowledge Error 13.
-    bit_offset: 13
-    bit_size: 1
-  - name: AE14
-    description: Acknowledge Error 14.
-    bit_offset: 14
-    bit_size: 1
-  - name: AE15
-    description: Acknowledge Error 15.
-    bit_offset: 15
-    bit_size: 1
-  - name: PE0
-    description: PHY Error 0.
+    array:
+      len: 16
+      stride: 1
+  - name: PE
+    description: PHY Error x.
     bit_offset: 16
     bit_size: 1
-  - name: PE1
-    description: PHY Error 1.
-    bit_offset: 17
-    bit_size: 1
-  - name: PE2
-    description: PHY Error 2.
-    bit_offset: 18
-    bit_size: 1
-  - name: PE3
-    description: PHY Error 3.
-    bit_offset: 19
-    bit_size: 1
-  - name: PE4
-    description: PHY Error 4.
-    bit_offset: 20
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
 fieldset/ISR1:
   description: DSI Host Interrupt & Status Register 1.
   fields:
@@ -934,6 +706,7 @@ fieldset/LCCCR:
     description: Color Coding.
     bit_offset: 0
     bit_size: 4
+    enum: ColorCoding
   - name: LPE
     description: Loosely Packed Enable.
     bit_offset: 8
@@ -952,6 +725,7 @@ fieldset/LCOLCR:
     description: Color Coding.
     bit_offset: 0
     bit_size: 4
+    enum: ColorCoding
   - name: LPE
     description: Loosely Packet Enable.
     bit_offset: 8
@@ -1021,6 +795,7 @@ fieldset/PCONFR:
     description: Number of Lanes.
     bit_offset: 0
     bit_size: 2
+    enum: NumberOfLanes
   - name: SW_TIME
     description: Stop Wait Time.
     bit_offset: 8
@@ -1074,25 +849,23 @@ fieldset/PSR:
     description: ULPS Active Not Clock lane.
     bit_offset: 3
     bit_size: 1
-  - name: PSS0
-    description: PHY Stop State lane 0.
+  - name: PSS
+    description: PHY Stop State lane x.
     bit_offset: 4
     bit_size: 1
-  - name: UAN0
-    description: ULPS Active Not lane 1.
+    array:
+      len: 2
+      stride: 3
+  - name: UAN
+    description: ULPS Active Not lane x.
     bit_offset: 5
     bit_size: 1
+    array:
+      len: 2
+      stride: 3
   - name: RUE0
     description: RX ULPS Escape lane 0.
     bit_offset: 6
-    bit_size: 1
-  - name: PSS1
-    description: PHY Stop State lane 1.
-    bit_offset: 7
-    bit_size: 1
-  - name: UAN1
-    description: ULPS Active Not lane 1.
-    bit_offset: 8
     bit_size: 1
 fieldset/PTTCR:
   description: DSI Host PHY TX Triggers Configuration Register.
@@ -1159,7 +932,7 @@ fieldset/TCCR3:
 fieldset/TCCR4:
   description: DSI Host Timeout Counter Configuration Register 4.
   fields:
-  - name: LSWR_TOCNT
+  - name: LPWR_TOCNT
     description: Low-Power Write Timeout Counter.
     bit_offset: 0
     bit_size: 16
@@ -1233,6 +1006,7 @@ fieldset/VMCCR:
     description: Video mode Type.
     bit_offset: 0
     bit_size: 2
+    enum: VideoModeType
   - name: LPVSAE
     description: Low-Power Vertical Sync time Enable.
     bit_offset: 2
@@ -1253,7 +1027,7 @@ fieldset/VMCCR:
     description: Low-power Horizontal Back-Porch Enable.
     bit_offset: 6
     bit_size: 1
-  - name: LPHFE
+  - name: LPHFPE
     description: Low-Power Horizontal Front-Porch Enable.
     bit_offset: 7
     bit_size: 1
@@ -1272,6 +1046,7 @@ fieldset/VMCR:
     description: Video mode Type.
     bit_offset: 0
     bit_size: 2
+    enum: VideoModeType
   - name: LPVSAE
     description: Low-Power Vertical Sync Active Enable.
     bit_offset: 8
@@ -1429,6 +1204,7 @@ fieldset/WCFGR:
     description: Color Multiplexing.
     bit_offset: 1
     bit_size: 3
+    enum: ColorMux
   - name: TESRC
     description: TE Source.
     bit_offset: 4
@@ -1556,26 +1332,24 @@ fieldset/WPCR0:
     description: Swap Clock Lane pins.
     bit_offset: 6
     bit_size: 1
-  - name: SWDL0
-    description: Swap Data Lane 0 pins.
+  - name: SWDL
+    description: Swap data lane x pins. This bit swaps the pins on data lane x.
     bit_offset: 7
     bit_size: 1
-  - name: SWDL1
-    description: Swap Data Lane 1 pins.
-    bit_offset: 8
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HSICL
-    description: Invert Hight-Speed data signal on Clock Lane.
+    description: Invert High-Speed data signal on Clock Lane.
     bit_offset: 9
     bit_size: 1
-  - name: HSIDL0
-    description: Invert the Hight-Speed data signal on Data Lane 0.
+  - name: HSIDL
+    description: Invert the High-Speed data signal on Data Lane x.
     bit_offset: 10
     bit_size: 1
-  - name: HSIDL1
-    description: Invert the High-Speed data signal on Data Lane 1.
-    bit_offset: 11
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: FTXSMCL
     description: Force in TX Stop Mode the Clock Lane.
     bit_offset: 12
@@ -1678,7 +1452,7 @@ fieldset/WPCR2:
     description: tCLK-PREPARE.
     bit_offset: 0
     bit_size: 8
-  - name: TCLKZEO
+  - name: TCLKZERO
     description: tCLK-ZERO.
     bit_offset: 8
     bit_size: 8
@@ -1735,7 +1509,86 @@ fieldset/WRPCR:
     description: PLL Output Division Factor.
     bit_offset: 16
     bit_size: 2
+    enum: PllOutDiv
   - name: REGEN
     description: Regulator Enable.
     bit_offset: 24
     bit_size: 1
+enum/ColorCoding:
+  bit_size: 4
+  variants:
+  - name: Rgb565Config1
+    description: 16-bit configuration 1 (RGB565)
+    value: 0
+  - name: Rgb565Config2
+    description: 16-bit configuration 2 (RGB565)
+    value: 1
+  - name: Rgb565Config3
+    description: 16-bit configuration 3 (RGB565)
+    value: 2
+  - name: Rgb666Config1
+    description: 18-bit configuration 1 (RGB666)
+    value: 3
+  - name: Rgb666Config2
+    description: 18-bit configuration 2 (RGB666)
+    value: 4
+  - name: Rgb888
+    description: 24-bit (RGB888)
+    value: 5
+enum/ColorMux:
+  bit_size: 3
+  variants:
+  - name: Rgb565Config1
+    description: 16-bit configuration 1 (RGB565)
+    value: 0
+  - name: Rgb565Config2
+    description: 16-bit configuration 2 (RGB565)
+    value: 1
+  - name: Rgb565Config3
+    description: 16-bit configuration 3 (RGB565)
+    value: 2
+  - name: Rgb666Config1
+    description: 18-bit configuration 1 (RGB666)
+    value: 3
+  - name: Rgb666Config2
+    description: 18-bit configuration 2 (RGB666)
+    value: 4
+  - name: Rgb888
+    description: 24-bit (RGB888)
+    value: 5
+enum/NumberOfLanes:
+  bit_size: 2
+  variants:
+  - name: OneLane
+    description: One data lane (lane 0)
+    value: 0
+  - name: TwoLanes
+    description: Two data lanes (lanes 0 and 1)
+    value: 1
+enum/PllOutDiv:
+  bit_size: 2
+  variants:
+  - name: Div1
+    description: PLL output divided by 1
+    value: 0
+  - name: Div2
+    description: PLL output divided by 2
+    value: 1
+  - name: Div4
+    description: PLL output divided by 4
+    value: 2
+  - name: Div8
+    description: PLL output divided by 8
+    value: 3
+enum/VideoModeType:
+  bit_size: 2
+  variants:
+  - name: NonBurstSyncPulses
+    description: Non-burst with sync pulses
+    value: 0
+  - name: NonBurstSyncEvents
+    description: Non-burst with sync events
+    value: 1
+  - name: Burst
+    description: Burst mode
+    value: 2

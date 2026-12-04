@@ -1,5 +1,5 @@
 block/BANK:
-  description: Cluster BANK%s, containing KEYR?, CR?, SR?, CCR?, PRAR_CUR?, PRAR_PRG?, SCAR_CUR?, SCAR_PRG?, WPSN_CUR?R, WPSN_PRG?R, CRCCR?, CRCSADD?R, CRCEADD?R, ECC_FA?R
+  description: Per-bank registers.
   items:
   - name: KEYR
     description: FLASH key register for bank 1
@@ -21,28 +21,29 @@ block/BANK:
     description: FLASH protection address for bank 1
     byte_offset: 36
     access: Read
-    fieldset: PRAR_CUR
+    fieldset: PRAR
   - name: PRAR_PRG
     description: FLASH protection address for bank 1
     byte_offset: 40
-    fieldset: PRAR_PRG
+    fieldset: PRAR
   - name: SCAR_CUR
     description: FLASH secure address for bank 1
     byte_offset: 44
-    fieldset: SCAR_CUR
+    access: Read
+    fieldset: SCAR
   - name: SCAR_PRG
     description: FLASH secure address for bank 1
     byte_offset: 48
-    fieldset: SCAR_PRG
-  - name: WPSN_CURR
+    fieldset: SCAR
+  - name: WPSN_CUR
     description: FLASH write sector protection for bank 1
     byte_offset: 52
     access: Read
-    fieldset: WPSN_CURR
-  - name: WPSN_PRGR
+    fieldset: WPSN
+  - name: WPSN_PRG
     description: FLASH write sector protection for bank 1
     byte_offset: 56
-    fieldset: WPSN_PRGR
+    fieldset: WPSN
   - name: CRCCR
     description: FLASH CRC control register for bank 1
     byte_offset: 76
@@ -68,7 +69,7 @@ block/FLASH:
     byte_offset: 0
     fieldset: ACR
   - name: BANK
-    description: Cluster BANK%s, containing KEYR?, CR?, SR?, CCR?, PRAR_CUR?, PRAR_PRG?, SCAR_CUR?, SCAR_PRG?, WPSN_CUR?R, WPSN_PRG?R, CRCCR?, CRCSADD?R, CRCEADD?R, ECC_FA?R
+    description: Per-bank registers (bank 1, bank 2). Bank 2 is not present on STM32H72x/H73x (RM0468).
     array:
       len: 2
       stride: 256
@@ -77,6 +78,7 @@ block/FLASH:
   - name: OPTKEYR
     description: FLASH option key register
     byte_offset: 8
+    access: Write
   - name: OPTCR
     description: FLASH option control register
     byte_offset: 24
@@ -84,6 +86,7 @@ block/FLASH:
   - name: OPTSR_CUR
     description: FLASH option status register
     byte_offset: 28
+    access: Read
     fieldset: OPTSR_CUR
   - name: OPTSR_PRG
     description: FLASH option status register
@@ -94,73 +97,50 @@ block/FLASH:
     byte_offset: 36
     access: Write
     fieldset: OPTCCR
-  - name: BOOT_CURR
+  - name: BOOT_CUR
     description: FLASH register with boot address
     byte_offset: 64
     access: Read
-    fieldset: BOOT_CURR
-  - name: BOOT_PRGR
+    fieldset: BOOT
+  - name: BOOT_PRG
     description: FLASH register with boot address
     byte_offset: 68
-    fieldset: BOOT_PRGR
+    fieldset: BOOT
   - name: BOOT4_CUR
-    description: FLASH register with boot address
+    description: FLASH register with boot address. Cortex-M4 boot addresses, only on dual-core devices (RM0399).
     byte_offset: 72
-    fieldset: BOOT4_CUR
+    access: Read
+    fieldset: BOOT
   - name: BOOT4_PRG
-    description: FLASH register with boot address
+    description: FLASH register with boot address. Cortex-M4 boot addresses, only on dual-core devices (RM0399).
     byte_offset: 76
-    fieldset: BOOT4_PRG
+    fieldset: BOOT
   - name: CRCDATAR
     description: FLASH CRC data register
     byte_offset: 92
     fieldset: CRCDATAR
+  - name: OPTSR2_CUR
+    description: FLASH option status register 2. Only on STM32H72x/H73x (RM0468).
+    byte_offset: 112
+    access: Read
+    fieldset: OPTSR2
+  - name: OPTSR2_PRG
+    description: FLASH option status register 2. Only on STM32H72x/H73x (RM0468).
+    byte_offset: 116
+    fieldset: OPTSR2
 fieldset/ACR:
   description: Access control register
   fields:
   - name: LATENCY
     description: Read latency
     bit_offset: 0
-    bit_size: 3
+    bit_size: 4
   - name: WRHIGHFREQ
     description: Flash signal delay
     bit_offset: 4
     bit_size: 2
-fieldset/BOOT_CURR:
-  description: FLASH register with boot address
-  fields:
-  - name: BOOT_ADD0
-    description: Boot address 0
-    bit_offset: 0
-    bit_size: 16
-  - name: BOOT_ADD1
-    description: Boot address 1
-    bit_offset: 16
-    bit_size: 16
-fieldset/BOOT_PRGR:
-  description: FLASH register with boot address
-  fields:
-  - name: BOOT_ADD0
-    description: Boot address 0
-    bit_offset: 0
-    bit_size: 16
-  - name: BOOT_ADD1
-    description: Boot address 1
-    bit_offset: 16
-    bit_size: 16
-fieldset/BOOT4_CUR:
-  description: FLASH register with boot address
-  fields:
-  - name: BOOT_ADD0
-    description: Boot address 0
-    bit_offset: 0
-    bit_size: 16
-  - name: BOOT_ADD1
-    description: Boot address 1
-    bit_offset: 16
-    bit_size: 16
-fieldset/BOOT4_PRG:
-  description: FLASH register with boot address
+fieldset/BOOT:
+  description: FLASH boot address register.
   fields:
   - name: BOOT_ADD0
     description: Boot address 0
@@ -241,9 +221,10 @@ fieldset/CR:
     bit_offset: 3
     bit_size: 1
   - name: PSIZE
-    description: Bank 1 program size
+    description: Program and erase parallelism size.
     bit_offset: 4
     bit_size: 2
+    enum: PSIZE
   - name: FW
     description: Bank 1 write forcing control bit
     bit_offset: 6
@@ -256,6 +237,10 @@ fieldset/CR:
     description: Bank 1 sector erase selection number
     bit_offset: 8
     bit_size: 3
+  - name: SPSS
+    description: 'Special sector selection (1: non-user, special sectors selected). Only in the bank 2 register (FLASH_CR2), reserved in FLASH_CR1. Not on RM0468 devices.'
+    bit_offset: 14
+    bit_size: 1
   - name: CRC_EN
     description: Bank 1 CRC control bit
     bit_offset: 15
@@ -315,10 +300,6 @@ fieldset/CRCCR:
     description: Bank 1 CRC sector number
     bit_offset: 0
     bit_size: 3
-  - name: ALL_BANK
-    description: Bank 1 CRC select bit
-    bit_offset: 7
-    bit_size: 1
   - name: CRC_BY_SECT
     description: Bank 1 CRC sector mode select bit
     bit_offset: 8
@@ -343,6 +324,11 @@ fieldset/CRCCR:
     description: Bank 1 CRC burst size
     bit_offset: 20
     bit_size: 2
+    enum: CRC_BURST
+  - name: ALL_BANK
+    description: Bank 1 CRC select bit
+    bit_offset: 22
+    bit_size: 1
 fieldset/CRCDATAR:
   description: FLASH CRC data register
   fields:
@@ -354,16 +340,16 @@ fieldset/CRCEADDR:
   description: FLASH CRC end address register for bank 1
   fields:
   - name: CRC_END_ADDR
-    description: CRC end address on bank 1
-    bit_offset: 0
-    bit_size: 32
+    description: CRC end address (bits 19:2 of the byte offset in the bank).
+    bit_offset: 2
+    bit_size: 18
 fieldset/CRCSADDR:
   description: FLASH CRC start address register for bank 1
   fields:
   - name: CRC_START_ADDR
-    description: CRC start address on bank 1
-    bit_offset: 0
-    bit_size: 32
+    description: CRC start address (bits 19:2 of the byte offset in the bank).
+    bit_offset: 2
+    bit_size: 18
 fieldset/FAR:
   description: FLASH ECC fail address for bank 1
   fields:
@@ -385,12 +371,12 @@ fieldset/OPTCR:
     description: FLASH_OPTCR lock option configuration bit
     bit_offset: 0
     bit_size: 1
-  - name: OPTSTART
+  - name: OPTSTRT
     description: Option byte start change option configuration bit
     bit_offset: 1
     bit_size: 1
   - name: MER
-    description: Flash mass erase enable bit
+    description: Flash mass erase enable bit (not on STM32H72x/H73x).
     bit_offset: 4
     bit_size: 1
   - name: OPTCHANGEERRIE
@@ -398,8 +384,20 @@ fieldset/OPTCR:
     bit_offset: 30
     bit_size: 1
   - name: SWAP_BANK
-    description: Bank swapping configuration bit
+    description: Bank swapping configuration bit (not on STM32H72x/H73x).
     bit_offset: 31
+    bit_size: 1
+fieldset/OPTSR2:
+  description: FLASH option status register 2.
+  fields:
+  - name: TCM_AXI_SHARED
+    description: TCM RAM sharing (ITCM / AXI system RAM split).
+    bit_offset: 0
+    bit_size: 2
+    enum: TCM_AXI_SHARED
+  - name: CPUFREQ_BOOST
+    description: CPU frequency boost (when set, ECC on ITCM and DTCM is not used).
+    bit_offset: 2
     bit_size: 1
 fieldset/OPTSR_CUR:
   description: FLASH option status register
@@ -412,53 +410,60 @@ fieldset/OPTSR_CUR:
     description: Brownout level option status bit
     bit_offset: 2
     bit_size: 2
-  - name: IWDG1_HW
-    description: IWDG1 control option status bit
+    enum: BOR_LEV
+  - name: IWDG1_SW
+    description: 'IWDG1 control mode option status bit (0: controlled by hardware, 1: controlled by software).'
     bit_offset: 4
     bit_size: 1
-  - name: nRST_STOP_D1
-    description: D1 DStop entry reset option status bit
+  - name: IWDG2_SW
+    description: 'IWDG2 control mode option status bit (0: controlled by hardware, 1: controlled by software). Only on dual-core devices (RM0399).'
+    bit_offset: 5
+    bit_size: 1
+  - name: NRST_STOP_D1
+    description: 'D1 domain DStop entry reset option status bit (0: reset generated when entering DStop mode on D1 domain, 1: no reset).'
     bit_offset: 6
     bit_size: 1
-  - name: nRST_STBY_D1
-    description: D1 DStandby entry reset option status bit
+  - name: NRST_STBY_D1
+    description: 'D1 domain DStandby entry reset option status bit (0: reset generated when entering DStandby mode on D1 domain, 1: no reset).'
     bit_offset: 7
     bit_size: 1
   - name: RDP
-    description: Readout protection level option status byte
+    description: Readout protection level option status byte.
     bit_offset: 8
     bit_size: 8
-  - name: FZ_IWDG_STOP
-    description: IWDG Stop mode freeze option status bit
+    enum: RDP
+  - name: IWDG_FZ_STOP
+    description: 'IWDG Stop mode freeze option status bit (0: IWDG frozen in Stop mode, 1: IWDG running).'
     bit_offset: 17
     bit_size: 1
-  - name: FZ_IWDG_SDBY
-    description: IWDG Standby mode freeze option status bit
+  - name: IWDG_FZ_SDBY
+    description: 'IWDG Standby mode freeze option status bit (0: IWDG frozen in Standby mode, 1: IWDG running).'
     bit_offset: 18
     bit_size: 1
   - name: ST_RAM_SIZE
-    description: DTCM RAM size option status
+    description: ST RAM size option status bits (RAM reserved to ST secure code).
     bit_offset: 19
     bit_size: 2
+    enum: ST_RAM_SIZE
   - name: SECURITY
     description: Security enable option status bit
     bit_offset: 21
     bit_size: 1
   - name: BOOT_CM4
-    description: Enable CM4 boot
+    description: Arm Cortex-M4 boot enable. Only on dual-core devices (RM0399).
     bit_offset: 22
     bit_size: 1
   - name: BOOT_CM7
-    description: Enable CM7 boot
+    description: Arm Cortex-M7 boot enable. Only on dual-core devices (RM0399).
     bit_offset: 23
     bit_size: 1
-  - name: RSS1
-    description: User option bit 1
-    bit_offset: 26
+  - name: NRST_STOP_D2
+    description: 'D2 domain DStop entry reset option status bit (0: reset generated when entering DStop mode on D2 domain, 1: no reset). Only on dual-core devices (RM0399).'
+    bit_offset: 24
     bit_size: 1
-  - name: PERSO_OK
-    description: Device personalization status bit
-    bit_offset: 28
+  - name: NRST_STBY_D2
+    description: 'D2 domain DStandby entry reset option status bit (0: reset generated when entering DStandby mode on D2 domain, 1: no reset). Only on dual-core devices (RM0399).'
+    bit_offset: 25
     bit_size: 1
   - name: IO_HSLV
     description: I/O high-speed at low-voltage status bit (PRODUCT_BELOW_25V)
@@ -469,74 +474,81 @@ fieldset/OPTSR_CUR:
     bit_offset: 30
     bit_size: 1
   - name: SWAP_BANK_OPT
-    description: Bank swapping option status bit
+    description: Bank swapping option status bit (not on STM32H72x/H73x).
     bit_offset: 31
     bit_size: 1
 fieldset/OPTSR_PRG:
   description: FLASH option status register
   fields:
   - name: BOR_LEV
-    description: BOR reset level option configuration bits
+    description: Brownout level option configuration bits.
     bit_offset: 2
     bit_size: 2
-  - name: IWDG1_HW
-    description: IWDG1 option configuration bit
+    enum: BOR_LEV
+  - name: IWDG1_SW
+    description: 'IWDG1 control mode option configuration bit (0: controlled by hardware, 1: controlled by software).'
     bit_offset: 4
     bit_size: 1
-  - name: nRST_STOP_D1
-    description: Option byte erase after D1 DStop option configuration bit
+  - name: IWDG2_SW
+    description: 'IWDG2 control mode option configuration bit (0: controlled by hardware, 1: controlled by software). Only on dual-core devices (RM0399).'
+    bit_offset: 5
+    bit_size: 1
+  - name: NRST_STOP_D1
+    description: 'D1 domain DStop entry reset option configuration bit (0: reset generated when entering DStop mode on D1 domain, 1: no reset).'
     bit_offset: 6
     bit_size: 1
-  - name: nRST_STBY_D1
-    description: Option byte erase after D1 DStandby option configuration bit
+  - name: NRST_STBY_D1
+    description: 'D1 domain DStandby entry reset option configuration bit (0: reset generated when entering DStandby mode on D1 domain, 1: no reset).'
     bit_offset: 7
     bit_size: 1
   - name: RDP
-    description: Readout protection level option configuration byte
+    description: Readout protection level option configuration byte.
     bit_offset: 8
     bit_size: 8
-  - name: FZ_IWDG_STOP
-    description: IWDG Stop mode freeze option configuration bit
+    enum: RDP
+  - name: IWDG_FZ_STOP
+    description: 'IWDG Stop mode freeze option configuration bit (0: IWDG frozen in Stop mode, 1: IWDG running).'
     bit_offset: 17
     bit_size: 1
-  - name: FZ_IWDG_SDBY
-    description: IWDG Standby mode freeze option configuration bit
+  - name: IWDG_FZ_SDBY
+    description: 'IWDG Standby mode freeze option configuration bit (0: IWDG frozen in Standby mode, 1: IWDG running).'
     bit_offset: 18
     bit_size: 1
   - name: ST_RAM_SIZE
-    description: DTCM size select option configuration bits
+    description: ST RAM size option configuration bits (RAM reserved to ST secure code).
     bit_offset: 19
     bit_size: 2
+    enum: ST_RAM_SIZE
   - name: SECURITY
     description: Security option configuration bit
     bit_offset: 21
     bit_size: 1
   - name: BOOT_CM4
-    description: Enable CM4 boot
+    description: Arm Cortex-M4 boot enable. Only on dual-core devices (RM0399).
     bit_offset: 22
     bit_size: 1
   - name: BOOT_CM7
-    description: Enable CM7 boot
+    description: Arm Cortex-M7 boot enable. Only on dual-core devices (RM0399).
     bit_offset: 23
     bit_size: 1
-  - name: RSS1
-    description: User option configuration bit 1
-    bit_offset: 26
+  - name: NRST_STOP_D2
+    description: 'D2 domain DStop entry reset option configuration bit (0: reset generated when entering DStop mode on D2 domain, 1: no reset). Only on dual-core devices (RM0399).'
+    bit_offset: 24
     bit_size: 1
-  - name: RSS2
-    description: User option configuration bit 2
-    bit_offset: 27
+  - name: NRST_STBY_D2
+    description: 'D2 domain DStandby entry reset option configuration bit (0: reset generated when entering DStandby mode on D2 domain, 1: no reset). Only on dual-core devices (RM0399).'
+    bit_offset: 25
     bit_size: 1
   - name: IO_HSLV
     description: I/O high-speed at low-voltage (PRODUCT_BELOW_25V)
     bit_offset: 29
     bit_size: 1
   - name: SWAP_BANK_OPT
-    description: Bank swapping option configuration bit
+    description: Bank swapping option configuration bit (not on STM32H72x/H73x).
     bit_offset: 31
     bit_size: 1
-fieldset/PRAR_CUR:
-  description: FLASH protection address for bank 1
+fieldset/PRAR:
+  description: FLASH protection address register.
   fields:
   - name: PROT_AREA_START
     description: Bank 1 lowest PCROP protected address
@@ -550,23 +562,8 @@ fieldset/PRAR_CUR:
     description: Bank 1 PCROP protected erase enable option status bit
     bit_offset: 31
     bit_size: 1
-fieldset/PRAR_PRG:
-  description: FLASH protection address for bank 1
-  fields:
-  - name: PROT_AREA_START
-    description: Bank 1 lowest PCROP protected address configuration
-    bit_offset: 0
-    bit_size: 12
-  - name: PROT_AREA_END
-    description: Bank 1 highest PCROP protected address configuration
-    bit_offset: 16
-    bit_size: 12
-  - name: DMEP
-    description: Bank 1 PCROP protected erase enable option configuration bit
-    bit_offset: 31
-    bit_size: 1
-fieldset/SCAR_CUR:
-  description: FLASH secure address for bank 1
+fieldset/SCAR:
+  description: FLASH secure address register.
   fields:
   - name: SEC_AREA_START
     description: Bank 1 lowest secure protected address
@@ -578,21 +575,6 @@ fieldset/SCAR_CUR:
     bit_size: 12
   - name: DMES
     description: Bank 1 secure protected erase enable option status bit
-    bit_offset: 31
-    bit_size: 1
-fieldset/SCAR_PRG:
-  description: FLASH secure address for bank 1
-  fields:
-  - name: SEC_AREA_START
-    description: Bank 1 lowest secure protected address configuration
-    bit_offset: 0
-    bit_size: 12
-  - name: SEC_AREA_END
-    description: Bank 1 highest secure protected address configuration
-    bit_offset: 16
-    bit_size: 12
-  - name: DMES
-    description: Bank 1 secure protected erase enable option configuration bit
     bit_offset: 31
     bit_size: 1
 fieldset/SR:
@@ -646,8 +628,8 @@ fieldset/SR:
     description: Bank 1 secure error flag
     bit_offset: 24
     bit_size: 1
-  - name: SNECCERR1
-    description: Bank 1 single correction error flag
+  - name: SNECCERR
+    description: Single correction error flag.
     bit_offset: 25
     bit_size: 1
   - name: DBECCERR
@@ -662,17 +644,100 @@ fieldset/SR:
     description: Bank 1 CRC read error flag
     bit_offset: 28
     bit_size: 1
-fieldset/WPSN_CURR:
-  description: FLASH write sector protection for bank 1
+fieldset/WPSN:
+  description: FLASH write sector protection register.
   fields:
-  - name: WRPSn
-    description: Bank 1 sector write protection option status byte
+  - name: WRPS
+    description: 'Sector write protection (0: write protected, 1: not write protected).'
     bit_offset: 0
-    bit_size: 8
-fieldset/WPSN_PRGR:
-  description: FLASH write sector protection for bank 1
-  fields:
-  - name: WRPSn
-    description: Bank 1 sector write protection configuration byte
-    bit_offset: 0
-    bit_size: 8
+    bit_size: 1
+    array:
+      len: 8
+      stride: 1
+enum/BOR_LEV:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: BOR off (VBOR0), POR/PDR reset threshold level is applied.
+    value: 0
+  - name: Level1
+    description: BOR level 1 (VBOR1), the threshold level is low (around 2.1 V).
+    value: 1
+  - name: Level2
+    description: BOR level 2 (VBOR2), the threshold level is medium (around 2.4 V).
+    value: 2
+  - name: Level3
+    description: BOR level 3 (VBOR3), the threshold level is high (around 2.7 V).
+    value: 3
+enum/CRC_BURST:
+  bit_size: 2
+  variants:
+  - name: Word4
+    description: Every burst has a size of 4 flash words.
+    value: 0
+  - name: Word16
+    description: Every burst has a size of 16 flash words.
+    value: 1
+  - name: Word64
+    description: Every burst has a size of 64 flash words.
+    value: 2
+  - name: Word256
+    description: Every burst has a size of 256 flash words.
+    value: 3
+enum/PSIZE:
+  bit_size: 2
+  variants:
+  - name: PSIZE8
+    description: Program/erase x8
+    value: 0
+  - name: PSIZE16
+    description: Program/erase x16
+    value: 1
+  - name: PSIZE32
+    description: Program/erase x32
+    value: 2
+  - name: PSIZE64
+    description: Program/erase x64
+    value: 3
+enum/RDP:
+  bit_size: 8
+  variants:
+  - name: Level0
+    description: Level 0 (readout protection not active).
+    value: 170
+  - name: Level1
+    description: Level 1 (memories readout protection active). Any value other than 0xAA and 0xCC also selects level 1.
+    value: 187
+  - name: Level2
+    description: Level 2 (chip readout protection active).
+    value: 204
+enum/ST_RAM_SIZE:
+  bit_size: 2
+  variants:
+  - name: Kb2
+    description: 2 Kbytes reserved to ST code.
+    value: 0
+  - name: Kb4
+    description: 4 Kbytes reserved to ST code.
+    value: 1
+  - name: Kb8
+    description: 8 Kbytes reserved to ST code.
+    value: 2
+  - name: Kb16
+    description: 16 Kbytes reserved to ST code.
+    value: 3
+enum/TCM_AXI_SHARED:
+  bit_size: 2
+  variants:
+  - name: Itcm64K
+    description: 64 Kbytes ITCM, 320 Kbytes system AXI RAM.
+    value: 0
+  - name: Itcm128K
+    description: 128 Kbytes ITCM, 256 Kbytes system AXI RAM.
+    value: 1
+  - name: Itcm192K
+    description: 192 Kbytes ITCM, 192 Kbytes system AXI RAM.
+    value: 2
+  - name: Itcm256K
+    description: 256 Kbytes ITCM, 128 Kbytes system AXI RAM.
+    value: 3

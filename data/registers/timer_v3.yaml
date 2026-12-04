@@ -50,11 +50,6 @@ block/TIM_1CH:
     description: input selection register
     byte_offset: 104
     fieldset: TISEL_1CH
-  - name: OR
-    description: |-
-      Option register 1
-      Note: Check Reference Manual to parse this register content
-    byte_offset: 80
 block/TIM_1CH_CMP:
   extends: TIM_1CH
   description: 1-channel with one complementary output timers
@@ -102,6 +97,11 @@ block/TIM_1CH_CMP:
     description: alternate function register 1
     byte_offset: 96
     fieldset: AF1_1CH_CMP
+  - name: OR
+    description: |-
+      Option register 1
+      Note: Check Reference Manual to parse this register content
+    byte_offset: 80
 block/TIM_2CH:
   extends: TIM_1CH
   description: 2-channel timers
@@ -185,10 +185,16 @@ block/TIM_2CH_CMP:
     fieldset: EGR_2CH_CMP
   - name: CCMR_Input
     description: capture/compare mode register 1 (input mode)
+    array:
+      len: 1
+      stride: 4
     byte_offset: 24
     fieldset: CCMR_Input_2CH
   - name: CCMR_Output
     description: capture/compare mode register 1 (output mode)
+    array:
+      len: 1
+      stride: 4
     byte_offset: 24
     fieldset: CCMR_Output_2CH
   - name: CCER
@@ -278,6 +284,7 @@ block/TIM_ADV:
   - name: DMAR
     description: DMA address for full transfer
     byte_offset: 76
+    fieldset: DMAR_GP16
   - name: CCMR3
     description: capture/compare mode register 3
     byte_offset: 84
@@ -424,6 +431,11 @@ block/TIM_GP16:
     description: input selection register
     byte_offset: 104
     fieldset: TISEL_GP16
+  - name: OR
+    description: |-
+      Option register 1
+      Note: Check Reference Manual to parse this register content
+    byte_offset: 80
 block/TIM_GP32:
   extends: TIM_GP16
   description: General purpose 32-bit timers
@@ -448,14 +460,14 @@ fieldset/AF1_1CH_CMP:
     bit_offset: 0
     bit_size: 1
   - name: BKCMPE
-    description: TIM_BRK_CMPx (x=1-2) enable
+    description: TIM_BRK_CMPx (x=1-3) enable (COMP3 only on STM32G0x1)
     bit_offset: 1
     bit_size: 1
     array:
-      len: 2
+      len: 3
       stride: 1
   - name: BKDF1BKE
-    description: BRK DFSDM1_BREAKx enable (x=0 if TIM15, x=1 if TIM16, x=2 if TIM17)
+    description: BRK DFSDM1_BREAKx enable (DFSDM1 break x depends on the timer instance)
     bit_offset: 8
     bit_size: 1
   - name: BKINP
@@ -464,11 +476,11 @@ fieldset/AF1_1CH_CMP:
     bit_size: 1
     enum: BKINP
   - name: BKCMPP
-    description: TIM_BRK_CMPx (x=1-2) input polarity
+    description: TIM_BRK_CMPx (x=1-3) input polarity (COMP3 only on STM32G0x1)
     bit_offset: 10
     bit_size: 1
     array:
-      len: 2
+      len: 3
       stride: 1
     enum: BKINP
 fieldset/AF1_ADV:
@@ -494,12 +506,12 @@ fieldset/AF2_ADV:
     bit_offset: 0
     bit_size: 1
   - name: BK2CMPE
-    description: TIM_BRK2_CMPx (x=1-8) enable
+    description: TIM_BRK2_CMPx (x=1-3) enable (COMP3 only on STM32G0x1)
     bit_offset: 1
     bit_size: 1
     array:
-      len: 1
-      stride: 8
+      len: 3
+      stride: 1
   - name: BK2DF1BK1E
     description: BRK2 DFSDM1_BREAK1 enable
     bit_offset: 8
@@ -510,11 +522,11 @@ fieldset/AF2_ADV:
     bit_size: 1
     enum: BKINP
   - name: BK2CMPP
-    description: TIM_BRK2_CMPx (x=1-4) input polarity
+    description: TIM_BRK2_CMPx (x=1-3) input polarity (COMP3 only on STM32G0x1)
     bit_offset: 10
     bit_size: 1
     array:
-      len: 2
+      len: 3
       stride: 1
     enum: BKINP
 fieldset/ARR_CORE:
@@ -577,6 +589,22 @@ fieldset/BDTR_1CH_CMP:
       len: 1
       stride: 4
     enum: FilterValue
+  - name: BKDSRM
+    description: Break x (x=1) disarm
+    bit_offset: 26
+    bit_size: 1
+    array:
+      len: 1
+      stride: 1
+    enum: BKDSRM
+  - name: BKBID
+    description: Break x (x=1) bidirectional
+    bit_offset: 28
+    bit_size: 1
+    array:
+      len: 1
+      stride: 1
+    enum: BKBID
 fieldset/BDTR_ADV:
   extends: BDTR_1CH_CMP
   description: break and dead-time register
@@ -604,6 +632,22 @@ fieldset/BDTR_ADV:
       len: 2
       stride: 4
     enum: FilterValue
+  - name: BKDSRM
+    description: Break x (x=1,2) disarm
+    bit_offset: 26
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+    enum: BKDSRM
+  - name: BKBID
+    description: Break x (x=1,2) bidirectional
+    bit_offset: 28
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+    enum: BKBID
 fieldset/CCER_1CH:
   description: capture/compare enable register
   fields:
@@ -622,7 +666,7 @@ fieldset/CCER_1CH:
       len: 1
       stride: 4
   - name: CCNP
-    description: Capture/Compare x (x=1) output Polarity
+    description: Capture/Compare x (x=1) complementary output polarity
     bit_offset: 3
     bit_size: 1
     array:
@@ -658,7 +702,7 @@ fieldset/CCER_2CH:
       len: 2
       stride: 4
   - name: CCNP
-    description: Capture/Compare x (x=1-2) output Polarity
+    description: Capture/Compare x (x=1-2) complementary output polarity
     bit_offset: 3
     bit_size: 1
     array:
@@ -701,7 +745,7 @@ fieldset/CCER_ADV:
       len: 3
       stride: 4
   - name: CCNP
-    description: Capture/Compare x (x=1-4) output Polarity
+    description: Capture/Compare x (x=1-4) complementary output polarity
     bit_offset: 3
     bit_size: 1
     array:
@@ -725,7 +769,7 @@ fieldset/CCER_GP16:
       len: 4
       stride: 4
   - name: CCNP
-    description: Capture/Compare x (x=1-4) output Polarity
+    description: Capture/Compare x (x=1-4) complementary output polarity
     bit_offset: 3
     bit_size: 1
     array:
@@ -759,7 +803,7 @@ fieldset/CCMR3_ADV:
     array:
       len: 2
       stride: 8
-    enum: OCM_GP
+    enum: OCM
   - name: OCCE
     description: Output compare x (x=5,6) clear enable
     bit_offset: 7
@@ -785,6 +829,7 @@ fieldset/CCMR_Input_1CH:
     array:
       len: 1
       stride: 8
+    enum: ICPSC
   - name: ICF
     description: Input capture y filter
     bit_offset: 4
@@ -795,7 +840,7 @@ fieldset/CCMR_Input_1CH:
     enum: FilterValue
 fieldset/CCMR_Input_2CH:
   extends: CCMR_Input_1CH
-  description: capture/compare mode register x (x=1) (input mode)
+  description: capture/compare mode register x (x=1-2) (input mode)
   fields:
   - name: CCS
     description: Capture/Compare y selection
@@ -812,6 +857,7 @@ fieldset/CCMR_Input_2CH:
     array:
       len: 2
       stride: 8
+    enum: ICPSC
   - name: ICF
     description: Input capture y filter
     bit_offset: 4
@@ -856,7 +902,7 @@ fieldset/CCMR_Output_1CH:
     array:
       len: 1
       stride: 8
-    enum: OCM_LIMITED
+    enum: OCM_1CH
 fieldset/CCMR_Output_2CH:
   extends: CCMR_Output_1CH
   description: capture/compare mode register x (x=1) (output mode)
@@ -894,7 +940,7 @@ fieldset/CCMR_Output_2CH:
     array:
       len: 2
       stride: 8
-    enum: OCM
+    enum: OCM_2CH
 fieldset/CCMR_Output_GP16:
   extends: CCMR_Output_2CH
   description: capture/compare mode register x (x=1-2) (output mode)
@@ -910,7 +956,7 @@ fieldset/CCMR_Output_GP16:
     array:
       len: 2
       stride: 8
-    enum: OCM_GP
+    enum: OCM
   - name: OCCE
     description: Output compare y clear enable
     bit_offset: 7
@@ -974,7 +1020,7 @@ fieldset/CR1_CORE:
     bit_size: 1
     enum: URS
   - name: OPM
-    description: One-pulse mode enbaled
+    description: One-pulse mode
     bit_offset: 3
     bit_size: 1
   - name: ARPE
@@ -1028,7 +1074,7 @@ fieldset/CR2_1CH_CMP:
       len: 1
       stride: 2
   - name: OISN
-    description: Output Idle state x (x=1)
+    description: Output Idle state x (x=1) complementary output
     bit_offset: 9
     bit_size: 1
     array:
@@ -1080,11 +1126,11 @@ fieldset/CR2_ADV:
       len: 6
       stride: 2
   - name: OISN
-    description: Output Idle state x N x (x=1-4)
+    description: Output Idle state x (x=1-3) complementary output
     bit_offset: 9
     bit_size: 1
     array:
-      len: 4
+      len: 3
       stride: 2
   - name: MMS2
     description: Master mode selection 2
@@ -1188,6 +1234,13 @@ fieldset/DIER_2CH_CMP:
     description: Trigger interrupt enable
     bit_offset: 6
     bit_size: 1
+  - name: CCDE
+    description: Capture/Compare x (x=1-2) DMA request enable
+    bit_offset: 9
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: COMDE
     description: COM DMA request enable
     bit_offset: 13
@@ -1421,6 +1474,11 @@ fieldset/SMCR_GP16:
     bit_offset: 15
     bit_size: 1
     enum: ETP
+  - name: OCCS
+    description: OCREF clear selection
+    bit_offset: 3
+    bit_size: 1
+    enum: OCCS
 fieldset/SR_1CH:
   extends: SR_CORE
   description: status register
@@ -1595,6 +1653,24 @@ fieldset/TISEL_GP16:
     array:
       len: 4
       stride: 8
+enum/BKBID:
+  bit_size: 1
+  variants:
+  - name: Input
+    description: Break input tim_brk in input mode
+    value: 0
+  - name: Bidirectional
+    description: Break input tim_brk in bidirectional mode
+    value: 1
+enum/BKDSRM:
+  bit_size: 1
+  variants:
+  - name: Armed
+    description: Break input tim_brk is armed
+    value: 0
+  - name: Disarmed
+    description: Break input tim_brk is disarmed
+    value: 1
 enum/BKINP:
   bit_size: 1
   variants:
@@ -1760,6 +1836,21 @@ enum/GC5C:
   - name: LogicalAND
     description: TIM_OCxREFC is the logical AND of TIM_OCxREF and TIM_OC5REF
     value: 1
+enum/ICPSC:
+  bit_size: 2
+  variants:
+  - name: Div1
+    description: No prescaler, capture is done each time an edge is detected on the capture input
+    value: 0
+  - name: Div2
+    description: Capture is done once every 2 events
+    value: 1
+  - name: Div4
+    description: Capture is done once every 4 events
+    value: 2
+  - name: Div8
+    description: Capture is done once every 8 events
+    value: 3
 enum/LOCK:
   bit_size: 2
   variants:
@@ -1862,6 +1953,15 @@ enum/MSM:
   - name: Sync
     description: The effect of an event on the trigger input (TRGI) is delayed to allow a perfect synchronization between the current timer and its slaves (through TRGO). It is useful if we want to synchronize several timers on a single external event.
     value: 1
+enum/OCCS:
+  bit_size: 1
+  variants:
+  - name: Input
+    description: OCREF_CLR_INT is connected to the OCREF_CLR input
+    value: 0
+  - name: ETRF
+    description: OCREF_CLR_INT is connected to ETRF
+    value: 1
 enum/OCM:
   bit_size: 4
   variants:
@@ -1891,7 +1991,7 @@ enum/OCM:
     value: 7
   - name: Retrigerrable_OPM_Mode_1
     description: |-
-      In up-counting mode, the channel is active until a trigger
+      Retriggerable OPM mode 1. In up-counting mode, the channel is active until a trigger
       event is detected (on tim_trgi signal). Then, a comparison is performed as in PWM
       mode 1 and the channels becomes active again at the next update. In down-counting
       mode, the channel is inactive until a trigger event is detected (on tim_trgi signal).
@@ -1900,19 +2000,13 @@ enum/OCM:
     value: 8
   - name: Retrigerrable_OPM_Mode_2
     description: |-
-      In up-counting mode, the channel is inactive until a
+      Retriggerable OPM mode 2. In up-counting mode, the channel is inactive until a
       trigger event is detected (on tim_trgi signal). Then, a comparison is performed as in
       PWM mode 2 and the channels becomes inactive again at the next update. In down-
       counting mode, the channel is active until a trigger event is detected (on tim_trgi
       signal). Then, a comparison is performed as in PWM mode 1 and the channels
       becomes active again at the next update.
     value: 9
-  - name: _reserved1
-    description: _reserved1
-    value: 10
-  - name: _reserved2
-    description: _reserved2
-    value: 11
   - name: Combined_PWM_Mode_1
     description: |-
       tim_oc1ref has the same behavior as in PWM mode 1.
@@ -1923,13 +2017,19 @@ enum/OCM:
       tim_oc1ref has the same behavior as in PWM mode 2.
       tim_oc1refc is the logical AND between tim_oc1ref and tim_oc2ref.
     value: 13
-  - name: _reserved3
-    description: _reserved3
+  - name: Asymmetric_PWM_Mode_1
+    description: |-
+      tim_oc1ref has the same behavior as in PWM mode 1.
+      tim_oc1refc outputs tim_oc1ref when the counter is counting up, tim_oc2ref when it is
+      counting down.
     value: 14
-  - name: _reserved4
-    description: _reserved4
+  - name: Asymmetric_PWM_Mode_2
+    description: |-
+      tim_oc1ref has the same behavior as in PWM mode 2.
+      tim_oc1refc outputs tim_oc1ref when the counter is counting up, tim_oc2ref when it is
+      counting down.
     value: 15
-enum/OCM_LIMITED:
+enum/OCM_1CH:
   bit_size: 4
   variants:
   - name: Frozen
@@ -1956,31 +2056,7 @@ enum/OCM_LIMITED:
   - name: PwmMode2
     description: Inversely to PwmMode1
     value: 7
-  - name: _reserved1
-    description: _reserved1
-    value: 8
-  - name: _reserved2
-    description: _reserved2
-    value: 9
-  - name: _reserved3
-    description: _reserved3
-    value: 10
-  - name: _reserved4
-    description: _reserved4
-    value: 11
-  - name: _reserved5
-    description: _reserved5
-    value: 12
-  - name: _reserved6
-    description: _reserved6
-    value: 13
-  - name: _reserved7
-    description: _reserved7
-    value: 14
-  - name: _reserved8
-    description: _reserved8
-    value: 15
-enum/OCM_GP:
+enum/OCM_2CH:
   bit_size: 4
   variants:
   - name: Frozen
@@ -2009,7 +2085,7 @@ enum/OCM_GP:
     value: 7
   - name: Retrigerrable_OPM_Mode_1
     description: |-
-      In up-counting mode, the channel is active until a trigger
+      Retriggerable OPM mode 1. In up-counting mode, the channel is active until a trigger
       event is detected (on tim_trgi signal). Then, a comparison is performed as in PWM
       mode 1 and the channels becomes active again at the next update. In down-counting
       mode, the channel is inactive until a trigger event is detected (on tim_trgi signal).
@@ -2018,19 +2094,13 @@ enum/OCM_GP:
     value: 8
   - name: Retrigerrable_OPM_Mode_2
     description: |-
-      In up-counting mode, the channel is inactive until a
+      Retriggerable OPM mode 2. In up-counting mode, the channel is inactive until a
       trigger event is detected (on tim_trgi signal). Then, a comparison is performed as in
       PWM mode 2 and the channels becomes inactive again at the next update. In down-
       counting mode, the channel is active until a trigger event is detected (on tim_trgi
       signal). Then, a comparison is performed as in PWM mode 1 and the channels
       becomes active again at the next update.
     value: 9
-  - name: _reserved1
-    description: _reserved1
-    value: 10
-  - name: _reserved2
-    description: _reserved2
-    value: 11
   - name: Combined_PWM_Mode_1
     description: |-
       tim_oc1ref has the same behavior as in PWM mode 1.
@@ -2041,18 +2111,6 @@ enum/OCM_GP:
       tim_oc1ref has the same behavior as in PWM mode 2.
       tim_oc1refc is the logical AND between tim_oc1ref and tim_oc2ref.
     value: 13
-  - name: Asymmetric_PWM_Mode_1
-    description: |-
-      tim_oc1ref has the same behavior as in PWM mode 1.
-      tim_oc1refc outputs tim_oc1ref when the counter is counting up, tim_oc2ref when it is
-      counting down.
-    value: 14
-  - name: Asymmetric_PWM_Mode_2
-    description: |-
-      tim_oc1ref has the same behavior as in PWM mode 2.
-      tim_oc1refc outputs tim_oc1ref when the counter is counting up, tim_oc2ref when it is
-      counting down.
-    value: 15
 enum/OSSI:
   bit_size: 1
   variants:
@@ -2078,10 +2136,10 @@ enum/SMS:
     description: Slave mode disabled - if CEN = '1' then the prescaler is clocked directly by the internal clock.
     value: 0
   - name: Encoder_Mode_1
-    description: Encoder mode 1 - Counter counts up/down on TI2FP1 edge depending on TI1FP2 level.
+    description: Encoder mode 1 - Counter counts up/down on TI1FP1 edge depending on TI2FP2 level.
     value: 1
   - name: Encoder_Mode_2
-    description: Encoder mode 2 - Counter counts up/down on TI1FP2 edge depending on TI2FP1 level.
+    description: Encoder mode 2 - Counter counts up/down on TI2FP2 edge depending on TI1FP1 level.
     value: 2
   - name: Encoder_Mode_3
     description: Encoder mode 3 - Counter counts up/down on both TI1FP1 and TI2FP2 edges depending on the level of the other input.

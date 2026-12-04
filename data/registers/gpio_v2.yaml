@@ -42,6 +42,72 @@ block/GPIO:
       stride: 4
     byte_offset: 32
     fieldset: AFR
+  - name: BRR
+    description: GPIO port bit reset register (not available on STM32F2, F4, F7, H742/743/745/747/750/753/755/757, H72x/73x, H7A3/7B3/7B0 and L1 Cat.1/2/3)
+    byte_offset: 40
+    access: Write
+    fieldset: BRR
+  - name: HSLVR
+    description: GPIO high-speed low-voltage register (only on STM32U5, U3, H5 and WBA6 ports D/E/G)
+    byte_offset: 44
+    fieldset: HSLVR
+  - name: SECCFGR
+    description: GPIO secure configuration register (only on STM32L5, U5, U3, H5 except H503, WBA, N6, G5 and MP1 GPIOZ)
+    byte_offset: 48
+    fieldset: SECCFGR
+  - name: PRIVCFGR
+    description: GPIO privileged configuration register (only on STM32N6)
+    byte_offset: 52
+    fieldset: PRIVCFGR
+  - name: RCFGLOCKR
+    description: GPIO resource configuration lock register (only on STM32N6)
+    byte_offset: 56
+    fieldset: RCFGLOCKR
+  - name: DELAYR
+    description: GPIO delay registers (only on STM32N6). Index 0 is DELAYRL (pins 0-7), index 1 is DELAYRH (pins 8-15).
+    array:
+      len: 2
+      stride: 4
+    byte_offset: 64
+    fieldset: DELAYR
+  - name: ADVCFGR
+    description: GPIO advanced configuration registers (only on STM32N6). Index 0 is ADVCFGRL (pins 0-7), index 1 is ADVCFGRH (pins 8-15).
+    array:
+      len: 2
+      stride: 4
+    byte_offset: 72
+    fieldset: ADVCFGR
+fieldset/ADVCFGR:
+  description: GPIO advanced configuration register (only on STM32N6). Contains 8 groups of fields, for pins 0-7 (ADVCFGRL) or pins 8-15 (ADVCFGRH).
+  fields:
+  - name: DLYPATH
+    description: 'Delay path selection: 0 = delay in the output path, 1 = delay in the input path'
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 8
+      stride: 4
+  - name: DE
+    description: Input/output data double edge selection
+    bit_offset: 1
+    bit_size: 1
+    array:
+      len: 8
+      stride: 4
+  - name: INVCLK
+    description: 'Clock inversion selection: 0 = retime on rising edge, 1 = retime on falling edge'
+    bit_offset: 2
+    bit_size: 1
+    array:
+      len: 8
+      stride: 4
+  - name: RET
+    description: Data retiming enable
+    bit_offset: 3
+    bit_size: 1
+    array:
+      len: 8
+      stride: 4
 fieldset/AFR:
   description: GPIO alternate function register. This contains an array of 8 fields, which correspond to pins 0-7 of the port (for AFRL) or pins 8-15 of the port (for AFRH).
   fields:
@@ -52,6 +118,16 @@ fieldset/AFR:
     array:
       len: 8
       stride: 4
+fieldset/BRR:
+  description: GPIO port bit reset register (not available on STM32F2, F4, F7, H742/743/745/747/750/753/755/757, H72x/73x, H7A3/7B3/7B0 and L1 Cat.1/2/3)
+  fields:
+  - name: BR
+    description: Port x reset bit y (y= 0..15)
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
 fieldset/BSRR:
   description: GPIO port bit set/reset register
   fields:
@@ -63,8 +139,28 @@ fieldset/BSRR:
       len: 16
       stride: 1
   - name: BR
-    description: Port x set bit y (y= 0..15)
+    description: Port x reset bit y (y= 0..15)
     bit_offset: 16
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
+fieldset/DELAYR:
+  description: GPIO delay register (only on STM32N6). Contains 8 fields, for pins 0-7 (DELAYRL) or pins 8-15 (DELAYRH).
+  fields:
+  - name: DLY
+    description: 'Delay setup: 0 = no delay, 1 = 0.3 ns, n (2..13) = n * 0.25 ns, 14-15 = 3.25 ns'
+    bit_offset: 0
+    bit_size: 4
+    array:
+      len: 8
+      stride: 4
+fieldset/HSLVR:
+  description: GPIO high-speed low-voltage register
+  fields:
+  - name: HSLV
+    description: Port x high-speed low-voltage configuration (y = 0..15)
+    bit_offset: 0
     bit_size: 1
     array:
       len: 16
@@ -138,6 +234,16 @@ fieldset/OTYPER:
       len: 16
       stride: 1
     enum: OT
+fieldset/PRIVCFGR:
+  description: GPIO privileged configuration register
+  fields:
+  - name: PRIV
+    description: I/O pin y privileged-only configuration (y = 0..15)
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
 fieldset/PUPDR:
   description: GPIO port pull-up/pull-down register
   fields:
@@ -149,6 +255,26 @@ fieldset/PUPDR:
       len: 16
       stride: 2
     enum: PUPDR
+fieldset/RCFGLOCKR:
+  description: GPIO resource configuration lock register
+  fields:
+  - name: RLOCK
+    description: I/O pin y resource lock, locks SECy and PRIVy until reset (y = 0..15)
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
+fieldset/SECCFGR:
+  description: GPIO secure configuration register
+  fields:
+  - name: SEC
+    description: I/O pin y secure configuration (y = 0..15)
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
 enum/IDR:
   bit_size: 1
   variants:
@@ -192,10 +318,10 @@ enum/OSPEEDR:
     description: Medium speed
     value: 1
   - name: HighSpeed
-    description: High speed
+    description: High speed (low speed on STM32F0/F3, which only have 3 speeds)
     value: 2
   - name: VeryHighSpeed
-    description: Very high speed
+    description: Very high speed (high speed on STM32F0/F3; reserved on STM32WBA)
     value: 3
 enum/OT:
   bit_size: 1

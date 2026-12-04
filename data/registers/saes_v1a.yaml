@@ -1,5 +1,5 @@
 block/SAES:
-  description: Secure advanced encryption standard hardware accelerator.
+  description: Secure AES coprocessor.
   items:
   - name: CR
     description: SAES control register.
@@ -8,15 +8,18 @@ block/SAES:
   - name: SR
     description: SAES status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: DINR
     description: SAES data input register.
     byte_offset: 8
+    access: Write
   - name: DOUTR
     description: SAES data output register.
     byte_offset: 12
+    access: Read
   - name: KEYR
-    description: SAES key register 0.
+    description: SAES key registers.
     array:
       offsets:
       - 0
@@ -28,8 +31,9 @@ block/SAES:
       - 40
       - 44
     byte_offset: 16
+    access: Write
   - name: IVR
-    description: SAES initialization vector register 0.
+    description: SAES initialization vector registers.
     array:
       len: 4
       stride: 4
@@ -47,10 +51,12 @@ block/SAES:
   - name: ISR
     description: SAES interrupt status register.
     byte_offset: 772
+    access: Read
     fieldset: ISR
   - name: ICR
     description: SAES interrupt clear register.
     byte_offset: 776
+    access: Write
     fieldset: ICR
 fieldset/CR:
   description: SAES control register.
@@ -87,7 +93,7 @@ fieldset/CR:
     bit_offset: 12
     bit_size: 1
   - name: GCMPH
-    description: 'GCM or CCM phase selection This bitfield selects the phase of GCM, GMAC or CCM algorithm: The bitfield has no effect if other than GCM, GMAC or CCM algorithms are selected (through the ALGOMODE bitfield).'
+    description: 'GCM or CCM phase selection This bitfield selects the phase of GCM, GMAC or CCM algorithm: The bitfield has no effect if other than GCM, GMAC or CCM algorithms are selected (through the CHMOD bitfield).'
     bit_offset: 13
     bit_size: 2
     enum: GCMPH
@@ -97,7 +103,7 @@ fieldset/CR:
     bit_size: 1
     enum: KEYSIZE
   - name: KEYPROT
-    description: Key protection When set, hardware-based key protection is enabled. Attempts to write the bit are ignored when the BUSY flag of SAES_SR register is set, as well as when the EN bit of the SAES_CR register is set before the write access and it is not cleared by that write access.
+    description: Key protection (not available on STM32C5, where bit 19 is reserved). When set, hardware-based key protection is enabled. Attempts to write the bit are ignored when the BUSY flag of SAES_SR register is set, as well as when the EN bit of the SAES_CR register is set before the write access and it is not cleared by that write access.
     bit_offset: 19
     bit_size: 1
   - name: NPBLB
@@ -120,7 +126,7 @@ fieldset/CR:
     bit_size: 3
     enum: KEYSEL
   - name: IPRST
-    description: SAES peripheral software reset Setting the bit resets the SAES peripheral, putting all registers to their default values, except the IPRST bit itself and the SAES_DPACFG register. Hence, any key-relative data is lost. For this reason, it is recommended to set the bit before handing over the SAES to a less secure application. The bit must be low while writing any configuration registers.
+    description: SAES peripheral software reset Setting the bit resets the SAES peripheral, putting all registers to their default values, except the IPRST bit itself. Hence, any key-relative data is lost. For this reason, it is recommended to set the bit before handing over the SAES to a less secure application. The bit must be low while writing any configuration registers.
     bit_offset: 31
     bit_size: 1
 fieldset/ICR:
@@ -184,11 +190,11 @@ fieldset/SR:
   description: SAES status register.
   fields:
   - name: RDERR
-    description: 'Read error flag This flag indicates the detection of an unexpected read operation from the SAES_DOUTR register (during computation or data input phase): The flag is set by hardware. It is cleared by software upon setting the RWEIF bit of the SAES_ICR register. Upon the flag setting, an interrupt is generated if enabled through the RWEIE bit of the SAES_ICR register. The flag setting has no impact on the SAES operation. Unexpected read returns zero.'
+    description: 'Read error flag This flag indicates the detection of an unexpected read operation from the SAES_DOUTR register (during computation or data input phase): The flag is set by hardware. It is cleared by software upon setting the RWEIF bit of the SAES_ICR register. Upon the flag setting, an interrupt is generated if enabled through the RWEIE bit of the SAES_IER register. The flag setting has no impact on the SAES operation. Unexpected read returns zero.'
     bit_offset: 1
     bit_size: 1
   - name: WRERR
-    description: 'Write error This flag indicates the detection of an unexpected write operation to the SAES_DINR register (during computation or data output phase): The flag is set by hardware. It is cleared by software upon setting the RWEIF bit of the SAES_ICR register. Upon the flag setting, an interrupt is generated if enabled through the RWEIE bit of the SAES_ICR register. The flag setting has no impact on the SAES operation. Unexpected write is ignored.'
+    description: 'Write error This flag indicates the detection of an unexpected write operation to the SAES_DINR register (during computation or data output phase): The flag is set by hardware. It is cleared by software upon setting the RWEIF bit of the SAES_ICR register. Upon the flag setting, an interrupt is generated if enabled through the RWEIE bit of the SAES_IER register. The flag setting has no impact on the SAES operation. Unexpected write is ignored.'
     bit_offset: 2
     bit_size: 1
   - name: BUSY
@@ -275,7 +281,7 @@ enum/KMOD:
   bit_size: 2
   variants:
   - name: Normal
-    description: AES peripheral
+    description: Normal key mode. Key registers are freely usable.
     value: 0
   - name: WrappedKey
     description: |-

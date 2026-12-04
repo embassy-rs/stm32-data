@@ -1,5 +1,5 @@
 block/PKA:
-  description: PKA register blank and RAM.
+  description: Public key accelerator.
   items:
   - name: CR
     description: PKA control register.
@@ -41,7 +41,7 @@ fieldset/CLRFR:
     bit_offset: 21
     bit_size: 1
   - name: CMFC
-    description: Clear chaining mode flag.
+    description: Clear chaining mode flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 22
     bit_size: 1
 fieldset/CR:
@@ -52,13 +52,14 @@ fieldset/CR:
     bit_offset: 0
     bit_size: 1
   - name: START
-    description: start the operation.
+    description: Start the operation.
     bit_offset: 1
     bit_size: 1
   - name: MODE
     description: PKA operation code.
     bit_offset: 8
     bit_size: 6
+    enum: MODE
   - name: PROCENDIE
     description: End of operation interrupt enable.
     bit_offset: 17
@@ -76,7 +77,7 @@ fieldset/CR:
     bit_offset: 21
     bit_size: 1
   - name: CMFIE
-    description: Chaining mode flags interrupt enable.
+    description: Chaining mode flags interrupt enable (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 22
     bit_size: 1
 fieldset/SR:
@@ -91,35 +92,35 @@ fieldset/SR:
     bit_offset: 1
     bit_size: 1
   - name: CCEN
-    description: Coupling and chaining mode enable.
+    description: Coupling and chaining mode enable (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 2
     bit_size: 1
   - name: RNGOKF
-    description: RNG OK flag.
+    description: RNG OK flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 8
     bit_size: 1
   - name: DATAOKF
-    description: Data OK flag.
+    description: Data OK flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 9
     bit_size: 1
   - name: INCRERRF
-    description: Increment error flag.
+    description: Increment error flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 10
     bit_size: 1
   - name: DATAZF
-    description: Data 0-ed error flag.
+    description: Data 0-ed error flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 11
     bit_size: 1
   - name: TRZERRF
-    description: Trailing 0s error flag.
+    description: Trailing 0s error flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 12
     bit_size: 1
   - name: MDERRF
-    description: Mode error flag.
+    description: Mode error flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 13
     bit_size: 1
   - name: RNGERRF
-    description: RNG error flag.
+    description: RNG error flag (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 14
     bit_size: 1
   - name: BUSY
@@ -143,6 +144,72 @@ fieldset/SR:
     bit_offset: 21
     bit_size: 1
   - name: CMF
-    description: Chaining mode flags.
+    description: Chaining mode flags (coupling and chaining bridge; not present on STM32G534/G544).
     bit_offset: 22
     bit_size: 1
+enum/MODE:
+  bit_size: 6
+  variants:
+  - name: MontgomeryParamModularExp
+    description: Montgomery parameter computation then modular exponentiation.
+    value: 0
+  - name: MontgomeryParam
+    description: Montgomery parameter computation only.
+    value: 1
+  - name: ModularExpFast
+    description: Modular exponentiation only (Montgomery parameter must be loaded first).
+    value: 2
+  - name: ModularExpProtect
+    description: Modular exponentiation (protected, used when manipulating secrets).
+    value: 3
+  - name: RsaCrtExp
+    description: RSA CRT exponentiation.
+    value: 7
+  - name: ModularInv
+    description: Modular inversion.
+    value: 8
+  - name: ArithmeticAdd
+    description: Arithmetic addition.
+    value: 9
+  - name: ArithmeticSub
+    description: Arithmetic subtraction.
+    value: 10
+  - name: ArithmeticMul
+    description: Arithmetic multiplication.
+    value: 11
+  - name: Comparison
+    description: Arithmetic comparison.
+    value: 12
+  - name: ModularRed
+    description: Modular reduction.
+    value: 13
+  - name: ModularAdd
+    description: Modular addition.
+    value: 14
+  - name: ModularSub
+    description: Modular subtraction.
+    value: 15
+  - name: MontgomeryMul
+    description: Montgomery multiplication.
+    value: 16
+  - name: EccMul
+    description: Montgomery parameter computation then ECC scalar multiplication.
+    value: 32
+  - name: EccCompleteAdd
+    description: ECC complete addition.
+    value: 35
+  - name: EcdsaSign
+    description: ECDSA sign.
+    value: 36
+  - name: EcdsaVerification
+    description: ECDSA verification.
+    value: 38
+  - name: EccDoubleBaseLadder
+    description: ECC double base ladder.
+    value: 39
+  - name: PointCheck
+    description: Point on elliptic curve Fp check.
+    value: 40
+  - name: EccProjectiveToAffine
+    description: ECC projective to affine.
+    value: 47

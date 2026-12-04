@@ -1,5 +1,5 @@
 block/CEC:
-  description: CEC.
+  description: HDMI-CEC controller.
   items:
   - name: CR
     description: CEC control register.
@@ -24,18 +24,19 @@ block/CEC:
     byte_offset: 16
     fieldset: ISR
   - name: IER
-    description: CEC interrupt enable register.
+    description: CEC interrupt enable register. It is mandatory to write CEC_IER only when CECEN=0.
     byte_offset: 20
     fieldset: IER
 fieldset/CFGR:
   description: This register is used to configure the HDMI-CEC controller. It is mandatory to write CEC_CFGR only when CECEN=0.
   fields:
   - name: SFT
-    description: 'Signal Free Time SFT bits are set by software. In the SFT=0x0 configuration the number of nominal data bit periods waited before transmission is ruled by hardware according to the transmission history. In all the other configurations the SFT number is determined by software. * 0x0 ** 2.5 Data-Bit periods if CEC is the last bus initiator with unsuccessful transmission (ARBLST=1, TXERR=1, TXUDR=1 or TXACKE= 1) ** 4 Data-Bit periods if CEC is the new bus initiator ** 6 Data-Bit periods if CEC is the last bus initiator with successful transmission (TXEOM=1) * 0x1: 0.5 nominal data bit periods * 0x2: 1.5 nominal data bit periods * 0x3: 2.5 nominal data bit periods * 0x4: 3.5 nominal data bit periods * 0x5: 4.5 nominal data bit periods * 0x6: 5.5 nominal data bit periods * 0x7: 6.5 nominal data bit periods.'
+    description: Signal Free Time. In the SFT=0x0 configuration the number of nominal data bit periods waited before transmission is ruled by hardware according to the transmission history. In all the other configurations the SFT number is determined by software.
     bit_offset: 0
     bit_size: 3
+    enum: SFT
   - name: RXTOL
-    description: 'Rx-Tolerance The RXTOL bit is set and cleared by software. ** Start-Bit, +/- 200 s rise, +/- 200 s fall. ** Data-Bit: +/- 200 s rise. +/- 350 s fall. ** Start-Bit: +/- 400 s rise, +/- 400 s fall ** Data-Bit: +/-300 s rise, +/- 500 s fall.'
+    description: 'Rx-Tolerance The RXTOL bit is set and cleared by software. 0: Standard tolerance margin: Start-Bit +/- 200 us rise, +/- 200 us fall; Data-Bit +/- 200 us rise, +/- 350 us fall. 1: Extended tolerance: Start-Bit +/- 400 us rise, +/- 400 us fall; Data-Bit +/- 300 us rise, +/- 500 us fall.'
     bit_offset: 3
     bit_size: 1
   - name: BRESTP
@@ -82,7 +83,7 @@ fieldset/CR:
     bit_offset: 2
     bit_size: 1
 fieldset/IER:
-  description: CEC interrupt enable register.
+  description: CEC interrupt enable register. It is mandatory to write CEC_IER only when CECEN=0.
   fields:
   - name: RXBRIE
     description: Rx-Byte Received Interrupt Enable The RXBRIE bit is set and cleared by software.
@@ -202,6 +203,33 @@ fieldset/TXDR:
   description: CEC Tx data register.
   fields:
   - name: TXD
-    description: 'Tx Data register. TXD is a write-only register containing the data byte to be transmitted. Note: TXD must be written when TXSTART=1.'
+    description: 'Tx Data register. TXD is a write-only register containing the data byte to be transmitted. TXEOM must be set before writing the last byte of a message to TXDR.'
     bit_offset: 0
     bit_size: 8
+enum/SFT:
+  bit_size: 3
+  variants:
+  - name: Auto
+    description: 'Ruled by hardware: 2.5 data-bit periods if CEC is the last bus initiator with unsuccessful transmission (ARBLST=1, TXERR=1, TXUDR=1 or TXACKE=1), 4 data-bit periods if CEC is the new bus initiator, 6 data-bit periods if CEC is the last bus initiator with successful transmission (TXEOM=1).'
+    value: 0
+  - name: Periods0_5
+    description: 0.5 nominal data bit periods.
+    value: 1
+  - name: Periods1_5
+    description: 1.5 nominal data bit periods.
+    value: 2
+  - name: Periods2_5
+    description: 2.5 nominal data bit periods.
+    value: 3
+  - name: Periods3_5
+    description: 3.5 nominal data bit periods.
+    value: 4
+  - name: Periods4_5
+    description: 4.5 nominal data bit periods.
+    value: 5
+  - name: Periods5_5
+    description: 5.5 nominal data bit periods.
+    value: 6
+  - name: Periods6_5
+    description: 6.5 nominal data bit periods.
+    value: 7

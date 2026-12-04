@@ -82,7 +82,7 @@ block/RTC:
     byte_offset: 68
     fieldset: ALRMSSR
   - name: BKPR
-    description: Backup register
+    description: Backup register (32 on Cat.3-6; 20 on Cat.2; 5 on value line STM32L100)
     array:
       len: 32
       stride: 4
@@ -129,7 +129,7 @@ fieldset/ALRMR:
     description: AM/PM notation
     bit_offset: 22
     bit_size: 1
-    enum: ALRMR_PM
+    enum: AMPM
   - name: MSK3
     description: Alarm hours mask
     bit_offset: 23
@@ -182,6 +182,7 @@ fieldset/CALIBR:
     description: Digital calibration sign
     bit_offset: 7
     bit_size: 1
+    enum: DCS
 fieldset/CALR:
   description: Calibration register
   fields:
@@ -190,20 +191,17 @@ fieldset/CALR:
     bit_offset: 0
     bit_size: 9
   - name: CALW16
-    description: Use a 16-second calibration cycle period
+    description: Use a 16-second calibration cycle period (must not be set if CALW8 = 1)
     bit_offset: 13
     bit_size: 1
-    enum: CALW16
   - name: CALW8
     description: Use an 8-second calibration cycle period
     bit_offset: 14
     bit_size: 1
-    enum: CALW8
   - name: CALP
     description: Increase frequency of RTC by 488.5 ppm
     bit_offset: 15
     bit_size: 1
-    enum: CALP
 fieldset/CR:
   description: Control register
   fields:
@@ -330,14 +328,14 @@ fieldset/ISR:
   description: Initialization and status register
   fields:
   - name: ALRWF
-    description: Alarm write enabled
+    description: Alarm x write flag
     bit_offset: 0
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: WUTWF
-    description: Wakeup timer write enabled
+    description: Wakeup timer write flag
     bit_offset: 2
     bit_size: 1
   - name: SHPF
@@ -357,7 +355,7 @@ fieldset/ISR:
     bit_offset: 6
     bit_size: 1
   - name: INIT
-    description: Enter Initialization mode
+    description: Initialization mode
     bit_offset: 7
     bit_size: 1
   - name: ALRF
@@ -390,7 +388,6 @@ fieldset/ISR:
     description: Recalibration pending flag
     bit_offset: 16
     bit_size: 1
-    enum: RECALPF
 fieldset/PRER:
   description: Prescaler register
   fields:
@@ -470,9 +467,10 @@ fieldset/TAFCR:
     bit_offset: 15
     bit_size: 1
   - name: ALARMOUTTYPE
-    description: AFO_ALARM output type
+    description: RTC_ALARM output type
     bit_offset: 18
     bit_size: 1
+    enum: ALARM_TYPE
 fieldset/TR:
   description: Time register
   fields:
@@ -574,6 +572,7 @@ fieldset/WPR:
     description: Write protection key
     bit_offset: 0
     bit_size: 8
+    enum: KEY
 fieldset/WUTR:
   description: Wakeup timer register
   fields:
@@ -581,23 +580,23 @@ fieldset/WUTR:
     description: Wakeup auto-reload value bits
     bit_offset: 0
     bit_size: 16
+enum/ALARM_TYPE:
+  bit_size: 1
+  variants:
+  - name: OpenDrain
+    description: RTC_ALARM is an open-drain output
+    value: 0
+  - name: PushPull
+    description: RTC_ALARM is a push-pull output
+    value: 1
 enum/ALRMR_MSK:
   bit_size: 1
   variants:
   - name: ToMatch
-    description: Alarm set if the date/day match
+    description: Alarm is set only if this field matches
     value: 0
   - name: NotMatch
-    description: Date/day don’t care in Alarm comparison
-    value: 1
-enum/ALRMR_PM:
-  bit_size: 1
-  variants:
-  - name: AM
-    description: AM or 24-hour format
-    value: 0
-  - name: PM
-    description: PM
+    description: This field is don't care in the alarm comparison
     value: 1
 enum/ALRMR_WDSEL:
   bit_size: 1
@@ -617,27 +616,6 @@ enum/AMPM:
   - name: PM
     description: PM
     value: 1
-enum/CALP:
-  bit_size: 1
-  variants:
-  - name: NoChange
-    description: No RTCCLK pulses are added
-    value: 0
-  - name: IncreaseFreq
-    description: One RTCCLK pulse is effectively inserted every 2^11 pulses (frequency increased by 488.5 ppm)
-    value: 1
-enum/CALW16:
-  bit_size: 1
-  variants:
-  - name: Sixteen_Second
-    description: When CALW16 is set to ‘1’, the 16-second calibration cycle period is selected.This bit must not be set to ‘1’ if CALW8=1
-    value: 1
-enum/CALW8:
-  bit_size: 1
-  variants:
-  - name: Eight_Second
-    description: When CALW8 is set to ‘1’, the 8-second calibration cycle period is selected
-    value: 1
 enum/COSEL:
   bit_size: 1
   variants:
@@ -647,15 +625,36 @@ enum/COSEL:
   - name: CalFreq_1Hz
     description: Calibration output is 1 Hz (with default prescaler setting)
     value: 1
+enum/DCS:
+  bit_size: 1
+  variants:
+  - name: Positive
+    description: 'Positive calibration: calendar update frequency is increased'
+    value: 0
+  - name: Negative
+    description: 'Negative calibration: calendar update frequency is decreased'
+    value: 1
 enum/FMT:
   bit_size: 1
   variants:
-  - name: Twenty_Four_Hour
+  - name: TwentyFourHour
     description: 24 hour/day format
     value: 0
-  - name: AM_PM
+  - name: AmPm
     description: AM/PM hour format
     value: 1
+enum/KEY:
+  bit_size: 8
+  variants:
+  - name: Activate
+    description: Activate write protection (any value that is not the keys)
+    value: 0
+  - name: Deactivate2
+    description: Key 2
+    value: 83
+  - name: Deactivate1
+    description: Key 1
+    value: 202
 enum/OSEL:
   bit_size: 2
   variants:
@@ -679,12 +678,6 @@ enum/POL:
     value: 0
   - name: Low
     description: The pin is low when ALRAF/ALRBF/WUTF is asserted (depending on OSEL[1:0])
-    value: 1
-enum/RECALPF:
-  bit_size: 1
-  variants:
-  - name: Pending
-    description: The RECALPF status flag is automatically set to 1 when software writes to the RTC_CALR register, indicating that the RTC_CALR register is blocked. When the new calibration settings are taken into account, this bit returns to 0
     value: 1
 enum/TAMPFLT:
   bit_size: 2
@@ -747,10 +740,10 @@ enum/TAMPTRG:
   bit_size: 1
   variants:
   - name: RisingEdge
-    description: 'If TAMPFLT = 00: RTC_TAMPx input rising edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying low triggers a tamper detection event.'
+    description: 'If TAMPFLT = 00: RTC_TAMPx input rising edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying low triggers a tamper detection event'
     value: 0
   - name: FallingEdge
-    description: 'If TAMPFLT = 00: RTC_TAMPx input staying high triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input falling edge triggers a tamper detection event'
+    description: 'If TAMPFLT = 00: RTC_TAMPx input falling edge triggers a tamper detection event. If TAMPFLT ≠ 00: RTC_TAMPx input staying high triggers a tamper detection event'
     value: 1
 enum/TSEDGE:
   bit_size: 1
@@ -779,6 +772,12 @@ enum/WUCKSEL:
   - name: ClockSpare
     description: ck_spre (usually 1 Hz) clock is selected
     value: 4
+  - name: ClockSpareAlt
+    description: ck_spre (usually 1 Hz) clock is selected (same as ClockSpare)
+    value: 5
   - name: ClockSpareWithOffset
     description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value
     value: 6
+  - name: ClockSpareWithOffsetAlt
+    description: ck_spre (usually 1 Hz) clock is selected and 2^16 is added to the WUT counter value (same as ClockSpareWithOffset)
+    value: 7

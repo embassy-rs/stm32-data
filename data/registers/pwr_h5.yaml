@@ -8,6 +8,7 @@ block/PWR:
   - name: PMSR
     description: PWR status register.
     byte_offset: 4
+    access: Read
     fieldset: PMSR
   - name: VOSCR
     description: PWR voltage scaling control register.
@@ -16,6 +17,7 @@ block/PWR:
   - name: VOSSR
     description: PWR voltage scaling status register.
     byte_offset: 20
+    access: Read
     fieldset: VOSSR
   - name: BDCR
     description: PWR Backup domain control register.
@@ -48,14 +50,17 @@ block/PWR:
   - name: VMSR
     description: PWR voltage monitor status register.
     byte_offset: 60
+    access: Read
     fieldset: VMSR
   - name: WUSCR
     description: PWR wakeup status clear register.
     byte_offset: 64
+    access: Write
     fieldset: WUSCR
   - name: WUSR
     description: PWR wakeup status register.
     byte_offset: 68
+    access: Read
     fieldset: WUSR
   - name: WUCR
     description: PWR wakeup configuration register.
@@ -169,27 +174,27 @@ fieldset/PMCR:
     description: ETHERNET RAM shut-off in Stop mode.
     bit_offset: 16
     bit_size: 1
-    enum: ShutOff
+    enum: PDS
   - name: SRAM3SO
     description: AHB SRAM3 shut-off in Stop mode.
     bit_offset: 23
     bit_size: 1
-    enum: ShutOff
+    enum: PDS
   - name: SRAM2_16SO
     description: AHB SRAM2 16-Kbyte shut-off in Stop mode.
     bit_offset: 24
     bit_size: 1
-    enum: ShutOff
+    enum: PDS
   - name: SRAM2_48SO
     description: AHB SRAM2 48-Kbyte shut-off in Stop mode.
     bit_offset: 25
     bit_size: 1
-    enum: ShutOff
+    enum: PDS
   - name: SRAM1SO
     description: AHB SRAM1 shut-off in Stop mode.
     bit_offset: 26
     bit_size: 1
-    enum: ShutOff
+    enum: PDS
 fieldset/PMSR:
   description: PWR status register.
   fields:
@@ -413,6 +418,15 @@ enum/LPMS:
   - name: Standby
     description: Allows Standby mode when entering DeepSleep.
     value: 1
+enum/PDS:
+  bit_size: 1
+  variants:
+  - name: Retained
+    description: Content is retained.
+    value: 0
+  - name: Lost
+    description: Content is lost.
+    value: 1
 enum/PLS:
   bit_size: 3
   variants:
@@ -437,8 +451,8 @@ enum/PLS:
   - name: Level6
     description: PVD level6 (VPVD6 ~ 2.85 V)
     value: 6
-  - name: PVDInPin
-    description: PVD_IN pin
+  - name: External
+    description: External input analog voltage on PVD_IN pin (compared internally to VREFINT).
     value: 7
 enum/PowerModeInStopMode:
   bit_size: 1
@@ -470,15 +484,6 @@ enum/SVOS:
   - name: Scale3
     description: SVOS3 scale 3 (default)
     value: 3
-enum/ShutOff:
-  bit_size: 1
-  variants:
-  - name: Kept
-    description: Content is kept.
-    value: 0
-  - name: Lost
-    description: Content is lost.
-    value: 1
 enum/VBRS:
   bit_size: 1
   variants:
@@ -492,12 +497,16 @@ enum/VOS:
   bit_size: 2
   variants:
   - name: Scale3
+    description: Scale 3 (lowest power, default).
     value: 0
   - name: Scale2
+    description: Scale 2.
     value: 1
   - name: Scale1
+    description: Scale 1.
     value: 2
   - name: Scale0
+    description: Scale 0 (highest frequency).
     value: 3
 enum/WUPP:
   bit_size: 1
@@ -511,9 +520,12 @@ enum/WUPP:
 enum/WUPPUPD:
   bit_size: 2
   variants:
-  - name: NoPullUp
+  - name: NoPull
+    description: No pull-up or pull-down.
     value: 0
   - name: PullUp
+    description: Pull-up.
     value: 1
   - name: PullDown
+    description: Pull-down.
     value: 2

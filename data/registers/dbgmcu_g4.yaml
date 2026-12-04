@@ -2,38 +2,38 @@ block/DBGMCU:
   description: Debug support
   items:
   - name: IDCODE
-    description: MCU Device ID Code Register
+    description: MCU device ID code
     byte_offset: 0
     access: Read
     fieldset: IDCODE
   - name: CR
-    description: Debug MCU Configuration Register
+    description: Debug MCU configuration register
     byte_offset: 4
     fieldset: CR
   - name: APB1LFZR
-    description: APB Low Freeze Register 1
+    description: Debug MCU APB1 freeze register 1
     byte_offset: 8
     fieldset: APB1LFZR
   - name: APB1HFZR
-    description: APB Low Freeze Register 2
+    description: Debug MCU APB1 freeze register 2
     byte_offset: 12
     fieldset: APB1HFZR
   - name: APB2FZR
-    description: APB High Freeze Register
+    description: Debug MCU APB2 freeze register
     byte_offset: 16
     fieldset: APB2FZR
 fieldset/APB1HFZR:
-  description: APB Low Freeze Register 2
+  description: Debug MCU APB1 freeze register 2
   fields:
   - name: I2C4
-    description: I2C4
+    description: I2C4 SMBUS timeout mode stopped when core is halted
     bit_offset: 1
     bit_size: 1
 fieldset/APB1LFZR:
-  description: APB Low Freeze Register 1
+  description: Debug MCU APB1 freeze register 1
   fields:
   - name: TIM2
-    description: Debug Timer 2 stopped when Core is halted
+    description: TIM2 counter stopped when core is halted
     bit_offset: 0
     bit_size: 1
   - name: TIM3
@@ -49,7 +49,7 @@ fieldset/APB1LFZR:
     bit_offset: 3
     bit_size: 1
   - name: TIM6
-    description: Debug Timer 6 stopped when Core is halted
+    description: TIM6 counter stopped when core is halted
     bit_offset: 4
     bit_size: 1
   - name: TIM7
@@ -57,15 +57,15 @@ fieldset/APB1LFZR:
     bit_offset: 5
     bit_size: 1
   - name: RTC
-    description: Debug RTC stopped when Core is halted
+    description: RTC stopped when core is halted
     bit_offset: 10
     bit_size: 1
   - name: WWDG
-    description: Debug Window Wachdog stopped when Core is halted
+    description: Window watchdog stopped when core is halted
     bit_offset: 11
     bit_size: 1
   - name: IWDG
-    description: Debug Independent Wachdog stopped when Core is halted
+    description: Independent watchdog stopped when core is halted
     bit_offset: 12
     bit_size: 1
   - name: I2C1
@@ -80,12 +80,12 @@ fieldset/APB1LFZR:
     description: I2C3 SMBUS timeout mode stopped when core is halted
     bit_offset: 30
     bit_size: 1
-  - name: LPTIMER
+  - name: LPTIM1
     description: LPTIM1 counter stopped when core is halted
     bit_offset: 31
     bit_size: 1
 fieldset/APB2FZR:
-  description: APB High Freeze Register
+  description: Debug MCU APB2 freeze register
   fields:
   - name: TIM1
     description: TIM1 counter stopped when core is halted
@@ -108,56 +108,60 @@ fieldset/APB2FZR:
     bit_offset: 18
     bit_size: 1
   - name: TIM20
-    description: TIM20counter stopped when core is halted
+    description: TIM20 counter stopped when core is halted
     bit_offset: 20
     bit_size: 1
-  - name: HRTIM0
-    description: HRTIM0
+  - name: HRTIM1
+    description: HRTIM1 counter stopped when core is halted
     bit_offset: 26
     bit_size: 1
-  - name: HRTIM1
-    description: HRTIM0
-    bit_offset: 27
-    bit_size: 1
-  - name: HRTIM2
-    description: HRTIM0
-    bit_offset: 28
-    bit_size: 1
-  - name: HRTIM3
-    description: HRTIM0
-    bit_offset: 29
-    bit_size: 1
 fieldset/CR:
-  description: Debug MCU Configuration Register
+  description: Debug MCU configuration register
   fields:
   - name: DBG_SLEEP
-    description: Debug Sleep Mode
+    description: Debug Sleep mode
     bit_offset: 0
     bit_size: 1
   - name: DBG_STOP
-    description: Debug Stop Mode
+    description: Debug Stop mode
     bit_offset: 1
     bit_size: 1
   - name: DBG_STANDBY
-    description: Debug Standby Mode
+    description: Debug Standby mode
     bit_offset: 2
     bit_size: 1
   - name: TRACE_IOEN
-    description: Trace pin assignment control
+    description: Trace pin assignment enable
     bit_offset: 5
     bit_size: 1
   - name: TRACE_MODE
-    description: Trace pin assignment control
+    description: Trace pin assignment mode
     bit_offset: 6
     bit_size: 2
+    enum: TRACE_MODE
 fieldset/IDCODE:
-  description: MCU Device ID Code Register
+  description: MCU device ID code
   fields:
   - name: DEV_ID
-    description: Device Identifier
+    description: Device identifier
     bit_offset: 0
-    bit_size: 16
+    bit_size: 12
   - name: REV_ID
-    description: Revision Identifier
+    description: Revision identifier
     bit_offset: 16
     bit_size: 16
+enum/TRACE_MODE:
+  bit_size: 2
+  variants:
+  - name: Async
+    description: TRACE pin assignment for asynchronous mode.
+    value: 0
+  - name: Sync1
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 1.
+    value: 1
+  - name: Sync2
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 2.
+    value: 2
+  - name: Sync4
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 4.
+    value: 3

@@ -6,17 +6,9 @@ block/SYSCFG:
     byte_offset: 0
     fieldset: CFGR1
   - name: CFGR2
-    description: configuration register 1
+    description: configuration register 2
     byte_offset: 24
     fieldset: CFGR2
-  - name: VREFBUF_CSR
-    description: VREFBUF control and status register
-    byte_offset: 48
-    fieldset: VREFBUF_CSR
-  - name: VREFBUF_CCR
-    description: VREFBUF calibration control register
-    byte_offset: 52
-    fieldset: VREFBUF_CCR
   - name: ITLINE0
     description: interrupt line 0 status register
     byte_offset: 128
@@ -186,11 +178,11 @@ fieldset/CFGR1:
     bit_size: 2
     enum: MEM_MODE
   - name: PA11_RMP
-    description: "PA11 pin remapping\r This bit is set and cleared by software. When set, it remaps the PA11 pin to operate as PA9 GPIO port, instead as PA11 GPIO port."
+    description: "PA11 pin remapping This bit is set and cleared by software. When set, it remaps the PA11 pin to operate as PA9 GPIO port, instead as PA11 GPIO port."
     bit_offset: 3
     bit_size: 1
   - name: PA12_RMP
-    description: "PA12 pin remapping\r This bit is set and cleared by software. When set, it remaps the PA12 pin to operate as PA10 GPIO port, instead as PA12 GPIO port."
+    description: "PA12 pin remapping This bit is set and cleared by software. When set, it remaps the PA12 pin to operate as PA10 GPIO port, instead as PA12 GPIO port."
     bit_offset: 4
     bit_size: 1
   - name: IR_POL
@@ -198,7 +190,7 @@ fieldset/CFGR1:
     bit_offset: 5
     bit_size: 1
   - name: IR_MOD
-    description: IR Modulation Envelope signal selection.
+    description: 'IR Modulation Envelope signal selection. 0: TIM16, 1: USART1, 2: USART4 on STM32G07x/G08x/G0Bx/G0Cx, USART2 on STM32G03x/G04x/G05x/G06x.'
     bit_offset: 6
     bit_size: 2
   - name: BOOSTEN
@@ -213,10 +205,22 @@ fieldset/CFGR1:
     description: Strobe signal bit for UCPD2
     bit_offset: 10
     bit_size: 1
-  - name: I2C_PBx_FMP
-    description: Fast Mode Plus (FM+) driving capability activation bits
+  - name: I2C_PB6_FMP
+    description: Fast Mode Plus (FM+) enable for PB6. Enables I2C FM+ driving capability on the PB6 I/O port.
     bit_offset: 16
-    bit_size: 4
+    bit_size: 1
+  - name: I2C_PB7_FMP
+    description: Fast Mode Plus (FM+) enable for PB7. Enables I2C FM+ driving capability on the PB7 I/O port.
+    bit_offset: 17
+    bit_size: 1
+  - name: I2C_PB8_FMP
+    description: Fast Mode Plus (FM+) enable for PB8. Enables I2C FM+ driving capability on the PB8 I/O port.
+    bit_offset: 18
+    bit_size: 1
+  - name: I2C_PB9_FMP
+    description: Fast Mode Plus (FM+) enable for PB9. Enables I2C FM+ driving capability on the PB9 I/O port.
+    bit_offset: 19
+    bit_size: 1
   - name: I2C1_FMP
     description: FM+ driving capability activation for I2C1
     bit_offset: 20
@@ -225,12 +229,20 @@ fieldset/CFGR1:
     description: FM+ driving capability activation for I2C2
     bit_offset: 21
     bit_size: 1
-  - name: I2C_PAx_FMP
-    description: Fast Mode Plus (FM+) driving capability activation bits
+  - name: I2C_PA9_FMP
+    description: Fast Mode Plus (FM+) enable for PA9. Enables I2C FM+ driving capability on the PA9 I/O port.
     bit_offset: 22
-    bit_size: 2
+    bit_size: 1
+  - name: I2C_PA10_FMP
+    description: Fast Mode Plus (FM+) enable for PA10. Enables I2C FM+ driving capability on the PA10 I/O port.
+    bit_offset: 23
+    bit_size: 1
+  - name: I2C3_FMP
+    description: Fast Mode Plus (FM+) enable for I2C3. Enables I2C FM+ driving capability on I/O ports configured as I2C3 through GPIOx_AFR registers. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 24
+    bit_size: 1
 fieldset/CFGR2:
-  description: configuration register 1
+  description: configuration register 2
   fields:
   - name: LOCKUP_LOCK
     description: Cortex-M0+ LOCKUP bit enable bit
@@ -253,35 +265,35 @@ fieldset/CFGR2:
     bit_offset: 8
     bit_size: 1
   - name: PA1_CDEN
-    description: PA1_CDEN
+    description: PA1 clamping diode enable
     bit_offset: 16
     bit_size: 1
   - name: PA3_CDEN
-    description: PA3_CDEN
+    description: PA3 clamping diode enable
     bit_offset: 17
     bit_size: 1
   - name: PA5_CDEN
-    description: PA5_CDEN
+    description: PA5 clamping diode enable
     bit_offset: 18
     bit_size: 1
   - name: PA6_CDEN
-    description: PA6_CDEN
+    description: PA6 clamping diode enable
     bit_offset: 19
     bit_size: 1
   - name: PA13_CDEN
-    description: PA13_CDEN
+    description: PA13 clamping diode enable
     bit_offset: 20
     bit_size: 1
   - name: PB0_CDEN
-    description: PB0_CDEN
+    description: PB0 clamping diode enable
     bit_offset: 21
     bit_size: 1
   - name: PB1_CDEN
-    description: PB1_CDEN
+    description: PB1 clamping diode enable
     bit_offset: 22
     bit_size: 1
   - name: PB2_CDEN
-    description: PB2_CDEN
+    description: PB2 clamping diode enable
     bit_offset: 23
     bit_size: 1
 fieldset/ITLINE0:
@@ -298,11 +310,15 @@ fieldset/ITLINE1:
     description: PVD supply monitoring interrupt request pending (EXTI line 16).
     bit_offset: 0
     bit_size: 1
+  - name: PVMOUT
+    description: VDDIO2 supply monitoring interrupt request pending (EXTI line 34). Only on STM32G0B1/G0C1.
+    bit_offset: 1
+    bit_size: 1
 fieldset/ITLINE10:
   description: interrupt line 10 status register
   fields:
   - name: DMA1_CH2
-    description: DMA1_CH1
+    description: DMA1_CH2
     bit_offset: 0
     bit_size: 1
   - name: DMA1_CH3
@@ -332,6 +348,26 @@ fieldset/ITLINE11:
     description: DMA1_CH7
     bit_offset: 4
     bit_size: 1
+  - name: DMA2_CH1
+    description: DMA2 channel 1 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 5
+    bit_size: 1
+  - name: DMA2_CH2
+    description: DMA2 channel 2 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 6
+    bit_size: 1
+  - name: DMA2_CH3
+    description: DMA2 channel 3 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 7
+    bit_size: 1
+  - name: DMA2_CH4
+    description: DMA2 channel 4 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 8
+    bit_size: 1
+  - name: DMA2_CH5
+    description: DMA2 channel 5 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 9
+    bit_size: 1
 fieldset/ITLINE12:
   description: interrupt line 12 status register
   fields:
@@ -346,6 +382,10 @@ fieldset/ITLINE12:
   - name: COMP2
     description: COMP2
     bit_offset: 2
+    bit_size: 1
+  - name: COMP3
+    description: Comparator 3 interrupt request pending (EXTI line 20). Only on STM32G0B1/G0C1.
+    bit_offset: 3
     bit_size: 1
 fieldset/ITLINE13:
   description: interrupt line 13 status register
@@ -386,6 +426,10 @@ fieldset/ITLINE16:
   - name: TIM3
     description: TIM3
     bit_offset: 0
+    bit_size: 1
+  - name: TIM4
+    description: Timer 4 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 1
     bit_size: 1
 fieldset/ITLINE17:
   description: interrupt line 17 status register
@@ -445,12 +489,28 @@ fieldset/ITLINE21:
     description: TIM16
     bit_offset: 0
     bit_size: 1
+  - name: FDCAN1_IT0
+    description: FDCAN1 interrupt 0 request pending. Only on STM32G0B1/G0C1.
+    bit_offset: 1
+    bit_size: 1
+  - name: FDCAN2_IT0
+    description: FDCAN2 interrupt 0 request pending. Only on STM32G0B1/G0C1.
+    bit_offset: 2
+    bit_size: 1
 fieldset/ITLINE22:
   description: interrupt line 22 status register
   fields:
   - name: TIM17
     description: TIM17
     bit_offset: 0
+    bit_size: 1
+  - name: FDCAN1_IT1
+    description: FDCAN1 interrupt 1 request pending. Only on STM32G0B1/G0C1.
+    bit_offset: 1
+    bit_size: 1
+  - name: FDCAN2_IT1
+    description: FDCAN2 interrupt 1 request pending. Only on STM32G0B1/G0C1.
+    bit_offset: 2
     bit_size: 1
 fieldset/ITLINE23:
   description: interrupt line 23 status register
@@ -466,6 +526,10 @@ fieldset/ITLINE24:
     description: I2C2
     bit_offset: 0
     bit_size: 1
+  - name: I2C3
+    description: I2C3 interrupt request pending (EXTI line 22). Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 1
+    bit_size: 1
 fieldset/ITLINE25:
   description: interrupt line 25 status register
   fields:
@@ -479,6 +543,10 @@ fieldset/ITLINE26:
   - name: SPI2
     description: SPI2
     bit_offset: 0
+    bit_size: 1
+  - name: SPI3
+    description: SPI3 interrupt request pending. Only on STM32G0B0/G0B1/G0C1.
+    bit_offset: 1
     bit_size: 1
 fieldset/ITLINE27:
   description: interrupt line 27 status register
@@ -494,30 +562,42 @@ fieldset/ITLINE28:
     description: USART2
     bit_offset: 0
     bit_size: 1
+  - name: LPUART2
+    description: LPUART2 interrupt request pending. Only on STM32G0B1/G0C1.
+    bit_offset: 1
+    bit_size: 1
 fieldset/ITLINE29:
   description: interrupt line 29 status register
   fields:
   - name: USART3
+    description: USART3 interrupt request pending
     bit_offset: 0
     bit_size: 1
   - name: USART4
+    description: USART4 interrupt request pending
     bit_offset: 1
     bit_size: 1
+  - name: LPUART1
+    description: LPUART1 interrupt request pending (EXTI line 28). Only on devices with LPUART1.
+    bit_offset: 2
+    bit_size: 1
   - name: USART5
+    description: USART5 interrupt request pending
     bit_offset: 3
     bit_size: 1
   - name: USART6
+    description: USART6 interrupt request pending
     bit_offset: 4
     bit_size: 1
 fieldset/ITLINE3:
   description: interrupt line 3 status register
   fields:
-  - name: FLASH_ITF
-    description: FLASH_ITF
+  - name: FLASH_ECC
+    description: Flash memory interface ECC interrupt request pending
     bit_offset: 0
     bit_size: 1
-  - name: FLASH_ECC
-    description: FLASH_ECC
+  - name: FLASH_ITF
+    description: Flash memory interface interrupt request pending
     bit_offset: 1
     bit_size: 1
 fieldset/ITLINE30:
@@ -544,6 +624,10 @@ fieldset/ITLINE4:
   - name: RCC
     description: RCC
     bit_offset: 0
+    bit_size: 1
+  - name: CRS
+    description: CRS interrupt request pending. Only on devices with CRS.
+    bit_offset: 1
     bit_size: 1
 fieldset/ITLINE5:
   description: interrupt line 5 status register
@@ -640,42 +724,16 @@ fieldset/ITLINE9:
     description: DMA1_CH1
     bit_offset: 0
     bit_size: 1
-fieldset/VREFBUF_CCR:
-  description: VREFBUF calibration control register
-  fields:
-  - name: TRIM
-    description: Trimming code These bits are automatically initialized after reset with the trimming value stored in the Flash memory during the production test. Writing into these bits allows to tune the internal reference buffer voltage.
-    bit_offset: 0
-    bit_size: 6
-fieldset/VREFBUF_CSR:
-  description: VREFBUF control and status register
-  fields:
-  - name: ENVR
-    description: Voltage reference buffer mode enable This bit is used to enable the voltage reference buffer mode.
-    bit_offset: 0
-    bit_size: 1
-  - name: HIZ
-    description: 'High impedance mode This bit controls the analog switch to connect or not the VREF+ pin. Refer to Table196: VREF buffer modes for the mode descriptions depending on ENVR bit configuration.'
-    bit_offset: 1
-    bit_size: 1
-  - name: VRR
-    description: Voltage reference buffer ready
-    bit_offset: 3
-    bit_size: 1
-  - name: VRS
-    description: 'Voltage reference scale. 0: Voltage reference set to VREF_OUT1 (around 2.048 V). 1: Voltage reference set to VREF_OUT2 (around 2.5 V). '
-    bit_offset: 2
-    bit_size: 1
 enum/MEM_MODE:
   bit_size: 2
   variants:
-  - name: MAIN_FLASH
+  - name: MainFlash
     description: Main Flash memory mapped at address 0
     value: 0
-  - name: SYSTEM_FLASH
+  - name: SystemFlash
     description: System Flash memory mapped at address 0
     value: 1
-  - name: MAIN_FLASH_ALT
+  - name: MainFlash2
     description: Main Flash memory mapped at address 0 (alternate encoding)
     value: 2
   - name: SRAM

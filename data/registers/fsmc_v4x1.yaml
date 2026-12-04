@@ -24,7 +24,7 @@ block/FSMC:
     byte_offset: 32
     fieldset: PCSCNTR
   - name: PCR
-    description: PC Card/NAND Flash control register
+    description: NAND Flash control register
     byte_offset: 128
     fieldset: PCR
   - name: SR
@@ -195,10 +195,6 @@ fieldset/BCR1:
     description: Byte lane (NBL) setup
     bit_offset: 22
     bit_size: 2
-  - name: FMCEN
-    description: FMC controller enable
-    bit_offset: 31
-    bit_size: 1
 fieldset/BTR:
   description: SRAM/NOR-Flash chip-select timing register
   fields:
@@ -290,7 +286,7 @@ fieldset/PATT:
     bit_offset: 24
     bit_size: 8
 fieldset/PCR:
-  description: PC Card/NAND Flash control register
+  description: NAND Flash control register
   fields:
   - name: PWAITEN
     description: Wait feature enable bit
@@ -334,22 +330,13 @@ fieldset/PCSCNTR:
     description: Chip select counter
     bit_offset: 0
     bit_size: 16
-  - name: CNTB1EN
-    description: Counter Bank 1 enable
+  - name: CNTBEN
+    description: Counter bank enable. Enables the chip select counter for PSRAM/NOR bank n+1 (index 0 = bank 1).
     bit_offset: 16
     bit_size: 1
-  - name: CNTB2EN
-    description: Counter Bank 2 enable
-    bit_offset: 17
-    bit_size: 1
-  - name: CNTB3EN
-    description: Counter Bank 3 enable
-    bit_offset: 18
-    bit_size: 1
-  - name: CNTB4EN
-    description: Counter Bank 4 enable
-    bit_offset: 19
-    bit_size: 1
+    array:
+      len: 4
+      stride: 1
 fieldset/PMEM:
   description: Common memory space timing register
   fields:
@@ -475,9 +462,6 @@ enum/MWID:
   - name: Bits16
     description: Memory data bus width 16 bits
     value: 1
-  - name: Bits32
-    description: Memory data bus width 32 bits
-    value: 2
 enum/PTYP:
   bit_size: 1
   variants:

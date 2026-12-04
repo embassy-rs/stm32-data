@@ -12,6 +12,10 @@ block/SYSCFG:
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
+  - name: CFGR
+    description: SYSCFG timer break lockup register
+    byte_offset: 24
+    fieldset: CFGR
   - name: CCCSR
     description: compensation cell control/status register
     byte_offset: 32
@@ -25,98 +29,98 @@ block/SYSCFG:
     description: SYSCFG compensation cell code register
     byte_offset: 40
     fieldset: CCCR
+  - name: ADC2ALT
+    description: SYSCFG ADC2 internal input alternate connection register (only on STM32H72x/H73x)
+    byte_offset: 48
+    fieldset: ADC2ALT
   - name: PKGR
-    description: SYSCFG package register
+    description: SYSCFG package register (not on STM32H7A3/B3/B0)
     byte_offset: 292
     access: Read
     fieldset: PKGR
   - name: UR0
-    description: SYSCFG user register 0
+    description: SYSCFG user register 0 (not on STM32H7A3/B3/B0)
     byte_offset: 768
     access: Read
     fieldset: UR0
   - name: UR2
-    description: SYSCFG user register 2
+    description: SYSCFG user register 2 (not on STM32H7A3/B3/B0)
     byte_offset: 776
     fieldset: UR2
   - name: UR3
-    description: SYSCFG user register 3
+    description: SYSCFG user register 3 (not on STM32H7A3/B3/B0)
     byte_offset: 780
     fieldset: UR3
   - name: UR4
-    description: SYSCFG user register 4
+    description: SYSCFG user register 4 (not on STM32H7A3/B3/B0)
     byte_offset: 784
     access: Read
     fieldset: UR4
   - name: UR5
-    description: SYSCFG user register 5
+    description: SYSCFG user register 5 (not on STM32H7A3/B3/B0)
     byte_offset: 788
     access: Read
     fieldset: UR5
   - name: UR6
-    description: SYSCFG user register 6
+    description: SYSCFG user register 6 (not on STM32H7A3/B3/B0)
     byte_offset: 792
     access: Read
     fieldset: UR6
   - name: UR7
-    description: SYSCFG user register 7
+    description: SYSCFG user register 7 (not on STM32H7A3/B3/B0)
     byte_offset: 796
     access: Read
     fieldset: UR7
-  - name: UR8
-    description: SYSCFG user register 8
-    byte_offset: 800
-    access: Read
-    fieldset: UR8
-  - name: UR9
-    description: SYSCFG user register 9
-    byte_offset: 804
-    access: Read
-    fieldset: UR9
-  - name: UR10
-    description: SYSCFG user register 10
-    byte_offset: 808
-    access: Read
-    fieldset: UR10
   - name: UR11
-    description: SYSCFG user register 11
+    description: SYSCFG user register 11 (not on STM32H7A3/B3/B0)
     byte_offset: 812
     access: Read
     fieldset: UR11
   - name: UR12
-    description: SYSCFG user register 12
+    description: SYSCFG user register 12 (not on STM32H7A3/B3/B0)
     byte_offset: 816
     access: Read
     fieldset: UR12
   - name: UR13
-    description: SYSCFG user register 13
+    description: SYSCFG user register 13 (not on STM32H7A3/B3/B0)
     byte_offset: 820
     access: Read
     fieldset: UR13
   - name: UR14
-    description: SYSCFG user register 14
+    description: SYSCFG user register 14 (not on STM32H7A3/B3/B0)
     byte_offset: 824
     fieldset: UR14
   - name: UR15
-    description: SYSCFG user register 15
+    description: SYSCFG user register 15 (not on STM32H7A3/B3/B0)
     byte_offset: 828
     access: Read
     fieldset: UR15
   - name: UR16
-    description: SYSCFG user register 16
+    description: SYSCFG user register 16 (not on STM32H7A3/B3/B0)
     byte_offset: 832
     access: Read
     fieldset: UR16
   - name: UR17
-    description: SYSCFG user register 17
+    description: SYSCFG user register 17 (not on STM32H7A3/B3/B0)
     byte_offset: 836
     access: Read
     fieldset: UR17
   - name: UR18
-    description: SYSCFG user register 18
+    description: SYSCFG user register 18 (not on STM32H7A3/B3/B0)
     byte_offset: 840
     access: Read
     fieldset: UR18
+fieldset/ADC2ALT:
+  description: SYSCFG ADC2 internal input alternate connection register
+  fields:
+  - name: ADC2_ROUT0
+    description: 'ADC2 VINP[16] alternate connection. 0: dac1_out1 connected to ADC2 VINP[16]. 1: VBAT/4 connected to ADC2 VINP[16].'
+    bit_offset: 0
+    bit_size: 1
+  - name: ADC2_ROUT1
+    description: 'ADC2 VINP[17] alternate connection. 0: dac1_out2 connected to ADC2 VINP[17]. 1: VREFINT connected to ADC2 VINP[17].'
+    bit_offset: 1
+    bit_size: 1
 fieldset/CCCR:
   description: SYSCFG compensation cell code register
   fields:
@@ -127,6 +131,14 @@ fieldset/CCCR:
   - name: PCC
     description: PMOS compensation code
     bit_offset: 4
+    bit_size: 4
+  - name: NCC_MMC
+    description: NMOS compensation code for the VDDMMC power rail (only on STM32H7A3/B3/B0)
+    bit_offset: 8
+    bit_size: 4
+  - name: PCC_MMC
+    description: PMOS compensation code for the VDDMMC power rail (only on STM32H7A3/B3/B0)
+    bit_offset: 12
     bit_size: 4
 fieldset/CCCSR:
   description: compensation cell control/status register
@@ -139,14 +151,23 @@ fieldset/CCCSR:
     description: Code selection
     bit_offset: 1
     bit_size: 1
-  - name: RDY
+    enum: CS
+  - name: CS_MMC
+    description: Code selection for the VDDMMC power rail (only on STM32H7A3/B3/B0)
+    bit_offset: 3
+    bit_size: 1
+    enum: CS
+  - name: READY
     description: Compensation cell ready flag
     bit_offset: 8
     bit_size: 1
   - name: HSLV
-    description: High-speed at low-voltage
+    description: High-speed at low-voltage. Only HSLV[0] exists on STM32H72x/H73x. On STM32H7A3/B3/B0, HSLV[0..3] control different I/O groups (HSLV[3] is the VDDMMC rail).
     bit_offset: 16
     bit_size: 1
+    array:
+      len: 4
+      stride: 1
 fieldset/CCVR:
   description: SYSCFG compensation cell value register
   fields:
@@ -158,11 +179,54 @@ fieldset/CCVR:
     description: PMOS compensation value
     bit_offset: 4
     bit_size: 4
+fieldset/CFGR:
+  description: SYSCFG timer break lockup register
+  fields:
+  - name: PVDL
+    description: PVD lock enable bit
+    bit_offset: 2
+    bit_size: 1
+  - name: FLASHL
+    description: Flash double ECC error lock bit
+    bit_offset: 3
+    bit_size: 1
+  - name: CM7L
+    description: Cortex-M7 LOCKUP (HardFault) output enable bit
+    bit_offset: 6
+    bit_size: 1
+  - name: BKRAML
+    description: D3 backup SRAM ECC double error lock bit (not on STM32H7A3/B3/B0)
+    bit_offset: 7
+    bit_size: 1
+  - name: SRAM4L
+    description: D3 SRAM4 ECC double error lock bit (not on STM32H7A3/B3/B0)
+    bit_offset: 9
+    bit_size: 1
+  - name: SRAM2L
+    description: D2 SRAM2 ECC double error lock bit (not on STM32H7A3/B3/B0)
+    bit_offset: 11
+    bit_size: 1
+  - name: SRAM1L
+    description: D2 SRAM1 ECC double error lock bit (not on STM32H7A3/B3/B0)
+    bit_offset: 12
+    bit_size: 1
+  - name: DTCML
+    description: DTCM double ECC error lock bit
+    bit_offset: 13
+    bit_size: 1
+  - name: ITCML
+    description: ITCM double ECC error lock bit
+    bit_offset: 14
+    bit_size: 1
+  - name: AXISRAML
+    description: D1 AXI-SRAM double ECC error lock bit (not on STM32H7A3/B3/B0)
+    bit_offset: 15
+    bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 2
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI x configuration (x = 4 to 7)
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -178,48 +242,52 @@ fieldset/PKGR:
 fieldset/PMCR:
   description: peripheral mode configuration register
   fields:
-  - name: I2C1FMP
+  - name: I2C1_FMP
     description: I2C1 Fm+
     bit_offset: 0
     bit_size: 1
-  - name: I2C2FMP
+  - name: I2C2_FMP
     description: I2C2 Fm+
     bit_offset: 1
     bit_size: 1
-  - name: I2C3FMP
+  - name: I2C3_FMP
     description: I2C3 Fm+
     bit_offset: 2
     bit_size: 1
-  - name: I2C4FMP
+  - name: I2C4_FMP
     description: I2C4 Fm+
     bit_offset: 3
     bit_size: 1
-  - name: PB6FMP
+  - name: I2C_PB6_FMP
     description: PB(6) Fm+
     bit_offset: 4
     bit_size: 1
-  - name: PB7FMP
+  - name: I2C_PB7_FMP
     description: PB(7) Fast Mode Plus
     bit_offset: 5
     bit_size: 1
-  - name: PB8FMP
+  - name: I2C_PB8_FMP
     description: PB(8) Fast Mode Plus
     bit_offset: 6
     bit_size: 1
-  - name: PB9FMP
+  - name: I2C_PB9_FMP
     description: PB(9) Fm+
     bit_offset: 7
     bit_size: 1
-  - name: BOOSTE
-    description: Booster Enable
+  - name: BOOSTEN
+    description: Booster Enable (not on STM32H7A3/B3/B0)
     bit_offset: 8
     bit_size: 1
   - name: BOOSTVDDSEL
-    description: Analog switch supply voltage selection
+    description: Analog switch supply voltage selection (not on STM32H7A3/B3/B0)
     bit_offset: 9
     bit_size: 1
+  - name: I2C5_FMP
+    description: I2C5 Fm+ (only on STM32H72x/H73x)
+    bit_offset: 10
+    bit_size: 1
   - name: ETH_SEL_PHY
-    description: Ethernet PHY interface selection.
+    description: Ethernet PHY interface selection (not on STM32H7A3/B3/B0).
     bit_offset: 21
     bit_size: 3
     enum: ETH_SEL_PHY
@@ -242,32 +310,13 @@ fieldset/PMCR:
 fieldset/UR0:
   description: SYSCFG user register 0
   fields:
-  - name: BKS
-    description: Bank Swap
-    bit_offset: 0
-    bit_size: 1
   - name: RDP
-    description: Readout protection
+    description: 'Readout protection. 0xAA: Level 0, 0xCC: Level 2, other: Level 1.'
     bit_offset: 16
     bit_size: 8
-fieldset/UR10:
-  description: SYSCFG user register 10
-  fields:
-  - name: PA_END_2
-    description: Protected area end address for bank 2
-    bit_offset: 0
-    bit_size: 12
-  - name: SA_BEG_2
-    description: Secured area start address for bank 2
-    bit_offset: 16
-    bit_size: 12
 fieldset/UR11:
   description: SYSCFG user register 11
   fields:
-  - name: SA_END_2
-    description: Secured area end address for bank 2
-    bit_offset: 0
-    bit_size: 12
   - name: IWDG1M
     description: Independent Watchdog 1 mode
     bit_offset: 16
@@ -286,6 +335,7 @@ fieldset/UR13:
     description: Secured DTCM RAM Size
     bit_offset: 0
     bit_size: 2
+    enum: SDRS
   - name: D1SBRST
     description: D1 Standby reset
     bit_offset: 16
@@ -341,6 +391,7 @@ fieldset/UR2:
     description: BOR_LVL Brownout Reset Threshold Level
     bit_offset: 0
     bit_size: 2
+    enum: BORH
   - name: BOOT_ADD0
     description: Boot Address 0
     bit_offset: 16
@@ -350,7 +401,7 @@ fieldset/UR3:
   fields:
   - name: BOOT_ADD1
     description: Boot Address 1
-    bit_offset: 16
+    bit_offset: 0
     bit_size: 16
 fieldset/UR4:
   description: SYSCFG user register 4
@@ -392,28 +443,30 @@ fieldset/UR7:
     description: Secured area end address for bank 1
     bit_offset: 16
     bit_size: 12
-fieldset/UR8:
-  description: SYSCFG user register 8
-  fields:
-  - name: MEPAD_2
-    description: Mass erase protected area disabled for bank 2
-    bit_offset: 0
-    bit_size: 1
-  - name: MESAD_2
-    description: Mass erase secured area disabled for bank 2
-    bit_offset: 16
-    bit_size: 1
-fieldset/UR9:
-  description: SYSCFG user register 9
-  fields:
-  - name: WRPN_2
-    description: Write protection for flash bank 2
-    bit_offset: 0
-    bit_size: 8
-  - name: PA_BEG_2
-    description: Protected area start address for bank 2
-    bit_offset: 16
-    bit_size: 12
+enum/BORH:
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: BOR off
+    value: 0
+  - name: Level1
+    description: BOR level 1
+    value: 1
+  - name: Level2
+    description: BOR level 2
+    value: 2
+  - name: Level3
+    description: BOR level 3
+    value: 3
+enum/CS:
+  bit_size: 1
+  variants:
+  - name: Cell
+    description: Code from the cell (available in SYSCFG_CCVR)
+    value: 0
+  - name: Software
+    description: Code from the SYSCFG compensation cell code register (SYSCFG_CCCR)
+    value: 1
 enum/ETH_SEL_PHY:
   bit_size: 3
   variants:
@@ -437,4 +490,19 @@ enum/ITCM_AXI_RAM_SIZE:
     value: 2
   - name: Itcm256Axi128
     description: 256 Kbyte ITCM-RAM / 128 Kbyte AXI-SRAM
+    value: 3
+enum/SDRS:
+  bit_size: 2
+  variants:
+  - name: Kb2
+    description: 2 Kbytes
+    value: 0
+  - name: Kb4
+    description: 4 Kbytes
+    value: 1
+  - name: Kb8
+    description: 8 Kbytes
+    value: 2
+  - name: Kb16
+    description: 16 Kbytes
     value: 3

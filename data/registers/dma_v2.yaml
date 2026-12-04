@@ -2,7 +2,7 @@ block/DMA:
   description: DMA controller
   items:
   - name: ISR
-    description: low interrupt status register
+    description: interrupt status register (ISR[0] = LISR for streams 0-3, ISR[1] = HISR for streams 4-7)
     array:
       len: 2
       stride: 4
@@ -10,7 +10,7 @@ block/DMA:
     access: Read
     fieldset: IXR
   - name: IFCR
-    description: low interrupt flag clear register
+    description: interrupt flag clear register (IFCR[0] = LIFCR for streams 0-3, IFCR[1] = HIFCR for streams 4-7)
     array:
       len: 2
       stride: 4
@@ -133,7 +133,7 @@ fieldset/CR:
     bit_size: 2
     enum: BURST
   - name: CHSEL
-    description: Channel selection
+    description: Channel selection (CHSEL[3] only on STM32F413/423, STM32F72x/73x, STM32F76x/77x; reserved on the other lines)
     bit_offset: 25
     bit_size: 4
 fieldset/FCR:
@@ -161,7 +161,7 @@ fieldset/IXR:
   description: interrupt register
   fields:
   - name: FEIF
-    description: Stream x FIFO error interrupt flag (x=3..0)
+    description: Stream x FIFO error interrupt flag (stream 4*n+x of ISR[n]/IFCR[n])
     bit_offset: 0
     bit_size: 1
     array:
@@ -171,7 +171,7 @@ fieldset/IXR:
       - 16
       - 22
   - name: DMEIF
-    description: Stream x direct mode error interrupt flag (x=3..0)
+    description: Stream x direct mode error interrupt flag (stream 4*n+x of ISR[n]/IFCR[n])
     bit_offset: 2
     bit_size: 1
     array:
@@ -181,7 +181,7 @@ fieldset/IXR:
       - 16
       - 22
   - name: TEIF
-    description: Stream x transfer error interrupt flag (x=3..0)
+    description: Stream x transfer error interrupt flag (stream 4*n+x of ISR[n]/IFCR[n])
     bit_offset: 3
     bit_size: 1
     array:
@@ -191,7 +191,7 @@ fieldset/IXR:
       - 16
       - 22
   - name: HTIF
-    description: Stream x half transfer interrupt flag (x=3..0)
+    description: Stream x half transfer interrupt flag (stream 4*n+x of ISR[n]/IFCR[n])
     bit_offset: 4
     bit_size: 1
     array:
@@ -201,7 +201,7 @@ fieldset/IXR:
       - 16
       - 22
   - name: TCIF
-    description: Stream x transfer complete interrupt flag (x = 3..0)
+    description: Stream x transfer complete interrupt flag (stream 4*n+x of ISR[n]/IFCR[n])
     bit_offset: 5
     bit_size: 1
     array:

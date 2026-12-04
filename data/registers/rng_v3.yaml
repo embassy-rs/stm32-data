@@ -13,6 +13,10 @@ block/RNG:
     description: data register
     byte_offset: 8
     access: Read
+  - name: NSCR
+    description: noise source control register
+    byte_offset: 12
+    fieldset: NSCR
   - name: HTCR
     description: health test control register
     byte_offset: 16
@@ -42,7 +46,7 @@ fieldset/CR:
     bit_size: 4
     enum: RNG_CONFIG3
   - name: NISTC
-    description: Non NIST compliant
+    description: NIST custom
     bit_offset: 12
     bit_size: 1
     enum: NISTC
@@ -57,9 +61,9 @@ fieldset/CR:
     bit_size: 4
     enum: CLKDIV
   - name: RNG_CONFIG1
-    description: RNG configuration 1
+    description: RNG configuration 1 (bits 27:26 only on STM32H7RS and STM32N6, reserved on other chips)
     bit_offset: 20
-    bit_size: 6
+    bit_size: 8
     enum: RNG_CONFIG1
   - name: CONDRST
     description: Conditioning soft reset
@@ -77,6 +81,16 @@ fieldset/HTCR:
     bit_offset: 0
     bit_size: 32
     enum: HTCFG
+fieldset/NSCR:
+  description: noise source control register
+  fields:
+  - name: EN_OSC
+    description: When the RNG is enabled (RNGEN bit set), each bit of this bitfield enables one of the three inputs from the oscillator instance number x (only EN_OSC[0..1] on STM32U0)
+    bit_offset: 0
+    bit_size: 3
+    array:
+      len: 6
+      stride: 3
 fieldset/SR:
   description: status register
   fields:
@@ -155,11 +169,8 @@ enum/HTCFG:
   bit_size: 32
   variants:
   - name: Recommended
-    description: Recommended value for RNG certification (0x0000_AA74)
-    value: 43636
-  - name: Magic
-    description: Magic number to be written before any write (0x1759_0ABC)
-    value: 391711420
+    description: Recommended value for configuration B (0x0000_AAC7). Configuration C keeps the reset value
+    value: 0xAAC7
 enum/NISTC:
   bit_size: 1
   variants:
@@ -170,26 +181,29 @@ enum/NISTC:
     description: Custom values for NIST compliant RNG
     value: 1
 enum/RNG_CONFIG1:
-  bit_size: 6
+  bit_size: 8
   variants:
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
-    value: 15
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
+    description: Recommended value for configuration B (NISTC = 1, not NIST certifiable)
     value: 24
+  - name: ConfigC
+    description: Recommended value for configuration C (NISTC = 0, not NIST certifiable)
+    value: 15
 enum/RNG_CONFIG2:
   bit_size: 3
   variants:
-  - name: ConfigA_B
-    description: Recommended value for config A and B
+  - name: ConfigB_C
+    description: Recommended value for configurations B and C
     value: 0
+  - name: LowPower
+    description: Recommended instead of 0 when RNG power consumption is critical
+    value: 1
 enum/RNG_CONFIG3:
   bit_size: 4
   variants:
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
+    description: Recommended value for configuration B (not NIST certifiable)
     value: 0
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
+  - name: ConfigC
+    description: Recommended value for configuration C (not NIST certifiable). Ignored by the RNG since configuration C uses NISTC = 0
     value: 13

@@ -8,6 +8,7 @@ block/DCACHE:
   - name: SR
     description: DCACHE status register.
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: IER
     description: DCACHE interrupt enable register.
@@ -16,20 +17,25 @@ block/DCACHE:
   - name: FCR
     description: DCACHE flag clear register.
     byte_offset: 12
+    access: Write
     fieldset: FCR
   - name: RHMONR
     description: DCACHE read-hit monitor register.
     byte_offset: 16
+    access: Read
   - name: RMMONR
     description: DCACHE read-miss monitor register.
     byte_offset: 20
+    access: Read
     fieldset: RMMONR
   - name: WHMONR
     description: DCACHE write-hit monitor register.
     byte_offset: 32
+    access: Read
   - name: WMMONR
     description: DCACHE write-miss monitor register.
     byte_offset: 36
+    access: Read
     fieldset: WMMONR
   - name: CMDRSADDRR
     description: DCACHE command range start address register.
@@ -43,14 +49,14 @@ fieldset/CMDREADDRR:
   description: DCACHE command range end address register.
   fields:
   - name: CMDENDADDR
-    description: end address of range to which the cache maintenance command specified in DCACHE_CR.CACHECMD field applies This register must be set before DCACHE_CR.CACHECMD is written.
+    description: end address of range to which the cache maintenance command specified in DCACHE_CR.CACHECMD field applies This register must be set before DCACHE_CR.CACHECMD is written. Bit 4 is reserved on STM32U59x/5Ax/5Fx/5Gx (32-byte cache lines).
     bit_offset: 4
     bit_size: 28
 fieldset/CMDRSADDRR:
   description: DCACHE command range start address register.
   fields:
   - name: CMDSTARTADDR
-    description: start address of range to which the cache maintenance command specified in DCACHE_CR.CACHECMD field applies This register must be set before DCACHE_CR.CACHECMD is written..
+    description: start address of range to which the cache maintenance command specified in DCACHE_CR.CACHECMD field applies This register must be set before DCACHE_CR.CACHECMD is written. Bit 4 is reserved on STM32U59x/5Ax/5Fx/5Gx (32-byte cache lines).
     bit_offset: 4
     bit_size: 28
 fieldset/CR:
@@ -64,10 +70,15 @@ fieldset/CR:
     description: full cache invalidation Can be set by software, only when EN = 1. Cleared by hardware when the BUSYF flag is set (during full cache invalidation operation). Writing 0 has no effect.
     bit_offset: 1
     bit_size: 1
+  - name: ECCEN
+    description: ECC enable (only on STM32G5).
+    bit_offset: 4
+    bit_size: 1
   - name: CACHECMD
-    description: 'cache command maintenance operation (cleans and/or invalidates an address range) Can be set and cleared by software, only when no maintenance command is ongoing (BUSYCMDF = 0). others: reserved.'
+    description: cache command maintenance operation (cleans and/or invalidates an address range) Can be set and cleared by software, only when no maintenance command is ongoing (BUSYCMDF = 0).
     bit_offset: 8
     bit_size: 3
+    enum: CACHECMD
   - name: STARTCMD
     description: starts maintenance command (maintenance operation defined in CACHECMD). Can be set by software, only when EN = 1, BUSYCMDF = 0, BUSYF = 0 and CACHECMD = 0b001, 0b010 or 0b011. Cleared by hardware when the BUSYCMDF flag is set (during cache maintenance operation). Writing 0 has no effect.
     bit_offset: 11
@@ -108,6 +119,7 @@ fieldset/CR:
     description: output burst type for cache master port read accesses Write access is always done in INCR burst type.
     bit_offset: 31
     bit_size: 1
+    enum: HBURST
 fieldset/FCR:
   description: DCACHE flag clear register.
   fields:
@@ -123,6 +135,14 @@ fieldset/FCR:
     description: clear command end flag Set by software.
     bit_offset: 4
     bit_size: 1
+  - name: CSERRF
+    description: clear ECC single-bit error flag (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: CDERRF
+    description: clear ECC double-bit error flag (only on STM32G5).
+    bit_offset: 9
+    bit_size: 1
 fieldset/IER:
   description: DCACHE interrupt enable register.
   fields:
@@ -137,6 +157,14 @@ fieldset/IER:
   - name: CMDENDIE
     description: interrupt enable on command end Set by software to enable an interrupt generation at the end of a cache command (clean and/or invalidate an address range).
     bit_offset: 4
+    bit_size: 1
+  - name: SERRIE
+    description: interrupt enable on ECC single-bit error detection (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: DERRIE
+    description: interrupt enable on ECC double-bit error detection (only on STM32G5).
+    bit_offset: 9
     bit_size: 1
 fieldset/RMMONR:
   description: DCACHE read-miss monitor register.
@@ -168,6 +196,14 @@ fieldset/SR:
     description: command end flag Cleared by writing DCACHE_FCR.CCMDENDF = 1.
     bit_offset: 4
     bit_size: 1
+  - name: SERRF
+    description: ECC single-bit error flag (only on STM32G5).
+    bit_offset: 8
+    bit_size: 1
+  - name: DERRF
+    description: ECC double-bit error flag (only on STM32G5).
+    bit_offset: 9
+    bit_size: 1
 fieldset/WMMONR:
   description: DCACHE write-miss monitor register.
   fields:
@@ -175,3 +211,21 @@ fieldset/WMMONR:
     description: cache write-miss monitor counter.
     bit_offset: 0
     bit_size: 16
+enum/CACHECMD:
+  bit_size: 3
+  variants:
+  - name: NoOperation
+    value: 0
+  - name: CleanRange
+    value: 1
+  - name: InvalidateRange
+    value: 2
+  - name: CleanAndInvalidateRange
+    value: 3
+enum/HBURST:
+  bit_size: 1
+  variants:
+  - name: Wrap
+    value: 0
+  - name: Increment
+    value: 1

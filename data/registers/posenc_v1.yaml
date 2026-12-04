@@ -43,24 +43,21 @@ block/POSENC:
     byte_offset: 40
     access: Read
     fieldset: SR3
-  - name: D0AR
-    description: POSENC data 0 address register.
+  - name: DAR
+    description: POSENC data x address register.
+    array:
+      len: 2
+      stride: 4
     byte_offset: 516
-    fieldset: D0AR
-  - name: D1AR
-    description: POSENC data 1 address register.
-    byte_offset: 520
-    fieldset: D1AR
-  - name: D0R
-    description: POSENC data 0 register.
+    fieldset: DAR
+  - name: DR
+    description: POSENC data x register.
+    array:
+      len: 2
+      stride: 4
     byte_offset: 772
     access: Read
-    fieldset: D0R
-  - name: D1R
-    description: POSENC data 1 register.
-    byte_offset: 776
-    access: Read
-    fieldset: D1R
+    fieldset: DR
   - name: HD_VPOSCRCR
     description: POSENC Hiperface-DSL safe position 1 CRC register.
     byte_offset: 780
@@ -77,7 +74,7 @@ block/POSENC:
     access: Read
     fieldset: HD_VPOS30R
   - name: HD_VEL20R
-    description: POSENC Hiperface-DSL safe position 1 VEL2_0 register.
+    description: POSENC Hiperface-DSL velocity VEL2_0 register.
     byte_offset: 792
     access: Read
     fieldset: HD_VEL20R
@@ -95,7 +92,7 @@ fieldset/CR1:
   description: POSENC control register 1.
   fields:
   - name: ENCSEL
-    description: Encoder selection.
+    description: Encoder selection. Write-once.
     bit_offset: 0
     bit_size: 4
     enum: ENCSEL
@@ -111,14 +108,14 @@ fieldset/CR2:
   description: POSENC control register 2.
   fields:
   - name: BCPRTCKCR
-    description: Biss-C specific.
+    description: Biss-C specific (no BiSS-C engine on STM32G5). Write-once.
     bit_offset: 0
     bit_size: 4
   - name: HDPOS
     description: Hiperface-DSL fast position event-driven accesses.
     bit_offset: 8
     bit_size: 2
-    enum: HDPOS
+    enum: HDPOSFMT
   - name: HDVEL
     description: Hiperface-DSL velocity event-driven accesses.
     bit_offset: 10
@@ -127,7 +124,7 @@ fieldset/CR2:
     description: Hiperface-DSL safe position 1 event-driven accesses.
     bit_offset: 11
     bit_size: 2
-    enum: HDPOS
+    enum: HDPOSFMT
   - name: HDVPOSCRC
     description: Hiperface-DSL safe position 1 CRC event-driven accesses.
     bit_offset: 13
@@ -136,32 +133,18 @@ fieldset/CR2:
     description: Hiperface-DSL freeze.
     bit_offset: 16
     bit_size: 1
-fieldset/D0AR:
-  description: POSENC data 0 address register.
+fieldset/DAR:
+  description: POSENC data x address register.
   fields:
-  - name: D0ADD
-    description: Data 0 address.
+  - name: ADD
+    description: Data x address.
     bit_offset: 0
     bit_size: 8
-fieldset/D0R:
-  description: POSENC data 0 register.
+fieldset/DR:
+  description: POSENC data x register.
   fields:
-  - name: D0
-    description: Data 0 value.
-    bit_offset: 0
-    bit_size: 32
-fieldset/D1AR:
-  description: POSENC data 1 address register.
-  fields:
-  - name: D1ADD
-    description: Data 1 address.
-    bit_offset: 0
-    bit_size: 8
-fieldset/D1R:
-  description: POSENC data 1 register.
-  fields:
-  - name: D1
-    description: Data 1 value.
+  - name: D
+    description: Data x value.
     bit_offset: 0
     bit_size: 32
 fieldset/HD_POS30R:
@@ -182,7 +165,7 @@ fieldset/HD_POS4R:
     bit_offset: 0
     bit_size: 8
 fieldset/HD_VEL20R:
-  description: POSENC Hiperface-DSL safe position 1 VEL2_0 register.
+  description: POSENC Hiperface-DSL velocity VEL2_0 register.
   fields:
   - name: VEL
     description: Hiperface-DSL velocity value.
@@ -230,14 +213,13 @@ fieldset/ICR:
     description: Clear write transfer complete interrupt flag.
     bit_offset: 1
     bit_size: 1
-  - name: CD0RTCF
-    description: Clear data 0 read transfer complete interrupt flag.
+  - name: CDRTCF
+    description: Clear data x read transfer complete interrupt flag.
     bit_offset: 8
     bit_size: 1
-  - name: CD1RTCF
-    description: Clear data 1 read transfer complete interrupt flag.
-    bit_offset: 9
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HDCVPOSCRCTCF
     description: Clear Hiperface-DSL safe position 1 CRC transfer complete interrupt flag.
     bit_offset: 10
@@ -285,14 +267,13 @@ fieldset/IER:
     description: Write transfer complete interrupt enable.
     bit_offset: 1
     bit_size: 1
-  - name: D0RTCIE
-    description: Read data 0 transfer complete interrupt enable.
+  - name: DRTCIE
+    description: Read data x transfer complete interrupt enable.
     bit_offset: 8
     bit_size: 1
-  - name: D1RTCIE
-    description: Read data 1 transfer complete interrupt enable.
-    bit_offset: 9
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HDVPOSCRCTCIE
     description: Hiperface-DSL safe position 1 CRC transfer complete interrupt enable.
     bit_offset: 10
@@ -340,14 +321,13 @@ fieldset/ISR:
     description: Write transfer complete flag.
     bit_offset: 1
     bit_size: 1
-  - name: D0RTCF
-    description: Data 0 read transfer complete flag.
+  - name: DRTCF
+    description: Data x read transfer complete flag.
     bit_offset: 8
     bit_size: 1
-  - name: D1RTCF
-    description: Data 1 read transfer complete flag.
-    bit_offset: 9
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HDVPOSCRCTCF
     description: Hiperface-DSL safe position 1 CRC transfer complete interrupt flag.
     bit_offset: 10
@@ -395,14 +375,13 @@ fieldset/MISR:
     description: Write transfer complete masked flag.
     bit_offset: 1
     bit_size: 1
-  - name: D0RTCMF
-    description: Data 0 read transfer complete masked flag.
+  - name: DRTCMF
+    description: Data x read transfer complete masked flag.
     bit_offset: 8
     bit_size: 1
-  - name: D1RTCMF
-    description: Data 1 read transfer complete masked flag.
-    bit_offset: 9
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HDVPOSCRCTCMF
     description: Hiperface-DSL safe position 1 CRC transfer complete interrupt masked flag.
     bit_offset: 10
@@ -412,11 +391,11 @@ fieldset/MISR:
     bit_offset: 12
     bit_size: 1
   - name: HDVELRTCMF
-    description: Hiperface-DSL velocity ready interrupt masked flag.
+    description: Hiperface-DSL velocity transfer complete interrupt masked flag.
     bit_offset: 13
     bit_size: 1
   - name: HDFPOSRTCMF
-    description: Hiperface-DSL fast position 1 ready interrupt masked flag.
+    description: Hiperface-DSL fast position transfer complete interrupt masked flag.
     bit_offset: 15
     bit_size: 1
   - name: HDFPOSMF
@@ -450,14 +429,13 @@ fieldset/SR1:
     description: Write busy.
     bit_offset: 1
     bit_size: 1
-  - name: D0RDBSY
-    description: Data 0 read busy.
+  - name: DRDBSY
+    description: Data x read busy.
     bit_offset: 8
     bit_size: 1
-  - name: D1RDBSY
-    description: Data 1 read busy.
-    bit_offset: 9
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: HDINT
     description: Hiperface-DSL interrupt line status.
     bit_offset: 20
@@ -496,7 +474,7 @@ enum/ENCSEL:
   - name: None
     description: No protocol selected.
     value: 15
-enum/HDPOS:
+enum/HDPOSFMT:
   bit_size: 2
   variants:
   - name: Disabled

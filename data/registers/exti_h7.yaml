@@ -2,47 +2,78 @@ block/EXTI:
   description: External interrupt/event controller
   items:
   - name: RTSR
-    description: Rising Trigger selection register
+    description: Rising Trigger selection register. Index 2 (lines 64-95) not on STM32H7R/S.
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 32
     byte_offset: 0
     fieldset: LINES
   - name: FTSR
-    description: Falling Trigger selection register
+    description: Falling Trigger selection register. Index 2 (lines 64-95) not on STM32H7R/S.
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 32
     byte_offset: 4
     fieldset: LINES
   - name: SWIER
-    description: Software interrupt event register
+    description: Software interrupt event register. Index 2 (lines 64-95) not on STM32H7R/S.
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 32
     byte_offset: 8
     fieldset: LINES
+  - name: D3PMR
+    description: D3 pending mask register (SRDPMR on STM32H7A3/7B3/7B0). Not on STM32H7R/S.
+    array:
+      len: 3
+      stride: 32
+    byte_offset: 12
+    fieldset: LINES
+  - name: D3PCRL
+    description: D3 pending clear selection register low, lines 0-15 of the bank (SRDPCRxL on STM32H7A3/7B3/7B0). Not on STM32H7R/S.
+    array:
+      len: 3
+      stride: 32
+    byte_offset: 16
+    fieldset: D3PCR
+  - name: D3PCRH
+    description: D3 pending clear selection register high, lines 16-31 of the bank (SRDPCRxH on STM32H7A3/7B3/7B0). Not on STM32H7R/S.
+    array:
+      len: 3
+      stride: 32
+    byte_offset: 20
+    fieldset: D3PCR
   - name: IMR
     description: Interrupt mask register
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 16
     byte_offset: 128
     fieldset: LINES
   - name: EMR
     description: Event mask register
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 16
     byte_offset: 132
     fieldset: LINES
   - name: PR
-    description: Pending register
+    description: Pending register. Index 2 (lines 64-95) not on STM32H7R/S.
     array:
-      len: 1
-      stride: 0
+      len: 3
+      stride: 16
     byte_offset: 136
     fieldset: LINES
+fieldset/D3PCR:
+  description: D3 pending clear selection register, 2 bits per line
+  fields:
+  - name: PCS
+    description: "D3 pending request clear input signal selection. 0: DMA ch6 event, 1: DMA ch7 event, 2: LPTIM4 out (LPTIM2 on STM32H7A3/7B3/7B0), 3: LPTIM5 out (LPTIM3 on STM32H7A3/7B3/7B0)."
+    bit_offset: 0
+    bit_size: 2
+    array:
+      len: 16
+      stride: 2
 fieldset/LINES:
   description: EXTI lines register, 1 bit per line
   fields:

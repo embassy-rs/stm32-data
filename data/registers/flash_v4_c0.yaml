@@ -28,37 +28,30 @@ block/FLASH:
   - name: PCROP1ASR
     description: Flash PCROP zone A Start address register
     byte_offset: 36
-    access: Read
     fieldset: PCROP1ASR
   - name: PCROP1AER
     description: Flash PCROP zone A End address register
     byte_offset: 40
-    access: Read
     fieldset: PCROP1AER
   - name: WRP1AR
     description: Flash WRP area A address register
     byte_offset: 44
-    access: Read
     fieldset: WRP1AR
   - name: WRP1BR
     description: Flash WRP area B address register
     byte_offset: 48
-    access: Read
     fieldset: WRP1BR
   - name: PCROP1BSR
     description: Flash PCROP zone B Start address register
     byte_offset: 52
-    access: Read
     fieldset: PCROP1BSR
   - name: PCROP1BER
     description: Flash PCROP zone B End address register
     byte_offset: 56
-    access: Read
     fieldset: PCROP1BER
   - name: SECR
     description: Flash Security register
     byte_offset: 128
-    access: Read
     fieldset: SECR
 fieldset/ACR:
   description: Access control register
@@ -155,34 +148,34 @@ fieldset/OPTR:
     bit_offset: 0
     bit_size: 8
     enum: RDP
-  - name: BOREN
-    description: BOR reset Level
+  - name: BOR_EN
+    description: Brown out reset enable
     bit_offset: 8
     bit_size: 1
-  - name: BORF_LEV
-    description: These bits contain the VDD supply level threshold that activates the reset
+  - name: BORR_LEV
+    description: BOR threshold at rising VDD supply (releases the reset)
     bit_offset: 9
     bit_size: 2
-    enum: BORF_LEV
-  - name: BORR_LEV
-    description: These bits contain the VDD supply level threshold that releases the reset.
+    enum: BORR_LEV
+  - name: BORF_LEV
+    description: BOR threshold at falling VDD supply (activates the reset)
     bit_offset: 11
     bit_size: 2
-    enum: BORR_LEV
+    enum: BORF_LEV
   - name: nRST_STOP
-    description: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 13
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 14
     bit_size: 1
-  - name: nRSTS_HDW
-    description: nRSTS_HDW
+  - name: nRST_SHDW
+    description: 'Reset generation when entering Shutdown mode (0: reset generated, 1: no reset)'
     bit_offset: 15
     bit_size: 1
-  - name: IDWG_SW
-    description: Independent watchdog selection
+  - name: IWDG_SW
+    description: 'Independent watchdog selection (0: hardware, 1: software)'
     bit_offset: 16
     bit_size: 1
   - name: IWDG_STOP
@@ -197,12 +190,20 @@ fieldset/OPTR:
     description: Window watchdog selection
     bit_offset: 19
     bit_size: 1
+  - name: HSE_NOT_REMAPPED
+    description: 'HSE remapping disable (0: HSE remapped to PC14/PC15, 1: HSE on PF0/PF1). Only applicable to packages with 48 pins or more'
+    bit_offset: 21
+    bit_size: 1
   - name: RAM_PARITY_CHECK
-    description: SRAM parity check control
+    description: 'SRAM parity check disable (0: parity check enabled, 1: disabled)'
     bit_offset: 22
     bit_size: 1
+  - name: SECURE_MUXING_EN
+    description: Multiple-bonding security enable
+    bit_offset: 23
+    bit_size: 1
   - name: nBOOT_SEL
-    description: nBOOT_SEL
+    description: 'BOOT0 signal source selection (0: BOOT0 pin, 1: nBOOT0 option bit)'
     bit_offset: 24
     bit_size: 1
   - name: nBOOT1
@@ -214,7 +215,7 @@ fieldset/OPTR:
     bit_offset: 26
     bit_size: 1
   - name: NRST_MODE
-    description: NRST_MODE
+    description: NRST pin configuration
     bit_offset: 27
     bit_size: 2
     enum: NRST_MODE
@@ -222,15 +223,20 @@ fieldset/OPTR:
     description: Internal reset holder enable bit
     bit_offset: 29
     bit_size: 1
+  - name: FDCAN_BL_CK
+    description: FDCAN bootloader clock source (STM32C092 only)
+    bit_offset: 30
+    bit_size: 2
+    enum: FDCAN_BL_CK
 fieldset/PCROP1AER:
   description: Flash PCROP zone A End address register
   fields:
   - name: PCROP1A_END
     description: PCROP1A area end offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 9
   - name: PCROP_RDP
-    description: PCROP area preserved when RDP level decreased
+    description: 'PCROP area erase upon RDP level regression (0: not erased, 1: erased)'
     bit_offset: 31
     bit_size: 1
 fieldset/PCROP1ASR:
@@ -239,28 +245,28 @@ fieldset/PCROP1ASR:
   - name: PCROP1A_STRT
     description: PCROP1A area start offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 9
 fieldset/PCROP1BER:
   description: Flash PCROP zone B End address register
   fields:
   - name: PCROP1B_END
     description: PCROP1B area end offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 9
 fieldset/PCROP1BSR:
   description: Flash PCROP zone B Start address register
   fields:
   - name: PCROP1B_STRT
     description: PCROP1B area start offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 9
 fieldset/SECR:
   description: Flash Security register
   fields:
   - name: SEC_SIZE
     description: Securable memory area size
     bit_offset: 0
-    bit_size: 5
+    bit_size: 7
   - name: BOOT_LOCK
     description: used to force boot from user area
     bit_offset: 16
@@ -326,51 +332,66 @@ fieldset/WRP1AR:
   - name: WRP1A_STRT
     description: WRP area A start offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 7
   - name: WRP1A_END
     description: WRP area A end offset
     bit_offset: 16
-    bit_size: 6
+    bit_size: 7
 fieldset/WRP1BR:
   description: Flash WRP area B address register
   fields:
   - name: WRP1B_STRT
     description: WRP area B start offset
     bit_offset: 0
-    bit_size: 6
+    bit_size: 7
   - name: WRP1B_END
     description: WRP area B end offset
     bit_offset: 16
-    bit_size: 6
+    bit_size: 7
 enum/BORF_LEV:
   bit_size: 2
   variants:
-  - name: FALLING_0
+  - name: Level1
     description: BOR falling level 1 with threshold around 2.0V
     value: 0
-  - name: FALLING_1
+  - name: Level2
     description: BOR falling level 2 with threshold around 2.2V
     value: 1
-  - name: FALLING_2
+  - name: Level3
     description: BOR falling level 3 with threshold around 2.5V
     value: 2
-  - name: FALLING_3
+  - name: Level4
     description: BOR falling level 4 with threshold around 2.8V
     value: 3
 enum/BORR_LEV:
   bit_size: 2
   variants:
-  - name: RISING_0
+  - name: Level1
     description: BOR rising level 1 with threshold around 2.1V
     value: 0
-  - name: RISING_1
+  - name: Level2
     description: BOR rising level 2 with threshold around 2.3V
     value: 1
-  - name: RISING_2
+  - name: Level3
     description: BOR rising level 3 with threshold around 2.6V
     value: 2
-  - name: RISING_3
+  - name: Level4
     description: BOR rising level 4 with threshold around 2.9V
+    value: 3
+enum/FDCAN_BL_CK:
+  bit_size: 2
+  variants:
+  - name: HSI48
+    description: HSI48
+    value: 0
+  - name: HSE_12MHZ
+    description: HSE crystal, 12 MHz
+    value: 1
+  - name: HSE_24MHZ
+    description: HSE crystal, 24 MHz
+    value: 2
+  - name: HSE_48MHZ
+    description: HSE crystal, 48 MHz
     value: 3
 enum/LATENCY:
   bit_size: 3
@@ -391,7 +412,7 @@ enum/NRST_MODE:
     description: Reset pin is in GPIO mode only
     value: 2
   - name: INPUT_OUTPUT
-    description: Reset pin is in resety input and output mode
+    description: Reset pin is in reset input and output mode
     value: 3
 enum/RDP:
   bit_size: 8

@@ -137,8 +137,6 @@ impl ParsedRccs {
             "SAI1_EXTCLK",
             "SAI2_EXTCLK",
             "I2S_CKIN",
-            "DAC_HOLD",
-            "DAC_HOLD_2",
             "ICLK",
             // G5: DACSEL can select the ADC kernel clock (rcc_adc_ker_ck).
             "ADC",
@@ -199,6 +197,9 @@ impl ParsedRccs {
             regex!(r"^CFGR\d/(.+)SW$"),
             regex!(r"^.+PERCKSELR/(.+)SEL$"),
             regex!(r"^CSR/(.+)SEL$"),
+            // C0 keeps RTCSEL in RCC_CSR1, C5/G5 in RCC_RTCCR (RM names).
+            regex!(r"^CSR1/(RTC)SEL$"),
+            regex!(r"^RTCCR/(.+)SEL$"),
         ];
         // These fields are not clock-source muxes: USBREFCKSEL/OTGPHYREFCKSEL only
         // report the reference frequency to the USB PHY. Exempt them by field name so
@@ -220,11 +221,6 @@ impl ParsedRccs {
                     }
 
                     let peri = capture.get(1).unwrap().as_str();
-
-                    // TODO: these bits are duplicated on F4, we need to split the F4 RCCs more.
-                    if rcc_version.starts_with("f4") && reg == "DCKCFGR2" && (peri == "CLK48" || peri == "SDIO") {
-                        continue;
-                    }
 
                     // ignore switches with missing enum.
                     let Some(enum_name) = field.enumm.as_deref() else {
@@ -349,6 +345,11 @@ impl ParsedRccs {
 
                 for field in &body.fields {
                     if let Some(bit_name) = field.name.strip_suffix("EN") {
+                        // N6 has both an RTC kernel clock enable (RTCEN) and the RTC APB clock
+                        // enable (RTCAPBEN) in the same register. The APB one gates the peripheral.
+                        if bit_name == "RTC" && body.fields.iter().any(|f| f.name == "RTCAPBEN") {
+                            continue;
+                        }
                         let peri = match bit_name {
                             "RTCAPB" => "RTC",
                             // C0, G0 and L0 call the DBGMCU clock DBGEN/DBGRST.
@@ -410,6 +411,11 @@ impl ParsedRccs {
             };
             let suffix = m.get(2).map_or("SMEN", |g| g.as_str());
             for field in &body.fields {
+                if field.name == format!("RTC{suffix}")
+                    && body.fields.iter().any(|f| f.name == format!("RTCAPB{suffix}"))
+                {
+                    continue;
+                }
                 let bit_name = if suffix == "SMEN" {
                     field
                         .name
@@ -523,10 +529,10 @@ impl ParsedRccs {
             ("LPTIM3", &["LPTIM23", "LPTIM34", "LPTIM345"]),
             ("LPTIM4", &["LPTIM34", "LPTIM345", "LPTIM45"]),
             ("LPTIM5", &["LPTIM345", "LPTIM45"]),
-            ("I2C1", &["I2C1235", "I2C1_I3C1"]),
+            ("I2C1", &["I2C1235", "I2C123", "I2C1_I3C1"]),
             ("I3C1", &["I2C1_I3C1"]),
-            ("I2C2", &["I2C1235"]),
-            ("I2C3", &["I2C1235"]),
+            ("I2C2", &["I2C1235", "I2C123"]),
+            ("I2C3", &["I2C1235", "I2C123"]),
             ("I2C5", &["I2C1235"]),
             ("USB", &["USB", "CLK48", "ICLK"]),
             ("USB_OTG_FS", &["USB", "CLK48", "ICLK", "OTGFS"]),
@@ -536,10 +542,28 @@ impl ParsedRccs {
             ("OTG1PHYCTL", &["OTGPHY1"]),
             ("OTG2PHYCTL", &["OTGPHY2"]),
             ("DTS", &["TMPSENS"]),
-            ("SDMMC1", &["SDMMC1", "CLK48"]),
+            ("SDMMC1", &["SDMMC12", "SDMMC", "CLK48"]),
+            ("SDMMC2", &["SDMMC12"]),
             ("SYSCFG", &["SBS"]),
             ("RNG", &["CLK48"]),
             ("IPCC", &["RFWKP"]),
+            ("VREFBUF", &["VREF"]),
+            // L0 names the AES clock bit after its CRYP peripheral name, and the flash interface MIF.
+            ("AES", &["CRYP"]),
+            ("FLASH", &["MIF"]),
+            ("IWDG", &["WDG"]),
+            ("GTZC", &["GTZC1", "TZSC1"]),
+            ("JPEG", &["JPGDEC"]),
+            ("COMP1", &["COMP12"]),
+            ("COMP2", &["COMP12"]),
+            ("COMP3", &["COMP34"]),
+            ("COMP4", &["COMP34"]),
+            ("COMP5", &["COMP56"]),
+            ("COMP6", &["COMP56"]),
+            ("COMP7", &["COMP78"]),
+            ("COMP8", &["COMP78"]),
+            ("OTFDEC1", &["OTFD1"]),
+            ("OTFDEC2", &["OTFD2"]),
         ];
 
         let rcc = self.rccs.get(rcc_version)?;
@@ -561,6 +585,8 @@ impl ParsedRccs {
         const RCC_PERI_MUX_EXCEPTIONS: &[(&str, &str)] = &[
             // These peripherals have a different mux name than the bus clock
             // Format: rcc_version, peripheral_name
+            ("c5", "ADC"),
+            ("c5", "DAC"),
             ("u3", "ADC"),
             ("u3", "DAC"),
             ("u5", "ADC"),
@@ -580,7 +606,6 @@ impl ParsedRccs {
                     .iter()
                     .any(|x| rcc_version == x.0 && peri_name.starts_with(x.1)))
                     && phclk.is_match(&en_rst.bus_clock)
-                    && rcc_version != "c5"
                 {
                     for v in &mux.variants {
                         if phclk.is_match(v) && v != &maybe_kernel_clock {
@@ -602,15 +627,24 @@ impl ParsedRccs {
                 if peri_name.starts_with("USB") {
                     if rcc_version.starts_with("f1") || rcc_version.starts_with("f3") {
                         maybe_kernel_clock = "USB".to_string();
-                    } else if rcc_version.starts_with("f2") {
+                    } else if rcc_version.starts_with("f2") || rcc_version == "f4_f407" {
                         maybe_kernel_clock = "PLL1_Q".to_string();
                     } else if rcc_version.starts_with("l1") {
                         maybe_kernel_clock = "PLL1_VCO_DIV2".to_string();
                     } else if rcc_version.starts_with("h7rs") {
                         maybe_kernel_clock = "USB".to_string();
+                    } else if rcc_version == "wba2" {
+                        // RM0521: the WBA2 USB kernel clock is pll1pclk, there is no mux.
+                        maybe_kernel_clock = "PLL1_P".to_string();
                     } else {
                         panic!("rcc_{}: peripheral {} missing mux", rcc_version, peri_name)
                     }
+                }
+                // F2/F40x/F401/F411 have no 48 MHz mux: SDIO and RNG run from PLL48CK = PLLQ.
+                if (rcc_version.starts_with("f2") || rcc_version == "f4_f407")
+                    && (peri_name == "SDIO" || peri_name == "RNG")
+                {
+                    maybe_kernel_clock = "PLL1_Q".to_string();
                 }
                 if rcc_version.starts_with("h7") && peri_name.starts_with("LTDC") {
                     maybe_kernel_clock = "PLL3_R".to_string();

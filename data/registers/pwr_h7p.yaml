@@ -63,7 +63,7 @@ fieldset/APCR:
   description: PWR apply pull register.
   fields:
   - name: APC
-    description: Applypull-upandpull-downconfiguration.
+    description: Apply pull-up and pull-down configuration.
     bit_offset: 0
     bit_size: 1
 fieldset/CR1:
@@ -73,6 +73,7 @@ fieldset/CR1:
     description: System Stop mode voltage scaling selection.
     bit_offset: 0
     bit_size: 1
+    enum: SVOS
   - name: PVDE
     description: Programmable voltage detector enable.
     bit_offset: 4
@@ -115,7 +116,7 @@ fieldset/CSR1:
     bit_offset: 0
     bit_size: 1
   - name: MONEN
-    description: Vless thansub>BATless than/sub> and temperature monitoring enable.
+    description: V_BAT and temperature monitoring enable.
     bit_offset: 4
     bit_size: 1
   - name: BRRDY
@@ -123,11 +124,11 @@ fieldset/CSR1:
     bit_offset: 16
     bit_size: 1
   - name: VBATL
-    description: Vless thansub>BATless than/sub> level monitoring versus low threshold.
+    description: V_BAT level monitoring versus low threshold.
     bit_offset: 20
     bit_size: 1
   - name: VBATH
-    description: Vless thansub>BATless than/sub> level monitoring versus high threshold.
+    description: V_BAT level monitoring versus high threshold.
     bit_offset: 21
     bit_size: 1
   - name: TEMPL
@@ -161,6 +162,7 @@ fieldset/CSR2:
     description: VBAT charging resistor selection.
     bit_offset: 9
     bit_size: 1
+    enum: VBRS
   - name: SDRDY
     description: Integrated SMPS step-down converter supply ready.
     bit_offset: 16
@@ -172,6 +174,7 @@ fieldset/CSR3:
     description: Power-down Deepsleep.
     bit_offset: 0
     bit_size: 1
+    enum: PDDS
   - name: CSSF
     description: Clear Standby and Stop flags (always read as 0).
     bit_offset: 1
@@ -193,7 +196,7 @@ fieldset/CSR4:
     bit_size: 2
     enum: VOS
   - name: VOSRDY
-    description: VOS ready bit for Vless thansub>COREless than/sub> voltage scaling output selection.
+    description: VOS ready bit for V_CORE voltage scaling output selection.
     bit_offset: 2
     bit_size: 1
 fieldset/I3CPUCR:
@@ -275,10 +278,10 @@ fieldset/SR1:
   description: PWR status register 1.
   fields:
   - name: ACTVOS
-    description: VOS currently applied for Vless thansub>COREless than/sub> voltage scaling selection.
+    description: VOS currently applied for V_CORE voltage scaling selection.
     bit_offset: 0
     bit_size: 2
-    enum: ACTVOS
+    enum: VOS
   - name: ACTVOSRDY
     description: Voltage levels ready bit for currently used ACTVOS.
     bit_offset: 2
@@ -295,190 +298,58 @@ fieldset/UCPDR:
   description: PWR USB Type-C and power delivery register.
   fields:
   - name: UCPD_DBDIS
-    description: UCPDdeadbatterydisable.
+    description: UCPD dead battery disable.
     bit_offset: 0
     bit_size: 1
   - name: UCPD_STBY
-    description: UCPDStandbymode.
+    description: UCPD Standby mode.
     bit_offset: 1
     bit_size: 1
 fieldset/WKUPCR:
   description: PWR wakeup clear register.
   fields:
-  - name: WKUPC1
-    description: Clear wakeup pin flag for WKUP1.
+  - name: WKUPC
+    description: Clear wakeup pin flag for WKUPn.
     bit_offset: 0
     bit_size: 1
-  - name: WKUPC2
-    description: Clear wakeup pin flag for WKUP2.
-    bit_offset: 1
-    bit_size: 1
-  - name: WKUPC3
-    description: Clear wakeup pin flag for WKUP3.
-    bit_offset: 2
-    bit_size: 1
-  - name: WKUPC4
-    description: Clear wakeup pin flag for WKUP4.
-    bit_offset: 3
-    bit_size: 1
-  - name: WKUPC5
-    description: Clear wakeup pin flag for WKUP5.
-    bit_offset: 4
-    bit_size: 1
-  - name: WKUPC6
-    description: Clear wakeup pin flag for WKUP6.
-    bit_offset: 5
-    bit_size: 1
-  - name: WKUPC7
-    description: Clear wakeup pin flag for WKUP7.
-    bit_offset: 6
-    bit_size: 1
-  - name: WKUPC8
-    description: Clear wakeup pin flag for WKUP8.
-    bit_offset: 7
-    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 fieldset/WKUPEPR:
   description: PWR wakeup enable and polarity register.
   fields:
-  - name: WKUPEN1
+  - name: WKUPEN
     description: Enable wakeup pin WKUPn.
     bit_offset: 0
     bit_size: 1
-  - name: WKUPEN2
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 1
-    bit_size: 1
-  - name: WKUPEN3
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 2
-    bit_size: 1
-  - name: WKUPEN4
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 3
-    bit_size: 1
-  - name: WKUPEN5
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 4
-    bit_size: 1
-  - name: WKUPEN6
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 5
-    bit_size: 1
-  - name: WKUPEN7
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 6
-    bit_size: 1
-  - name: WKUPEN8
-    description: Enable wakeup pin WKUPn.
-    bit_offset: 7
-    bit_size: 1
-  - name: WKUPP1
+    array:
+      len: 8
+      stride: 1
+  - name: WKUPP
     description: Wakeup pin polarity bit for WKUPn.
     bit_offset: 8
     bit_size: 1
-  - name: WKUPP2
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 9
-    bit_size: 1
-  - name: WKUPP3
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 10
-    bit_size: 1
-  - name: WKUPP4
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 11
-    bit_size: 1
-  - name: WKUPP5
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 12
-    bit_size: 1
-  - name: WKUPP6
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 13
-    bit_size: 1
-  - name: WKUPP7
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 14
-    bit_size: 1
-  - name: WKUPP8
-    description: Wakeup pin polarity bit for WKUPn.
-    bit_offset: 15
-    bit_size: 1
-  - name: WKUPPUPD1
+    array:
+      len: 8
+      stride: 1
+  - name: WKUPPUPD
     description: Wakeup pin pull configuration for WKUPn.
     bit_offset: 16
     bit_size: 2
-    enum: WKUPPUPD1
-  - name: WKUPPUPD2
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 18
-    bit_size: 2
-    enum: WKUPPUPD2
-  - name: WKUPPUPD3
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 20
-    bit_size: 2
-    enum: WKUPPUPD3
-  - name: WKUPPUPD4
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 22
-    bit_size: 2
-    enum: WKUPPUPD4
-  - name: WKUPPUPD5
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 24
-    bit_size: 2
-    enum: WKUPPUPD5
-  - name: WKUPPUPD6
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 26
-    bit_size: 2
-    enum: WKUPPUPD6
-  - name: WKUPPUPD7
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 28
-    bit_size: 2
-    enum: WKUPPUPD7
-  - name: WKUPPUPD8
-    description: Wakeup pin pull configuration for WKUPn.
-    bit_offset: 30
-    bit_size: 2
-    enum: WKUPPUPD8
+    array:
+      len: 8
+      stride: 2
+    enum: WKUPPUPD
 fieldset/WKUPFR:
   description: PWR wakeup flag register.
   fields:
-  - name: WKUPF1
-    description: Wakeup pin WKUP1 flag.
+  - name: WKUPF
+    description: Wakeup pin WKUPn flag.
     bit_offset: 0
     bit_size: 1
-  - name: WKUPF2
-    description: Wakeup pin WKUP2 flag.
-    bit_offset: 1
-    bit_size: 1
-  - name: WKUPF3
-    description: Wakeup pin WKUP3 flag.
-    bit_offset: 2
-    bit_size: 1
-  - name: WKUPF4
-    description: Wakeup pin WKUP4 flag.
-    bit_offset: 3
-    bit_size: 1
-  - name: WKUPF5
-    description: Wakeup pin WKUP5 flag.
-    bit_offset: 4
-    bit_size: 1
-  - name: WKUPF6
-    description: Wakeup pin WKUP6 flag.
-    bit_offset: 5
-    bit_size: 1
-  - name: WKUPF7
-    description: Wakeup pin WKUP7 flag.
-    bit_offset: 6
-    bit_size: 1
-  - name: WKUPF8
-    description: Wakeup pin WKUP8 flag.
-    bit_offset: 7
-    bit_size: 1
+    array:
+      len: 8
+      stride: 1
 fieldset/XSPIPDCR:
   description: PWR XSPI pull-down control register.
   fields:
@@ -605,165 +476,96 @@ fieldset/XSPIPUCR:
     description: Port PH0 XSPI pull-up bit.
     bit_offset: 31
     bit_size: 1
-enum/ACTVOS:
-  bit_size: 2
-  variants:
-  - name: VOS2
-    description: VOS2.
-    value: 1
-  - name: VOS1
-    description: VOS1.
-    value: 2
-  - name: VOS0
-    description: VOS0.
-    value: 3
 enum/ALS:
   bit_size: 2
   variants:
-  - name: LEVEL1
+  - name: Level1
     description: AVD level 1.
     value: 0
-  - name: LEVEL2
+  - name: Level2
     description: AVD level 2.
     value: 1
-  - name: LEVEL3
+  - name: Level3
     description: AVD level 3.
     value: 2
-  - name: LEVEL4
+  - name: Level4
     description: AVD level 4.
     value: 3
+enum/PDDS:
+  bit_size: 1
+  variants:
+  - name: StopMode
+    description: Stop mode when device enters Deepsleep.
+    value: 0
+  - name: StandbyMode
+    description: Standby mode when device enters Deepsleep.
+    value: 1
 enum/PLS:
   bit_size: 3
   variants:
-  - name: LEVEL1
-    description: VDD less than PVD level 1.
+  - name: Level1
+    description: PVD level 1.
     value: 0
-  - name: LEVEL2
-    description: VDD less than PVD level 2.
+  - name: Level2
+    description: PVD level 2.
     value: 1
-  - name: LEVEL3
-    description: VDD less than PVD level 3.
+  - name: Level3
+    description: PVD level 3.
     value: 2
-  - name: LEVEL4
-    description: VDD less than PVD level 4.
+  - name: Level4
+    description: PVD level 4.
     value: 3
-  - name: LEVEL5
-    description: VDD less than PVD level 5.
+  - name: Level5
+    description: PVD level 5.
     value: 4
-  - name: LEVEL6
-    description: VDD less than PVD level 6.
+  - name: Level6
+    description: PVD level 6.
     value: 5
-  - name: LEVEL7
-    description: VDD less than PVD level 7.
+  - name: Level7
+    description: PVD level 7.
     value: 6
-  - name: PVD_VREFINT
-    description: PVD_IN less than VREFINT.
+  - name: External
+    description: External voltage level on PVD_IN pin, compared to internal VREFINT level.
     value: 7
+enum/SVOS:
+  bit_size: 1
+  variants:
+  - name: Low
+    description: SVOS Low.
+    value: 0
+  - name: High
+    description: SVOS High (default).
+    value: 1
+enum/VBRS:
+  bit_size: 1
+  variants:
+  - name: R5kOhm
+    description: Charge VBAT through a 5 kOhm resistor.
+    value: 0
+  - name: R1_5kOhm
+    description: Charge VBAT through a 1.5 kOhm resistor.
+    value: 1
 enum/VOS:
   bit_size: 2
   variants:
-  - name: VOS2
+  - name: Scale2
     description: VOS2 (lowest power).
     value: 1
-  - name: VOS1
+  - name: Scale1
     description: VOS1 (default).
     value: 2
-  - name: VOS0
+  - name: Scale0
     description: VOS0 (highest frequency).
     value: 3
-enum/WKUPPUPD1:
+enum/WKUPPUPD:
   bit_size: 2
   variants:
-  - name: NONE
+  - name: NoPull
     description: No pull.
     value: 0
-  - name: PULLUP
+  - name: PullUp
     description: Pull-up.
     value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD2:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD3:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD4:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD5:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD6:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD7:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
-    description: Pull-down.
-    value: 2
-enum/WKUPPUPD8:
-  bit_size: 2
-  variants:
-  - name: NONE
-    description: No pull.
-    value: 0
-  - name: PULLUP
-    description: Pull-up.
-    value: 1
-  - name: PULLDOWN
+  - name: PullDown
     description: Pull-down.
     value: 2

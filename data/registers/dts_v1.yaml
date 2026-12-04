@@ -41,7 +41,7 @@ fieldset/CFGR1:
   description: Temperature sensor configuration register 1.
   fields:
   - name: EN
-    description: 'Temperature sensor 1 enable bit This bit is set and cleared by software. Note: Once enabled, the temperature sensor is active after a specific delay time. The TS1_RDY flag will be set when the sensor is ready.'
+    description: 'Temperature sensor 1 enable bit This bit is set and cleared by software. Note: Once enabled, the temperature sensor is active after a specific delay time. The RDY flag will be set when the sensor is ready.'
     bit_offset: 0
     bit_size: 1
   - name: START
@@ -49,23 +49,24 @@ fieldset/CFGR1:
     bit_offset: 4
     bit_size: 1
   - name: INTRIG_SEL
-    description: 'Input trigger selection bit for temperature sensor 1 These bits are set and cleared by software. They select which input triggers a temperature measurement. Refer to Section 19.3.10: Trigger input.'
+    description: 'Input trigger selection bit for temperature sensor 1 These bits are set and cleared by software. They select which input triggers a temperature measurement. The trigger mapping is device-specific.'
     bit_offset: 8
     bit_size: 4
   - name: SMP_TIME
-    description: Sampling time for temperature sensor 1 These bits allow increasing the sampling time to improve measurement precision. When the PCLK clock is selected as reference clock (REFCLK_SEL = 0), the measurement will be performed at TS1_SMP_TIME period of CLK_PTAT. When the LSE is selected as reference clock (REFCLK_SEL =1), the measurement will be performed at TS1_SMP_TIME period of LSE.
+    description: Sampling time for temperature sensor 1 These bits allow increasing the sampling time to improve measurement precision. When the PCLK clock is selected as reference clock (REFCLK_SEL = 0), the measurement will be performed at SMP_TIME period of CLK_PTAT. When the LSE is selected as reference clock (REFCLK_SEL =1), the measurement will be performed at SMP_TIME period of LSE.
     bit_offset: 16
     bit_size: 4
   - name: REFCLK_SEL
     description: Reference clock selection bit This bit is set and cleared by software. It indicates whether the reference clock is the high speed clock (PCLK) or the low speed clock (LSE).
     bit_offset: 20
     bit_size: 1
+    enum: REFCLK_SEL
   - name: Q_MEAS_OPT
-    description: Quick measurement option bit This bit is set and cleared by software. It is used to increase the measurement speed by suppressing the calibration step. It is effective only when the LSE clock is used as reference clock (REFCLK_SEL=1).
+    description: Quick measurement option bit This bit is set and cleared by software. It is used to increase the measurement speed by suppressing the calibration step. It is effective only when the LSE clock is used as reference clock (REFCLK_SEL=1). Not available on STM32H7A3/7B3/7B0.
     bit_offset: 21
     bit_size: 1
   - name: HSREF_CLK_DIV
-    description: High speed clock division ratio These bits are set and cleared by software. They can be used to define the division ratio for the main clock in order to obtain the internal frequency lower than 1 MHz required for the calibration. They are applicable only for calibration when PCLK is selected as reference clock (REFCLK_SEL=0). ...
+    description: High speed clock division ratio These bits are set and cleared by software. They can be used to define the division ratio for the main clock in order to obtain the internal frequency lower than 1 MHz required for the calibration. They are applicable only for calibration when PCLK is selected as reference clock (REFCLK_SEL=0). 0 or 1 = no division, N = division by N.
     bit_offset: 24
     bit_size: 7
 fieldset/DR:
@@ -79,27 +80,27 @@ fieldset/ICIFR:
   description: Temperature sensor clear interrupt flag register.
   fields:
   - name: CITEF
-    description: Interrupt clear flag for end of measurement on temperature sensor 1 Writing 1 to this bit clears the TS1_ITEF flag in the DTS_SR register.
+    description: Interrupt clear flag for end of measurement on temperature sensor 1 Writing 1 to this bit clears the ITEF flag in the DTS_SR register.
     bit_offset: 0
     bit_size: 1
   - name: CITLF
-    description: Interrupt clear flag for low threshold on temperature sensor 1 Writing 1 to this bit clears the TS1_ITLF flag in the DTS_SR register.
+    description: Interrupt clear flag for low threshold on temperature sensor 1 Writing 1 to this bit clears the ITLF flag in the DTS_SR register.
     bit_offset: 1
     bit_size: 1
   - name: CITHF
-    description: Interrupt clear flag for high threshold on temperature sensor 1 Writing this bit to 1 clears the TS1_ITHF flag in the DTS_SR register.
+    description: Interrupt clear flag for high threshold on temperature sensor 1 Writing this bit to 1 clears the ITHF flag in the DTS_SR register.
     bit_offset: 2
     bit_size: 1
   - name: CAITEF
-    description: Write once bit. Clear the asynchronous IT flag for End Of Measure for thermal sensor 1. Writing 1 clears the TS1_AITEF flag of the DTS_SR register.
+    description: Write once bit. Clear the asynchronous IT flag for End Of Measure for thermal sensor 1. Writing 1 clears the AITEF flag of the DTS_SR register.
     bit_offset: 4
     bit_size: 1
   - name: CAITLF
-    description: Asynchronous interrupt clear flag for low threshold on temperature sensor 1 Writing 1 to this bit clears the TS1_AITLF flag in the DTS_SR register.
+    description: Asynchronous interrupt clear flag for low threshold on temperature sensor 1 Writing 1 to this bit clears the AITLF flag in the DTS_SR register.
     bit_offset: 5
     bit_size: 1
   - name: CAITHF
-    description: Asynchronous interrupt clear flag for high threshold on temperature sensor 1 Writing 1 to this bit clears the TS1_AITHF flag in the DTS_SR register.
+    description: Asynchronous interrupt clear flag for high threshold on temperature sensor 1 Writing 1 to this bit clears the AITHF flag in the DTS_SR register.
     bit_offset: 6
     bit_size: 1
 fieldset/ITENR:
@@ -122,11 +123,11 @@ fieldset/ITENR:
     bit_offset: 4
     bit_size: 1
   - name: AITLEN
-    description: Asynchronous interrupt enable flag for low threshold on temperature sensor 1. This bit are set and cleared by software. It enables the asynchronous interrupt when the temperature is below the low threshold (only when REFCLK_SEL= 1).
+    description: Asynchronous interrupt enable flag for low threshold on temperature sensor 1. This bit are set and cleared by software. It enables the asynchronous interrupt when the temperature is below the low threshold (only when REFCLK_SEL = 1).
     bit_offset: 5
     bit_size: 1
   - name: AITHEN
-    description: Asynchronous interrupt enable flag on high threshold for temperature sensor 1. This bit are set and cleared by software. It enables the asynchronous interrupt when the temperature is above the high threshold (only when REFCLK_SEL= 1’’).
+    description: Asynchronous interrupt enable flag on high threshold for temperature sensor 1. This bit are set and cleared by software. It enables the asynchronous interrupt when the temperature is above the high threshold (only when REFCLK_SEL = 1).
     bit_offset: 6
     bit_size: 1
 fieldset/ITR1:
@@ -154,48 +155,67 @@ fieldset/RAMPVALR:
   description: Temperature sensor ramp value register.
   fields:
   - name: RAMP_COEFF
-    description: Engineering value of the ramp coefficient for the temperature sensor 1. This value is expressed in Hz/�C.
+    description: Engineering value of the ramp coefficient for the temperature sensor 1. This value is expressed in Hz/°C.
     bit_offset: 0
     bit_size: 16
 fieldset/SR:
   description: Temperature sensor status register.
   fields:
   - name: ITEF
-    description: 'Interrupt flag for end of measurement on temperature sensor 1, synchronized on PCLK. This bit is set by hardware when a temperature measure is done. It is cleared by software by writing 1 to the TS2_CITEF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_ITEFEN bit is set.'
+    description: 'Interrupt flag for end of measurement on temperature sensor 1, synchronized on PCLK. This bit is set by hardware when a temperature measure is done. It is cleared by software by writing 1 to the CITEF bit in the DTS_ICIFR register. Note: This bit is active only when the ITEEN bit is set.'
     bit_offset: 0
     bit_size: 1
   - name: ITLF
-    description: 'Interrupt flag for low threshold on temperature sensor 1, synchronized on PCLK. This bit is set by hardware when the low threshold is set and reached. It is cleared by software by writing 1 to the TS1_CITLF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_ITLFEN bit is set.'
+    description: 'Interrupt flag for low threshold on temperature sensor 1, synchronized on PCLK. This bit is set by hardware when the low threshold is set and reached. It is cleared by software by writing 1 to the CITLF bit in the DTS_ICIFR register. Note: This bit is active only when the ITLEN bit is set.'
     bit_offset: 1
     bit_size: 1
   - name: ITHF
-    description: 'Interrupt flag for high threshold on temperature sensor 1, synchronized on PCLK This bit is set by hardware when the high threshold is set and reached. It is cleared by software by writing 1 to the TS1_CITHF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_ITHFEN bit is set.'
+    description: 'Interrupt flag for high threshold on temperature sensor 1, synchronized on PCLK This bit is set by hardware when the high threshold is set and reached. It is cleared by software by writing 1 to the CITHF bit in the DTS_ICIFR register. Note: This bit is active only when the ITHEN bit is set.'
     bit_offset: 2
     bit_size: 1
   - name: AITEF
-    description: 'Asynchronous interrupt flag for end of measure on temperature sensor 1 This bit is set by hardware when a temperature measure is done. It is cleared by software by writing 1 to the TS1_CAITEF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_AITEFEN bit is set.'
+    description: 'Asynchronous interrupt flag for end of measure on temperature sensor 1 This bit is set by hardware when a temperature measure is done. It is cleared by software by writing 1 to the CAITEF bit in the DTS_ICIFR register. Note: This bit is active only when the AITEEN bit is set.'
     bit_offset: 4
     bit_size: 1
   - name: AITLF
-    description: 'Asynchronous interrupt flag for low threshold on temperature sensor 1 This bit is set by hardware when the low threshold is reached. It is cleared by software by writing 1 to the TS1_CAITLF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_AITLFEN bit is set.'
+    description: 'Asynchronous interrupt flag for low threshold on temperature sensor 1 This bit is set by hardware when the low threshold is reached. It is cleared by software by writing 1 to the CAITLF bit in the DTS_ICIFR register. Note: This bit is active only when the AITLEN bit is set.'
     bit_offset: 5
     bit_size: 1
   - name: AITHF
-    description: 'Asynchronous interrupt flag for high threshold on temperature sensor 1 This bit is set by hardware when the high threshold is reached. It is cleared by software by writing 1 to the TS1_CAITHF bit in the DTS_ICIFR register. Note: This bit is active only when the TS1_AITHFEN bit is set.'
+    description: 'Asynchronous interrupt flag for high threshold on temperature sensor 1 This bit is set by hardware when the high threshold is reached. It is cleared by software by writing 1 to the CAITHF bit in the DTS_ICIFR register. Note: This bit is active only when the AITHEN bit is set.'
     bit_offset: 6
     bit_size: 1
   - name: RDY
-    description: Temperature sensor 1 ready flag This bit is set and reset by hardware. It indicates that a measurement is ongoing.
+    description: Temperature sensor 1 ready flag. Set by hardware when the sensor is ready (0 = busy, a measurement is ongoing; 1 = ready).
     bit_offset: 15
     bit_size: 1
 fieldset/T0VALR1:
   description: Temperature sensor T0 value register 1.
   fields:
   - name: FMT0
-    description: Engineering value of the frequency measured at T0 for.  temperature sensor 1 This value is expressed in 0.1 kHz.
+    description: Engineering value of the frequency measured at T0 for temperature sensor 1. This value is expressed in 0.1 kHz.
     bit_offset: 0
     bit_size: 16
   - name: T0
-    description: 'Engineering value of the T0 temperature for temperature sensor 1. Others: Reserved, must not be used.'
+    description: Engineering value of the T0 temperature for temperature sensor 1.
     bit_offset: 16
     bit_size: 2
+    enum: T0
+enum/REFCLK_SEL:
+  bit_size: 1
+  variants:
+  - name: PCLK
+    description: High speed reference clock (PCLK).
+    value: 0
+  - name: LSE
+    description: Low speed reference clock (LSE).
+    value: 1
+enum/T0:
+  bit_size: 2
+  variants:
+  - name: T30C
+    description: 30 °C.
+    value: 0
+  - name: T130C
+    description: 130 °C.
+    value: 1

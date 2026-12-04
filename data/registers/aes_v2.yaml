@@ -8,15 +8,15 @@ block/AES:
   - name: SR
     description: Status register
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: DINR
     description: Data input register
     byte_offset: 8
-    fieldset: DINR
   - name: DOUTR
     description: Data output register
     byte_offset: 12
-    fieldset: DOUTR
+    access: Read
   - name: KEYR
     description: Key register
     array:
@@ -30,21 +30,18 @@ block/AES:
       - 40
       - 44
     byte_offset: 16
-    fieldset: KEYR
   - name: IVR
     description: Initialization vector register
     array:
       len: 4
       stride: 4
     byte_offset: 32
-    fieldset: IVR
   - name: SUSPR
     description: Suspend register
     array:
       len: 8
       stride: 4
     byte_offset: 64
-    fieldset: SUSPR
 fieldset/CR:
   description: Control register
   fields:
@@ -62,12 +59,17 @@ fieldset/CR:
     bit_offset: 3
     bit_size: 2
     enum: MODE
-  - name: CHMOD10
-    description: Chaining mode bit1 bit0
-    bit_offset: 5
-    bit_size: 2
+  - name: CHMOD
+    description: Chaining mode selection
+    bit_offset:
+    - start: 5
+      end: 6
+    - start: 16
+      end: 16
+    bit_size: 3
+    enum: CHMOD
   - name: CCFC
-    description: Computation Complete Flag Clear
+    description: Computation complete flag clear
     bit_offset: 7
     bit_size: 1
   - name: ERRC
@@ -95,46 +97,15 @@ fieldset/CR:
     bit_offset: 13
     bit_size: 2
     enum: GCMPH
-  - name: CHMOD2
-    description: Chaining mode bit2
-    bit_offset: 16
-    bit_size: 1
   - name: KEYSIZE
     description: Key size selection
     bit_offset: 18
     bit_size: 1
+    enum: KEYSIZE
   - name: NPBLB
     description: Number of padding bytes in last block of payload
     bit_offset: 20
     bit_size: 4
-fieldset/DINR:
-  description: Data input register
-  fields:
-  - name: DIN
-    description: Input data word
-    bit_offset: 0
-    bit_size: 32
-fieldset/DOUTR:
-  description: Data output register
-  fields:
-  - name: DOUT
-    description: Output data word
-    bit_offset: 0
-    bit_size: 32
-fieldset/IVR:
-  description: Initialization vector register
-  fields:
-  - name: IVI
-    description: Initialization vector input
-    bit_offset: 0
-    bit_size: 32
-fieldset/KEYR:
-  description: Key register
-  fields:
-  - name: KEY
-    description: Cryptographic key
-    bit_offset: 0
-    bit_size: 32
 fieldset/SR:
   description: Status register
   fields:
@@ -154,13 +125,24 @@ fieldset/SR:
     description: Busy flag
     bit_offset: 3
     bit_size: 1
-fieldset/SUSPR:
-  description: Suspend register
-  fields:
-  - name: SUSP
-    description: AES suspend
-    bit_offset: 0
-    bit_size: 32
+enum/CHMOD:
+  bit_size: 3
+  variants:
+  - name: ECB
+    description: Electronic codebook
+    value: 0
+  - name: CBC
+    description: Cipher-block chaining
+    value: 1
+  - name: CTR
+    description: Counter mode
+    value: 2
+  - name: GCM_GMAC
+    description: Galois counter mode and Galois message authentication code
+    value: 3
+  - name: CCM
+    description: Counter with CBC-MAC
+    value: 4
 enum/DATATYPE:
   bit_size: 2
   variants:
@@ -179,30 +161,39 @@ enum/DATATYPE:
 enum/GCMPH:
   bit_size: 2
   variants:
-  - name: Init phase
+  - name: InitPhase
     description: Init phase
     value: 0
-  - name: Header phase
+  - name: HeaderPhase
     description: Header phase
     value: 1
-  - name: Payload phase
+  - name: PayloadPhase
     description: Payload phase
     value: 2
-  - name: Final phase
+  - name: FinalPhase
     description: Final phase
     value: 3
+enum/KEYSIZE:
+  bit_size: 1
+  variants:
+  - name: Bits128
+    description: 128-bit
+    value: 0
+  - name: Bits256
+    description: 256-bit
+    value: 1
 enum/MODE:
   bit_size: 2
   variants:
-  - name: Mode1
+  - name: Encryption
     description: Encryption
     value: 0
-  - name: Mode2
+  - name: KeyDerivation
     description: Key derivation (or key preparation for ECB/CBC decryption)
     value: 1
-  - name: Mode3
+  - name: Decryption
     description: Decryption
     value: 2
-  - name: Mode4
-    description: Key derivation then single decryption
+  - name: KeyDerivationDecryption
+    description: Key derivation then single decryption (reserved on STM32L5, STM32U0 and STM32WL)
     value: 3

@@ -1,13 +1,15 @@
 block/LPTIM:
-  description: Low power timer with Output Compare
+  description: Low-power timer.
   items:
   - name: ISR
     description: LPTIM interrupt and status register.
     byte_offset: 0
+    access: Read
     fieldset: ISR
   - name: ICR
     description: LPTIM interrupt clear register.
     byte_offset: 4
+    access: Write
     fieldset: ICR
   - name: IER
     description: LPTIM interrupt enable register.
@@ -22,7 +24,7 @@ block/LPTIM:
     byte_offset: 16
     fieldset: CR
   - name: CMP
-    description: LPTIM compare register 1.
+    description: LPTIM compare register.
     byte_offset: 20
     fieldset: CMP
   - name: ARR
@@ -34,13 +36,14 @@ block/LPTIM:
     byte_offset: 28
     fieldset: CNT
   - name: OR
-    description: LPTIM option register.
+    description: LPTIM option register (LPTIM1_OPTR on STM32F413/F423). All bits are reserved on STM32F7.
     byte_offset: 32
+    fieldset: OR
 fieldset/ARR:
   description: LPTIM autoreload register.
   fields:
   - name: ARR
-    description: Auto reload value ARR is the autoreload value for the LPTIM. This value must be strictly greater than the CCRx[15:0] value.
+    description: Auto reload value ARR is the autoreload value for the LPTIM. This value must be strictly greater than the CMP[15:0] value.
     bit_offset: 0
     bit_size: 16
 fieldset/CFGR:
@@ -72,7 +75,7 @@ fieldset/CFGR:
     bit_size: 3
     enum: PRESC
   - name: TRIGSEL
-    description: 'Trigger selector The TRIGSEL bits select the trigger source that serves as a trigger event for the LPTIM among the below 8 available sources: See for details.'
+    description: 'Trigger selector. Selects which of the 8 lptim_ext_trigN sources serves as a trigger event for the LPTIM. The mapping of lptim_ext_trigN to signals is device-specific.'
     bit_offset: 13
     bit_size: 3
   - name: TRIGEN
@@ -89,12 +92,12 @@ fieldset/CFGR:
     bit_offset: 20
     bit_size: 1
   - name: WAVPOL
-    description: 'Waveform shape polarity The WAVEPOL bit controls the output polarity Note: If the LPTIM implements at least one capture/compare channel, this bit is reserved. Please refer to.'
+    description: Waveform shape polarity The WAVPOL bit controls the output polarity.
     bit_offset: 21
     bit_size: 1
     enum: WAVPOL
   - name: PRELOAD
-    description: Registers update mode The PRELOAD bit controls the LPTIM_ARR, LPTIM_RCR and the LPTIM_CCRx registers update modality.
+    description: Registers update mode The PRELOAD bit controls the LPTIM_ARR and the LPTIM_CMP registers update modality.
     bit_offset: 22
     bit_size: 1
   - name: COUNTMODE
@@ -107,10 +110,10 @@ fieldset/CFGR:
     bit_offset: 24
     bit_size: 1
 fieldset/CMP:
-  description: LPTIM compare register 1.
+  description: LPTIM compare register.
   fields:
   - name: CMP
-    description: 'Capture/compare 1 value If channel CC1 is configured as output: CCR1 is the value to be loaded in the capture/compare 1 register. Depending on the PRELOAD option, the CCR1 register is immediately updated if the PRELOAD bit is reset and updated at next LPTIM update event if PREOAD bit is reset. The capture/compare register 1 contains the value to be compared to the counter LPTIM_CNT and signaled on OC1 output. If channel CC1 is configured as input: CCR1 contains the counter value transferred by the last input capture 1 event. The LPTIM_CCR1 register is read-only and cannot be programmed. If LPTIM does not implement any channel: The compare register 1 contains the value to be compared to the counter LPTIM_CNT and signaled on LPTIM output.'
+    description: Compare value. CMP is the compare value used by the LPTIM.
     bit_offset: 0
     bit_size: 16
 fieldset/CNT:
@@ -139,7 +142,7 @@ fieldset/ICR:
   description: LPTIM interrupt clear register.
   fields:
   - name: CCCF
-    description: Capture/compare 1 clear flag Writing 1 to this bit clears the CC1IF flag in the LPTIM_ISR register.
+    description: Compare match clear flag (CMPMCF). Writing 1 to this bit clears the CCIF (CMPM) flag in the LPTIM_ISR register.
     bit_offset: 0
     bit_size: 1
     array:
@@ -154,7 +157,7 @@ fieldset/ICR:
     bit_offset: 2
     bit_size: 1
   - name: CMPOKCF
-    description: Compare register 1 update OK clear flag Writing 1 to this bit clears the CMP1OK flag in the LPTIM_ISR register.
+    description: Compare register update OK clear flag. Writing 1 to this bit clears the CMPOK flag in the LPTIM_ISR register.
     bit_offset: 3
     bit_size: 1
     array:
@@ -176,7 +179,7 @@ fieldset/IER:
   description: LPTIM interrupt enable register.
   fields:
   - name: CCIE
-    description: Capture/compare 1 interrupt enable.
+    description: Compare match interrupt enable (CMPMIE).
     bit_offset: 0
     bit_size: 1
     array:
@@ -191,7 +194,7 @@ fieldset/IER:
     bit_offset: 2
     bit_size: 1
   - name: CMPOKIE
-    description: Compare register 1 update OK interrupt enable.
+    description: Compare register update OK interrupt enable.
     bit_offset: 3
     bit_size: 1
     array:
@@ -213,7 +216,7 @@ fieldset/ISR:
   description: LPTIM interrupt and status register.
   fields:
   - name: CCIF
-    description: Compare 1 interrupt flag The CC1IF flag is set by hardware to inform application that LPTIM_CNT register value matches the compare register's value. The CC1IF flag can be cleared by writing 1 to the CC1CF bit in the LPTIM_ICR register.
+    description: Compare match (CMPM). Set by hardware to inform application that LPTIM_CNT register value reached the LPTIM_CMP register's value. Cleared by writing 1 to the CCCF (CMPMCF) bit in the LPTIM_ICR register.
     bit_offset: 0
     bit_size: 1
     array:
@@ -228,7 +231,7 @@ fieldset/ISR:
     bit_offset: 2
     bit_size: 1
   - name: CMPOK
-    description: Compare register 1 update OK CMP1OK is set by hardware to inform application that the APB bus write operation to the LPTIM_CCR1 register has been successfully completed. CMP1OK flag can be cleared by writing 1 to the CMP1OKCF bit in the LPTIM_ICR register.
+    description: Compare register update OK. CMPOK is set by hardware to inform application that the APB bus write operation to the LPTIM_CMP register has been successfully completed. CMPOK flag can be cleared by writing 1 to the CMPOKCF bit in the LPTIM_ICR register.
     bit_offset: 3
     bit_size: 1
     array:
@@ -245,6 +248,28 @@ fieldset/ISR:
   - name: DOWN
     description: 'Counter direction change up to down In Encoder mode, DOWN bit is set by hardware to inform application that the counter direction has changed from up to down. DOWN flag can be cleared by writing 1 to the DOWNCF bit in the LPTIM_ICR register. Note: If the LPTIM does not support encoder mode feature, this bit is reserved. Please refer to.'
     bit_offset: 6
+    bit_size: 1
+fieldset/OR:
+  description: LPTIM option register.
+  fields:
+  - name: OR
+    description: 'Option register bit x (OR_x). STM32L4: LPTIM1 OR_0/OR_1 connect input 1/input 2 to COMP1_OUT/COMP2_OUT instead of the I/O; LPTIM2 OR_0/OR_1 connect input 1 to COMP1_OUT/COMP2_OUT (both set: COMP1_OUT OR COMP2_OUT). STM32F410/F413/F423: bits 1:0 together form the LPTIM1 input 1 remap (LPT_IN1_RMP) 00: PB5/PC0 (AF1), 01: PA4, 10: PB9, 11: TIM6/DAC trigger (F410) or LPTIM output channel (F413/F423).'
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+  - name: TIM1_ITR2_RMP
+    description: TIM1 input trigger 2 remap. 0 TIM3 output trigger, 1 LPTIM output channel. Only on STM32F413/F423.
+    bit_offset: 2
+    bit_size: 1
+  - name: TIM5_ITR1_RMP
+    description: TIM5 input trigger 1 remap. 0 TIM3 output trigger, 1 LPTIM output channel. Only on STM32F413/F423.
+    bit_offset: 3
+    bit_size: 1
+  - name: TIM9_ITR1_RMP
+    description: TIM9 input trigger 1 remap. 0 TIM3 output trigger, 1 LPTIM output channel. Only on STM32F413/F423.
+    bit_offset: 4
     bit_size: 1
 enum/CKPOL:
   bit_size: 2
@@ -316,8 +341,8 @@ enum/WAVPOL:
   bit_size: 1
   variants:
   - name: Positive
-    description: The LPTIM output reflects the compare results between LPTIM_ARR and LPTIM_CMP registers.
+    description: The LPTIM output reflects the compare results between LPTIM_CNT and LPTIM_CMP registers.
     value: 0
   - name: Negative
-    description: The LPTIM output reflects the inverse of the compare results between LPTIM_ARR and LPTIM_CMP registers.
+    description: The LPTIM output reflects the inverse of the compare results between LPTIM_CNT and LPTIM_CMP registers.
     value: 1

@@ -1,5 +1,5 @@
 block/OPAMP:
-  description: OPAMP register block.
+  description: Operational amplifier
   items:
   - name: CSR
     description: OPAMP control/status register.
@@ -65,7 +65,7 @@ fieldset/CSR:
     bit_offset: 24
     bit_size: 5
   - name: TSTREF
-    description: OPAMP calibration reference voltage output control.
+    description: OPAMP calibration reference voltage output control (reserved for test) (not present in the STM32G5 SVDs)
     bit_offset: 29
     bit_size: 1
   - name: CALOUT
@@ -73,22 +73,21 @@ fieldset/CSR:
     bit_offset: 30
     bit_size: 1
   - name: LOCK
-    description: OPAMP_CSR register lock.
+    description: CSR lock (write-once, makes CSR read-only until system reset)
     bit_offset: 31
     bit_size: 1
 fieldset/TCMR:
   description: OPAMP timer-controlled mode register.
   fields:
   - name: VMS_SEL
-    description: OPAMP inverting input secondary selection.
+    description: 'Inverting input secondary selection. If VM_SEL = 00 or 01: 0 = VINM0, 1 = VINM1. If VM_SEL = 10 or 11: 0 = internal resistor divider middle point (PGA mode), 1 = opamp output (follower mode)'
     bit_offset: 0
     bit_size: 1
-    enum: VMS_SEL
   - name: VPS_SEL
     description: OPAMP noninverting input secondary selection.
     bit_offset: 1
     bit_size: 2
-    enum: VPS_SEL
+    enum: VP_SEL
   - name: TIMCM_SEL
     description: Timer toggle signal selection for operational amplifier input control.
     bit_offset: 3
@@ -98,92 +97,31 @@ fieldset/TCMR:
     description: Operational amplifier programmable gain and PGA flavor secondary control.
     bit_offset: 8
     bit_size: 5
-    enum: PGAS_GAIN
+    enum: PGA_GAIN
   - name: TIMPGA_SEL
     description: Timer toggle signal selection for programmable gain control.
     bit_offset: 13
     bit_size: 3
     enum: TIMPGA_SEL
   - name: LOCK
-    description: OPAMP_TCMR register lock.
+    description: TCMR lock (write-once, makes TCMR read-only until system reset)
     bit_offset: 31
     bit_size: 1
-    enum: OPAMP_TCMR_LOCK
 enum/CALSEL:
   bit_size: 2
   variants:
   - name: Percent3_3
-    description: '0.'
+    description: 0.033 x VDDA
     value: 0
   - name: Percent10
-    description: '0.'
+    description: 0.1 x VDDA (for PMOS calibration)
     value: 1
   - name: Percent50
-    description: '0.'
+    description: 0.5 x VDDA
     value: 2
   - name: Percent90
-    description: '0.'
+    description: 0.9 x VDDA (for NMOS calibration)
     value: 3
-enum/OPAMP_TCMR_LOCK:
-  bit_size: 1
-  variants:
-  - name: ReadWrite
-    description: Read-write.
-    value: 0
-  - name: ReadOnly
-    description: Read-only (OPAMP_TCMR locked).
-    value: 1
-enum/PGAS_GAIN:
-  bit_size: 5
-  variants:
-  - name: Gain2
-    description: gain 2.
-    value: 0
-  - name: Gain4
-    description: gain 4.
-    value: 1
-  - name: Gain8
-    description: gain 8.
-    value: 2
-  - name: Gain16
-    description: gain 16.
-    value: 3
-  - name: Gain2_InputVINM0
-    description: gain -1 / gain 2 with bias on OPAMP_VINM0.
-    value: 8
-  - name: Gain4_InputVINM0
-    description: gain -3 / gain 4 with bias on OPAMP_VINM0.
-    value: 9
-  - name: Gain8_InputVINM0
-    description: gain -7 / gain 8 with bias on OPAMP_VINM0.
-    value: 10
-  - name: Gain16_InputVINM0
-    description: gain -15 / gain 16 with bias on OPAMP_VINM0.
-    value: 11
-  - name: Gain2_FilteringVINM0
-    description: gain 2 with filtering on OPAMP_VINM0.
-    value: 16
-  - name: Gain4_FilteringVINM0
-    description: gain 4 with filtering on OPAMP_VINM0.
-    value: 17
-  - name: Gain8_FilteringVINM0
-    description: gain 8 with filtering on OPAMP_VINM0.
-    value: 18
-  - name: Gain16_FilteringVINM0
-    description: gain 16 with filtering on OPAMP_VINM0.
-    value: 19
-  - name: Gain2_InputVINM0FilteringVINM1
-    description: gain -1 / gain 2 with bias on OPAMP_VINM0 and filtering on OPAMP_VINM1.
-    value: 24
-  - name: Gain4_InputVINM0FilteringVINM1
-    description: gain -3 / gain 4 with bias on OPAMP_VINM0 and filtering on OPAMP_VINM1.
-    value: 25
-  - name: Gain8_InputVINM0FilteringVINM1
-    description: gain -7 / gain 8 with bias on OPAMP_VINM0 and filtering on OPAMP_VINM1.
-    value: 26
-  - name: Gain16_InputVINM0FilteringVINM1
-    description: gain -15 / gain of 16 with bias on OPAMP_VINM0 and filtering on OPAMP_VINM1.
-    value: 27
 enum/PGA_GAIN:
   bit_size: 5
   variants:
@@ -289,44 +227,20 @@ enum/TIMPGA_SEL:
   - name: OpampTp7
     description: opamp_tp7.
     value: 7
-enum/VMS_SEL:
-  bit_size: 1
-  variants:
-  - name: PGA
-    description: Internal resistor divider middle point (operation as PGA).
-    value: 0
-  - name: Follower
-    description: Operational amplifier output (operation as follower).
-    value: 1
 enum/VM_SEL:
   bit_size: 2
   variants:
   - name: VINM0
-    description: OPAMP_VINM0 pin.
+    description: OPAMP_VINM0 pin
     value: 0
   - name: VINM1
-    description: OPAMP_VINM1 pin.
+    description: OPAMP_VINM1 pin
     value: 1
   - name: PGA
-    description: Internal resistor divider middle point.
+    description: Feedback resistor connected to VINM (PGA mode)
     value: 2
-  - name: Output
-    description: Operational amplifier output.
-    value: 3
-enum/VPS_SEL:
-  bit_size: 2
-  variants:
-  - name: VINP0
-    description: OPAMP_VINP0.
-    value: 0
-  - name: VINP1
-    description: OPAMP_VINP1.
-    value: 1
-  - name: VINP2
-    description: OPAMP_VINP2.
-    value: 2
-  - name: VINP3_OR_DAC
-    description: OPAMP_VINP3 pin or DAC output channel.
+  - name: Follower
+    description: Opamp output connected to VINM (follower mode)
     value: 3
 enum/VP_SEL:
   bit_size: 2

@@ -10,26 +10,26 @@ block/SYSCFG:
     byte_offset: 4
     fieldset: CFGR1
   - name: EXTICR
-    description: external interrupt configuration register 1
+    description: external interrupt configuration register
     array:
       len: 4
       stride: 4
     byte_offset: 8
     fieldset: EXTICR
   - name: SCSR
-    description: SCSR
+    description: SRAM control and status register
     byte_offset: 24
     fieldset: SCSR
   - name: CFGR2
-    description: CFGR2
+    description: configuration register 2
     byte_offset: 28
     fieldset: CFGR2
   - name: SWPR
-    description: SWPR
+    description: SRAM2 write protection register
     byte_offset: 32
     fieldset: SWPR
   - name: SKR
-    description: SKR
+    description: SRAM2 key register
     byte_offset: 36
     access: Write
     fieldset: SKR
@@ -73,10 +73,10 @@ fieldset/CFGR1:
     bit_offset: 22
     bit_size: 1
 fieldset/CFGR2:
-  description: CFGR2
+  description: configuration register 2
   fields:
   - name: CLL
-    description: CPU1 LOCKUP (Hardfault) output enable bit
+    description: CPU LOCKUP (Hardfault) output enable bit
     bit_offset: 0
     bit_size: 1
   - name: SPL
@@ -96,10 +96,10 @@ fieldset/CFGR2:
     bit_offset: 8
     bit_size: 1
 fieldset/EXTICR:
-  description: external interrupt configuration register 4
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI12 configuration bits
+    description: EXTI x configuration bits (port selection for EXTI line 4*n+x)
     bit_offset: 0
     bit_size: 3
     array:
@@ -112,6 +112,7 @@ fieldset/MEMRMP:
     description: Memory mapping selection
     bit_offset: 0
     bit_size: 3
+    enum: MEM_MODE
 fieldset/RFDCR:
   description: radio debug control register
   fields:
@@ -120,14 +121,14 @@ fieldset/RFDCR:
     bit_offset: 0
     bit_size: 1
 fieldset/SCSR:
-  description: SCSR
+  description: SRAM control and status register
   fields:
   - name: SRAM2ER
     description: SRAM2 erase
     bit_offset: 0
     bit_size: 1
   - name: SRAMBSY
-    description: SRAM1, SRAM2 and PKA SRAM busy by erase operation
+    description: SRAM1 or SRAM2 busy by erase operation
     bit_offset: 1
     bit_size: 1
   - name: PKASRAMBSY
@@ -135,19 +136,31 @@ fieldset/SCSR:
     bit_offset: 8
     bit_size: 1
 fieldset/SKR:
-  description: SKR
+  description: SRAM2 key register
   fields:
   - name: KEY
     description: SRAM2 write protection key for software erase
     bit_offset: 0
     bit_size: 8
 fieldset/SWPR:
-  description: SWPR
+  description: SRAM2 write protection register
   fields:
   - name: PWP
-    description: SRAM2 1Kbyte page 0 write protection
+    description: SRAM2 1 Kbyte page x write protection (x = 0 to 31)
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
+enum/MEM_MODE:
+  bit_size: 3
+  variants:
+  - name: MainFlash
+    description: Main flash memory mapped at 0x0000 0000
+    value: 0
+  - name: SystemFlash
+    description: System flash memory mapped at 0x0000 0000
+    value: 1
+  - name: SRAM1
+    description: SRAM1 mapped at 0x0000 0000
+    value: 3

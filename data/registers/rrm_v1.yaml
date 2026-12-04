@@ -1,5 +1,14 @@
 block/RRM:
   items:
+  - name: ID
+    description: RRM identification register (only on STM32WB06/WB07).
+    byte_offset: 0
+    access: Read
+    fieldset: ID
+  - name: CTRL
+    description: RRM control register (only on STM32WB06/WB07).
+    byte_offset: 4
+    fieldset: CTRL
   - name: UDRA_CTRL0
     description: UDRA_CTRL0 register.
     byte_offset: 16
@@ -60,24 +69,32 @@ fieldset/BLE_IRQ_ENABLE:
     description: IP_BLE Port release interrupt enable.
     bit_offset: 1
     bit_size: 1
+  - name: PORT_PREEMPT
+    description: IP_BLE port preempt interrupt enable (only on STM32WB06/WB07).
+    bit_offset: 2
+    bit_size: 1
   - name: PORT_CMD_START
-    description: IP_BLE Port command start interrup enable.
+    description: IP_BLE Port command start interrupt enable.
     bit_offset: 3
     bit_size: 1
   - name: PORT_CMD_END
-    description: IP_BLE Port command end interrup enable.
+    description: IP_BLE Port command end interrupt enable.
     bit_offset: 4
     bit_size: 1
 fieldset/BLE_IRQ_STATUS:
   description: BLE_IRQ_STATUS register.
   fields:
   - name: PORT_GRANT
-    description: IP_BLE hardware port granted interrupt status:.
+    description: IP_BLE hardware port granted interrupt status.
     bit_offset: 0
     bit_size: 1
   - name: PORT_RELEASE
     description: IP_BLE hardware port released interrupt status.
     bit_offset: 1
+    bit_size: 1
+  - name: PORT_PREEMPT
+    description: IP_BLE hardware port preemption (at semaphore level) interrupt status (only on STM32WB06/WB07).
+    bit_offset: 2
     bit_size: 1
   - name: CMD_START
     description: IP_BLE hardware port command start interrupt status.
@@ -87,6 +104,20 @@ fieldset/BLE_IRQ_STATUS:
     description: IP_BLE hardware port command end interrupt status.
     bit_offset: 4
     bit_size: 1
+fieldset/CTRL:
+  description: RRM control register (only on STM32WB06/WB07).
+  fields:
+  - name: PRIORITY
+    description: Priority between direct register or UDRA for radio register access (3 = round-robin).
+    bit_offset: 0
+    bit_size: 2
+fieldset/ID:
+  description: RRM identification register (only on STM32WB06/WB07).
+  fields:
+  - name: IDENTIFICATION
+    description: RRM identification.
+    bit_offset: 0
+    bit_size: 4
 fieldset/SEMA_IRQ_ENABLE:
   description: SEMA_IRQ_ENABLE register.
   fields:
@@ -131,6 +162,10 @@ fieldset/UDRA_IRQ_ENABLE:
     description: UDRA interrupt enable (command end).
     bit_offset: 2
     bit_size: 1
+  - name: CMD_NUMBER_ERROR
+    description: UDRA interrupt enable (error in the number of commands) (only on STM32WB06/WB07).
+    bit_offset: 3
+    bit_size: 1
 fieldset/UDRA_IRQ_STATUS:
   description: UDRA_IRQ_STATUS register.
   fields:
@@ -138,13 +173,17 @@ fieldset/UDRA_IRQ_STATUS:
     description: On read, returns the UDRA reload radio configuration pointer interrupt status.
     bit_offset: 0
     bit_size: 1
-  - name: CMD_STARD
+  - name: CMD_START
     description: On read, returns the UDRA command start interrupt status.
     bit_offset: 1
     bit_size: 1
   - name: CMD_END
     description: On read, returns the UDRA command end interrupt status.
     bit_offset: 2
+    bit_size: 1
+  - name: CMD_NUMBER_ERROR
+    description: On read, returns the UDRA command number error interrupt status. Write 1 to clear (only on STM32WB06/WB07).
+    bit_offset: 3
     bit_size: 1
 fieldset/UDRA_RADIO_CFG_PTR:
   description: UDRA_RADIO_CFG_PTR register.
@@ -161,7 +200,7 @@ fieldset/VP_CPU_CMD_BUS:
     bit_offset: 0
     bit_size: 3
   - name: COMMAND_REQ
-    description: CPU Virtual port command request:.
+    description: CPU virtual port command request (cleared by hardware when the command ends).
     bit_offset: 3
     bit_size: 1
 fieldset/VP_CPU_IRQ_ENABLE:
@@ -175,12 +214,16 @@ fieldset/VP_CPU_IRQ_ENABLE:
     description: CPU virtual port release interrupt enable.
     bit_offset: 1
     bit_size: 1
+  - name: PORT_PREEMPT
+    description: CPU virtual port preempt interrupt enable (only on STM32WB06/WB07).
+    bit_offset: 2
+    bit_size: 1
   - name: PORT_CMD_START
-    description: CPU virtual port command start interrup enable.
+    description: CPU virtual port command start interrupt enable.
     bit_offset: 3
     bit_size: 1
   - name: PORT_CMD_END
-    description: CPU virtual port command end interrup enable.
+    description: CPU virtual port command end interrupt enable.
     bit_offset: 4
     bit_size: 1
 fieldset/VP_CPU_IRQ_STATUS:
@@ -195,7 +238,7 @@ fieldset/VP_CPU_IRQ_STATUS:
     bit_offset: 1
     bit_size: 1
   - name: PORT_PREEMPT
-    description: CPU virtual port preemption (at semaphore level) interrupt status.
+    description: CPU virtual port preemption (at semaphore level) interrupt status (documented only for STM32WB06/WB07; reserved in the WB05/WB09 RM register descriptions).
     bit_offset: 2
     bit_size: 1
   - name: CMD_START
@@ -214,6 +257,10 @@ fieldset/VP_CPU_SEMA_BUS:
     bit_offset: 0
     bit_size: 3
   - name: TAKE_REQ
-    description: semaphore token request:.
+    description: Semaphore token request.
     bit_offset: 3
+    bit_size: 1
+  - name: TAKE_PREEMPT
+    description: Semaphore token preemption request by the CPU virtual port (only on STM32WB06/WB07).
+    bit_offset: 4
     bit_size: 1

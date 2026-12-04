@@ -52,87 +52,67 @@ block/FLASH:
   - name: NSBOOTADD0R
     description: Flash non-secure boot address 0 register
     byte_offset: 68
-    access: Write
     fieldset: NSBOOTADD0R
   - name: NSBOOTADD1R
     description: Flash non-secure boot address 1 register
     byte_offset: 72
-    access: Write
     fieldset: NSBOOTADD1R
   - name: SECBOOTADD0R
-    description: FFlash secure boot address 0 register
+    description: Flash secure boot address 0 register
     byte_offset: 76
     fieldset: SECBOOTADD0R
   - name: SECWM1R1
-    description: Flash bank 1 secure watermak1 register
+    description: Flash secure watermark 1 register 1
     byte_offset: 80
     fieldset: SECWM1R1
   - name: SECWM1R2
-    description: Flash secure watermak1 register 2
+    description: Flash secure watermark 1 register 2
     byte_offset: 84
     fieldset: SECWM1R2
   - name: WRP1AR
-    description: Flash Bank 1 WRP area A address register
+    description: Flash bank 1 WRP area A address register
     byte_offset: 88
     fieldset: WRP1AR
   - name: WRP1BR
-    description: Flash Bank 1 WRP area B address register
+    description: Flash bank 1 WRP area B address register
     byte_offset: 92
     fieldset: WRP1BR
   - name: SECWM2R1
-    description: Flash secure watermak2 register
+    description: Flash secure watermark 2 register 1
     byte_offset: 96
     fieldset: SECWM2R1
   - name: SECWM2R2
-    description: Flash secure watermak2 register2
+    description: Flash secure watermark 2 register 2
     byte_offset: 100
     fieldset: SECWM2R2
   - name: WRP2AR
-    description: Flash WPR2 area A address register
+    description: Flash bank 2 WRP area A address register
     byte_offset: 104
     fieldset: WRP2AR
   - name: WRP2BR
-    description: Flash WPR2 area B address register
+    description: Flash bank 2 WRP area B address register
     byte_offset: 108
     fieldset: WRP2BR
-  - name: SECBB1R1
-    description: FLASH secure block based bank 1 register
+  - name: SECBB1R
+    description: Flash secure block based bank 1 register
+    array:
+      len: 4
+      stride: 4
     byte_offset: 128
-    fieldset: SECBB1R1
-  - name: SECBB1R2
-    description: FLASH secure block based bank 1 register
-    byte_offset: 132
-    fieldset: SECBB1R2
-  - name: SECBB1R3
-    description: FLASH secure block based bank 1 register
-    byte_offset: 136
-    fieldset: SECBB1R3
-  - name: SECBB1R4
-    description: FLASH secure block based bank 1 register
-    byte_offset: 140
-    fieldset: SECBB1R4
-  - name: SECBB2R1
-    description: FLASH secure block based bank 2 register
+    fieldset: SECBBR
+  - name: SECBB2R
+    description: Flash secure block based bank 2 register
+    array:
+      len: 4
+      stride: 4
     byte_offset: 160
-    fieldset: SECBB2R1
-  - name: SECBB2R2
-    description: FLASH secure block based bank 2 register
-    byte_offset: 164
-    fieldset: SECBB2R2
-  - name: SECBB2R3
-    description: FLASH secure block based bank 2 register
-    byte_offset: 168
-    fieldset: SECBB2R3
-  - name: SECBB2R4
-    description: FLASH secure block based bank 2 register
-    byte_offset: 172
-    fieldset: SECBB2R4
+    fieldset: SECBBR
   - name: SECHDPCR
     description: FLASH secure HDP control register
     byte_offset: 192
     fieldset: SECHDPCR
   - name: PRIVCFGR
-    description: Power privilege configuration register
+    description: Flash privilege configuration register
     byte_offset: 196
     fieldset: PRIVCFGR
 fieldset/ACR:
@@ -143,15 +123,15 @@ fieldset/ACR:
     bit_offset: 0
     bit_size: 4
   - name: RUN_PD
-    description: Flash Power-down mode during Low-power run mode
+    description: Flash power-down mode during Run or Low-power run mode
     bit_offset: 13
     bit_size: 1
   - name: SLEEP_PD
-    description: Flash Power-down mode during Low-power sleep mode
+    description: Flash power-down mode during Sleep or Low-power sleep mode
     bit_offset: 14
     bit_size: 1
   - name: LVEN
-    description: LVEN
+    description: Flash low-voltage enable
     bit_offset: 15
     bit_size: 1
 fieldset/ECCR:
@@ -162,11 +142,11 @@ fieldset/ECCR:
     bit_offset: 0
     bit_size: 19
   - name: BK_ECC
-    description: BK_ECC
+    description: 'ECC fail bank (0: bank 1, 1: bank 2)'
     bit_offset: 21
     bit_size: 1
   - name: SYSF_ECC
-    description: SYSF_ECC
+    description: System flash ECC fail
     bit_offset: 22
     bit_size: 1
   - name: ECCIE
@@ -174,11 +154,11 @@ fieldset/ECCR:
     bit_offset: 24
     bit_size: 1
   - name: ECCC2
-    description: ECCC2
+    description: ECC correction on the upper 64 bits (bits 127:64) of a 128-bit read, DBANK=0 only
     bit_offset: 28
     bit_size: 1
   - name: ECCD2
-    description: ECCD2
+    description: ECC detection on the upper 64 bits (bits 127:64) of a 128-bit read, DBANK=0 only
     bit_offset: 29
     bit_size: 1
   - name: ECCC
@@ -193,45 +173,45 @@ fieldset/NSBOOTADD0R:
   description: Flash non-secure boot address 0 register
   fields:
   - name: NSBOOTADD0
-    description: NSBOOTADD0
+    description: Non-secure boot base address 0
     bit_offset: 7
     bit_size: 25
 fieldset/NSBOOTADD1R:
   description: Flash non-secure boot address 1 register
   fields:
   - name: NSBOOTADD1
-    description: NSBOOTADD1
+    description: Non-secure boot base address 1
     bit_offset: 7
     bit_size: 25
 fieldset/NSCR:
   description: Flash non-secure control register
   fields:
   - name: PG
-    description: NSPG
+    description: Non-secure programming
     bit_offset: 0
     bit_size: 1
   - name: PER
-    description: NSPER
+    description: Non-secure page erase
     bit_offset: 1
     bit_size: 1
   - name: MER1
-    description: NSMER1
+    description: Non-secure bank 1 mass erase
     bit_offset: 2
     bit_size: 1
   - name: PNB
-    description: NSPNB
+    description: Non-secure page number selection
     bit_offset: 3
     bit_size: 7
   - name: BKER
-    description: NSBKER
+    description: Non-secure page number MSB (bank selection)
     bit_offset: 11
     bit_size: 1
   - name: MER2
-    description: NSMER2
+    description: Non-secure bank 2 mass erase
     bit_offset: 15
     bit_size: 1
   - name: STRT
-    description: Options modification start
+    description: Non-secure start
     bit_offset: 16
     bit_size: 1
   - name: OPTSTRT
@@ -239,11 +219,11 @@ fieldset/NSCR:
     bit_offset: 17
     bit_size: 1
   - name: EOPIE
-    description: NSEOPIE
+    description: Non-secure end of operation interrupt enable
     bit_offset: 24
     bit_size: 1
   - name: ERRIE
-    description: NSERRIE
+    description: Non-secure error interrupt enable
     bit_offset: 25
     bit_size: 1
   - name: OBL_LAUNCH
@@ -255,73 +235,75 @@ fieldset/NSCR:
     bit_offset: 30
     bit_size: 1
   - name: LOCK
-    description: NSLOCK
+    description: Non-secure lock
     bit_offset: 31
     bit_size: 1
 fieldset/NSSR:
   description: Flash status register
   fields:
   - name: EOP
-    description: NSEOP
+    description: Non-secure end of operation
     bit_offset: 0
     bit_size: 1
   - name: OPERR
-    description: NSOPERR
+    description: Non-secure operation error
     bit_offset: 1
     bit_size: 1
   - name: PROGERR
-    description: NSPROGERR
+    description: Non-secure programming error
     bit_offset: 3
     bit_size: 1
   - name: WRPERR
-    description: NSWRPERR
+    description: Non-secure write protection error
     bit_offset: 4
     bit_size: 1
   - name: PGAERR
-    description: NSPGAERR
+    description: Non-secure programming alignment error
     bit_offset: 5
     bit_size: 1
   - name: SIZERR
-    description: NSSIZERR
+    description: Non-secure size error
     bit_offset: 6
     bit_size: 1
   - name: PGSERR
-    description: NSPGSERR
+    description: Non-secure programming sequence error
     bit_offset: 7
     bit_size: 1
   - name: OPTWERR
-    description: OPTWERR
+    description: Option write error
     bit_offset: 13
     bit_size: 1
   - name: OPTVERR
-    description: OPTVERR
+    description: Option validity error (not documented in the RM0438 register description, only in the SVD)
     bit_offset: 15
     bit_size: 1
   - name: BSY
-    description: NSBusy
+    description: Non-secure busy
     bit_offset: 16
     bit_size: 1
 fieldset/OPTR:
   description: Flash option register
   fields:
   - name: RDP
-    description: Read protection level
+    description: Readout protection level
     bit_offset: 0
     bit_size: 8
+    enum: RDP
   - name: BOR_LEV
-    description: BOR reset Level
+    description: BOR reset level
     bit_offset: 8
     bit_size: 3
+    enum: BOR_LEV
   - name: nRST_STOP
-    description: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 12
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 13
     bit_size: 1
   - name: nRST_SHDW
-    description: nRST_SHDW
+    description: 'Reset generation when entering Shutdown mode (0: reset generated, 1: no reset)'
     bit_offset: 14
     bit_size: 1
   - name: IWDG_SW
@@ -341,317 +323,288 @@ fieldset/OPTR:
     bit_offset: 19
     bit_size: 1
   - name: SWAP_BANK
-    description: SWAP_BANK
+    description: Swap banks
     bit_offset: 20
     bit_size: 1
   - name: DB256K
-    description: DB256K
+    description: Dual-bank on 256 Kbytes flash memory devices
     bit_offset: 21
     bit_size: 1
   - name: DBANK
-    description: DBANK
+    description: Dual-bank mode on 512 Kbytes and 256 Kbytes (with DB256K) flash memory devices
     bit_offset: 22
     bit_size: 1
   - name: SRAM2_PE
-    description: SRAM2 parity check enable
+    description: 'SRAM2 parity check enable (0: parity check enabled, 1: parity check disabled)'
     bit_offset: 24
     bit_size: 1
   - name: SRAM2_RST
-    description: SRAM2 Erase when system reset
+    description: 'SRAM2 erase when system reset (0: erased, 1: not erased)'
     bit_offset: 25
     bit_size: 1
   - name: nSWBOOT0
-    description: nSWBOOT0
+    description: Software BOOT0
     bit_offset: 26
     bit_size: 1
   - name: nBOOT0
-    description: nBOOT0
+    description: nBOOT0 option bit
     bit_offset: 27
     bit_size: 1
   - name: PA15_PUPEN
-    description: PA15_PUPEN
+    description: PA15 pull-up enable
     bit_offset: 28
     bit_size: 1
   - name: TZEN
-    description: TZEN
+    description: Global TrustZone security enable
     bit_offset: 31
     bit_size: 1
 fieldset/PRIVCFGR:
-  description: Power privilege configuration register
+  description: Flash privilege configuration register
   fields:
   - name: PRIV
-    description: PRIV
+    description: Privilege protection
     bit_offset: 0
     bit_size: 1
-fieldset/SECBB1R1:
-  description: FLASH secure block based bank 1 register
+fieldset/SECBBR:
+  description: Flash secure block based register
   fields:
-  - name: SECBB1
-    description: SECBB1
+  - name: SEC
+    description: Page secure/non-secure attribution
     bit_offset: 0
-    bit_size: 32
-fieldset/SECBB1R2:
-  description: FLASH secure block based bank 1 register
-  fields:
-  - name: SECBB1
-    description: SECBB1
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB1R3:
-  description: FLASH secure block based bank 1 register
-  fields:
-  - name: SECBB1
-    description: SECBB1
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB1R4:
-  description: FLASH secure block based bank 1 register
-  fields:
-  - name: SECBB1
-    description: SECBB1
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB2R1:
-  description: FLASH secure block based bank 2 register
-  fields:
-  - name: SECBB2
-    description: SECBB2
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB2R2:
-  description: FLASH secure block based bank 2 register
-  fields:
-  - name: SECBB2
-    description: SECBB2
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB2R3:
-  description: FLASH secure block based bank 2 register
-  fields:
-  - name: SECBB2
-    description: SECBB2
-    bit_offset: 0
-    bit_size: 32
-fieldset/SECBB2R4:
-  description: FLASH secure block based bank 2 register
-  fields:
-  - name: SECBB2
-    description: SECBB2
-    bit_offset: 0
-    bit_size: 32
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/SECBOOTADD0R:
-  description: FFlash secure boot address 0 register
+  description: Flash secure boot address 0 register
   fields:
   - name: BOOT_LOCK
-    description: BOOT_LOCK
+    description: Boot lock
     bit_offset: 0
     bit_size: 1
   - name: SECBOOTADD0
-    description: SECBOOTADD0
+    description: Secure boot base address 0
     bit_offset: 7
     bit_size: 25
 fieldset/SECCR:
   description: Flash secure control register
   fields:
   - name: PG
-    description: SECPG
+    description: Secure programming
     bit_offset: 0
     bit_size: 1
   - name: PER
-    description: SECPER
+    description: Secure page erase
     bit_offset: 1
     bit_size: 1
   - name: MER1
-    description: SECMER1
+    description: Secure bank 1 mass erase
     bit_offset: 2
     bit_size: 1
   - name: PNB
-    description: SECPNB
+    description: Secure page number selection
     bit_offset: 3
     bit_size: 7
   - name: BKER
-    description: SECBKER
+    description: Secure page number MSB (bank selection)
     bit_offset: 11
     bit_size: 1
   - name: MER2
-    description: SECMER2
+    description: Secure bank 2 mass erase
     bit_offset: 15
     bit_size: 1
   - name: STRT
-    description: SECSTRT
+    description: Secure start
     bit_offset: 16
     bit_size: 1
   - name: EOPIE
-    description: SECEOPIE
+    description: Secure end of operation interrupt enable
     bit_offset: 24
     bit_size: 1
   - name: ERRIE
-    description: SECERRIE
+    description: Secure error interrupt enable
     bit_offset: 25
     bit_size: 1
   - name: RDERRIE
-    description: SECRDERRIE
+    description: Secure PCROP read error interrupt enable (listed in RM0438 Table 52, not in the register description)
     bit_offset: 26
     bit_size: 1
   - name: INV
-    description: SECINV
+    description: Flash security state invert
     bit_offset: 29
     bit_size: 1
   - name: LOCK
-    description: SECLOCK
+    description: Secure lock
     bit_offset: 31
     bit_size: 1
 fieldset/SECHDPCR:
   description: FLASH secure HDP control register
   fields:
   - name: HDP1_ACCDIS
-    description: HDP1_ACCDIS
+    description: HDP1 area access disable
     bit_offset: 0
     bit_size: 1
   - name: HDP2_ACCDIS
-    description: HDP2_ACCDIS
+    description: HDP2 area access disable
     bit_offset: 1
     bit_size: 1
 fieldset/SECSR:
   description: Flash status register
   fields:
   - name: EOP
-    description: SECEOP
+    description: Secure end of operation
     bit_offset: 0
     bit_size: 1
   - name: OPERR
-    description: SECOPERR
+    description: Secure operation error
     bit_offset: 1
     bit_size: 1
   - name: PROGERR
-    description: SECPROGERR
+    description: Secure programming error
     bit_offset: 3
     bit_size: 1
   - name: WRPERR
-    description: SECWRPERR
+    description: Secure write protection error
     bit_offset: 4
     bit_size: 1
   - name: PGAERR
-    description: SECPGAERR
+    description: Secure programming alignment error
     bit_offset: 5
     bit_size: 1
   - name: SIZERR
-    description: SECSIZERR
+    description: Secure size error
     bit_offset: 6
     bit_size: 1
   - name: PGSERR
-    description: SECPGSERR
+    description: Secure programming sequence error
     bit_offset: 7
     bit_size: 1
   - name: RDERR
-    description: Secure read protection error
+    description: Secure readout protection error (listed in RM0438 Table 52, not in the register description)
     bit_offset: 14
     bit_size: 1
   - name: BSY
-    description: SECBusy
+    description: Secure busy
     bit_offset: 16
     bit_size: 1
 fieldset/SECWM1R1:
-  description: Flash bank 1 secure watermak1 register
+  description: Flash secure watermark 1 register 1
   fields:
   - name: SECWM1_PSTRT
-    description: SECWM1_PSTRT
+    description: Start page of first secure area
     bit_offset: 0
     bit_size: 7
   - name: SECWM1_PEND
-    description: SECWM1_PEND
+    description: End page of first secure area
     bit_offset: 16
     bit_size: 7
 fieldset/SECWM1R2:
-  description: Flash secure watermak1 register 2
+  description: Flash secure watermark 1 register 2
   fields:
-  - name: PCROP1_PSTRT
-    description: PCROP1_PSTRT
-    bit_offset: 0
-    bit_size: 7
-  - name: PCROP1EN
-    description: PCROP1EN
-    bit_offset: 15
-    bit_size: 1
   - name: HDP1_PEND
-    description: HDP1_PEND
+    description: End page of first hide protection area
     bit_offset: 16
     bit_size: 7
   - name: HDP1EN
-    description: HDP1EN
+    description: Hide protection first area enable
     bit_offset: 31
     bit_size: 1
 fieldset/SECWM2R1:
-  description: Flash secure watermak2 register
+  description: Flash secure watermark 2 register 1
   fields:
   - name: SECWM2_PSTRT
-    description: SECWM2_PSTRT
+    description: Start page of second secure area
     bit_offset: 0
     bit_size: 7
   - name: SECWM2_PEND
-    description: SECWM2_PEND
+    description: End page of second secure area
     bit_offset: 16
     bit_size: 7
 fieldset/SECWM2R2:
-  description: Flash secure watermak2 register2
+  description: Flash secure watermark 2 register 2
   fields:
-  - name: PCROP2_PSTRT
-    description: PCROP2_PSTRT
-    bit_offset: 0
-    bit_size: 7
-  - name: PCROP2EN
-    description: PCROP2EN
-    bit_offset: 15
-    bit_size: 1
   - name: HDP2_PEND
-    description: HDP2_PEND
+    description: End page of second hide protection area
     bit_offset: 16
     bit_size: 7
   - name: HDP2EN
-    description: HDP2EN
+    description: Hide protection second area enable
     bit_offset: 31
     bit_size: 1
 fieldset/WRP1AR:
-  description: Flash Bank 1 WRP area A address register
+  description: Flash bank 1 WRP area A address register
   fields:
   - name: WRP1A_PSTRT
-    description: WRP1A_PSTRT
+    description: Bank 1 WRP area A start page
     bit_offset: 0
     bit_size: 7
   - name: WRP1A_PEND
-    description: WRP1A_PEND
+    description: Bank 1 WRP area A end page
     bit_offset: 16
     bit_size: 7
 fieldset/WRP1BR:
-  description: Flash Bank 1 WRP area B address register
+  description: Flash bank 1 WRP area B address register
   fields:
   - name: WRP1B_PSTRT
-    description: WRP1B_PSTRT
+    description: Bank 1 WRP area B start page
     bit_offset: 0
     bit_size: 7
   - name: WRP1B_PEND
-    description: WRP1B_PEND
+    description: Bank 1 WRP area B end page
     bit_offset: 16
     bit_size: 7
 fieldset/WRP2AR:
-  description: Flash WPR2 area A address register
+  description: Flash bank 2 WRP area A address register
   fields:
   - name: WRP2A_PSTRT
-    description: WRP2A_PSTRT
+    description: Bank 2 WRP area A start page
     bit_offset: 0
     bit_size: 7
   - name: WRP2A_PEND
-    description: WRP2A_PEND
+    description: Bank 2 WRP area A end page
     bit_offset: 16
     bit_size: 7
 fieldset/WRP2BR:
-  description: Flash WPR2 area B address register
+  description: Flash bank 2 WRP area B address register
   fields:
   - name: WRP2B_PSTRT
-    description: WRP2B_PSTRT
+    description: Bank 2 WRP area B start page
     bit_offset: 0
     bit_size: 7
   - name: WRP2B_PEND
-    description: WRP2B_PEND
+    description: Bank 2 WRP area B end page
     bit_offset: 16
     bit_size: 7
+enum/BOR_LEV:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: BOR level 0 (reset level threshold around 1.7 V)
+    value: 0
+  - name: Level1
+    description: BOR level 1 (reset level threshold around 2.0 V)
+    value: 1
+  - name: Level2
+    description: BOR level 2 (reset level threshold around 2.2 V)
+    value: 2
+  - name: Level3
+    description: BOR level 3 (reset level threshold around 2.5 V)
+    value: 3
+  - name: Level4
+    description: BOR level 4 (reset level threshold around 2.8 V)
+    value: 4
+enum/RDP:
+  bit_size: 8
+  variants:
+  - name: Level0_5
+    description: Level 0.5 (readout protection not active, only non-secure debug access is possible). Only available when TrustZone is active (TZEN=1)
+    value: 85
+  - name: Level0
+    description: Level 0 (readout protection not active)
+    value: 170
+  - name: Level1
+    description: Level 1 (memories readout protection active). Any value other than 0xAA and 0xCC also selects level 1
+    value: 187
+  - name: Level2
+    description: Level 2 (chip readout protection active)
+    value: 204

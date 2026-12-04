@@ -2,7 +2,7 @@ block/ADC_COMMON:
   description: Common ADC registers
   items:
   - name: CSR
-    description: Common status register
+    description: Common status register. Not present on STM32H72x/H73x ADC3_COMMON.
     byte_offset: 0
     access: Read
     fieldset: CSR
@@ -21,7 +21,7 @@ block/ADC_COMMON:
     access: Read
     fieldset: CDR2
 fieldset/CCR:
-  description: Common control register
+  description: Common control register. On STM32H72x/H73x ADC3_COMMON only CKMODE, PRESC, VREFEN, TSEN and VBATEN exist.
   fields:
   - name: DUAL
     description: Dual ADC mode selection
@@ -38,25 +38,25 @@ fieldset/CCR:
     bit_size: 2
     enum: DAMDF
   - name: CKMODE
-    description: ADC clock mode
+    description: ADC clock mode (not on STM32U5/U3/C5/N6/G5/H7P)
     bit_offset: 16
     bit_size: 2
     enum: CKMODE
   - name: PRESC
-    description: ADC prescaler (asynchronous clock only)
+    description: ADC prescaler (asynchronous clock only). Not on STM32U3/C5/N6/G5/H7P.
     bit_offset: 18
     bit_size: 4
     enum: PRESC
   - name: VREFEN
-    description: VREFINT enable
+    description: VREFINT enable. Not in ADC12_COMMON of STM32H72x/H73x (only in ADC3_COMMON).
     bit_offset: 22
     bit_size: 1
   - name: TSEN
-    description: Temperature sensor enable
+    description: Temperature sensor enable (VSENSESEL in RM0456). Not on STM32N6, and not in ADC12_COMMON of STM32H72x/H73x (only in ADC3_COMMON).
     bit_offset: 23
     bit_size: 1
   - name: VBATEN
-    description: VBAT enable
+    description: VBAT enable. Not on STM32C5/G5, and not in ADC12_COMMON of STM32H72x/H73x (only in ADC3_COMMON).
     bit_offset: 24
     bit_size: 1
 fieldset/CDR:
@@ -116,11 +116,11 @@ fieldset/CSR:
       len: 3
       stride: 1
   - name: JQOVF_MST
-    description: Injected context queue overflow flag of the master ADC
+    description: Injected context queue overflow flag of the master ADC (not on STM32U5/C5/N6)
     bit_offset: 10
     bit_size: 1
   - name: LDORDY_MST
-    description: Voltage regulator ready flag of the master ADC
+    description: Voltage regulator ready flag of the master ADC (STM32U5/U3/C5/G5/H7P only)
     bit_offset: 12
     bit_size: 1
   - name: ADRDY_SLV
@@ -159,11 +159,11 @@ fieldset/CSR:
       len: 3
       stride: 1
   - name: JQOVF_SLV
-    description: Injected context queue overflow flag of the slave ADC
+    description: Injected context queue overflow flag of the slave ADC (not on STM32U5/C5/N6)
     bit_offset: 26
     bit_size: 1
   - name: LDORDY_SLV
-    description: Voltage regulator ready flag of the slave ADC
+    description: Voltage regulator ready flag of the slave ADC (STM32U5/U3/C5/G5/H7P only)
     bit_offset: 28
     bit_size: 1
 enum/CKMODE:
@@ -173,13 +173,13 @@ enum/CKMODE:
     description: Asynchronous clock (adc_ker_ck)
     value: 0
   - name: SyncDiv1
-    description: Synchronous clock (HCLK/1)
+    description: Synchronous clock (adc_sclk/1)
     value: 1
   - name: SyncDiv2
-    description: Synchronous clock (HCLK/2)
+    description: Synchronous clock (adc_sclk/2)
     value: 2
   - name: SyncDiv4
-    description: Synchronous clock (HCLK/4)
+    description: Synchronous clock (adc_sclk/4)
     value: 3
 enum/DAMDF:
   bit_size: 2
@@ -188,10 +188,10 @@ enum/DAMDF:
     description: Without data packing, CDR/CDR2 not used
     value: 0
   - name: Format32to10
-    description: CDR formatted for 32-bit down to 10-bit resolution
+    description: CDR formatted for 32-bit down to 10-bit resolution (data width over 8 bits; CDR2 used when wider than 16 bits)
     value: 2
   - name: Format8
-    description: CDR formatted for 8-bit data
+    description: CDR formatted for 8-bit data (data width of 8 bits or less)
     value: 3
 enum/DUAL:
   bit_size: 5

@@ -1,172 +1,162 @@
 block/DBGMCU:
-  description: Debug support
+  description: Microcontroller debug unit
   items:
   - name: IDCODE
-    description: MCU Device ID Code Register
+    description: DBGMCU identity code register
     byte_offset: 0
     access: Read
     fieldset: IDCODE
   - name: CR
-    description: Debug MCU Configuration Register
+    description: DBGMCU configuration register
     byte_offset: 4
     fieldset: CR
   - name: APB1FZR1
-    description: APB1 Low Freeze Register CPU1
+    description: DBGMCU CPU1 APB1 peripheral freeze register 1
     byte_offset: 60
     fieldset: APB1FZR1
-  - name: C2AP_B1FZR1
-    description: APB1 Low Freeze Register CPU2
+  - name: C2APB1FZR1
+    description: DBGMCU CPU2 APB1 peripheral freeze register 1 (not on single-core STM32WLE)
     byte_offset: 64
-    fieldset: C2AP_B1FZR1
+    fieldset: C2APB1FZR1
   - name: APB1FZR2
-    description: APB1 High Freeze Register CPU1
+    description: DBGMCU CPU1 APB1 peripheral freeze register 2
     byte_offset: 68
     fieldset: APB1FZR2
   - name: C2APB1FZR2
-    description: APB1 High Freeze Register CPU2
+    description: DBGMCU CPU2 APB1 peripheral freeze register 2 (not on single-core STM32WLE)
     byte_offset: 72
-    fieldset: C2APB1FZR2
-  - name: C2APB2FZR
-    description: APB2 Freeze Register CPU2
-    byte_offset: 72
-    fieldset: C2APB2FZR
+    fieldset: APB1FZR2
   - name: APB2FZR
-    description: APB2 Freeze Register CPU1
+    description: DBGMCU CPU1 APB2 peripheral freeze register
     byte_offset: 76
     fieldset: APB2FZR
+  - name: C2APB2FZR
+    description: DBGMCU CPU2 APB2 peripheral freeze register (not on single-core STM32WLE)
+    byte_offset: 80
+    fieldset: APB2FZR
 fieldset/APB1FZR1:
-  description: APB1 Low Freeze Register CPU1
+  description: DBGMCU CPU1 APB1 peripheral freeze register 1
   fields:
   - name: TIM2
-    description: Debug Timer 2 stopped when Core is halted
+    description: TIM2 stop in CPU1 debug
     bit_offset: 0
     bit_size: 1
   - name: RTC
-    description: RTC counter stopped when core is halted
+    description: RTC stop in CPU1 debug
     bit_offset: 10
     bit_size: 1
   - name: WWDG
-    description: WWDG counter stopped when core is halted
+    description: WWDG stop in CPU1 debug
     bit_offset: 11
     bit_size: 1
   - name: IWDG
-    description: IWDG counter stopped when core is halted
+    description: IWDG stop in CPU1 debug
     bit_offset: 12
     bit_size: 1
   - name: I2C1
-    description: Debug I2C1 SMBUS timeout stopped when Core is halted
+    description: I2C1 SMBUS timeout stop in CPU1 debug
     bit_offset: 21
     bit_size: 1
+  - name: I2C2
+    description: I2C2 SMBUS timeout stop in CPU1 debug (only on STM32WL)
+    bit_offset: 22
+    bit_size: 1
   - name: I2C3
-    description: Debug I2C3 SMBUS timeout stopped when core is halted
+    description: I2C3 SMBUS timeout stop in CPU1 debug (only on STM32WB55/35 and STM32WL)
     bit_offset: 23
     bit_size: 1
   - name: LPTIM1
-    description: Debug LPTIM1 stopped when Core is halted
+    description: LPTIM1 stop in CPU1 debug
     bit_offset: 31
     bit_size: 1
 fieldset/APB1FZR2:
-  description: APB1 High Freeze Register CPU1
+  description: DBGMCU APB1 peripheral freeze register 2 (CPU1 and CPU2 copies have the same layout)
   fields:
   - name: LPTIM2
-    description: LPTIM2 counter stopped when core is halted
+    description: LPTIM2 stop in debug
     bit_offset: 5
+    bit_size: 1
+  - name: LPTIM3
+    description: LPTIM3 stop in debug (only on STM32WL)
+    bit_offset: 6
     bit_size: 1
 fieldset/APB2FZR:
-  description: APB2 Freeze Register CPU1
+  description: DBGMCU APB2 peripheral freeze register (CPU1 and CPU2 copies have the same layout)
   fields:
   - name: TIM1
-    description: TIM1 counter stopped when core is halted
+    description: TIM1 stop in debug
     bit_offset: 11
     bit_size: 1
   - name: TIM16
-    description: TIM16 counter stopped when core is halted
+    description: TIM16 stop in debug (not on STM32WB15/10)
     bit_offset: 17
     bit_size: 1
   - name: TIM17
-    description: TIM17 counter stopped when core is halted
+    description: TIM17 stop in debug (not on STM32WB15/10)
     bit_offset: 18
     bit_size: 1
-fieldset/C2APB1FZR2:
-  description: APB1 High Freeze Register CPU2
+fieldset/C2APB1FZR1:
+  description: DBGMCU CPU2 APB1 peripheral freeze register 1
   fields:
-  - name: LPTIM2
-    description: LPTIM2 counter stopped when core is halted
-    bit_offset: 5
-    bit_size: 1
-fieldset/C2APB2FZR:
-  description: APB2 Freeze Register CPU2
-  fields:
-  - name: TIM1
-    description: TIM1 counter stopped when core is halted
-    bit_offset: 11
-    bit_size: 1
-  - name: TIM16
-    description: TIM16 counter stopped when core is halted
-    bit_offset: 17
-    bit_size: 1
-  - name: TIM17
-    description: TIM17 counter stopped when core is halted
-    bit_offset: 18
-    bit_size: 1
-fieldset/C2AP_B1FZR1:
-  description: APB1 Low Freeze Register CPU2
-  fields:
-  - name: LPTIM2
-    description: LPTIM2 counter stopped when core is halted
+  - name: TIM2
+    description: TIM2 stop in CPU2 debug
     bit_offset: 0
     bit_size: 1
   - name: RTC
-    description: RTC counter stopped when core is halted
+    description: RTC stop in CPU2 debug
     bit_offset: 10
     bit_size: 1
   - name: IWDG
-    description: IWDG stopped when core is halted
+    description: IWDG stop in CPU2 debug
     bit_offset: 12
     bit_size: 1
   - name: I2C1
-    description: I2C1 SMBUS timeout stopped when core is halted
+    description: I2C1 SMBUS timeout stop in CPU2 debug
     bit_offset: 21
     bit_size: 1
+  - name: I2C2
+    description: I2C2 SMBUS timeout stop in CPU2 debug (only on STM32WL)
+    bit_offset: 22
+    bit_size: 1
   - name: I2C3
-    description: I2C3 SMBUS timeout stopped when core is halted
+    description: I2C3 SMBUS timeout stop in CPU2 debug (only on STM32WB55/35 and STM32WL)
     bit_offset: 23
     bit_size: 1
   - name: LPTIM1
-    description: LPTIM1 counter stopped when core is halted
+    description: LPTIM1 stop in CPU2 debug
     bit_offset: 31
     bit_size: 1
 fieldset/CR:
-  description: Debug MCU Configuration Register
+  description: DBGMCU configuration register
   fields:
   - name: DBG_SLEEP
-    description: Debug Sleep Mode
+    description: Allow debug of the CPU1 in Sleep mode, no influence on CPU2 operation
     bit_offset: 0
     bit_size: 1
   - name: DBG_STOP
-    description: Debug Stop Mode
+    description: Allow debug of the CPU1 in Stop mode, no influence on CPU2 operation
     bit_offset: 1
     bit_size: 1
   - name: DBG_STANDBY
-    description: Debug Standby Mode
+    description: Allow debug of the CPU1 in Standby and Shutdown modes, no influence on CPU2 operation
     bit_offset: 2
     bit_size: 1
   - name: TRACE_IOEN
-    description: Trace port and clock enable
+    description: Trace port and clock enable (only on STM32WB)
     bit_offset: 5
     bit_size: 1
   - name: TRGOEN
-    description: External trigger output enable
+    description: 'External trigger output enable: direction of the TRIG_INOUT pin. 0: input (TRGIN). 1: output (TRGOUT). Only on STM32WB.'
     bit_offset: 28
     bit_size: 1
 fieldset/IDCODE:
-  description: MCU Device ID Code Register
+  description: DBGMCU identity code register
   fields:
   - name: DEV_ID
-    description: Device Identifier
+    description: Device identifier
     bit_offset: 0
     bit_size: 12
   - name: REV_ID
-    description: Revision Identifier
+    description: Revision identifier
     bit_offset: 16
     bit_size: 16

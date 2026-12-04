@@ -10,7 +10,7 @@ block/SYSCFG:
     byte_offset: 4
     fieldset: CFGR1
   - name: EXTICR
-    description: external interrupt configuration register 1
+    description: external interrupt configuration register
     array:
       len: 4
       stride: 4
@@ -25,11 +25,11 @@ block/SYSCFG:
     byte_offset: 28
     fieldset: CFGR2
   - name: SWPR
-    description: SRAM Write protection register 1
+    description: CCM SRAM write protection register
     byte_offset: 32
     fieldset: SWPR
   - name: SKR
-    description: SRAM2 Key Register
+    description: CCM SRAM key register
     byte_offset: 36
     access: Write
     fieldset: SKR
@@ -37,7 +37,7 @@ fieldset/CFGR1:
   description: peripheral mode configuration register
   fields:
   - name: BOOSTEN
-    description: BOOSTEN
+    description: I/O analog switch voltage booster enable
     bit_offset: 8
     bit_size: 1
   - name: ANASWVDD
@@ -49,15 +49,15 @@ fieldset/CFGR1:
     bit_offset: 16
     bit_size: 1
   - name: I2C_PB7_FMP
-    description: FM+ drive capability on PB6
+    description: FM+ drive capability on PB7
     bit_offset: 17
     bit_size: 1
   - name: I2C_PB8_FMP
-    description: FM+ drive capability on PB6
+    description: FM+ drive capability on PB8
     bit_offset: 18
     bit_size: 1
   - name: I2C_PB9_FMP
-    description: FM+ drive capability on PB6
+    description: FM+ drive capability on PB9
     bit_offset: 19
     bit_size: 1
   - name: I2C1_FMP
@@ -65,15 +65,15 @@ fieldset/CFGR1:
     bit_offset: 20
     bit_size: 1
   - name: I2C2_FMP
-    description: I2C1 FM+ drive capability enable
+    description: I2C2 FM+ drive capability enable
     bit_offset: 21
     bit_size: 1
   - name: I2C3_FMP
-    description: I2C1 FM+ drive capability enable
+    description: I2C3 FM+ drive capability enable
     bit_offset: 22
     bit_size: 1
   - name: I2C4_FMP
-    description: I2C1 FM+ drive capability enable
+    description: I2C4 FM+ drive capability enable. Only on devices with I2C4.
     bit_offset: 23
     bit_size: 1
   - name: FPU_IE
@@ -120,8 +120,9 @@ fieldset/MEMRMP:
     description: Memory mapping selection
     bit_offset: 0
     bit_size: 3
-  - name: FB_mode
-    description: User Flash Bank mode
+    enum: MEM_MODE
+  - name: FB_MODE
+    description: 'Flash bank mode selection. 0: Flash bank 1 mapped at 0x0800_0000, 1: Flash bank 2 mapped at 0x0800_0000. Only on dual-bank devices.'
     bit_offset: 8
     bit_size: 1
 fieldset/SCSR:
@@ -136,19 +137,37 @@ fieldset/SCSR:
     bit_offset: 1
     bit_size: 1
 fieldset/SKR:
-  description: SRAM2 Key Register
+  description: CCM SRAM key register
   fields:
   - name: KEY
-    description: SRAM2 Key for software erase
+    description: CCM SRAM write protection key for software erase
     bit_offset: 0
     bit_size: 8
 fieldset/SWPR:
-  description: SRAM Write protection register
+  description: CCM SRAM write protection register
   fields:
-  - name: Page_WP
-    description: Write protection
+  - name: PWP
+    description: CCM SRAM page x write protection
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
+enum/MEM_MODE:
+  bit_size: 3
+  variants:
+  - name: MainFlash
+    description: Main Flash memory mapped at 0x0000_0000
+    value: 0
+  - name: SystemFlash
+    description: System Flash memory mapped at 0x0000_0000
+    value: 1
+  - name: FSMC
+    description: FSMC memory mapped at 0x0000_0000. Only on devices with FSMC.
+    value: 2
+  - name: SRAM
+    description: SRAM1 mapped at 0x0000_0000
+    value: 3
+  - name: QUADSPI
+    description: QUADSPI memory mapped at 0x0000_0000. Only on devices with QUADSPI.
+    value: 4

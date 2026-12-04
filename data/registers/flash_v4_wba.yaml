@@ -8,18 +8,23 @@ block/FLASH:
   - name: NSKEYR
     description: key register
     byte_offset: 8
+    access: Write
   - name: SECKEYR
     description: secure key register
     byte_offset: 12
+    access: Write
   - name: OPTKEYR
     description: option key register
     byte_offset: 16
+    access: Write
   - name: PDKEY1R
     description: Flash Bank 1 power-down key register
     byte_offset: 24
+    access: Write
   - name: PDKEY2R
     description: Flash Bank 2 power-down key register
     byte_offset: 28
+    access: Write
   - name: NSSR
     description: status register
     byte_offset: 32
@@ -100,32 +105,34 @@ block/FLASH:
     description: Flash WRP bank 2 area B address register
     byte_offset: 108
     fieldset: WRP2BR
-  - name: OEM1KEYR1
-    description: OEM1 key register 1
+  - name: OEM1KEYR
+    description: OEM1 key register (OEM1KEY[63:0], 32 bits per register). Not available on STM32WBA2x, which has 128-bit OEM keys at 0x110/0x120 (not modeled)
+    array:
+      len: 2
+      stride: 4
     byte_offset: 112
-  - name: OEM1KEYR2
-    description: OEM1 key register 2
-    byte_offset: 116
-  - name: OEM2KEYR1
-    description: OEM2 key register 1
+    access: Write
+  - name: OEM2KEYR
+    description: OEM2 key register (OEM2KEY[63:0], 32 bits per register). Not available on STM32WBA2x, which has 128-bit OEM keys at 0x110/0x120 (not modeled)
+    array:
+      len: 2
+      stride: 4
     byte_offset: 120
-  - name: OEM2KEYR2
-    description: OEM2 key register 2
-    byte_offset: 124
+    access: Write
   - name: SECBB1R
-    description: Flash bank 1 secure block based register 1
+    description: Flash bank 1 secure block based register
     array:
       len: 4
       stride: 4
     byte_offset: 128
-    fieldset: BBR
+    fieldset: SECBBR
   - name: SECBB2R
-    description: Flash bank 2 secure block based register 1
+    description: Flash bank 2 secure block based register
     array:
       len: 4
       stride: 4
     byte_offset: 160
-    fieldset: BBR
+    fieldset: SECBBR
   - name: SECHDPCR
     description: secure HDP control register
     byte_offset: 192
@@ -134,61 +141,61 @@ block/FLASH:
     description: privilege configuration register
     byte_offset: 196
     fieldset: PRIVCFGR
+  - name: SECHDPEXTR
+    description: Secure HDP extension register (only on STM32WBA2x)
+    byte_offset: 200
+    fieldset: SECHDPEXTR
   - name: PRIVBB1R
-    description: Flash bank 1 privilege block based register 1
+    description: Flash bank 1 privilege block based register
     array:
       len: 4
       stride: 4
     byte_offset: 208
-    fieldset: BBR
+    fieldset: PRIVBBR
   - name: PRIVBB2R
-    description: Flash bank 2 privilege block based register 1
+    description: Flash bank 2 privilege block based register
     array:
       len: 4
       stride: 4
     byte_offset: 240
-    fieldset: BBR
+    fieldset: PRIVBBR
+  - name: OEMKEYSR
+    description: OEM key status register (only on STM32WBA2x)
+    byte_offset: 304
+    access: Read
+    fieldset: OEMKEYSR
 fieldset/ACR:
   description: FLASH access control register
   fields:
   - name: LATENCY
-    description: "Latency\r These bits represent the ratio between the AHB hclk1 clock period and the memory access time.\r Access to the bit can be secured by RCC SYSCLKSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV.\r ...\r Note: Before entering Stop 1 mode software must set wait state latency to at least 1."
+    description: "Latency These bits represent the ratio between the AHB hclk1 clock period and the memory access time. Access to the bit can be secured by RCC SYSCLKSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV. ... Note: Before entering Stop 1 mode software must set wait state latency to at least 1."
     bit_offset: 0
     bit_size: 4
   - name: PRFTEN
-    description: "Prefetch enable\r This bit enables the prefetch buffer in the embedded memory.\r This bit can be protected against unprivileged access by NSPRIV."
+    description: "Prefetch enable This bit enables the prefetch buffer in the embedded memory. This bit can be protected against unprivileged access by NSPRIV."
     bit_offset: 8
     bit_size: 1
   - name: LPM
-    description: "Low-power read mode\r This bit puts the memory in low-power read mode.\r Access to the bit can be secured by PWR LPMSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV.\r This bit can’t be written when a program or erase operation is busy (BSY = 1) or when the write buffer is not empty (WDW = 1). Changing this bit while a program or erase operation is busy (BSY = 1) is rejected."
+    description: "Low-power read mode This bit puts the memory in low-power read mode. Access to the bit can be secured by PWR LPMSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV. This bit can’t be written when a program or erase operation is busy (BSY = 1) or when the write buffer is not empty (WDW = 1). Changing this bit while a program or erase operation is busy (BSY = 1) is rejected."
     bit_offset: 11
     bit_size: 1
   - name: PDREQ1
-    description: "Bank 1 power-down mode request\r This bit is write-protected with FLASH_PDKEY1R. This bit requests bank 1 to enter power-down mode. When bank 1 enters power-down mode, this bit is cleared by hardware and the PDKEY1R is locked."
+    description: "Bank 1 power-down mode request This bit is write-protected with FLASH_PDKEY1R. This bit requests bank 1 to enter power-down mode. When bank 1 enters power-down mode, this bit is cleared by hardware and the PDKEY1R is locked."
     bit_offset: 12
     bit_size: 1
   - name: PDREQ2
-    description: "Bank 2 power-down mode request\r This bit is write-protected with FLASH_PDKEY2R. This bit requests bank 2 to enter power-down mode. When bank 2 enters power-down mode, this bit is cleared by hardware and the PDKEY2R is locked."
+    description: "Bank 2 power-down mode request This bit is write-protected with FLASH_PDKEY2R. This bit requests bank 2 to enter power-down mode. When bank 2 enters power-down mode, this bit is cleared by hardware and the PDKEY2R is locked."
     bit_offset: 13
     bit_size: 1
   - name: SLEEP_PD
-    description: "memory power-down mode during Sleep mode\r This bit determines whether the memory is in power-down mode or Idle mode when the device is in Sleep mode.\r Access to the bit can be secured by PWR LPMSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV.\r The must not be put in power-down while a program or an erase operation is ongoing."
+    description: "memory power-down mode during Sleep mode This bit determines whether the memory is in power-down mode or Idle mode when the device is in Sleep mode. Access to the bit can be secured by PWR LPMSEC. When secure, a non-secure read/write access is RAZ/WI. It does not generate an illegal access interrupt. This bit can be protected against unprivileged access when secure with SPRIV or when non-secure with NSPRIV. The must not be put in power-down while a program or an erase operation is ongoing."
     bit_offset: 14
     bit_size: 1
-fieldset/BBR:
-  description: block based register
-  fields:
-  - name: BLOCK
-    bit_offset: 0
-    bit_size: 1
-    array:
-      len: 32
-      stride: 1
 fieldset/ECCR:
   description: FLASH ECC register
   fields:
   - name: ADDR_ECC
-    description: "ECC fail address\r This field indicates which address is concerned by the ECC error correction or by the double ECC error detection. The address is given relative to base address, from offset 0x0�0000 to 0xF�FFF0.\r Note that bit 19 is reserved on STM32WBAxEx devices."
+    description: "ECC fail address This field indicates which address is concerned by the ECC error correction or by the double ECC error detection. The address is given relative to base address, from offset 0x0�0000 to 0xF�FFF0. Note that bit 19 is reserved on STM32WBAxEx devices."
     bit_offset: 0
     bit_size: 20
   - name: BK_ECC
@@ -196,33 +203,33 @@ fieldset/ECCR:
     bit_offset: 21
     bit_size: 1
   - name: SYSF_ECC
-    description: "System memory ECC fail\r This bit indicates that the ECC error correction or double ECC error detection is located in the system memory."
+    description: "System memory ECC fail This bit indicates that the ECC error correction or double ECC error detection is located in the system memory."
     bit_offset: 22
     bit_size: 1
   - name: ECCIE
-    description: "ECC correction interrupt enable\r This bit enables the interrupt generation when the ECCC bit in the ECCR register is set."
+    description: "ECC correction interrupt enable This bit enables the interrupt generation when the ECCC bit in the ECCR register is set."
     bit_offset: 24
     bit_size: 1
   - name: ECCC
-    description: "ECC correction\r This bit is set by hardware when one ECC error has been detected and corrected (only if ECCC and ECCD were previously cleared). An interrupt is generated if ECCIE is set. This bit is cleared by writing 1."
+    description: "ECC correction This bit is set by hardware when one ECC error has been detected and corrected (only if ECCC and ECCD were previously cleared). An interrupt is generated if ECCIE is set. This bit is cleared by writing 1."
     bit_offset: 30
     bit_size: 1
   - name: ECCD
-    description: "ECC detection\r This bit is set by hardware when two ECC errors have been detected (only if ECCC and ECCD were previously cleared). When this bit is set, a NMI is generated. This bit is cleared by writing 1."
+    description: "ECC detection This bit is set by hardware when two ECC errors have been detected (only if ECCC and ECCD were previously cleared). When this bit is set, a NMI is generated. This bit is cleared by writing 1."
     bit_offset: 31
     bit_size: 1
 fieldset/NSBOOTADD0R:
   description: FLASH non-secure boot address 0 register
   fields:
   - name: NSBOOTADD0
-    description: "Non-secure boot base address 0\r This address is only used when TZEN = 0.\r The non-secure boot memory address can be programmed to any address in the valid address range (see Table 28: Boot space versus RDP protection) with a granularity of 128 bytes. These bits correspond to address [31:7]. The NSBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state.\r Examples:\r NSBOOTADD0[24:0] = 0x0100000: Boot from memory (0x0800 0000)\r NSBOOTADD0[24:0] = 0x017F100: Boot from system memory bootloader (0x0BF8 8000)\r NSBOOTADD0[24:0] = 0x0400200: Boot from SRAM2 on S-Bus (0x2001 0000)"
+    description: "Non-secure boot base address 0 This address is only used when TZEN = 0. The non-secure boot memory address can be programmed to any address in the valid address range (see Table 28: Boot space versus RDP protection) with a granularity of 128 bytes. These bits correspond to address [31:7]. The NSBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state. Examples: NSBOOTADD0[24:0] = 0x0100000: Boot from memory (0x0800 0000) NSBOOTADD0[24:0] = 0x017F100: Boot from system memory bootloader (0x0BF8 8000) NSBOOTADD0[24:0] = 0x0400200: Boot from SRAM2 on S-Bus (0x2001 0000)"
     bit_offset: 7
     bit_size: 25
 fieldset/NSBOOTADD1R:
   description: FLASH non-secure boot address 1 register
   fields:
   - name: NSBOOTADD1
-    description: "Non-secure boot address 1\r This address is only used when TZEN = 0.\r The non-secure boot memory address can be programmed to any address in the valid address range (see Table 28: Boot space versus RDP protection) with a granularity of 128 bytes. These bits correspond to address [31:7]. The NSBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state. \r Examples:\r NSBOOTADD1[24:0] = 0x0100000: Boot from memory (0x0800 0000)\r NSBOOTADD1[24:0] = 0x017F100: Boot from system memory bootloader (0x0BF8 8000)\r NSBOOTADD1[24:0] = 0x0400200: Boot from SRAM2 (0x2001 0000)"
+    description: "Non-secure boot address 1 This address is only used when TZEN = 0. The non-secure boot memory address can be programmed to any address in the valid address range (see Table 28: Boot space versus RDP protection) with a granularity of 128 bytes. These bits correspond to address [31:7]. The NSBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state. Examples: NSBOOTADD1[24:0] = 0x0100000: Boot from memory (0x0800 0000) NSBOOTADD1[24:0] = 0x017F100: Boot from system memory bootloader (0x0BF8 8000) NSBOOTADD1[24:0] = 0x0400200: Boot from SRAM2 (0x2001 0000)"
     bit_offset: 7
     bit_size: 25
 fieldset/NSCR:
@@ -237,140 +244,169 @@ fieldset/NSCR:
     bit_offset: 1
     bit_size: 1
   - name: MER1
-    description: "Non-secure bank 1 mass erase\r This bit triggers the bank 1 non-secure mass erase (all bank 1 user pages) when set."
+    description: "Non-secure bank 1 mass erase This bit triggers the bank 1 non-secure mass erase (all bank 1 user pages) when set."
     bit_offset: 2
     bit_size: 1
   - name: PNB
-    description: "Non-secure page number selection\r These bits select the page to erase.\r ..."
+    description: "Non-secure page number selection These bits select the page to erase. ..."
     bit_offset: 3
-    bit_size: 8
+    bit_size: 7
   - name: BKER
     description: Non-secure bank selection for page erase
     bit_offset: 11
     bit_size: 1
   - name: BWR
-    description: "Non-secure burst write programming mode\r When set, this bit selects the burst write programming mode."
+    description: "Non-secure burst write programming mode When set, this bit selects the burst write programming mode."
     bit_offset: 14
     bit_size: 1
   - name: MER2
-    description: "Non-secure bank 2 mass erase\r This bit triggers the bank 2 non-secure mass erase (all bank 2 user pages) when set."
+    description: "Non-secure bank 2 mass erase This bit triggers the bank 2 non-secure mass erase (all bank 2 user pages) when set."
     bit_offset: 15
     bit_size: 1
   - name: STRT
-    description: "Non-secure start\r This bit triggers a non-secure erase operation when set. If MER1, MER2 and PER bits are reset and the STRT bit is set, the PGSERR bit in FLASH_NSSR is set (this condition is forbidden).\r This bit is set only by software and is cleared when the BSY bit is cleared in FLASH_NSSR."
+    description: "Non-secure start This bit triggers a non-secure erase operation when set. If MER1, MER2 and PER bits are reset and the STRT bit is set, the PGSERR bit in FLASH_NSSR is set (this condition is forbidden). This bit is set only by software and is cleared when the BSY bit is cleared in FLASH_NSSR."
     bit_offset: 16
     bit_size: 1
   - name: OPTSTRT
-    description: "Options modification start\r This bit triggers an options operation when set. It can not be written if OPTLOCK bit is set. This bit is set only by software, and is cleared when the BSY bit is cleared in FLASH_NSSR."
+    description: "Options modification start This bit triggers an options operation when set. It can not be written if OPTLOCK bit is set. This bit is set only by software, and is cleared when the BSY bit is cleared in FLASH_NSSR."
     bit_offset: 17
     bit_size: 1
   - name: EOPIE
-    description: "Non-secure end of operation interrupt enable\r This bit enables the interrupt generation when the EOP bit in the FLASH_NSSR is set to 1."
+    description: "Non-secure end of operation interrupt enable This bit enables the interrupt generation when the EOP bit in the FLASH_NSSR is set to 1."
     bit_offset: 24
     bit_size: 1
   - name: ERRIE
-    description: "Non-secure error interrupt enable\r This bit enables the interrupt generation when the OPERR bit in the FLASH_NSSR is set to 1."
+    description: "Non-secure error interrupt enable This bit enables the interrupt generation when the OPERR bit in the FLASH_NSSR is set to 1."
     bit_offset: 25
     bit_size: 1
   - name: OBL_LAUNCH
-    description: "Force the option byte loading\r When set to 1, this bit forces the option byte reloading. This bit is cleared only when the option byte loading is complete. It cannot be written if OPTLOCK is set."
+    description: "Force the option byte loading When set to 1, this bit forces the option byte reloading. This bit is cleared only when the option byte loading is complete. It cannot be written if OPTLOCK is set."
     bit_offset: 27
     bit_size: 1
   - name: OPTLOCK
-    description: "Option lock\r This bit is set only. When set, all bits concerning user options in FLASH_NSCR register are locked. This bit is cleared by hardware after detecting the unlock sequence. The LOCK bit in the FLASH_NSCR must be cleared before doing the unlock sequence for OPTLOCK bit.\r In case of an unsuccessful unlock operation, this bit remains set until the next reset."
+    description: "Option lock This bit is set only. When set, all bits concerning user options in FLASH_NSCR register are locked. This bit is cleared by hardware after detecting the unlock sequence. The LOCK bit in the FLASH_NSCR must be cleared before doing the unlock sequence for OPTLOCK bit. In case of an unsuccessful unlock operation, this bit remains set until the next reset."
     bit_offset: 30
     bit_size: 1
   - name: LOCK
-    description: "Non-secure lock\r This bit is set only. When set, the FLASH_NSCR register is locked. It is cleared by hardware after detecting the unlock sequence in FLASH_NSKEYR register.\r In case of an unsuccessful unlock operation, this bit remains set until the next system reset."
+    description: "Non-secure lock This bit is set only. When set, the FLASH_NSCR register is locked. It is cleared by hardware after detecting the unlock sequence in FLASH_NSKEYR register. In case of an unsuccessful unlock operation, this bit remains set until the next system reset."
     bit_offset: 31
     bit_size: 1
 fieldset/NSCR2:
   description: control 2 register
   fields:
   - name: PS
-    description: Program suspend request
+    description: 'Program suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 0
     bit_size: 1
+    array:
+      len: 2
+      stride: 16
   - name: ES
-    description: Erase suspend request
+    description: 'Erase suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 1
+    bit_size: 1
+    array:
+      len: 2
+      stride: 16
+  - name: OPA
+    description: Flash operation abort (only on STM32WBA2x)
+    bit_offset: 8
     bit_size: 1
 fieldset/NSSR:
   description: FLASH non-secure status register
   fields:
   - name: EOP
-    description: "Non-secure end of operation\r This bit is set by hardware when one or more memory non-secure operation (program/erase) has been completed successfully. This bit is set only if the non-secure end of operation interrupts are enabled (EOPIE = 1 in NSCR1). This bit is cleared by writing�1."
+    description: "Non-secure end of operation This bit is set by hardware when one or more memory non-secure operation (program/erase) has been completed successfully. This bit is set only if the non-secure end of operation interrupts are enabled (EOPIE = 1 in NSCR1). This bit is cleared by writing�1."
     bit_offset: 0
     bit_size: 1
   - name: OPERR
-    description: "Non-secure operation error\r This bit is set by hardware when a memory non-secure operation (program/erase) completes unsuccessfully. This bit is set only if non-secure error interrupts are enabled (NSERRIE = 1). This bit is cleared by writing 1."
+    description: "Non-secure operation error This bit is set by hardware when a memory non-secure operation (program/erase) completes unsuccessfully. This bit is set only if non-secure error interrupts are enabled (NSERRIE = 1). This bit is cleared by writing 1."
     bit_offset: 1
     bit_size: 1
   - name: PROGERR
-    description: "Non-secure programming error\r This bit is set by hardware when a non-secure quad-word address to be programmed contains a value different from all 1 before programming, except if the data to write is all 0. This bit is cleared by writing 1."
+    description: "Non-secure programming error This bit is set by hardware when a non-secure quad-word address to be programmed contains a value different from all 1 before programming, except if the data to write is all 0. This bit is cleared by writing 1."
     bit_offset: 3
     bit_size: 1
   - name: WRPERR
-    description: "Non-secure write protection error\r This bit is set by hardware when a non-secure address to be erased/programmed belongs to a write-protected part (by WRP or HDP) of the memory. This bit is cleared by writing 1.\r Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
+    description: "Non-secure write protection error This bit is set by hardware when a non-secure address to be erased/programmed belongs to a write-protected part (by WRP or HDP) of the memory. This bit is cleared by writing 1. Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
     bit_offset: 4
     bit_size: 1
   - name: PGAERR
-    description: "Non-secure programming alignment error\r This bit is set by hardware when the first word to be programmed is not aligned with a quad-word address, or the second, third or forth word does not belong to the same quad-word address. This bit is cleared by writing 1."
+    description: "Non-secure programming alignment error This bit is set by hardware when the first word to be programmed is not aligned with a quad-word address, or the second, third or forth word does not belong to the same quad-word address. This bit is cleared by writing 1."
     bit_offset: 5
     bit_size: 1
   - name: SIZERR
-    description: "Non-secure size error\r This bit is set by hardware when the size of the access is a byte or half-word during a non-secure program sequence. Only quad-word programming is allowed by means of successive word accesses. This bit is cleared by writing 1."
+    description: "Non-secure size error This bit is set by hardware when the size of the access is a byte or half-word during a non-secure program sequence. Only quad-word programming is allowed by means of successive word accesses. This bit is cleared by writing 1."
     bit_offset: 6
     bit_size: 1
   - name: PGSERR
-    description: "Non-secure programming sequence error\r This bit is set by hardware when programming sequence is not correct. It is cleared by writing 1.\r Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
+    description: "Non-secure programming sequence error This bit is set by hardware when programming sequence is not correct. It is cleared by writing 1. Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
     bit_offset: 7
     bit_size: 1
   - name: OPTWERR
-    description: "Option write error \r This bit is set by hardware when the options bytes are written with an invalid configuration or when modifying options in RDP level 2.. It is cleared by writing 1.\r Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
+    description: "Option write error This bit is set by hardware when the options bytes are written with an invalid configuration or when modifying options in RDP level 2.. It is cleared by writing 1. Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
     bit_offset: 13
     bit_size: 1
   - name: BSY
-    description: "Non-secure busy\r This indicates that a memory secure or non-secure operation is in progress. This bit is set at the beginning of a operation and reset when the operation finishes or when an error occurs."
+    description: "Non-secure busy This indicates that a memory secure or non-secure operation is in progress. This bit is set at the beginning of a operation and reset when the operation finishes or when an error occurs."
     bit_offset: 16
     bit_size: 1
   - name: WDW
-    description: "Non-secure wait data to write\r This bit indicates that the memory write buffer has been written by a secure or non-secure operation. It is set when the first data is stored in the buffer and cleared when the write is performed in the memory."
+    description: "Non-secure wait data to write This bit indicates that the memory write buffer has been written by a secure or non-secure operation. It is set when the first data is stored in the buffer and cleared when the write is performed in the memory."
     bit_offset: 17
     bit_size: 1
   - name: OEM1LOCK
-    description: "OEM1 key RDP lock\r This bit indicates that the OEM1 key read during the OBL is not virgin. When set, the OEM1 key RDP lock mechanism is active."
+    description: "OEM1 key RDP lock This bit indicates that the OEM1 key read during the OBL is not virgin. When set, the OEM1 key RDP lock mechanism is active."
     bit_offset: 18
     bit_size: 1
   - name: OEM2LOCK
-    description: "OEM2 key RDP lock\r This bit indicates that the OEM2 key read during the OBL is not virgin. When set, the OEM2 key RDP lock mechanism is active."
+    description: "OEM2 key RDP lock This bit indicates that the OEM2 key read during the OBL is not virgin. When set, the OEM2 key RDP lock mechanism is active."
     bit_offset: 19
     bit_size: 1
   - name: PD1
-    description: "Bank 1 in power-down mode\r This bit indicates that the Flash memory bank 1 is in power-down state. It is reset when bank 1 is in normal mode or being awaken."
+    description: "Bank 1 in power-down mode This bit indicates that the Flash memory bank 1 is in power-down state. It is reset when bank 1 is in normal mode or being awaken."
     bit_offset: 20
     bit_size: 1
   - name: PD2
-    description: "Bank 2 in power-down mode\r This bit indicates that the Flash memory bank 2 is in power-down state. It is reset when bank 2 is in normal mode or being awaken."
+    description: "Bank 2 in power-down mode This bit indicates that the Flash memory bank 2 is in power-down state. It is reset when bank 2 is in normal mode or being awaken."
     bit_offset: 21
     bit_size: 1
+  - name: OPBRK
+    description: Nonsecure flash operation aborted (only on STM32WBA2x)
+    bit_offset: 26
+    bit_size: 1
+fieldset/OEMKEYSR:
+  description: OEM key status register
+  fields:
+  - name: OEM1KEYCRC
+    description: OEM1 key CRC value
+    bit_offset: 0
+    bit_size: 8
+  - name: OEM2KEYCRC
+    description: OEM2 key CRC value
+    bit_offset: 16
+    bit_size: 8
 fieldset/OPSR:
   description: FLASH operation status register
   fields:
   - name: ADDR_OP
-    description: "Interrupted operation address\r This field indicates which address in the memory was accessed when reset occurred. The address is given relative to the base address, from offset 0x0�0000 to 0xF�FFF0.\r Note that bit 19 is reserved on STM32WBAxEx devices."
+    description: "Interrupted operation address This field indicates which address in the memory was accessed when reset occurred. The address is given relative to the base address, from offset 0x0�0000 to 0xF�FFF0. Note that bit 19 is reserved on STM32WBAxEx devices."
     bit_offset: 0
     bit_size: 20
   - name: BK_OP
-    description: "Interrupted operation bank\r This bit indicates which Flash memory bank was accessed when reset occurred"
+    description: "Interrupted operation bank This bit indicates which Flash memory bank was accessed when reset occurred"
     bit_offset: 21
     bit_size: 1
   - name: SYSF_OP
-    description: "Operation in system memory interrupted\r This bit indicates that the reset occurred during an operation in the system memory."
+    description: "Operation in system memory interrupted This bit indicates that the reset occurred during an operation in the system memory."
     bit_offset: 22
     bit_size: 1
+  - name: ET_OP
+    description: Elapsed erase time or burst programmed double-words before interruption (only on STM32WBA2x)
+    bit_offset: 23
+    bit_size: 6
   - name: CODE_OP
-    description: "memory operation code\r This field indicates which memory operation has been interrupted by a system reset:"
+    description: "memory operation code This field indicates which memory operation has been interrupted by a system reset:"
     bit_offset: 29
     bit_size: 3
     enum: CODE_OP
@@ -378,12 +414,12 @@ fieldset/OPTR:
   description: FLASH option register
   fields:
   - name: RDP
-    description: "Readout protection level\r Others: Level 1 (memories readout protection active)\r Note: Refer to Section�7.6.2: Readout protection (RDP) for more details."
+    description: "Readout protection level Others: Level 1 (memories readout protection active) Note: Refer to Section�7.6.2: Readout protection (RDP) for more details."
     bit_offset: 0
     bit_size: 8
     enum: RDP
   - name: BOR_LEV
-    description: "BOR reset level\r These bits contain the V<sub>DD</sub> supply level threshold that activates/releases the reset."
+    description: "BOR reset level These bits contain the V<sub>DD</sub> supply level threshold that activates/releases the reset."
     bit_offset: 8
     bit_size: 3
     enum: BOR_LEV
@@ -394,10 +430,6 @@ fieldset/OPTR:
   - name: nRST_STDBY
     description: Reset generation in Standby mode
     bit_offset: 13
-    bit_size: 1
-  - name: nRST_SHDW
-    description: Reset generation in Shutdown mode
-    bit_offset: 14
     bit_size: 1
   - name: SRAM1_RST
     description: SRAM1 erase upon system reset
@@ -416,7 +448,7 @@ fieldset/OPTR:
     bit_offset: 18
     bit_size: 1
   - name: WWDG_SW
-    description: Window watchdog selection
+    description: Window watchdog selection (not available on STM32WBA2x)
     bit_offset: 19
     bit_size: 1
   - name: SWAP_BANK
@@ -424,7 +456,7 @@ fieldset/OPTR:
     bit_offset: 20
     bit_size: 1
   - name: DUALBANK
-    description: Dual-bank on 1-Mbyte and 512-Kbyte Flash memory devices
+    description: Dual-bank on 1-Mbyte flash memory (only on STM32WBA6x)
     bit_offset: 21
     bit_size: 1
   - name: SRAM2_PE
@@ -444,37 +476,57 @@ fieldset/OPTR:
     bit_offset: 27
     bit_size: 1
   - name: IO_VDD_HSLV
-    description: "High-speed IO at low VDD voltage configuration bit\r This bit can be set only with VDD below 2.5V"
+    description: "High-speed IO at low VDD voltage configuration bit This bit can be set only with VDD below 2.5V"
     bit_offset: 29
     bit_size: 1
   - name: IO_VDDIO2_HSLV
-    description: "High-speed IO at low VDDIO2 voltage configuration bit\r This bit can be set only with VDDIO2 below 2.5 V."
+    description: "High-speed IO at low VDDIO2 voltage configuration bit This bit can be set only with VDDIO2 below 2.5 V."
     bit_offset: 30
     bit_size: 1
   - name: TZEN
     description: Global TrustZone security enable
     bit_offset: 31
     bit_size: 1
+fieldset/PRIVBBR:
+  description: Flash privilege block based register
+  fields:
+  - name: PRIV
+    description: Page privileged/unprivileged attribution
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/PRIVCFGR:
   description: FLASH privilege configuration register
   fields:
   - name: SPRIV
-    description: "Privileged protection for secure registers\r This bit is secure write protected. It can only be written by a secure privileged access when TrustZone is enabled (TZEN�=�1)."
+    description: "Privileged protection for secure registers This bit is secure write protected. It can only be written by a secure privileged access when TrustZone is enabled (TZEN�=�1)."
     bit_offset: 0
     bit_size: 1
   - name: NSPRIV
     description: Privileged protection for non-secure registers
     bit_offset: 1
     bit_size: 1
+fieldset/SECBBR:
+  description: Flash secure block based register
+  fields:
+  - name: SEC
+    description: Page secure/nonsecure attribution
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1
 fieldset/SECBOOTADD0R:
   description: FLASH secure boot address 0 register
   fields:
   - name: BOOT_LOCK
-    description: "Boot lock\r This lock is only used when TZEN = 0.\r When set, the boot is always forced to base address value programmed in SECBOOTADD0[24:0] option bytes whatever the boot selection option. When set, this bit can only be cleared by an RDP regression level 1 to level 0."
+    description: "Boot lock This lock is only used when TZEN = 0. When set, the boot is always forced to base address value programmed in SECBOOTADD0[24:0] option bytes whatever the boot selection option. When set, this bit can only be cleared by an RDP regression level 1 to level 0."
     bit_offset: 0
     bit_size: 1
   - name: SECBOOTADD0
-    description: "Secure boot base address 0\r This address is only used when TZEN = 1.\r The secure boot memory address can be programmed to any address in the valid address range (see Table�28: Boot space versus RDP protection) with a granularity of 128 bytes. This bits correspond to address [31:7] The SECBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state. \r Examples:\r SECBOOTADD0[24:0] = 0x018 0000: Boot from secure user memory (0x0C00 0000)\r SECBOOTADD0[24:0] = 0x01F F000: Boot from RSS system memory (0x0FF8 0000)\r SECBOOTADD0[24:0] = 0x060 0000: Boot from secure SRAM1 on S-Bus (0x3000 0000)"
+    description: "Secure boot base address 0 This address is only used when TZEN = 1. The secure boot memory address can be programmed to any address in the valid address range (see Table�28: Boot space versus RDP protection) with a granularity of 128 bytes. This bits correspond to address [31:7] The SECBOOTADD0 option bytes are selected following the BOOT0 pin or NSWBOOT0 state. Examples: SECBOOTADD0[24:0] = 0x018 0000: Boot from secure user memory (0x0C00 0000) SECBOOTADD0[24:0] = 0x01F F000: Boot from RSS system memory (0x0FF8 0000) SECBOOTADD0[24:0] = 0x060 0000: Boot from secure SRAM1 on S-Bus (0x3000 0000)"
     bit_offset: 7
     bit_size: 25
 fieldset/SECCR:
@@ -489,148 +541,169 @@ fieldset/SECCR:
     bit_offset: 1
     bit_size: 1
   - name: MER1
-    description: "Secure bank 1 mass erase\r This bit triggers the bank 1 secure mass erase (all bank 1 user pages) when set."
+    description: "Secure bank 1 mass erase This bit triggers the bank 1 secure mass erase (all bank 1 user pages) when set."
     bit_offset: 2
     bit_size: 1
   - name: PNB
-    description: "Secure page number selection\r These bits select the page to erase:\r ..."
+    description: "Secure page number selection These bits select the page to erase: ..."
     bit_offset: 3
-    bit_size: 8
+    bit_size: 7
   - name: BKER
     description: Secure bank selection for page erase
     bit_offset: 11
     bit_size: 1
   - name: BWR
-    description: "Secure burst write programming mode\r When set, this bit selects the burst write programming mode."
+    description: "Secure burst write programming mode When set, this bit selects the burst write programming mode."
     bit_offset: 14
     bit_size: 1
   - name: MER2
-    description: "Secure bank 2 mass erase\r This bit triggers the bank 2 secure mass erase (all bank 2 user pages) when set."
+    description: "Secure bank 2 mass erase This bit triggers the bank 2 secure mass erase (all bank 2 user pages) when set."
     bit_offset: 15
     bit_size: 1
   - name: STRT
-    description: "Secure start\r This bit triggers a secure erase operation when set. If MER1, MER2 and PER bits are reset and the STRT bit is set, the PGSERR in the FLASH_SECSR is set (this condition is forbidden).\r This bit is set only by software and is cleared when the BSY bit is cleared in FLASH_SECSR."
+    description: "Secure start This bit triggers a secure erase operation when set. If MER1, MER2 and PER bits are reset and the STRT bit is set, the PGSERR in the FLASH_SECSR is set (this condition is forbidden). This bit is set only by software and is cleared when the BSY bit is cleared in FLASH_SECSR."
     bit_offset: 16
     bit_size: 1
   - name: EOPIE
-    description: "Secure End of operation interrupt enable\r This bit enables the interrupt generation when the EOP bit in the FLASH_SECSR is set to 1."
+    description: "Secure End of operation interrupt enable This bit enables the interrupt generation when the EOP bit in the FLASH_SECSR is set to 1."
     bit_offset: 24
     bit_size: 1
   - name: ERRIE
     description: Secure error interrupt enable
     bit_offset: 25
     bit_size: 1
-  - name: RDERRIE
-    description: Secure PCROP read error interrupt enable
-    bit_offset: 26
-    bit_size: 1
   - name: INV
-    description: "Flash memory security state invert\r This bit inverts the Flash memory security state."
+    description: "Flash memory security state invert This bit inverts the Flash memory security state."
     bit_offset: 29
     bit_size: 1
   - name: LOCK
-    description: "Secure lock\r This bit is set only. When set, the FLASH_SECCR register is locked. It is cleared by hardware after detecting the unlock sequence in FLASH_SECKEYR register.\r In case of an unsuccessful unlock operation, this bit remains set until the next system reset."
+    description: "Secure lock This bit is set only. When set, the FLASH_SECCR register is locked. It is cleared by hardware after detecting the unlock sequence in FLASH_SECKEYR register. In case of an unsuccessful unlock operation, this bit remains set until the next system reset."
     bit_offset: 31
     bit_size: 1
 fieldset/SECCR2:
   description: secure control 2 register
   fields:
   - name: PS
-    description: Program suspend request
+    description: 'Program suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 0
     bit_size: 1
+    array:
+      len: 2
+      stride: 16
   - name: ES
-    description: Erase suspend request
+    description: 'Erase suspend request (index 1: bank 2, only on STM32WBA6x)'
     bit_offset: 1
+    bit_size: 1
+    array:
+      len: 2
+      stride: 16
+  - name: OPA
+    description: Flash operation abort (only on STM32WBA2x)
+    bit_offset: 8
     bit_size: 1
 fieldset/SECHDPCR:
   description: FLASH secure HDP control register
   fields:
   - name: HDP1_ACCDIS
-    description: "HDP1 area access disable\r When set, this bit is only cleared by a system reset."
+    description: 'HDP1 area access disable. When set, this bit is only cleared by a system reset. On STM32WBA2x this is HDP_ACCDIS[7:0] in bits 7:0 (0xA3: access granted), not modeled'
     bit_offset: 0
     bit_size: 1
   - name: HDP2_ACCDIS
-    description: "HDP2 area access disable\r When set, this bit is only cleared by a system reset."
+    description: HDP2 area access disable (only on STM32WBA6x)
     bit_offset: 1
     bit_size: 1
+  - name: HDP1EXT_ACCDIS
+    description: 'HDP extension area access disable. 0xA3: access granted, 0x5C: access denied but HDP1_EXT can be incremented, others: access denied (only on STM32WBA2x)'
+    bit_offset: 16
+    bit_size: 8
+fieldset/SECHDPEXTR:
+  description: Secure HDP extension register
+  fields:
+  - name: HDP1_EXT
+    description: Number of secure HDP extension area pages
+    bit_offset: 0
+    bit_size: 7
 fieldset/SECSR:
   description: FLASH secure status register
   fields:
   - name: EOP
-    description: "Secure end of operation\r This bit is set by hardware when one or more memory secure operation (program/erase) has been completed successfully. This bit is set only if the secure end of operation interrupts are enabled (EOPIE = 1 in SECCR1). This bit is cleared by writing�1."
+    description: "Secure end of operation This bit is set by hardware when one or more memory secure operation (program/erase) has been completed successfully. This bit is set only if the secure end of operation interrupts are enabled (EOPIE = 1 in SECCR1). This bit is cleared by writing�1."
     bit_offset: 0
     bit_size: 1
   - name: OPERR
-    description: "Secure operation error\r This bit is set by hardware when a memory secure operation (program/erase) completes unsuccessfully. This bit is set only if secure error interrupts are enabled (SECERRIE = 1). This bit is cleared by writing 1."
+    description: "Secure operation error This bit is set by hardware when a memory secure operation (program/erase) completes unsuccessfully. This bit is set only if secure error interrupts are enabled (SECERRIE = 1). This bit is cleared by writing 1."
     bit_offset: 1
     bit_size: 1
   - name: PROGERR
-    description: "Secure programming error\r This bit is set by hardware when a secure quad-word address to be programmed contains a value different from all 1 before programming, except if the data to write is all 0. This bit is cleared by writing 1."
+    description: "Secure programming error This bit is set by hardware when a secure quad-word address to be programmed contains a value different from all 1 before programming, except if the data to write is all 0. This bit is cleared by writing 1."
     bit_offset: 3
     bit_size: 1
   - name: WRPERR
-    description: "Secure write protection error\r This bit is set by hardware when an secure address to be erased/programmed belongs to a write-protected part (by WRP or HDP) of the memory. This bit is cleared by writing 1.\r Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
+    description: "Secure write protection error This bit is set by hardware when an secure address to be erased/programmed belongs to a write-protected part (by WRP or HDP) of the memory. This bit is cleared by writing 1. Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
     bit_offset: 4
     bit_size: 1
   - name: PGAERR
-    description: "Secure programming alignment error\r This bit is set by hardware when the first word to be programmed is not aligned with a quad-word address, or the second, third or forth word does not belong to the same quad-word address.This bit is cleared by writing 1."
+    description: "Secure programming alignment error This bit is set by hardware when the first word to be programmed is not aligned with a quad-word address, or the second, third or forth word does not belong to the same quad-word address.This bit is cleared by writing 1."
     bit_offset: 5
     bit_size: 1
   - name: SIZERR
-    description: "Secure size error\r This bit is set by hardware when the size of the access is a byte or half-word during a secure program sequence. Only quad-word programming is allowed by means of successive word accesses.This bit is cleared by writing 1."
+    description: "Secure size error This bit is set by hardware when the size of the access is a byte or half-word during a secure program sequence. Only quad-word programming is allowed by means of successive word accesses.This bit is cleared by writing 1."
     bit_offset: 6
     bit_size: 1
   - name: PGSERR
-    description: "Secure programming sequence error\r This bit is set by hardware when programming sequence is not correct. It is cleared by writing 1.\r Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
+    description: "Secure programming sequence error This bit is set by hardware when programming sequence is not correct. It is cleared by writing 1. Refer to Section�7.3.10: memory errors flags for full conditions of error flag setting."
     bit_offset: 7
     bit_size: 1
   - name: BSY
-    description: "Secure busy\r This bit indicates that a memory secure or non-secure operation is in progress. This is set on the beginning of a operation and reset when the operation finishes or when an error occurs."
+    description: "Secure busy This bit indicates that a memory secure or non-secure operation is in progress. This is set on the beginning of a operation and reset when the operation finishes or when an error occurs."
     bit_offset: 16
     bit_size: 1
   - name: WDW
-    description: "Secure wait data to write\r This bit indicates that the memory write buffer has been written by a secure or non-secure operation. It is set when the first data is stored in the buffer and cleared when the write is performed in the memory."
+    description: "Secure wait data to write This bit indicates that the memory write buffer has been written by a secure or non-secure operation. It is set when the first data is stored in the buffer and cleared when the write is performed in the memory."
     bit_offset: 17
+    bit_size: 1
+  - name: OPBRK
+    description: Secure flash operation aborted (only on STM32WBA2x)
+    bit_offset: 26
     bit_size: 1
 fieldset/SECWM1R1:
   description: FLASH secure watermark1 register 1
   fields:
   - name: SECWM1_PSTRT
-    description: "Start page of first secure area\r This field contains the first page of the secure area in bank 1."
+    description: "Start page of first secure area This field contains the first page of the secure area in bank 1."
     bit_offset: 0
     bit_size: 7
   - name: SECWM1_PEND
-    description: "End page of first secure area\r This field contains the last page of the secure area in bank 1."
+    description: "End page of first secure area This field contains the last page of the secure area in bank 1."
     bit_offset: 16
     bit_size: 7
 fieldset/SECWM1R2:
   description: FLASH secure watermark1 register 2
   fields:
   - name: HDP1_PEND
-    description: "End page of first hide protection area\r This field contains the last page of the HDP area in bank 1."
+    description: "End page of first hide protection area This field contains the last page of the HDP area in bank 1."
     bit_offset: 16
     bit_size: 7
   - name: HDP1EN
-    description: Hide protection first area enable
+    description: 'Hide protection first area enable. On STM32WBA2x this is HDPEN[7:0] in bits 31:24 (0xB4: no HDP area), not modeled'
     bit_offset: 31
     bit_size: 1
 fieldset/SECWM2R1:
   description: FLASH secure watermark2 register 1
   fields:
   - name: SECWM2_PSTRT
-    description: "WRP area B start page\r This field contains the first page of the secure area in bank 2."
+    description: Start page of bank 2 secure area
     bit_offset: 0
     bit_size: 7
   - name: SECWM2_PEND
-    description: "End page of secure area\r This field contains the last page of the secure area in bank 2."
+    description: "End page of secure area This field contains the last page of the secure area in bank 2."
     bit_offset: 16
     bit_size: 7
 fieldset/SECWM2R2:
   description: FLASH secure watermark2 register 2
   fields:
   - name: HDP2_PEND
-    description: "Bank 2 end page of secure hide protection area\r This field contains the last page of the secure HDP area in bank 2."
+    description: "Bank 2 end page of secure hide protection area This field contains the last page of the secure HDP area in bank 2."
     bit_offset: 16
     bit_size: 7
   - name: HDP2EN
@@ -641,11 +714,11 @@ fieldset/WRP1AR:
   description: FLASH WRP1 area A address register
   fields:
   - name: WRP1A_PSTRT
-    description: "WPR area A start page\r This field contains the first page of the WPR area A.\r Note that bit 6 is reserved on STM32WBAxEx devices."
+    description: "WPR area A start page This field contains the first page of the WPR area A. Note that bit 6 is reserved on STM32WBAxEx devices."
     bit_offset: 0
     bit_size: 7
   - name: WRP1A_PEND
-    description: "WPR area A end page\r This field contains the last page of the WPR area A.\r Note that bit 22 is reserved on STM32WBAxEx devices."
+    description: "WPR area A end page This field contains the last page of the WPR area A. Note that bit 22 is reserved on STM32WBAxEx devices."
     bit_offset: 16
     bit_size: 7
   - name: UNLOCK
@@ -656,11 +729,11 @@ fieldset/WRP1BR:
   description: FLASH WRP1 area B address register
   fields:
   - name: WRP1B_PSTRT
-    description: "WRP area B start page\r This field contains the first page of the WRP area B.\r Note that bit 6 is reserved on STM32WBAxEx devices."
+    description: "WRP area B start page This field contains the first page of the WRP area B. Note that bit 6 is reserved on STM32WBAxEx devices."
     bit_offset: 0
     bit_size: 7
   - name: WRP1B_PEND
-    description: "WRP area B end page\r This field contains the last page of the WRP area B.\r Note that bit 22 is reserved on STM32WBAxEx devices."
+    description: "WRP area B end page This field contains the last page of the WRP area B. Note that bit 22 is reserved on STM32WBAxEx devices."
     bit_offset: 16
     bit_size: 7
   - name: UNLOCK
@@ -671,11 +744,11 @@ fieldset/WRP2AR:
   description: FLASH WPR2 area A address register
   fields:
   - name: WRP2A_PSTRT
-    description: "WRP bank 2 area A start page\r This field contains the first page of the WRP bank 2 area A."
+    description: "WRP bank 2 area A start page This field contains the first page of the WRP bank 2 area A."
     bit_offset: 0
     bit_size: 7
   - name: WRP2A_PEND
-    description: "WRP bank 2 area A end page\r This field contains the last page of the WRP bank 2 area A."
+    description: "WRP bank 2 area A end page This field contains the last page of the WRP bank 2 area A."
     bit_offset: 16
     bit_size: 7
   - name: UNLOCK
@@ -686,11 +759,11 @@ fieldset/WRP2BR:
   description: FLASH WPR2 area B address register
   fields:
   - name: WRP2B_PSTRT
-    description: "WRP bank 2 area B start page\r This field contains the first page of the WRP bank 2 area B."
+    description: "WRP bank 2 area B start page This field contains the first page of the WRP bank 2 area B."
     bit_offset: 0
     bit_size: 7
   - name: WRP2B_PEND
-    description: "WRP bank 2 area B end page\r This field contains the last page of the WRP bank 2 area B."
+    description: "WRP bank 2 area B end page This field contains the last page of the WRP bank 2 area B."
     bit_offset: 16
     bit_size: 7
   - name: UNLOCK
@@ -748,6 +821,9 @@ enum/RDP:
   - name: Level0
     description: Level 0 (readout protection not active)
     value: 170
+  - name: Level1
+    description: Level 1 (memories readout protection active). Any value other than 0xAA and 0xCC also selects level 1
+    value: 187
   - name: Level2
     description: Level 2 (chip readout protection active)
     value: 204

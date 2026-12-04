@@ -4,6 +4,7 @@ block/DBGMCU:
   - name: IDCODE
     description: DBGMCU device ID code register.
     byte_offset: 0
+    access: Read
     fieldset: IDCODE
   - name: CR
     description: DBGMCU configuration register.
@@ -20,106 +21,121 @@ block/DBGMCU:
   - name: SR
     description: DBGMCU status register.
     byte_offset: 252
+    access: Read
     fieldset: SR
-  - name: DBG_AUTH_HOST
+  - name: AUTH_HOST
     description: DBGMCU debug authentication mailbox host register.
     byte_offset: 256
-    fieldset: DBG_AUTH_HOST
-  - name: DBG_AUTH_DEVICE
+    fieldset: AUTH_HOST
+  - name: AUTH_DEVICE
     description: DBGMCU debug authentication mailbox device register.
     byte_offset: 260
-    fieldset: DBG_AUTH_DEVICE
+    fieldset: AUTH_DEVICE
+  - name: AUTH_ACK
+    description: DBGMCU debug authentication mailbox acknowledge register.
+    byte_offset: 264
+    access: Read
+    fieldset: AUTH_ACK
   - name: PIDR4
     description: DBGMCU CoreSight peripheral identity register 4.
     byte_offset: 4048
+    access: Read
     fieldset: PIDR4
   - name: PIDR0
     description: DBGMCU CoreSight peripheral identity register 0.
     byte_offset: 4064
+    access: Read
     fieldset: PIDR0
   - name: PIDR1
     description: DBGMCU CoreSight peripheral identity register 1.
     byte_offset: 4068
+    access: Read
     fieldset: PIDR1
   - name: PIDR2
     description: DBGMCU CoreSight peripheral identity register 2.
     byte_offset: 4072
+    access: Read
     fieldset: PIDR2
   - name: PIDR3
     description: DBGMCU CoreSight peripheral identity register 3.
     byte_offset: 4076
+    access: Read
     fieldset: PIDR3
   - name: CIDR0
     description: DBGMCU CoreSight component identity register 0.
     byte_offset: 4080
+    access: Read
     fieldset: CIDR0
   - name: CIDR1
     description: DBGMCU CoreSight component identity register 1.
     byte_offset: 4084
+    access: Read
     fieldset: CIDR1
   - name: CIDR2
     description: DBGMCU CoreSight component identity register 2.
     byte_offset: 4088
+    access: Read
     fieldset: CIDR2
   - name: CIDR3
     description: DBGMCU CoreSight component identity register 3.
     byte_offset: 4092
+    access: Read
     fieldset: CIDR3
 fieldset/APB1FZR:
   description: DBGMCU APB1 freeze register.
   fields:
-  - name: DBG_TIM2_STOP
+  - name: TIM2
     description: TIM2 stop in debug.
     bit_offset: 0
     bit_size: 1
-  - name: DBG_TIM3_STOP
+  - name: TIM3
     description: TIM3 stop in debug.
     bit_offset: 1
     bit_size: 1
-  - name: DBG_TIM6_STOP
+  - name: TIM6
     description: TIM6 stop in debug.
     bit_offset: 4
     bit_size: 1
-  - name: DBG_TIM7_STOP
+  - name: TIM7
     description: TIM7 stop in debug.
     bit_offset: 5
     bit_size: 1
-  - name: DBG_RTC_STOP
+  - name: RTC
     description: RTC stop in debug.
     bit_offset: 10
     bit_size: 1
-  - name: DBG_WWDG_STOP
+  - name: WWDG
     description: WWDG stop in debug.
     bit_offset: 11
     bit_size: 1
-  - name: DBG_IWDG_STOP
+  - name: IWDG
     description: IWDG stop in debug.
     bit_offset: 12
     bit_size: 1
-  - name: DBG_LPTIM2_STOP
+  - name: LPTIM2
     description: LPTIM2 stop in debug.
     bit_offset: 30
     bit_size: 1
-  - name: DBG_LPTIM1_STOP
+  - name: LPTIM1
     description: LPTIM1 stop in debug.
     bit_offset: 31
     bit_size: 1
 fieldset/APB2FZR:
   description: DBG APB2 freeze register.
   fields:
-  - name: DBG_TIM1_STOP
+  - name: TIM1
     description: TIM1 stop in debug.
     bit_offset: 11
     bit_size: 1
-  - name: DBG_TIM15_STOP
+  - name: TIM15
     description: TIM15 stop in debug.
     bit_offset: 16
     bit_size: 1
-  - name: DBG_TIM16_STOP
+  - name: TIM16
     description: TIM16 stop in debug.
     bit_offset: 17
     bit_size: 1
-  - name: DBG_LPTIM3_STOP
+  - name: LPTIM3
     description: LPTIM3 stop in debug.
     bit_offset: 18
     bit_size: 1
@@ -166,14 +182,25 @@ fieldset/CR:
     description: Debug Standby and Shutdown modes Debug options in Standby or Shutdown mode.
     bit_offset: 2
     bit_size: 1
-fieldset/DBG_AUTH_DEVICE:
+fieldset/AUTH_ACK:
+  description: DBGMCU debug authentication mailbox acknowledge register.
+  fields:
+  - name: HOST_ACK
+    description: Access status to DBG_AUTH_HOST register.
+    bit_offset: 0
+    bit_size: 1
+  - name: DEV_ACK
+    description: Access status to DBG_AUTH_DEVICE register.
+    bit_offset: 1
+    bit_size: 1
+fieldset/AUTH_DEVICE:
   description: DBGMCU debug authentication mailbox device register.
   fields:
   - name: MESSAGE
     description: Device to debug host mailbox message. During debug authentication the device communicates with the debug host via this register.
     bit_offset: 0
     bit_size: 32
-fieldset/DBG_AUTH_HOST:
+fieldset/AUTH_HOST:
   description: DBGMCU debug authentication mailbox host register.
   fields:
   - name: MESSAGE
@@ -258,7 +285,7 @@ fieldset/SR:
     bit_offset: 1
     bit_size: 1
   - name: AP1_ENABLED
-    description: Identifies whether access port AP0 is open (can be accessed via the debug port) or locked (debug access to the AP is blocked).
+    description: Identifies whether access port AP1 is open (can be accessed via the debug port) or locked (debug access to the AP is blocked).
     bit_offset: 16
     bit_size: 1
   - name: AP0_ENABLED

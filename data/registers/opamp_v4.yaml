@@ -10,7 +10,7 @@ block/OPAMP:
     byte_offset: 4
     fieldset: OTR
   - name: HSOTR
-    description: Offset trimming register in low-power mode
+    description: Offset trimming register in high-speed mode
     byte_offset: 8
     fieldset: HSOTR
 fieldset/CSR:
@@ -57,7 +57,7 @@ fieldset/CSR:
     bit_offset: 18
     bit_size: 1
   - name: TSTREF
-    description: Output the internal reference voltage
+    description: OPAMP calibration reference voltage output control (reserved for test)
     bit_offset: 29
     bit_size: 1
   - name: CALOUT
@@ -65,14 +65,14 @@ fieldset/CSR:
     bit_offset: 30
     bit_size: 1
 fieldset/HSOTR:
-  description: Offset trimming register in low-power mode
+  description: Offset trimming register in high-speed mode
   fields:
-  - name: TRIMLPOFFSETN
-    description: Offset trimming value (NMOS)
+  - name: TRIMHSOFFSETN
+    description: High-speed mode offset trimming value (NMOS)
     bit_offset: 0
     bit_size: 5
-  - name: TRIMLPOFFSETP
-    description: Offset trimming value (PMOS)
+  - name: TRIMHSOFFSETP
+    description: High-speed mode offset trimming value (PMOS)
     bit_offset: 8
     bit_size: 5
 fieldset/OTR:
@@ -126,56 +126,56 @@ enum/PGA_GAIN:
     description: Non-inverting internal gain 8 with filtering on INM0, VREF- referenced
     value: 6
   - name: Gain16_FilteringVINM0
-    description: Non-inverting internal gain 8 with filtering on INM0, VREF- referenced
+    description: Non-inverting internal gain 16 with filtering on INM0, VREF- referenced
     value: 7
-  - name: Gain2InvGainNeg1_InputVINM0
-    description: Inverting gain=-1/ Non-inverting gain =2 with INM0 node for input or bias
+  - name: Gain2_InputVINM0
+    description: Inverting gain -1 / non-inverting gain 2 with INM0 node for input or bias
     value: 8
-  - name: Gain4InvGainNeg3_InputVINM0
-    description: Inverting gain=-3/ Non-inverting gain =4 with INM0 node for input or bias
+  - name: Gain4_InputVINM0
+    description: Inverting gain -3 / non-inverting gain 4 with INM0 node for input or bias
     value: 9
-  - name: Gain8InvGainNeg7_InputVINM0
-    description: Inverting gain=-7/ Non-inverting gain =8 with INM0 node for input or bias
+  - name: Gain8_InputVINM0
+    description: Inverting gain -7 / non-inverting gain 8 with INM0 node for input or bias
     value: 10
-  - name: Gain16InvGainNeg15_InputVINM0
-    description: Inverting gain=-15/ Non-inverting gain =16 with INM0 node for input or bias
+  - name: Gain16_InputVINM0
+    description: Inverting gain -15 / non-inverting gain 16 with INM0 node for input or bias
     value: 11
-  - name: Gain2InvGainNeg1_InputVINM0FilteringVINM1
-    description: Inverting gain=-1/ Non-inverting gain =2 with INM0 node for input or bias, INM1 node for filtering
+  - name: Gain2_InputVINM0FilteringVINM1
+    description: Inverting gain -1 / non-inverting gain 2 with INM0 node for input or bias, INM1 node for filtering
     value: 12
-  - name: Gain4InvGainNeg3_InputVINM0FilteringVINM1
-    description: Inverting gain=-3/ Non-inverting gain =4 with INM0 node for input or bias, INM1 node for filtering
+  - name: Gain4_InputVINM0FilteringVINM1
+    description: Inverting gain -3 / non-inverting gain 4 with INM0 node for input or bias, INM1 node for filtering
     value: 13
-  - name: Gain8InvGainNeg7_InputVINM0FilteringVINM1
-    description: Inverting gain=-7/ Non-inverting gain =8 with INM0 node for input or bias, INM1 node for filtering
+  - name: Gain8_InputVINM0FilteringVINM1
+    description: Inverting gain -7 / non-inverting gain 8 with INM0 node for input or bias, INM1 node for filtering
     value: 14
-  - name: Gain16InvGainNeg15_InputVINM0FilteringVINM1
-    description: Inverting gain=-15/ Non-inverting gain =16 with INM0 node for input or bias, INM1 node for filtering
+  - name: Gain16_InputVINM0FilteringVINM1
+    description: Inverting gain -15 / non-inverting gain 16 with INM0 node for input or bias, INM1 node for filtering
     value: 15
 enum/VM_SEL:
   bit_size: 2
   variants:
-  - name: Inm0
+  - name: VINM0
     description: INM0 connected to OPAMP_VINM input
     value: 0
-  - name: Inm1
+  - name: VINM1
     description: INM1 connected to OPAMP_VINM input
     value: 1
-  - name: Pga
-    description: Feedback resistor connected to the OPAMP_VINM input (PGA mode), Inverting input selection depends on the PGA_GAIN setting
+  - name: PGA
+    description: Feedback resistor connected to OPAMP_VINM input (PGA mode), inverting input selection depends on the PGA_GAIN setting
     value: 2
   - name: Follower
-    description: opamp_out connected to OPAMP_VINM input (Follower mode)
+    description: opamp_out connected to OPAMP_VINM input (follower mode)
     value: 3
 enum/VP_SEL:
   bit_size: 2
   variants:
-  - name: GpioInp0
-    description: GPIO INP0 connected to VINP
+  - name: VINP0
+    description: GPIO INP0 connected to OPAMP_VINP
     value: 0
-  - name: DacOut
-    description: DAC connected to VINP
+  - name: DAC
+    description: dac_out connected to OPAMP_VINP
     value: 1
-  - name: GpioInp2
-    description: GPIO INP2 connected to OPAMP_VINP (not available on all chips)
+  - name: VINP2
+    description: GPIO INP2 connected to OPAMP_VINP (only on STM32H5, reserved on STM32H7)
     value: 2

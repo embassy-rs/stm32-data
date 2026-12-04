@@ -43,14 +43,14 @@ block/RCC:
     byte_offset: 44
     fieldset: PLLCFGR
   - name: PLLDIVR
-    description: RCC PLL1 Dividers Configuration Register
+    description: RCC PLLx Dividers Configuration Register
     array:
       len: 3
       stride: 8
     byte_offset: 48
     fieldset: PLLDIVR
   - name: PLLFRACR
-    description: RCC PLL1 Fractional Divider Register
+    description: RCC PLLx Fractional Divider Register
     array:
       len: 3
       stride: 8
@@ -84,6 +84,7 @@ block/RCC:
   - name: CICR
     description: RCC Clock Source Interrupt Clear Register
     byte_offset: 104
+    access: Write
     fieldset: CICR
   - name: BDCR
     description: RCC Backup Domain Control Register
@@ -133,6 +134,10 @@ block/RCC:
     description: RCC D3 Autonomous mode Register
     byte_offset: 168
     fieldset: D3AMR
+  - name: CKGAENR
+    description: RCC AXI clocks gating enable register
+    byte_offset: 176
+    fieldset: CKGAENR
   - name: RSR
     description: RCC Reset Status Register
     byte_offset: 304
@@ -236,14 +241,6 @@ fieldset/AHB1ENR:
     description: USB_OTG_HS ULPI clock enable
     bit_offset: 26
     bit_size: 1
-  - name: USB_OTG_FSEN
-    description: USB_OTG_FS Peripheral Clocks Enable
-    bit_offset: 27
-    bit_size: 1
-  - name: USB_OTG_FS_ULPIEN
-    description: USB_OTG_FS ULPI clock enable
-    bit_offset: 28
-    bit_size: 1
 fieldset/AHB1LPENR:
   description: RCC AHB1 Sleep Clock Register
   fields:
@@ -271,14 +268,6 @@ fieldset/AHB1LPENR:
     description: USB_PHY1 clock enable during CSleep mode
     bit_offset: 26
     bit_size: 1
-  - name: USB_OTG_FSLPEN
-    description: USB_OTG_FS peripheral clock enable during CSleep mode
-    bit_offset: 27
-    bit_size: 1
-  - name: USB_OTG_FS_ULPILPEN
-    description: USB_PHY2 clocks enable during CSleep mode
-    bit_offset: 28
-    bit_size: 1
 fieldset/AHB1RSTR:
   description: RCC AHB1 Peripheral Reset Register
   fields:
@@ -301,10 +290,6 @@ fieldset/AHB1RSTR:
   - name: USB_OTG_HSRST
     description: USB_OTG_HS block reset
     bit_offset: 25
-    bit_size: 1
-  - name: USB_OTG_FSRST
-    description: USB_OTG_FS block reset
-    bit_offset: 27
     bit_size: 1
 fieldset/AHB2ENR:
   description: RCC AHB2 Clock Register
@@ -442,8 +427,8 @@ fieldset/AHB3ENR:
     description: OCTOSPI2 and OCTOSPI2 delay block enable
     bit_offset: 19
     bit_size: 1
-  - name: IOMNGREN
-    description: OCTOSPI IO manager enable
+  - name: OCTOSPIMEN
+    description: OCTOSPIM (OCTOSPI I/O manager) clock enable
     bit_offset: 21
     bit_size: 1
   - name: OTFD1EN
@@ -453,6 +438,10 @@ fieldset/AHB3ENR:
   - name: OTFD2EN
     description: OTFDEC2 enable
     bit_offset: 23
+    bit_size: 1
+  - name: GFXMMUEN
+    description: GFXMMU Peripheral Clock Enable
+    bit_offset: 24
     bit_size: 1
 fieldset/AHB3LPENR:
   description: RCC AHB3 Sleep Clock Register
@@ -489,8 +478,8 @@ fieldset/AHB3LPENR:
     description: OCTOSPI2 and OCTOSPI2 delay block enable during CSleep Mode
     bit_offset: 19
     bit_size: 1
-  - name: IOMNGRLPEN
-    description: OCTOSPI IO manager enable during CSleep Mode
+  - name: OCTOSPIMLPEN
+    description: OCTOSPIM (OCTOSPI I/O manager) clock enable during CSleep mode
     bit_offset: 21
     bit_size: 1
   - name: OTFD1LPEN
@@ -501,8 +490,20 @@ fieldset/AHB3LPENR:
     description: OTFDEC2 enable during CSleep Mode
     bit_offset: 23
     bit_size: 1
-  - name: D1DTCM1LPEN
-    description: D1DTCM1 Block Clock Enable During CSleep mode
+  - name: GFXMMULPEN
+    description: GFXMMU Clock Enable During CSleep Mode
+    bit_offset: 24
+    bit_size: 1
+  - name: AXISRAM2LPEN
+    description: AXISRAM2 Block Clock Enable During CSleep mode
+    bit_offset: 26
+    bit_size: 1
+  - name: AXISRAM3LPEN
+    description: AXISRAM3 Block Clock Enable During CSleep mode
+    bit_offset: 27
+    bit_size: 1
+  - name: DTCM1LPEN
+    description: D1 DTCM1 Block Clock Enable During CSleep mode
     bit_offset: 28
     bit_size: 1
   - name: DTCM2LPEN
@@ -513,8 +514,8 @@ fieldset/AHB3LPENR:
     description: D1ITCM Block Clock Enable During CSleep mode
     bit_offset: 30
     bit_size: 1
-  - name: AXISRAMLPEN
-    description: AXISRAM Block Clock Enable During CSleep mode
+  - name: AXISRAM1LPEN
+    description: AXISRAM1 Block Clock Enable During CSleep mode
     bit_offset: 31
     bit_size: 1
 fieldset/AHB3RSTR:
@@ -548,8 +549,8 @@ fieldset/AHB3RSTR:
     description: OCTOSPI2 and OCTOSPI2 delay block reset
     bit_offset: 19
     bit_size: 1
-  - name: IOMNGRRST
-    description: OCTOSPI IO manager reset
+  - name: OCTOSPIMRST
+    description: OCTOSPIM (OCTOSPI I/O manager) reset
     bit_offset: 21
     bit_size: 1
   - name: OTFD1RST
@@ -560,51 +561,55 @@ fieldset/AHB3RSTR:
     description: OTFDEC2 reset
     bit_offset: 23
     bit_size: 1
+  - name: GFXMMURST
+    description: GFXMMU block reset
+    bit_offset: 24
+    bit_size: 1
 fieldset/AHB4ENR:
   description: RCC AHB4 Clock Register
   fields:
   - name: GPIOAEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOA peripheral clock enable
     bit_offset: 0
     bit_size: 1
   - name: GPIOBEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOB peripheral clock enable
     bit_offset: 1
     bit_size: 1
   - name: GPIOCEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOC peripheral clock enable
     bit_offset: 2
     bit_size: 1
   - name: GPIODEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOD peripheral clock enable
     bit_offset: 3
     bit_size: 1
   - name: GPIOEEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOE peripheral clock enable
     bit_offset: 4
     bit_size: 1
   - name: GPIOFEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOF peripheral clock enable
     bit_offset: 5
     bit_size: 1
   - name: GPIOGEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOG peripheral clock enable
     bit_offset: 6
     bit_size: 1
   - name: GPIOHEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOH peripheral clock enable
     bit_offset: 7
     bit_size: 1
   - name: GPIOIEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOI peripheral clock enable
     bit_offset: 8
     bit_size: 1
   - name: GPIOJEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOJ peripheral clock enable
     bit_offset: 9
     bit_size: 1
   - name: GPIOKEN
-    description: 0GPIO peripheral clock enable
+    description: GPIOK peripheral clock enable
     bit_offset: 10
     bit_size: 1
   - name: BDMA2EN
@@ -614,6 +619,10 @@ fieldset/AHB4ENR:
   - name: BKPSRAMEN
     description: Backup RAM Clock Enable
     bit_offset: 28
+    bit_size: 1
+  - name: SRAM4EN
+    description: SmartRun domain SRAM Clock Enable
+    bit_offset: 29
     bit_size: 1
 fieldset/AHB4LPENR:
   description: RCC AHB4 Sleep Clock Register
@@ -671,7 +680,7 @@ fieldset/AHB4LPENR:
     bit_offset: 28
     bit_size: 1
   - name: SRAM4LPEN
-    description: SRAM4 Clock Enable During CSleep Mode
+    description: SmartRun domain SRAM Clock Enable During CSleep Mode
     bit_offset: 29
     bit_size: 1
 fieldset/AHB4RSTR:
@@ -996,43 +1005,43 @@ fieldset/APB1LRSTR:
   description: RCC APB1 Peripheral Reset Register
   fields:
   - name: TIM2RST
-    description: TIM block reset
+    description: TIM2 block reset
     bit_offset: 0
     bit_size: 1
   - name: TIM3RST
-    description: TIM block reset
+    description: TIM3 block reset
     bit_offset: 1
     bit_size: 1
   - name: TIM4RST
-    description: TIM block reset
+    description: TIM4 block reset
     bit_offset: 2
     bit_size: 1
   - name: TIM5RST
-    description: TIM block reset
+    description: TIM5 block reset
     bit_offset: 3
     bit_size: 1
   - name: TIM6RST
-    description: TIM block reset
+    description: TIM6 block reset
     bit_offset: 4
     bit_size: 1
   - name: TIM7RST
-    description: TIM block reset
+    description: TIM7 block reset
     bit_offset: 5
     bit_size: 1
   - name: TIM12RST
-    description: TIM block reset
+    description: TIM12 block reset
     bit_offset: 6
     bit_size: 1
   - name: TIM13RST
-    description: TIM block reset
+    description: TIM13 block reset
     bit_offset: 7
     bit_size: 1
   - name: TIM14RST
-    description: TIM block reset
+    description: TIM14 block reset
     bit_offset: 8
     bit_size: 1
   - name: LPTIM1RST
-    description: TIM block reset
+    description: LPTIM1 block reset
     bit_offset: 9
     bit_size: 1
   - name: SPI2RST
@@ -1111,11 +1120,11 @@ fieldset/APB2ENR:
     bit_offset: 5
     bit_size: 1
   - name: UART9EN
-    description: "UART9 Peripheral Clocks\r Enable"
+    description: "UART9 Peripheral Clocks Enable"
     bit_offset: 6
     bit_size: 1
   - name: USART10EN
-    description: "USART10 Peripheral Clocks\r Enable"
+    description: "USART10 Peripheral Clocks Enable"
     bit_offset: 7
     bit_size: 1
   - name: SPI1EN
@@ -1172,6 +1181,14 @@ fieldset/APB2LPENR:
   - name: USART6LPEN
     description: USART6 Peripheral Clocks Enable During CSleep Mode
     bit_offset: 5
+    bit_size: 1
+  - name: UART9LPEN
+    description: UART9 Peripheral Clocks Enable During CSleep Mode
+    bit_offset: 6
+    bit_size: 1
+  - name: USART10LPEN
+    description: USART10 Peripheral Clocks Enable During CSleep Mode
+    bit_offset: 7
     bit_size: 1
   - name: SPI1LPEN
     description: SPI1 Peripheral Clocks Enable During CSleep Mode
@@ -1478,6 +1495,10 @@ fieldset/BDCR:
     description: LSE clock security system failure detection
     bit_offset: 6
     bit_size: 1
+  - name: LSEEXT
+    description: 'Low-speed external clock type in Bypass mode (0: analog, 1: digital)'
+    bit_offset: 7
+    bit_size: 1
   - name: RTCSEL
     description: RTC clock source selection
     bit_offset: 8
@@ -1562,7 +1583,7 @@ fieldset/CICR:
     description: HSE ready Interrupt Clear
     bit_offset: 3
     bit_size: 1
-  - name: HSE_ready_Interrupt_Clear
+  - name: CSIRDYC
     description: CSI ready Interrupt Clear
     bit_offset: 4
     bit_size: 1
@@ -1571,7 +1592,7 @@ fieldset/CICR:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYC
-    description: PLL1 ready Interrupt Clear
+    description: PLLx ready Interrupt Clear
     bit_offset: 6
     bit_size: 1
     array:
@@ -1613,7 +1634,7 @@ fieldset/CIER:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYIE
-    description: PLL1 ready Interrupt Enable
+    description: PLLx ready Interrupt Enable
     bit_offset: 6
     bit_size: 1
     array:
@@ -1651,7 +1672,7 @@ fieldset/CIFR:
     bit_offset: 5
     bit_size: 1
   - name: PLLRDYF
-    description: PLL1 ready Interrupt Flag
+    description: PLLx ready Interrupt Flag
     bit_offset: 6
     bit_size: 1
     array:
@@ -1664,6 +1685,93 @@ fieldset/CIFR:
   - name: HSECSSF
     description: HSE clock security system Interrupt Flag
     bit_offset: 10
+    bit_size: 1
+fieldset/CKGAENR:
+  description: RCC AXI clocks gating enable register
+  fields:
+  - name: AXICKG
+    description: AXI interconnect matrix clock gating
+    bit_offset: 0
+    bit_size: 1
+  - name: AHBCKG
+    description: AXI master AHB clock gating
+    bit_offset: 1
+    bit_size: 1
+  - name: CPUCKG
+    description: AXI master CPU clock gating
+    bit_offset: 2
+    bit_size: 1
+  - name: SDMMCCKG
+    description: AXI master SDMMC clock gating
+    bit_offset: 3
+    bit_size: 1
+  - name: MDMACKG
+    description: AXI master MDMA clock gating
+    bit_offset: 4
+    bit_size: 1
+  - name: DMA2DCKG
+    description: AXI master DMA2D clock gating
+    bit_offset: 5
+    bit_size: 1
+  - name: LTDCCKG
+    description: AXI master LTDC clock gating
+    bit_offset: 6
+    bit_size: 1
+  - name: GFXMMUMCKG
+    description: AXI master GFXMMU clock gating
+    bit_offset: 7
+    bit_size: 1
+  - name: AHB12CKG
+    description: AXI slave AHB12 clock gating
+    bit_offset: 8
+    bit_size: 1
+  - name: AHB34CKG
+    description: AXI slave AHB34 clock gating
+    bit_offset: 9
+    bit_size: 1
+  - name: FLIFTCKG
+    description: AXI slave flash interface (FLIFT) clock gating
+    bit_offset: 10
+    bit_size: 1
+  - name: OCTOSPI2CKG
+    description: AXI slave OCTOSPI2 clock gating
+    bit_offset: 11
+    bit_size: 1
+  - name: FMCCKG
+    description: AXI slave FMC clock gating
+    bit_offset: 12
+    bit_size: 1
+  - name: OCTOSPI1CKG
+    description: AXI slave OCTOSPI1 clock gating
+    bit_offset: 13
+    bit_size: 1
+  - name: AXIRAM1CKG
+    description: AXI slave SRAM1 clock gating
+    bit_offset: 14
+    bit_size: 1
+  - name: AXIRAM2CKG
+    description: AXI matrix slave SRAM2 clock gating
+    bit_offset: 15
+    bit_size: 1
+  - name: AXIRAM3CKG
+    description: AXI matrix slave SRAM3 clock gating
+    bit_offset: 16
+    bit_size: 1
+  - name: GFXMMUSCKG
+    description: AXI matrix slave GFXMMU clock gating
+    bit_offset: 17
+    bit_size: 1
+  - name: ECCRAMCKG
+    description: RAM error code correction (ECC) clock gating
+    bit_offset: 29
+    bit_size: 1
+  - name: EXTICKG
+    description: EXTI clock gating
+    bit_offset: 30
+    bit_size: 1
+  - name: JTAGCKG
+    description: JTAG automatic clock gating
+    bit_offset: 31
     bit_size: 1
 fieldset/CR:
   description: clock control register
@@ -1710,11 +1818,11 @@ fieldset/CR:
     bit_offset: 13
     bit_size: 1
   - name: D1CKRDY
-    description: D1 domain clocks ready flag
+    description: CPU related clocks ready flag (CPUCKRDY)
     bit_offset: 14
     bit_size: 1
   - name: D2CKRDY
-    description: D2 domain clocks ready flag
+    description: CPU domain clocks ready flag (CDCKRDY)
     bit_offset: 15
     bit_size: 1
   - name: HSEON
@@ -1733,15 +1841,20 @@ fieldset/CR:
     description: HSE Clock Security System enable
     bit_offset: 19
     bit_size: 1
+  - name: HSEEXT
+    description: External high speed clock type in Bypass mode
+    bit_offset: 20
+    bit_size: 1
+    enum: HSEEXT
   - name: PLLON
-    description: PLL1 enable
+    description: PLLx enable
     bit_offset: 24
     bit_size: 1
     array:
       len: 3
       stride: 2
   - name: PLLRDY
-    description: PLL1 clock ready flag
+    description: PLLx clock ready flag
     bit_offset: 25
     bit_size: 1
     array:
@@ -1760,7 +1873,7 @@ fieldset/CSICFGR:
   - name: CSICAL
     description: CSI clock calibration
     bit_offset: 0
-    bit_size: 9
+    bit_size: 8
   - name: CSITRIM
     description: CSI clock trimming
     bit_offset: 24
@@ -1788,7 +1901,7 @@ fieldset/D1CCIPR:
     description: OCTOSPI kernel clock source selection
     bit_offset: 4
     bit_size: 2
-    enum: FMCSEL
+    enum: OCTOSPISEL
   - name: SDMMCSEL
     description: SDMMC kernel clock source selection
     bit_offset: 16
@@ -1902,7 +2015,7 @@ fieldset/D2CCIP2R:
     description: LPTIM1 kernel clock source selection
     bit_offset: 28
     bit_size: 3
-    enum: LPTIM1SEL
+    enum: LPTIMSEL
 fieldset/D2CFGR:
   description: RCC Domain 2 Clock Configuration Register
   fields:
@@ -1922,6 +2035,10 @@ fieldset/D3AMR:
   - name: BDMA2AMEN
     description: BDMA2 and DMAMUX Autonomous mode enable
     bit_offset: 0
+    bit_size: 1
+  - name: GPIOAMEN
+    description: GPIO Autonomous mode enable
+    bit_offset: 1
     bit_size: 1
   - name: LPUART1AMEN
     description: LPUART1 Autonomous mode enable
@@ -1963,12 +2080,16 @@ fieldset/D3AMR:
     description: Digital temperature sensor Autonomous mode enable
     bit_offset: 26
     bit_size: 1
+  - name: DFSDM2AMEN
+    description: DFSDM2 Autonomous mode enable
+    bit_offset: 27
+    bit_size: 1
   - name: BKPSRAMAMEN
     description: Backup RAM Autonomous mode enable
     bit_offset: 28
     bit_size: 1
   - name: SRAM4AMEN
-    description: SRAM4 Autonomous mode enable
+    description: SmartRun domain SRAM Autonomous mode enable
     bit_offset: 29
     bit_size: 1
 fieldset/D3CCIPR:
@@ -1990,7 +2111,7 @@ fieldset/D3CCIPR:
     bit_size: 3
     enum: LPTIM2SEL
   - name: LPTIM345SEL
-    description: LPTIM3,4,5 kernel clock source selection
+    description: LPTIM3 kernel clock source selection
     bit_offset: 13
     bit_size: 3
     enum: LPTIM2SEL
@@ -2032,14 +2153,14 @@ fieldset/PLLCFGR:
   description: RCC PLLs Configuration Register
   fields:
   - name: PLLFRACEN
-    description: PLL1 fractional latch enable
+    description: PLLx fractional latch enable
     bit_offset: 0
     bit_size: 1
     array:
       len: 3
       stride: 4
   - name: PLLVCOSEL
-    description: PLL1 VCO selection
+    description: PLLx VCO selection
     bit_offset: 1
     bit_size: 1
     array:
@@ -2047,7 +2168,7 @@ fieldset/PLLCFGR:
       stride: 4
     enum: PLLVCOSEL
   - name: PLLRGE
-    description: PLL1 input frequency range
+    description: PLLx input frequency range
     bit_offset: 2
     bit_size: 2
     array:
@@ -2055,21 +2176,21 @@ fieldset/PLLCFGR:
       stride: 4
     enum: PLLRGE
   - name: DIVPEN
-    description: PLL1 DIVP divider output enable
+    description: PLLx DIVP divider output enable
     bit_offset: 16
     bit_size: 1
     array:
       len: 3
       stride: 3
   - name: DIVQEN
-    description: PLL1 DIVQ divider output enable
+    description: PLLx DIVQ divider output enable
     bit_offset: 17
     bit_size: 1
     array:
       len: 3
       stride: 3
   - name: DIVREN
-    description: PLL1 DIVR divider output enable
+    description: PLLx DIVR divider output enable
     bit_offset: 18
     bit_size: 1
     array:
@@ -2084,7 +2205,7 @@ fieldset/PLLCKSELR:
     bit_size: 2
     enum: PLLSRC
   - name: DIVM
-    description: Prescaler for PLL1
+    description: Prescaler for PLLx
     bit_offset: 4
     bit_size: 6
     array:
@@ -2092,10 +2213,10 @@ fieldset/PLLCKSELR:
       stride: 8
     enum: PLLM
 fieldset/PLLDIVR:
-  description: RCC PLL1 Dividers Configuration Register
+  description: RCC PLLx Dividers Configuration Register
   fields:
   - name: PLLN
-    description: Multiplication factor for PLL1 VCO
+    description: Multiplication factor for PLLx VCO
     bit_offset: 0
     bit_size: 9
     enum: PLLN
@@ -2115,7 +2236,7 @@ fieldset/PLLDIVR:
     bit_size: 7
     enum: PLLDIV
 fieldset/PLLFRACR:
-  description: RCC PLL Fractional Divider Register
+  description: RCC PLLx Fractional Divider Register
   fields:
   - name: FRACN
     description: Fractional part of the multiplication factor for PLL VCO
@@ -2157,7 +2278,7 @@ fieldset/RSR:
     bit_offset: 28
     bit_size: 1
   - name: LPWRRSTF
-    description: Reset due to illegal D1 DStandby or CPU CStop flag
+    description: Reset due to illegal CD DStop or CD DStop2 or CPU CStop flag
     bit_offset: 30
     bit_size: 1
 enum/ADCSEL:
@@ -2181,8 +2302,8 @@ enum/CECSEL:
   - name: LSI
     description: LSI selected as peripheral clock
     value: 1
-  - name: CSI
-    description: csi_ker selected as peripheral clock
+  - name: CSI_DIV_122
+    description: csi_ker_ck divided by 122 selected as peripheral clock
     value: 2
 enum/DFSDM2SEL:
   bit_size: 1
@@ -2259,6 +2380,15 @@ enum/HPRE:
   - name: Div512
     description: sys_ck divided by 512
     value: 15
+enum/HSEEXT:
+  bit_size: 1
+  variants:
+  - name: Analog
+    description: HSE in analog mode (default after reset)
+    value: 0
+  - name: Digital
+    description: HSE in digital mode
+    value: 1
 enum/HSIDIV:
   bit_size: 2
   variants:
@@ -2304,7 +2434,7 @@ enum/I2C4SEL:
   - name: CSI
     description: csi_ker selected as peripheral clock
     value: 3
-enum/LPTIM1SEL:
+enum/LPTIMSEL:
   bit_size: 3
   variants:
   - name: PCLK1
@@ -2424,6 +2554,9 @@ enum/MCO2SEL:
 enum/MCOPRE:
   bit_size: 4
   variants:
+  - name: DISABLE
+    description: Prescaler disabled
+    value: 0
   - name: Div1
     description: Divide by 1
     value: 1
@@ -2469,6 +2602,21 @@ enum/MCOPRE:
   - name: Div15
     description: Divide by 15
     value: 15
+enum/OCTOSPISEL:
+  bit_size: 2
+  variants:
+  - name: HCLK3
+    description: rcc_hclk3 selected as peripheral clock
+    value: 0
+  - name: PLL1_Q
+    description: pll1_q selected as peripheral clock
+    value: 1
+  - name: PLL2_R
+    description: pll2_r selected as peripheral clock
+    value: 2
+  - name: PER
+    description: PER selected as peripheral clock
+    value: 3
 enum/PERSEL:
   bit_size: 2
   variants:
@@ -2743,6 +2891,9 @@ enum/PLLDIV:
 enum/PLLM:
   bit_size: 6
   variants:
+  - name: DISABLE
+    description: Prescaler disabled
+    value: 0
   - name: Div1
     value: 1
   - name: Div2
@@ -2867,6 +3018,8 @@ enum/PLLM:
     value: 61
   - name: Div62
     value: 62
+  - name: Div63
+    value: 63
 enum/PLLN:
   bit_size: 9
   variants:
@@ -3922,7 +4075,7 @@ enum/PLLVCOSEL:
   bit_size: 1
   variants:
   - name: WideVCO
-    description: VCO frequency range 192 to 836 MHz
+    description: VCO frequency range 128 to 560 MHz
     value: 0
   - name: MediumVCO
     description: VCO frequency range 150 to 420 MHz
@@ -3972,8 +4125,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_RTCPRE
+    description: HSE clock divided by RTCPRE value used as RTC clock
     value: 3
 enum/SAIASEL:
   bit_size: 3
@@ -3993,6 +4146,9 @@ enum/SAIASEL:
   - name: PER
     description: PER selected as peripheral clock
     value: 4
+  - name: SPDIFRX_SYMB
+    description: spdifrx_symb_ck selected as peripheral clock
+    value: 5
 enum/SAISEL:
   bit_size: 3
   variants:
@@ -4077,6 +4233,9 @@ enum/SPI6SEL:
   - name: HSE
     description: HSE selected as peripheral clock
     value: 5
+  - name: I2S_CKIN
+    description: I2S_CKIN selected as peripheral clock
+    value: 6
 enum/STOPWUCK:
   bit_size: 1
   variants:

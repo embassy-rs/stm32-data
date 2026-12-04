@@ -53,6 +53,7 @@ fieldset/CR1:
     description: Low-power mode selection
     bit_offset: 0
     bit_size: 3
+    enum: LPMS
   - name: FPD_STOP
     description: Flash memory powered down during Stop mode
     bit_offset: 3
@@ -66,7 +67,7 @@ fieldset/CR1:
     bit_offset: 5
     bit_size: 1
   - name: DBP
-    description: Disable backup domain write protection
+    description: Disable RTC domain write protection
     bit_offset: 8
     bit_size: 1
   - name: VOS
@@ -89,10 +90,28 @@ fieldset/CR2:
     description: Power voltage detector falling threshold selection
     bit_offset: 1
     bit_size: 3
+    enum: PVDFT
   - name: PVDRT
     description: Power voltage detector rising threshold selection
     bit_offset: 4
     bit_size: 3
+    enum: PVDRT
+  - name: PVMENDAC
+    description: DAC supply voltage monitoring enable (VDDA vs. 1.8 V) (STM32G0B1/G0C1 only)
+    bit_offset: 7
+    bit_size: 1
+  - name: PVMENUSB
+    description: USB/VDDIO2 supply voltage monitoring enable (STM32G0B1/G0C1 only). Bits 10:8 (USV, IOSV, PVMENUSB) form PVM_VDDIO2[2:0] in the RM0444 text (000 monitoring disabled, 001 monitoring enabled, 110 monitoring bypassed).
+    bit_offset: 8
+    bit_size: 1
+  - name: IOSV
+    description: VDDIO2 independent I/Os supply valid (STM32G0B1/G0C1 only)
+    bit_offset: 9
+    bit_size: 1
+  - name: USV
+    description: USB supply valid. Must be set for the USB peripheral to operate on STM32G0B0 (STM32G0B0/G0B1/G0C1 only).
+    bit_offset: 10
+    bit_size: 1
 fieldset/CR3:
   description: Power control register 3
   fields:
@@ -104,11 +123,11 @@ fieldset/CR3:
       len: 6
       stride: 1
   - name: RRS
-    description: SRAM retention in Standby mode
+    description: SRAM retention in Standby mode (not on STM32G0x0)
     bit_offset: 8
     bit_size: 1
-  - name: ULPEN
-    description: Enable the periodical sampling mode for PDR detection
+  - name: ENULP
+    description: Ultra-low-power enable, periodical sampling of the supply voltage in Stop and Standby modes for PDR/BOR detection (ENB_ULP in the RM; not on STM32G0x0)
     bit_offset: 9
     bit_size: 1
   - name: APC
@@ -123,7 +142,7 @@ fieldset/CR4:
   description: Power control register 4
   fields:
   - name: WP
-    description: Wakeup pin WKUP1 polarity
+    description: 'WKUPx wakeup pin polarity (0: high level/rising edge, 1: low level/falling edge)'
     bit_offset: 0
     bit_size: 1
     array:
@@ -137,6 +156,7 @@ fieldset/CR4:
     description: VBAT battery charging resistor selection
     bit_offset: 9
     bit_size: 1
+    enum: VBRS
 fieldset/PCR:
   description: Power Port pull control register
   fields:
@@ -199,13 +219,98 @@ fieldset/SR2:
     bit_offset: 10
     bit_size: 1
   - name: PVDO
-    description: Power voltage detector output
+    description: Power voltage detector output (not on STM32G0x0)
     bit_offset: 11
     bit_size: 1
+  - name: PVMOUSB
+    description: 'USB/VDDIO2 supply voltage monitoring output flag (0: ready, 1: not ready) (STM32G0B1/G0C1 only)'
+    bit_offset: 13
+    bit_size: 1
+  - name: PVMODAC
+    description: 'VDDA monitoring output flag (0: ready, 1: not ready) (STM32G0B1/G0C1 only)'
+    bit_offset: 15
+    bit_size: 1
+enum/LPMS:
+  bit_size: 3
+  variants:
+  - name: Stop0
+    description: Stop 0 mode
+    value: 0
+  - name: Stop1
+    description: Stop 1 mode
+    value: 1
+  - name: Standby
+    description: Standby mode
+    value: 3
+  - name: Shutdown
+    description: Shutdown mode (any value 0b1xx selects Shutdown; not on STM32G0x0)
+    value: 4
+enum/PVDFT:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: VPVDF0 (around 2.0 V)
+    value: 0
+  - name: Level1
+    description: VPVDF1 (around 2.2 V)
+    value: 1
+  - name: Level2
+    description: VPVDF2 (around 2.4 V)
+    value: 2
+  - name: Level3
+    description: VPVDF3 (around 2.5 V)
+    value: 3
+  - name: Level4
+    description: VPVDF4 (around 2.6 V)
+    value: 4
+  - name: Level5
+    description: VPVDF5 (around 2.8 V)
+    value: 5
+  - name: Level6
+    description: VPVDF6 (around 2.9 V)
+    value: 6
+enum/PVDRT:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: VPVDR0 (around 2.1 V)
+    value: 0
+  - name: Level1
+    description: VPVDR1 (around 2.2 V)
+    value: 1
+  - name: Level2
+    description: VPVDR2 (around 2.5 V)
+    value: 2
+  - name: Level3
+    description: VPVDR3 (around 2.6 V)
+    value: 3
+  - name: Level4
+    description: VPVDR4 (around 2.7 V)
+    value: 4
+  - name: Level5
+    description: VPVDR5 (around 2.9 V)
+    value: 5
+  - name: Level6
+    description: VPVDR6 (around 3.0 V)
+    value: 6
+  - name: External
+    description: PVD_IN pin voltage (compared with VREFINT for both thresholds)
+    value: 7
+enum/VBRS:
+  bit_size: 1
+  variants:
+  - name: R5kOhm
+    description: Charge VBAT through a 5 kOhm resistor
+    value: 0
+  - name: R1_5kOhm
+    description: Charge VBAT through a 1.5 kOhm resistor
+    value: 1
 enum/VOS:
   bit_size: 2
   variants:
   - name: Range1
+    description: Range 1 (high-performance)
     value: 1
   - name: Range2
+    description: Range 2 (low-power)
     value: 2

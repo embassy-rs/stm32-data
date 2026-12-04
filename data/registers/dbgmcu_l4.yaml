@@ -73,9 +73,13 @@ fieldset/APB1FZR1:
     description: I2C3 SMBUS timeout counter stopped when core is halted
     bit_offset: 23
     bit_size: 1
-  - name: CAN
-    description: bxCAN stopped when core is halted
+  - name: CAN1
+    description: bxCAN1 stopped when core is halted
     bit_offset: 25
+    bit_size: 1
+  - name: CAN2
+    description: bxCAN2 stopped when core is halted (only on STM32L49x/L4Ax)
+    bit_offset: 26
     bit_size: 1
   - name: LPTIM1
     description: LPTIM1 counter stopped when core is halted
@@ -84,6 +88,10 @@ fieldset/APB1FZR1:
 fieldset/APB1FZR2:
   description: Debug MCU APB1 freeze register 2
   fields:
+  - name: I2C4
+    description: I2C4 SMBUS timeout counter stopped when core is halted (reserved on STM32L47x/L48x)
+    bit_offset: 1
+    bit_size: 1
   - name: LPTIM2
     description: LPTIM2 counter stopped when core is halted
     bit_offset: 5
@@ -127,21 +135,37 @@ fieldset/CR:
     bit_offset: 2
     bit_size: 1
   - name: TRACE_IOEN
-    description: Trace pin assignment control
+    description: Trace pin enable
     bit_offset: 5
     bit_size: 1
   - name: TRACE_MODE
     description: Trace pin assignment control
     bit_offset: 6
     bit_size: 2
+    enum: TRACE_MODE
 fieldset/IDCODE:
   description: DBGMCU_IDCODE
   fields:
   - name: DEV_ID
     description: Device identifier
     bit_offset: 0
-    bit_size: 16
+    bit_size: 12
   - name: REV_ID
-    description: Revision identifie
+    description: Revision identifier
     bit_offset: 16
     bit_size: 16
+enum/TRACE_MODE:
+  bit_size: 2
+  variants:
+  - name: Async
+    description: TRACE pin assignment for asynchronous mode.
+    value: 0
+  - name: Sync1
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 1.
+    value: 1
+  - name: Sync2
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 2.
+    value: 2
+  - name: Sync4
+    description: TRACE pin assignment for synchronous mode with a TRACEDATA size of 4.
+    value: 3

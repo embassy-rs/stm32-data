@@ -14,14 +14,14 @@ block/PLAY:
     byte_offset: 8
     fieldset: PRIVCFGR
   - name: FILTCFG
-    description: PLAY filter 0 configuration register.
+    description: PLAY filter x configuration register.
     byte_offset: 32
     fieldset: FILTCFG
     array:
       len: 16
       stride: 4
   - name: LECFG1
-    description: PLAY logic element 0 configuration register 1.
+    description: PLAY logic element x configuration register 1.
     byte_offset: 96
     fieldset: LECFG1
     array:
@@ -35,7 +35,7 @@ block/PLAY:
       len: 16
       stride: 4
   - name: OUTCFG
-    description: PLAY output 0 configuration register.
+    description: PLAY output x configuration register.
     byte_offset: 256
     fieldset: OUTCFG
     array:
@@ -260,9 +260,10 @@ fieldset/LECFG2:
   description: PLAY logic element x configuration register 2.
   fields:
   - name: IN_SEL
-    description: Logic element input y selection.
+    description: Logic element input y selection. LEOUTDk reads as 0 when LEk cannot be cascaded into this logic element.
     bit_offset: 0
     bit_size: 6
+    enum: IN_SEL
     array:
       len: 4
       stride: 6
@@ -270,6 +271,7 @@ fieldset/LECFG2:
     description: Clock enable selection.
     bit_offset: 24
     bit_size: 6
+    enum: CK_SEL
 fieldset/MSR:
   description: PLAY miscellaneous status register.
   fields:
@@ -305,6 +307,7 @@ fieldset/OUTCFG:
     description: Output source selection.
     bit_offset: 0
     bit_size: 5
+    enum: OUT_SEL
 fieldset/PRIVCFGR:
   description: PLAY privilege attributes configuration register.
   fields:
@@ -312,6 +315,7 @@ fieldset/PRIVCFGR:
     description: Privilege access control.
     bit_offset: 0
     bit_size: 2
+    enum: PRIV
 fieldset/SECCFGR:
   description: PLAY security attributes configuration register.
   fields:
@@ -319,6 +323,7 @@ fieldset/SECCFGR:
     description: Secure access control.
     bit_offset: 0
     bit_size: 2
+    enum: SEC
 fieldset/SWIN:
   description: PLAY software input status register.
   fields:
@@ -349,15 +354,162 @@ fieldset/SWINSET:
     array:
       len: 16
       stride: 1
-enum/FLAG_EDGE:
-  bit_size: 1
+enum/CK_SEL:
+  bit_size: 6
   variants:
-  - name: FALLING
-    description: Is set by a falling edge on leouty.
+  - name: DISABLE
+    description: Clock disabled.
     value: 0
-  - name: RISING
-    description: Is set by a rising edge on leouty.
+  - name: ALWAYS
+    description: Always enabled.
     value: 1
+  - name: SWIN_WE
+    description: Pulse on write to PLAY_SWIN.
+    value: 2
+  - name: LEOUTR0
+    description: LE0 registered output (excluding own LE).
+    value: 16
+  - name: LEOUTR1
+    description: LE1 registered output (excluding own LE).
+    value: 17
+  - name: LEOUTR2
+    description: LE2 registered output (excluding own LE).
+    value: 18
+  - name: LEOUTR3
+    description: LE3 registered output (excluding own LE).
+    value: 19
+  - name: LEOUTR4
+    description: LE4 registered output (excluding own LE).
+    value: 20
+  - name: LEOUTR5
+    description: LE5 registered output (excluding own LE).
+    value: 21
+  - name: LEOUTR6
+    description: LE6 registered output (excluding own LE).
+    value: 22
+  - name: LEOUTR7
+    description: LE7 registered output (excluding own LE).
+    value: 23
+  - name: LEOUTR8
+    description: LE8 registered output (excluding own LE).
+    value: 24
+  - name: LEOUTR9
+    description: LE9 registered output (excluding own LE).
+    value: 25
+  - name: LEOUTR10
+    description: LE10 registered output (excluding own LE).
+    value: 26
+  - name: LEOUTR11
+    description: LE11 registered output (excluding own LE).
+    value: 27
+  - name: LEOUTR12
+    description: LE12 registered output (excluding own LE).
+    value: 28
+  - name: LEOUTR13
+    description: LE13 registered output (excluding own LE).
+    value: 29
+  - name: LEOUTR14
+    description: LE14 registered output (excluding own LE).
+    value: 30
+  - name: LEOUTR15
+    description: LE15 registered output (excluding own LE).
+    value: 31
+  - name: IN0
+    description: Input signal in0.
+    value: 32
+  - name: IN1
+    description: Input signal in1.
+    value: 33
+  - name: IN2
+    description: Input signal in2.
+    value: 34
+  - name: IN3
+    description: Input signal in3.
+    value: 35
+  - name: IN4
+    description: Input signal in4.
+    value: 36
+  - name: IN5
+    description: Input signal in5.
+    value: 37
+  - name: IN6
+    description: Input signal in6.
+    value: 38
+  - name: IN7
+    description: Input signal in7.
+    value: 39
+  - name: IN8
+    description: Input signal in8.
+    value: 40
+  - name: IN9
+    description: Input signal in9.
+    value: 41
+  - name: IN10
+    description: Input signal in10.
+    value: 42
+  - name: IN11
+    description: Input signal in11.
+    value: 43
+  - name: IN12
+    description: Input signal in12.
+    value: 44
+  - name: IN13
+    description: Input signal in13.
+    value: 45
+  - name: IN14
+    description: Input signal in14.
+    value: 46
+  - name: IN15
+    description: Input signal in15.
+    value: 47
+  - name: SWIN0
+    description: Software input swin0.
+    value: 48
+  - name: SWIN1
+    description: Software input swin1.
+    value: 49
+  - name: SWIN2
+    description: Software input swin2.
+    value: 50
+  - name: SWIN3
+    description: Software input swin3.
+    value: 51
+  - name: SWIN4
+    description: Software input swin4.
+    value: 52
+  - name: SWIN5
+    description: Software input swin5.
+    value: 53
+  - name: SWIN6
+    description: Software input swin6.
+    value: 54
+  - name: SWIN7
+    description: Software input swin7.
+    value: 55
+  - name: SWIN8
+    description: Software input swin8.
+    value: 56
+  - name: SWIN9
+    description: Software input swin9.
+    value: 57
+  - name: SWIN10
+    description: Software input swin10.
+    value: 58
+  - name: SWIN11
+    description: Software input swin11.
+    value: 59
+  - name: SWIN12
+    description: Software input swin12.
+    value: 60
+  - name: SWIN13
+    description: Software input swin13.
+    value: 61
+  - name: SWIN14
+    description: Software input swin14.
+    value: 62
+  - name: SWIN15
+    description: Software input swin15.
+    value: 63
 enum/FILTCFG_EDGEDET:
   bit_size: 2
   variants:
@@ -372,4 +524,331 @@ enum/FILTCFG_EDGEDET:
     value: 2
   - name: BOTH
     description: A rising or falling edge transition on the input is converted into a positive pulse of 1 play_clk cycle.
+    value: 3
+enum/FLAG_EDGE:
+  bit_size: 1
+  variants:
+  - name: FALLING
+    description: Is set by a falling edge on leouty.
+    value: 0
+  - name: RISING
+    description: Is set by a rising edge on leouty.
+    value: 1
+enum/IN_SEL:
+  bit_size: 6
+  variants:
+  - name: LEOUTD0
+    description: LE0 direct output.
+    value: 0
+  - name: LEOUTD1
+    description: LE1 direct output.
+    value: 1
+  - name: LEOUTD2
+    description: LE2 direct output.
+    value: 2
+  - name: LEOUTD3
+    description: LE3 direct output.
+    value: 3
+  - name: LEOUTD4
+    description: LE4 direct output.
+    value: 4
+  - name: LEOUTD5
+    description: LE5 direct output.
+    value: 5
+  - name: LEOUTD6
+    description: LE6 direct output.
+    value: 6
+  - name: LEOUTD7
+    description: LE7 direct output.
+    value: 7
+  - name: LEOUTD8
+    description: LE8 direct output.
+    value: 8
+  - name: LEOUTD9
+    description: LE9 direct output.
+    value: 9
+  - name: LEOUTD10
+    description: LE10 direct output.
+    value: 10
+  - name: LEOUTD11
+    description: LE11 direct output.
+    value: 11
+  - name: LEOUTD12
+    description: LE12 direct output.
+    value: 12
+  - name: LEOUTD13
+    description: LE13 direct output.
+    value: 13
+  - name: LEOUTD14
+    description: LE14 direct output.
+    value: 14
+  - name: LEOUTD15
+    description: LE15 direct output.
+    value: 15
+  - name: LEOUTR0
+    description: LE0 registered output.
+    value: 16
+  - name: LEOUTR1
+    description: LE1 registered output.
+    value: 17
+  - name: LEOUTR2
+    description: LE2 registered output.
+    value: 18
+  - name: LEOUTR3
+    description: LE3 registered output.
+    value: 19
+  - name: LEOUTR4
+    description: LE4 registered output.
+    value: 20
+  - name: LEOUTR5
+    description: LE5 registered output.
+    value: 21
+  - name: LEOUTR6
+    description: LE6 registered output.
+    value: 22
+  - name: LEOUTR7
+    description: LE7 registered output.
+    value: 23
+  - name: LEOUTR8
+    description: LE8 registered output.
+    value: 24
+  - name: LEOUTR9
+    description: LE9 registered output.
+    value: 25
+  - name: LEOUTR10
+    description: LE10 registered output.
+    value: 26
+  - name: LEOUTR11
+    description: LE11 registered output.
+    value: 27
+  - name: LEOUTR12
+    description: LE12 registered output.
+    value: 28
+  - name: LEOUTR13
+    description: LE13 registered output.
+    value: 29
+  - name: LEOUTR14
+    description: LE14 registered output.
+    value: 30
+  - name: LEOUTR15
+    description: LE15 registered output.
+    value: 31
+  - name: IN0
+    description: Input signal in0.
+    value: 32
+  - name: IN1
+    description: Input signal in1.
+    value: 33
+  - name: IN2
+    description: Input signal in2.
+    value: 34
+  - name: IN3
+    description: Input signal in3.
+    value: 35
+  - name: IN4
+    description: Input signal in4.
+    value: 36
+  - name: IN5
+    description: Input signal in5.
+    value: 37
+  - name: IN6
+    description: Input signal in6.
+    value: 38
+  - name: IN7
+    description: Input signal in7.
+    value: 39
+  - name: IN8
+    description: Input signal in8.
+    value: 40
+  - name: IN9
+    description: Input signal in9.
+    value: 41
+  - name: IN10
+    description: Input signal in10.
+    value: 42
+  - name: IN11
+    description: Input signal in11.
+    value: 43
+  - name: IN12
+    description: Input signal in12.
+    value: 44
+  - name: IN13
+    description: Input signal in13.
+    value: 45
+  - name: IN14
+    description: Input signal in14.
+    value: 46
+  - name: IN15
+    description: Input signal in15.
+    value: 47
+  - name: SWIN0
+    description: Software input swin0.
+    value: 48
+  - name: SWIN1
+    description: Software input swin1.
+    value: 49
+  - name: SWIN2
+    description: Software input swin2.
+    value: 50
+  - name: SWIN3
+    description: Software input swin3.
+    value: 51
+  - name: SWIN4
+    description: Software input swin4.
+    value: 52
+  - name: SWIN5
+    description: Software input swin5.
+    value: 53
+  - name: SWIN6
+    description: Software input swin6.
+    value: 54
+  - name: SWIN7
+    description: Software input swin7.
+    value: 55
+  - name: SWIN8
+    description: Software input swin8.
+    value: 56
+  - name: SWIN9
+    description: Software input swin9.
+    value: 57
+  - name: SWIN10
+    description: Software input swin10.
+    value: 58
+  - name: SWIN11
+    description: Software input swin11.
+    value: 59
+  - name: SWIN12
+    description: Software input swin12.
+    value: 60
+  - name: SWIN13
+    description: Software input swin13.
+    value: 61
+  - name: SWIN14
+    description: Software input swin14.
+    value: 62
+  - name: SWIN15
+    description: Software input swin15.
+    value: 63
+enum/OUT_SEL:
+  bit_size: 5
+  variants:
+  - name: LEOUTD0
+    description: LE0 direct output.
+    value: 0
+  - name: LEOUTD1
+    description: LE1 direct output.
+    value: 1
+  - name: LEOUTD2
+    description: LE2 direct output.
+    value: 2
+  - name: LEOUTD3
+    description: LE3 direct output.
+    value: 3
+  - name: LEOUTD4
+    description: LE4 direct output.
+    value: 4
+  - name: LEOUTD5
+    description: LE5 direct output.
+    value: 5
+  - name: LEOUTD6
+    description: LE6 direct output.
+    value: 6
+  - name: LEOUTD7
+    description: LE7 direct output.
+    value: 7
+  - name: LEOUTD8
+    description: LE8 direct output.
+    value: 8
+  - name: LEOUTD9
+    description: LE9 direct output.
+    value: 9
+  - name: LEOUTD10
+    description: LE10 direct output.
+    value: 10
+  - name: LEOUTD11
+    description: LE11 direct output.
+    value: 11
+  - name: LEOUTD12
+    description: LE12 direct output.
+    value: 12
+  - name: LEOUTD13
+    description: LE13 direct output.
+    value: 13
+  - name: LEOUTD14
+    description: LE14 direct output.
+    value: 14
+  - name: LEOUTD15
+    description: LE15 direct output.
+    value: 15
+  - name: LEOUTR0
+    description: LE0 registered output.
+    value: 16
+  - name: LEOUTR1
+    description: LE1 registered output.
+    value: 17
+  - name: LEOUTR2
+    description: LE2 registered output.
+    value: 18
+  - name: LEOUTR3
+    description: LE3 registered output.
+    value: 19
+  - name: LEOUTR4
+    description: LE4 registered output.
+    value: 20
+  - name: LEOUTR5
+    description: LE5 registered output.
+    value: 21
+  - name: LEOUTR6
+    description: LE6 registered output.
+    value: 22
+  - name: LEOUTR7
+    description: LE7 registered output.
+    value: 23
+  - name: LEOUTR8
+    description: LE8 registered output.
+    value: 24
+  - name: LEOUTR9
+    description: LE9 registered output.
+    value: 25
+  - name: LEOUTR10
+    description: LE10 registered output.
+    value: 26
+  - name: LEOUTR11
+    description: LE11 registered output.
+    value: 27
+  - name: LEOUTR12
+    description: LE12 registered output.
+    value: 28
+  - name: LEOUTR13
+    description: LE13 registered output.
+    value: 29
+  - name: LEOUTR14
+    description: LE14 registered output.
+    value: 30
+  - name: LEOUTR15
+    description: LE15 registered output.
+    value: 31
+enum/PRIV:
+  bit_size: 2
+  variants:
+  - name: NONE
+    description: All registers are accessible in unprivileged or privileged state.
+    value: 0
+  - name: CONFIG
+    description: Configuration registers can only be accessed in privileged state.
+    value: 1
+  - name: ALL
+    description: All registers are accessible in privileged state only.
+    value: 3
+enum/SEC:
+  bit_size: 2
+  variants:
+  - name: NONE
+    description: All registers are accessible in nonsecure or secure state.
+    value: 0
+  - name: CONFIG
+    description: Configuration registers can only be accessed in secure state.
+    value: 1
+  - name: ALL
+    description: All registers are accessible in secure state only.
     value: 3

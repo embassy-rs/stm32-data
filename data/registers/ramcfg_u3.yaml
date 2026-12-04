@@ -1,0 +1,178 @@
+block/RAMCFG:
+  description: RAMs configuration controller.
+  items:
+  - name: M1CR
+    description: RAMCFG memory 1 (SRAM1) control register.
+    byte_offset: 0
+    fieldset: CR_NOECC
+  - name: M1ISR
+    description: RAMCFG memory 1 (SRAM1) interrupt status register.
+    byte_offset: 8
+    access: Read
+    fieldset: ISR_NOECC
+  - name: M1ERKEYR
+    description: RAMCFG memory 1 (SRAM1) erase key register.
+    byte_offset: 40
+    access: Write
+    fieldset: ERKEYR
+  - name: M2CR
+    description: RAMCFG memory 2 (SRAM2) control register.
+    byte_offset: 64
+    fieldset: CR
+  - name: M2IER
+    description: RAMCFG memory 2 (SRAM2) interrupt enable register.
+    byte_offset: 68
+    fieldset: IER
+  - name: M2ISR
+    description: RAMCFG memory 2 (SRAM2) interrupt status register.
+    byte_offset: 72
+    access: Read
+    fieldset: ISR
+  - name: M2PEAR
+    description: RAMCFG memory 2 (SRAM2) parity error address register.
+    byte_offset: 80
+    access: Read
+    fieldset: PEAR
+  - name: M2ICR
+    description: RAMCFG memory 2 (SRAM2) interrupt clear register.
+    byte_offset: 84
+    fieldset: ICR
+  - name: M2WPR1
+    description: RAMCFG memory 2 (SRAM2) write protection register 1.
+    byte_offset: 88
+    fieldset: WPR
+  - name: M2WPR2
+    description: RAMCFG memory 2 (SRAM2) write protection register 2.
+    byte_offset: 92
+    fieldset: WPR
+  - name: M2PARKEYR
+    description: RAMCFG memory 2 (SRAM2) parity key register.
+    byte_offset: 100
+    access: Write
+    fieldset: PARKEYR
+  - name: M2ERKEYR
+    description: RAMCFG memory 2 (SRAM2) erase key register.
+    byte_offset: 104
+    access: Write
+    fieldset: ERKEYR
+  - name: M3CR
+    description: RAMCFG memory 3 (SRAM3) control register. Only on STM32U3B5/3C5.
+    byte_offset: 128
+    fieldset: CR
+  - name: M3IER
+    description: RAMCFG memory 3 (SRAM3) interrupt enable register. Only on STM32U3B5/3C5.
+    byte_offset: 132
+    fieldset: IER
+  - name: M3ISR
+    description: RAMCFG memory 3 (SRAM3) interrupt status register. Only on STM32U3B5/3C5.
+    byte_offset: 136
+    access: Read
+    fieldset: ISR
+  - name: M3PEAR
+    description: RAMCFG memory 3 (SRAM3) parity error address register. Only on STM32U3B5/3C5.
+    byte_offset: 144
+    access: Read
+    fieldset: PEAR
+  - name: M3ICR
+    description: RAMCFG memory 3 (SRAM3) interrupt clear register. Only on STM32U3B5/3C5.
+    byte_offset: 148
+    fieldset: ICR
+  - name: M3PARKEYR
+    description: RAMCFG memory 3 (SRAM3) parity key register. Only on STM32U3B5/3C5.
+    byte_offset: 164
+    access: Write
+    fieldset: PARKEYR
+  - name: M3ERKEYR
+    description: RAMCFG memory 3 (SRAM3) erase key register. Only on STM32U3B5/3C5.
+    byte_offset: 168
+    access: Write
+    fieldset: ERKEYR
+fieldset/CR:
+  description: RAMCFG memory control register (memories with parity).
+  fields:
+  - name: PCE
+    description: Parity check enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: ALE
+    description: Address latch enable in case of parity error.
+    bit_offset: 4
+    bit_size: 1
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+fieldset/CR_NOECC:
+  description: RAMCFG memory control register (memories without parity).
+  fields:
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+fieldset/ERKEYR:
+  description: RAMCFG memory erase key register.
+  fields:
+  - name: ERASEKEY
+    description: Erase write protection key.
+    bit_offset: 0
+    bit_size: 8
+fieldset/ICR:
+  description: RAMCFG memory interrupt clear register.
+  fields:
+  - name: CPED
+    description: Clear parity error detected.
+    bit_offset: 1
+    bit_size: 1
+fieldset/IER:
+  description: RAMCFG memory interrupt enable register.
+  fields:
+  - name: PEIE
+    description: Parity error interrupt enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: PENMI
+    description: Parity error NMI.
+    bit_offset: 3
+    bit_size: 1
+fieldset/ISR:
+  description: RAMCFG memory interrupt status register (memories with parity).
+  fields:
+  - name: PED
+    description: Parity error detected.
+    bit_offset: 1
+    bit_size: 1
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/ISR_NOECC:
+  description: RAMCFG memory interrupt status register (memories without parity).
+  fields:
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/PARKEYR:
+  description: RAMCFG memory parity key register.
+  fields:
+  - name: PARKEY
+    description: Parity write protection key.
+    bit_offset: 0
+    bit_size: 8
+fieldset/PEAR:
+  description: RAMCFG memory parity error address register.
+  fields:
+  - name: PEA
+    description: Parity error address.
+    bit_offset: 0
+    bit_size: 32
+fieldset/WPR:
+  description: RAMCFG memory write protection register.
+  fields:
+  - name: PWP
+    description: SRAM 1-Kbyte page write protection (index 0 is the lowest page covered by this register).
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 32
+      stride: 1

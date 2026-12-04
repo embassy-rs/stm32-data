@@ -2,6 +2,7 @@ block/DBGMCU:
   description: DBGMCU Address block.
   items:
   - name: IDCODE
+    description: DBGMCU identity code register.
     byte_offset: 0
     access: Read
     fieldset: IDCODE
@@ -29,21 +30,20 @@ block/DBGMCU:
     description: DBGMCU AHB1 peripheral freeze register.
     byte_offset: 32
     fieldset: AHB1FZR
-  - name: DBGMCU_SR
+  - name: SR
     description: DBGMCU status register.
     byte_offset: 252
     access: Read
-    fieldset: DBGMCU_SR
-  - name: DBGMCU_DBG_AUTH_HOST
+    fieldset: SR
+  - name: AUTH_HOST
     description: DBGMCU debug host authentication register.
     byte_offset: 256
-    access: Write
-    fieldset: DBGMCU_DBG_AUTH_HOST
-  - name: DBGMCU_DBG_AUTH_DEVICE
+    fieldset: AUTH_HOST
+  - name: AUTH_DEVICE
     description: DBGMCU debug device authentication register.
     byte_offset: 260
     access: Read
-    fieldset: DBGMCU_DBG_AUTH_DEVICE
+    fieldset: AUTH_DEVICE
   - name: PIDR4
     description: DBGMCU CoreSight peripheral identity register 4.
     byte_offset: 4048
@@ -92,139 +92,155 @@ block/DBGMCU:
 fieldset/AHB1FZR:
   description: DBGMCU AHB1 peripheral freeze register.
   fields:
-  - name: DBG_GPDMA_STOP
-    description: 'None 0: normal operation. GPDMA channel y continues to operate while CPU is in debug mode. 1: stop in debug. GPDMA channel y is frozen while CPU is in debug mode.'
+  - name: GPDMA1
+    description: '0: normal operation. GPDMA channel y continues to operate while CPU is in debug mode. 1: stop in debug. GPDMA channel y is frozen while CPU is in debug mode.'
     bit_offset: 0
     bit_size: 1
     array:
       len: 12
       stride: 1
+  - name: HSP1
+    description: '0: normal operation. HSP1 continues to operate while CPU is in debug mode. 1: stop in debug. HSP1 is frozen while CPU is in debug mode. Only available on STM32U3B5/3C5.'
+    bit_offset: 16
+    bit_size: 1
 fieldset/APB1HFZR:
   description: DBGMCU APB1H peripheral freeze register.
   fields:
-  - name: DBG_LPTIM2_STOP
-    description: 'None 0: normal operation. LPTIM2 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM2 is frozen while CPU is in debug mode.'
+  - name: I2C4
+    description: '0: normal operation. I2C4 SMBUS timeout continues to operate while CPU is in debug mode. 1: stop in debug. I2C4 SMBUS timeout is frozen while CPU is in debug mode. Only available on STM32U3B5/3C5.'
+    bit_offset: 1
+    bit_size: 1
+  - name: LPTIM2
+    description: '0: normal operation. LPTIM2 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM2 is frozen while CPU is in debug mode.'
     bit_offset: 5
     bit_size: 1
 fieldset/APB1LFZR:
   description: DBGMCU APB1L peripheral freeze register.
   fields:
-  - name: DBG_TIM2_STOP
-    description: 'None 0: normal operation. TIM2 continues to operate while CPU is in debug mode. 1: stop in debug. TIM2 is frozen while CPU is in debug mode.'
+  - name: TIM2
+    description: '0: normal operation. TIM2 continues to operate while CPU is in debug mode. 1: stop in debug. TIM2 is frozen while CPU is in debug mode.'
     bit_offset: 0
     bit_size: 1
-  - name: DBG_TIM3_STOP
-    description: 'None 0: normal operation. TIM3 continues to operate while CPU is in debug mode. 1: stop in debug. TIM3 is frozen while CPU is in debug mode.'
+  - name: TIM3
+    description: '0: normal operation. TIM3 continues to operate while CPU is in debug mode. 1: stop in debug. TIM3 is frozen while CPU is in debug mode.'
     bit_offset: 1
     bit_size: 1
-  - name: DBG_TIM4_STOP
-    description: 'None 0: normal operation. TIM4 continues to operate while CPU is in debug mode. 1: stop in debug. TIM4 is frozen while CPU is in debug mode.'
+  - name: TIM4
+    description: '0: normal operation. TIM4 continues to operate while CPU is in debug mode. 1: stop in debug. TIM4 is frozen while CPU is in debug mode.'
     bit_offset: 2
     bit_size: 1
-  - name: DBG_TIM6_STOP
-    description: 'None 0: normal operation. TIM6 continues to operate while CPU is in debug mode. 1: stop in debug. TIM6 is frozen while CPU is in debug mode.'
+  - name: TIM6
+    description: '0: normal operation. TIM6 continues to operate while CPU is in debug mode. 1: stop in debug. TIM6 is frozen while CPU is in debug mode.'
     bit_offset: 4
     bit_size: 1
-  - name: DBG_TIM7_STOP
-    description: 'None 0: normal operation. TIM7 continues to operate while CPU is in debug mode. 1: stop in debug. TIM7 is frozen while CPU is in debug mode.'
+  - name: TIM7
+    description: '0: normal operation. TIM7 continues to operate while CPU is in debug mode. 1: stop in debug. TIM7 is frozen while CPU is in debug mode.'
     bit_offset: 5
     bit_size: 1
-  - name: DBG_WWDG_STOP
-    description: 'None 0: normal operation. WWDG continues to operate while CPU is in debug mode. 1: stop in debug. WWDG is frozen while CPU is in debug mode.'
+  - name: WWDG
+    description: '0: normal operation. WWDG continues to operate while CPU is in debug mode. 1: stop in debug. WWDG is frozen while CPU is in debug mode.'
     bit_offset: 11
     bit_size: 1
-  - name: DBG_IWDG_STOP
-    description: 'None 0: normal operation. IWDG continues to operate while CPU is in debug mode. 1: stop in debug. IWDG is frozen while CPU is in debug mode.'
+  - name: IWDG
+    description: '0: normal operation. IWDG continues to operate while CPU is in debug mode. 1: stop in debug. IWDG is frozen while CPU is in debug mode.'
     bit_offset: 12
     bit_size: 1
-  - name: DBG_I2C1_STOP
-    description: 'None 0: normal operation. I2C1 SMBUS timeout continues to operate while CPU is in debug mode. 1: stop in debug. I2C1 SMBUS timeout is frozen while CPU is in debug mode.'
+  - name: I2C1
+    description: '0: normal operation. I2C1 SMBUS timeout continues to operate while CPU is in debug mode. 1: stop in debug. I2C1 SMBUS timeout is frozen while CPU is in debug mode.'
     bit_offset: 21
     bit_size: 1
-  - name: DBG_I2C2_STOP
-    description: 'None 0: normal operation. I2C2 SMBUS timeout continues to operate while CPU is in debug mode. 1: stop in debug. I2C2 SMBUS timeout is frozen while CPU is in debug mode.'
+  - name: I2C2
+    description: '0: normal operation. I2C2 SMBUS timeout continues to operate while CPU is in debug mode. 1: stop in debug. I2C2 SMBUS timeout is frozen while CPU is in debug mode.'
     bit_offset: 22
     bit_size: 1
-  - name: DBG_I3C1_STOP
-    description: 'None 0: normal operation. I3C1 timeout continues to operate while CPU is in debug mode. 1: stop in debug. I3C1 timeout is frozen while CPU is in debug mode.'
+  - name: I3C1
+    description: '0: normal operation. I3C1 timeout continues to operate while CPU is in debug mode. 1: stop in debug. I3C1 timeout is frozen while CPU is in debug mode.'
     bit_offset: 23
     bit_size: 1
-  - name: DBG_RTC_STOP
-    description: 'None 0: normal operation. RTC continues to operate while CPU is in debug mode. 1: stop in debug. RTC is frozen while CPU is in debug mode.'
+  - name: RTC
+    description: '0: normal operation. RTC continues to operate while CPU is in debug mode. 1: stop in debug. RTC is frozen while CPU is in debug mode.'
     bit_offset: 30
     bit_size: 1
 fieldset/APB2FZR:
   description: DBGMCU APB2 peripheral freeze register.
   fields:
-  - name: DBG_TIM1_STOP
-    description: 'None 0: normal operation. TIM1 continues to operate while CPU is in debug mode. 1: stop in debug. TIM1 is frozen while CPU is in debug mode.'
+  - name: TIM1
+    description: '0: normal operation. TIM1 continues to operate while CPU is in debug mode. 1: stop in debug. TIM1 is frozen while CPU is in debug mode.'
     bit_offset: 11
     bit_size: 1
-  - name: DBG_TIM15_STOP
-    description: 'None 0: normal operation. TIM15 continues to operate while CPU is in debug mode. 1: stop in debug. TIM15 is frozen while CPU is in debug mode.'
+  - name: TIM8
+    description: '0: normal operation. TIM8 continues to operate while CPU is in debug mode. 1: stop in debug. TIM8 is frozen while CPU is in debug mode. Only available on STM32U3B5/3C5.'
+    bit_offset: 13
+    bit_size: 1
+  - name: TIM12
+    description: '0: normal operation. TIM12 continues to operate while CPU is in debug mode. 1: stop in debug. TIM12 is frozen while CPU is in debug mode. Only available on STM32U3B5/3C5.'
+    bit_offset: 15
+    bit_size: 1
+  - name: TIM15
+    description: '0: normal operation. TIM15 continues to operate while CPU is in debug mode. 1: stop in debug. TIM15 is frozen while CPU is in debug mode.'
     bit_offset: 16
     bit_size: 1
-  - name: DBG_TIM16_STOP
-    description: 'None 0: normal operation. TIM16 continues to operate while CPU is in debug mode. 1: stop in debug. TIM16 is frozen while CPU is in debug mode.'
+  - name: TIM16
+    description: '0: normal operation. TIM16 continues to operate while CPU is in debug mode. 1: stop in debug. TIM16 is frozen while CPU is in debug mode.'
     bit_offset: 17
     bit_size: 1
-  - name: DBG_TIM17_STOP
-    description: 'None 0: normal operation. TIM17 continues to operate while CPU is in debug mode. 1: stop in debug. TIM17 is frozen while CPU is in debug mode.'
+  - name: TIM17
+    description: '0: normal operation. TIM17 continues to operate while CPU is in debug mode. 1: stop in debug. TIM17 is frozen while CPU is in debug mode.'
     bit_offset: 18
     bit_size: 1
-  - name: DBG_I3C2_STOP
-    description: 'None 0: normal operation. I3C2 timeout continues to operate while CPU is in debug mode. 1: stop in debug. I3C2 timeout is frozen while CPU is in debug mode.'
+  - name: I3C2
+    description: '0: normal operation. I3C2 timeout continues to operate while CPU is in debug mode. 1: stop in debug. I3C2 timeout is frozen while CPU is in debug mode.'
     bit_offset: 27
     bit_size: 1
 fieldset/APB3FZR:
   description: DBGMCU APB3 peripheral freeze register.
   fields:
-  - name: DBG_I2C3_STOP
-    description: 'None 0: normal operation. I2C3 continues to operate while CPU is in debug mode. 1: stop in debug. I2C3 is frozen while CPU is in debug mode.'
+  - name: I2C3
+    description: '0: normal operation. I2C3 continues to operate while CPU is in debug mode. 1: stop in debug. I2C3 is frozen while CPU is in debug mode.'
     bit_offset: 10
     bit_size: 1
-  - name: DBG_LPTIM1_STOP
-    description: 'None 0: normal operation. LPTIM1 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM1 is frozen while CPU is in debug mode.'
+  - name: LPTIM1
+    description: '0: normal operation. LPTIM1 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM1 is frozen while CPU is in debug mode.'
     bit_offset: 17
     bit_size: 1
-  - name: DBG_LPTIM3_STOP
-    description: 'None 0: normal operation. LPTIM3 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM3 is frozen while CPU is in debug mode.'
+  - name: LPTIM3
+    description: '0: normal operation. LPTIM3 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM3 is frozen while CPU is in debug mode.'
     bit_offset: 18
     bit_size: 1
-  - name: DBG_LPTIM4_STOP
-    description: 'None 0: normal operation. LPTIM4 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM4 is frozen while CPU is in debug mode.'
+  - name: LPTIM4
+    description: '0: normal operation. LPTIM4 continues to operate while CPU is in debug mode. 1: stop in debug. LPTIM4 is frozen while CPU is in debug mode.'
     bit_offset: 19
     bit_size: 1
 fieldset/CIDR0:
   description: DBGMCU CoreSight component identity register 0.
   fields:
   - name: PREAMBLE
-    description: 'None 0x0D: common identification value.'
+    description: '0x0D: common identification value.'
     bit_offset: 0
     bit_size: 8
 fieldset/CIDR1:
   description: DBGMCU CoreSight component identity register 1.
   fields:
   - name: PREAMBLE
-    description: 'None 0x0: common identification value.'
+    description: '0x0: common identification value.'
     bit_offset: 0
     bit_size: 4
   - name: CLASS
-    description: 'None 0xF: Non-CoreSight component.'
+    description: '0xF: Non-CoreSight component.'
     bit_offset: 4
     bit_size: 4
 fieldset/CIDR2:
   description: DBGMCU CoreSight component identity register 2.
   fields:
   - name: PREAMBLE
-    description: 'None 0x05: common identification value.'
+    description: '0x05: common identification value.'
     bit_offset: 0
     bit_size: 8
 fieldset/CIDR3:
   description: DBGMCU CoreSight component identity register 3.
   fields:
   - name: PREAMBLE
-    description: 'None 0xB1: common identification value.'
+    description: '0xB1: common identification value.'
     bit_offset: 0
     bit_size: 8
 fieldset/CR:
@@ -239,7 +255,7 @@ fieldset/CR:
     bit_offset: 2
     bit_size: 1
   - name: TRACE_IOEN
-    description: 'None 0: disabled-trace pins not assigned 1: enabled-trace pins assigned according to the value of TRACE_MODE field.'
+    description: 'Trace pin enable. 0: disabled-trace pins not assigned 1: enabled-trace pins assigned according to the value of TRACE_MODE field.'
     bit_offset: 4
     bit_size: 1
   - name: TRACE_EN
@@ -247,24 +263,25 @@ fieldset/CR:
     bit_offset: 5
     bit_size: 1
   - name: TRACE_MODE
-    description: 'None 0x0: trace pins assigned for asynchronous mode (TRACESWO) 0x1: trace pins assigned for synchronous mode with a port width of 1 (TRACECK, TRACED0) 0x2: trace pins assigned for synchronous mode with a port width of 2 ((TRACECK, TRACED0-1) 0x3: trace pins assigned for synchronous mode with a port width of 4 ((TRACECK, TRACED0-3).'
+    description: 'Trace pin assignment. 0x0: trace pins assigned for asynchronous mode (TRACESWO) 0x1: trace pins assigned for synchronous mode with a port width of 1 (TRACECK, TRACED0) 0x2: trace pins assigned for synchronous mode with a port width of 2 ((TRACECK, TRACED0-1) 0x3: trace pins assigned for synchronous mode with a port width of 4 ((TRACECK, TRACED0-3).'
     bit_offset: 6
     bit_size: 2
-fieldset/DBGMCU_DBG_AUTH_DEVICE:
+    enum: TRACE_MODE
+fieldset/AUTH_DEVICE:
   description: DBGMCU debug device authentication register.
   fields:
   - name: AUTH_ID
     description: Device specific ID used for RDP regression.
     bit_offset: 0
     bit_size: 32
-fieldset/DBGMCU_DBG_AUTH_HOST:
+fieldset/AUTH_HOST:
   description: DBGMCU debug host authentication register.
   fields:
   - name: AUTH_KEY
-    description: The device specific 64-bit authentication key (OEM key) must be written to this register (in two successive 32-bit writes, least significant word first) to permit RDP regression. Writing a wrong key locks access to the device and prevent code execution from the Flash memory.
+    description: The device specific 128-bit authentication key (OEM key) must be written to this register (in four successive 32-bit writes, least significant word first) to permit RDP regression. Writing a wrong key locks access to the device and prevent code execution from the Flash memory.
     bit_offset: 0
     bit_size: 32
-fieldset/DBGMCU_SR:
+fieldset/SR:
   description: DBGMCU status register.
   fields:
   - name: AP_PRESENT
@@ -279,65 +296,80 @@ fieldset/IDCODE:
   description: DBGMCU identity code register.
   fields:
   - name: DEV_ID
-    description: 'None 0x454: STM32U375/385.'
+    description: 'Device identifier. 0x42A: STM32U3B5/3C5. 0x42B: STM32U356/366. 0x454: STM32U375/385.'
     bit_offset: 0
     bit_size: 12
   - name: REV_ID
-    description: 'None 0x0001: revision A.'
+    description: 'Revision identifier. 0x1000: revision A. 0x1001: revision Z.'
     bit_offset: 16
     bit_size: 16
 fieldset/PIDR0:
   description: DBGMCU CoreSight peripheral identity register 0.
   fields:
   - name: PARTNUM
-    description: 'None 0x00: DBGMCU part number.'
+    description: '0x00: DBGMCU part number.'
     bit_offset: 0
     bit_size: 8
 fieldset/PIDR1:
   description: DBGMCU CoreSight peripheral identity register 1.
   fields:
   - name: PARTNUM
-    description: 'None 0x0: DBGMCU part number.'
+    description: '0x0: DBGMCU part number.'
     bit_offset: 0
     bit_size: 4
   - name: JEP106ID
-    description: 'None 0x0: STMicroelectronics JEDEC code.'
+    description: '0x0: STMicroelectronics JEDEC code.'
     bit_offset: 4
     bit_size: 4
 fieldset/PIDR2:
   description: DBGMCU CoreSight peripheral identity register 2.
   fields:
   - name: JEP106ID
-    description: 'None 0x2: STMicroelectronics JEDEC code.'
+    description: '0x2: STMicroelectronics JEDEC code.'
     bit_offset: 0
     bit_size: 3
   - name: JEDEC
-    description: 'None 0x1: designer identification specified by JEDEC.'
+    description: '0x1: designer identification specified by JEDEC.'
     bit_offset: 3
     bit_size: 1
   - name: REVISION
-    description: 'None 0x0: r0p0.'
+    description: '0x0: r0p0.'
     bit_offset: 4
     bit_size: 4
 fieldset/PIDR3:
   description: DBGMCU CoreSight peripheral identity register 3.
   fields:
   - name: CMOD
-    description: 'None 0x0: no customer modifications.'
+    description: '0x0: no customer modifications.'
     bit_offset: 0
     bit_size: 4
   - name: REVAND
-    description: 'None 0x0: no metal fix.'
+    description: '0x0: no metal fix.'
     bit_offset: 4
     bit_size: 4
 fieldset/PIDR4:
   description: DBGMCU CoreSight peripheral identity register 4.
   fields:
   - name: JEP106CON
-    description: 'None 0x0: STMicroelectronics JEDEC code.'
+    description: '0x0: STMicroelectronics JEDEC code.'
     bit_offset: 0
     bit_size: 4
   - name: SIZE
-    description: 'None 0x0: The register file occupies a single 4-Kbyte region.'
+    description: '0x0: The register file occupies a single 4-Kbyte region.'
     bit_offset: 4
     bit_size: 4
+enum/TRACE_MODE:
+  bit_size: 2
+  variants:
+  - name: Async
+    description: Trace pins assigned for asynchronous mode (TRACESWO).
+    value: 0
+  - name: Sync1
+    description: Trace pins assigned for synchronous mode with a port width of 1 (TRACECK, TRACED0).
+    value: 1
+  - name: Sync2
+    description: Trace pins assigned for synchronous mode with a port width of 2 (TRACECK, TRACED0-1).
+    value: 2
+  - name: Sync4
+    description: Trace pins assigned for synchronous mode with a port width of 4 (TRACECK, TRACED0-3).
+    value: 3

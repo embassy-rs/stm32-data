@@ -110,7 +110,7 @@ block/LTDC:
     access: Read
     fieldset: CDSR
   - name: LAYER
-    description: Cluster LAYER%s, containing L?CR, L?WHPCR, L?WVPCR, L?CKCR, L?PFCR, L?CACR, L?DCCR, L?BFCR, L?CFBAR, L?CFBLR, L?CFBLNR, L?CLUTWR
+    description: Cluster LAYER%s, containing L?CR, L?WHPCR, L?WVPCR, L?CKCR, L?PFCR, L?CACR, L?DCCR, L?BFCR, L?CFBAR, L?CFBLR, L?CFBLNR, L?CLUTWR. LAYER[1] is not available on STM32L4P5/Q5 (single layer).
     array:
       len: 2
       stride: 128
@@ -346,22 +346,18 @@ fieldset/ICR:
     description: Clears the Line Interrupt Flag
     bit_offset: 0
     bit_size: 1
-    enum: CLIF
   - name: CFUIF
     description: Clears the FIFO Underrun Interrupt flag
     bit_offset: 1
     bit_size: 1
-    enum: CFUIF
   - name: CTERRIF
     description: Clears the Transfer Error Interrupt Flag
     bit_offset: 2
     bit_size: 1
-    enum: CTERRIF
   - name: CRRIF
     description: Clears Register Reload Interrupt Flag
     bit_offset: 3
     bit_size: 1
-    enum: CRRIF
 fieldset/IER:
   description: Interrupt Enable Register
   fields:
@@ -422,12 +418,10 @@ fieldset/SRCR:
     description: Immediate Reload
     bit_offset: 0
     bit_size: 1
-    enum: IMR
   - name: VBR
     description: Vertical Blanking Reload
     bit_offset: 1
     bit_size: 1
-    enum: VBR
 fieldset/SSCR:
   description: Synchronization Size Configuration Register
   fields:
@@ -490,30 +484,6 @@ enum/BF2:
   - name: Pixel
     description: BF2 = 1 - pixel alpha * constant alpha
     value: 7
-enum/CFUIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clears the FUIF flag in the ISR register
-    value: 1
-enum/CLIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clears the LIF flag in the ISR register
-    value: 1
-enum/CRRIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clears the RRIF flag in the ISR register
-    value: 1
-enum/CTERRIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clears the TERRIF flag in the ISR register
-    value: 1
 enum/DEPOL:
   bit_size: 1
   variants:
@@ -531,15 +501,6 @@ enum/HSPOL:
     value: 0
   - name: ActiveHigh
     description: Horizontal synchronization polarity is active high
-    value: 1
-enum/IMR:
-  bit_size: 1
-  variants:
-  - name: NoEffect
-    description: This bit is set by software and cleared only by hardware after reload (it cannot be cleared through register write once it is set)
-    value: 0
-  - name: Reload
-    description: The shadow registers are reloaded immediately. This bit is set by software and cleared only by hardware after reload
     value: 1
 enum/PCPOL:
   bit_size: 1
@@ -577,15 +538,6 @@ enum/PF:
   - name: AL88
     description: AL88 (8-bit alpha, 8-bit luminance)
     value: 7
-enum/VBR:
-  bit_size: 1
-  variants:
-  - name: NoEffect
-    description: This bit is set by software and cleared only by hardware after reload (it cannot be cleared through register write once it is set)
-    value: 0
-  - name: Reload
-    description: The shadow registers are reloaded during the vertical blanking period (at the beginning of the first line after the active display area).
-    value: 1
 enum/VSPOL:
   bit_size: 1
   variants:

@@ -19,16 +19,17 @@ fieldset/CSR:
     description: Comparator 1 non inverting input connection to DAC output. Only available on COMP1
     bit_offset: 1
     bit_size: 1
-  - name: MODE
-    description: Comparator mode.
+  - name: PWRMODE
+    description: Comparator power mode.
     bit_offset: 2
     bit_size: 2
-    enum: MODE
-  - name: INSEL
+    enum: PowerMode
+  - name: INMSEL
     description: Comparator inverting input selection.
     bit_offset: 4
     bit_size: 3
-  - name: WNDWEN
+    enum: INM
+  - name: WINMODE
     description: Window mode enable. Only available on COMP2
     bit_offset: 7
     bit_size: 1
@@ -36,7 +37,7 @@ fieldset/CSR:
     description: Comparator output selection.
     bit_offset: 8
     bit_size: 3
-  - name: POL
+  - name: POLARITY
     description: Comparator output polarity.
     bit_offset: 11
     bit_size: 1
@@ -44,8 +45,8 @@ fieldset/CSR:
     description: Comparator hysteresis.
     bit_offset: 12
     bit_size: 2
-    enum: HYST
-  - name: OUT
+    enum: Hysteresis
+  - name: VALUE
     description: Comparator output.
     bit_offset: 14
     bit_size: 1
@@ -54,10 +55,11 @@ fieldset/CSR:
     bit_offset: 15
     bit_size: 1
 
-enum/HYST:
+enum/Hysteresis:
   bit_size: 2
   variants:
   - name: None
+    description: No hysteresis
     value: 0
   - name: Low
     description: Low hysteresis
@@ -69,18 +71,46 @@ enum/HYST:
     description: High hysteresis
     value: 3
 
-enum/MODE:
+enum/INM:
+  bit_size: 3
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DAC1
+    description: PA4, with DAC1_OUT1 if enabled.
+    value: 4
+  - name: DAC2
+    description: PA5, with DAC1_OUT2 if present and enabled.
+    value: 5
+  - name: INM1
+    description: 'GPIO. COMP1: PA0, COMP2: PA2.'
+    value: 6
+  - name: INM2
+    description: PA6, with DAC2_OUT1 if enabled (STM32F37x only, reserved on STM32F0).
+    value: 7
+
+enum/PowerMode:
   bit_size: 2
   variants:
   - name: HighSpeed
-    description: High Speed mode
+    description: High speed / full power.
     value: 0
   - name: MediumSpeed
-    description: Medium Speed mode
+    description: Medium speed / medium power.
     value: 1
   - name: LowSpeed
-    description: Low Speed mode
+    description: Low speed / low power.
     value: 2
-  - name: VeryLowSpeed
-    description: Very Low  Speed mode
+  - name: UltraLow
+    description: Very-low speed / ultra-low power.
     value: 3

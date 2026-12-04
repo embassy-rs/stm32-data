@@ -80,7 +80,7 @@ block/MDF:
     byte_offset: 164
     fieldset: DLYCR
   - name: SCDCR
-    description: This register is used for the adjustment stream delays.
+    description: This register is used to control the short-circuit detector x.
     array:
       len: 6
       stride: 128
@@ -139,53 +139,53 @@ fieldset/CKGCR:
   description: MDF clock generator control register.
   fields:
   - name: CKGDEN
-    description: CKGDEN.
+    description: CKGEN dividers enable.
     bit_offset: 0
     bit_size: 1
   - name: CCK0EN
-    description: CCK0EN.
+    description: MDF_CCK0 clock enable.
     bit_offset: 1
     bit_size: 1
   - name: CCK1EN
-    description: CCK1EN.
+    description: MDF_CCK1 clock enable.
     bit_offset: 2
     bit_size: 1
   - name: CKGMOD
-    description: CKGMOD.
+    description: Clock generator mode.
     bit_offset: 4
     bit_size: 1
     enum: CKGMOD
   - name: CCK0DIR
-    description: CCK0DIR.
+    description: MDF_CCK0 direction.
     bit_offset: 5
     bit_size: 1
     enum: CCKDIR
   - name: CCK1DIR
-    description: CCK1DIR.
+    description: MDF_CCK1 direction.
     bit_offset: 6
     bit_size: 1
     enum: CCKDIR
   - name: TRGSENS
-    description: TRGSENS.
+    description: CKGEN trigger sensitivity selection.
     bit_offset: 8
     bit_size: 1
     enum: TRGSENS
   - name: TRGSRC
-    description: TRGSRC.
+    description: CKGEN trigger signal selection.
     bit_offset: 12
     bit_size: 4
-    enum: TRGSRC
+    enum: CKGTRGSRC
   - name: CCKDIV
-    description: CCKDIV.
+    description: Divider to control the MDF_CCK clock.
     bit_offset: 16
     bit_size: 4
     enum: CCKDIV
   - name: PROCDIV
-    description: PROCDIV.
+    description: Divider to control the serial interface clock.
     bit_offset: 24
     bit_size: 7
   - name: CKGACTIVE
-    description: CKGACTIVE.
+    description: Clock generator active flag.
     bit_offset: 31
     bit_size: 1
 fieldset/DFLTCICR:
@@ -319,7 +319,7 @@ fieldset/DFLTISR:
   description: MDF DFLT0 interrupt status register 0.
   fields:
   - name: FTHF
-    description: FTHF.
+    description: RXFIFO threshold flag.
     bit_offset: 0
     bit_size: 1
   - name: DOVRF
@@ -402,11 +402,11 @@ fieldset/GCR:
   description: MDF global control register.
   fields:
   - name: TRGO
-    description: TRGO.
+    description: Trigger output control.
     bit_offset: 0
     bit_size: 1
   - name: ILVNB
-    description: ILVNB.
+    description: Interleaved number.
     bit_offset: 4
     bit_size: 4
 fieldset/OECCR:
@@ -420,7 +420,7 @@ fieldset/OLDCR:
   description: This register is used to configure the Out-of Limit Detector function.
   fields:
   - name: OLDEN
-    description: 'Over-Current Detector Enable Set and cleared by software. - 0: The OLD is disabled (Default value) - 1: The OLD is enabled, including the ACIC filter working in continuous mode.'
+    description: 'OLDx enable. Set and cleared by software. - 0: The OLD is disabled (Default value) - 1: The OLD is enabled, including the ACIC filter working in continuous mode.'
     bit_offset: 0
     bit_size: 1
   - name: THINB
@@ -657,7 +657,7 @@ enum/BSSEL:
     description: bsx_f provided to DFLTy (and SCDy).
     value: 31
 enum/CCKDIR:
-  description: CCK1 direction. This bit is set and reset by software. It is used to control the direction of the ADF_CCK1 pin.
+  description: CCKx direction. It is used to control the direction of the MDF_CCKx pin.
   bit_size: 1
   variants:
   - name: Input
@@ -671,52 +671,52 @@ enum/CCKDIV:
   bit_size: 4
   variants:
   - name: DIV1
-    description: The ADF_CCK clock is adf_proc_ck.
+    description: The MDF_CCK clock is mdf_proc_ck.
     value: 0
   - name: DIV2
-    description: The ADF_CCK clock is adf_proc_ck divided by 2.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 2.
     value: 1
   - name: DIV3
-    description: The ADF_CCK clock is adf_proc_ck divided by 3.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 3.
     value: 2
   - name: DIV4
-    description: The ADF_CCK clock is adf_proc_ck divided by 4.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 4.
     value: 3
   - name: DIV5
-    description: The ADF_CCK clock is adf_proc_ck divided by 5.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 5.
     value: 4
   - name: DIV6
-    description: The ADF_CCK clock is adf_proc_ck divided by 6.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 6.
     value: 5
   - name: DIV7
-    description: The ADF_CCK clock is adf_proc_ck divided by 7.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 7.
     value: 6
   - name: DIV8
-    description: The ADF_CCK clock is adf_proc_ck divided by 8.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 8.
     value: 7
   - name: DIV9
-    description: The ADF_CCK clock is adf_proc_ck divided by 9.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 9.
     value: 8
   - name: DIV10
-    description: The ADF_CCK clock is adf_proc_ck divided by 10.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 10.
     value: 9
   - name: DIV11
-    description: The ADF_CCK clock is adf_proc_ck divided by 11.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 11.
     value: 10
   - name: DIV12
-    description: The ADF_CCK clock is adf_proc_ck divided by 12.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 12.
     value: 11
   - name: DIV13
-    description: The ADF_CCK clock is adf_proc_ck divided by 13.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 13.
     value: 12
   - name: DIV14
-    description: The ADF_CCK clock is adf_proc_ck divided by 14.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 14.
     value: 13
   - name: DIV15
-    description: The ADF_CCK clock is adf_proc_ck divided by 15.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 15.
     value: 14
   - name: DIV16
-    description: The ADF_CCK clock is adf_proc_ck divided by 16.
+    description: The MDF_CCK clock is mdf_proc_ck divided by 16.
     value: 15
 enum/CICMOD:
   description: CIC filter mode selection.
@@ -750,6 +750,55 @@ enum/CKGMOD:
   - name: Trigger
     description: The kernel clock is provided to the dividers when CKGDEN is set to 1 and the trigger condition met.
     value: 1
+enum/CKGTRGSRC:
+  description: CKGEN trigger signal selection.
+  bit_size: 4
+  variants:
+  - name: TRGO
+    description: TRGO is selected.
+    value: 0
+  - name: MdfTrg0
+    description: mdf_trg[0] is selected.
+    value: 2
+  - name: MdfTrg1
+    description: mdf_trg[1] is selected.
+    value: 3
+  - name: MdfTrg2
+    description: mdf_trg[2] is selected.
+    value: 4
+  - name: MdfTrg3
+    description: mdf_trg[3] is selected.
+    value: 5
+  - name: MdfTrg4
+    description: mdf_trg[4] is selected.
+    value: 6
+  - name: MdfTrg5
+    description: mdf_trg[5] is selected.
+    value: 7
+  - name: MdfTrg6
+    description: mdf_trg[6] is selected.
+    value: 8
+  - name: MdfTrg7
+    description: mdf_trg[7] is selected.
+    value: 9
+  - name: MdfTrg8
+    description: mdf_trg[8] is selected.
+    value: 10
+  - name: MdfTrg9
+    description: mdf_trg[9] is selected.
+    value: 11
+  - name: MdfTrg10
+    description: mdf_trg[10] is selected.
+    value: 12
+  - name: MdfTrg11
+    description: mdf_trg[11] is selected.
+    value: 13
+  - name: MdfTrg12
+    description: mdf_trg[12] is selected.
+    value: 14
+  - name: MdfTrg13
+    description: mdf_trg[13] is selected.
+    value: 15
 enum/DATSRC:
   description: Source data for the digital filter.
   bit_size: 2
@@ -820,17 +869,14 @@ enum/SCKSRC:
   bit_size: 2
   variants:
   - name: CCK0
-    description: Serial clock source is CCK0.
+    description: Serial clock source is MDF_CCK0.
     value: 0
   - name: CCK1
-    description: Serial clock source is CCK1.
+    description: Serial clock source is MDF_CCK1.
     value: 1
-  - name: CKI0
-    description: Serial clock source is CCI0.
+  - name: CKI
+    description: Serial clock source is MDF_CKIx, the CKI pin of this SITF (not allowed in LF_MASTER SPI mode).
     value: 2
-  - name: CKI1
-    description: Serial clock source is CCI1.
-    value: 3
 enum/SITFMOD:
   description: Serial interface mode. This bitfield is set and cleared by software. It is used to select the serial interface mode.
   bit_size: 2
@@ -868,14 +914,14 @@ enum/THINB:
     description: Event when signal is between low and high thresholds.
     value: 1
 enum/TRGSENS:
-  description: CKGEN trigger sensitivity selection. This bit is set and cleared by software. It is used to select the trigger sensitivity of the trigger signals. This bit is not significant if the CKGMOD = 0.
+  description: Trigger sensitivity selection.
   bit_size: 1
   variants:
   - name: RisingEdge
-    description: A rising edge event triggers the activation of CKGEN dividers.
+    description: A rising edge event triggers the activation of the CKGEN dividers (CKGCR) or the acquisition (DFLTCR).
     value: 0
   - name: FallingEdge
-    description: A falling edge even triggers the activation of CKGEN dividers.
+    description: A falling edge event triggers the activation of the CKGEN dividers (CKGCR) or the acquisition (DFLTCR).
     value: 1
 enum/TRGSRC:
   description: Digital filter trigger signal selection.

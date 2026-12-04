@@ -1,0 +1,219 @@
+block/RAMCFG:
+  description: RAMs configuration controller.
+  items:
+  - name: AXISRAMCR
+    description: RAMCFG AXISRAMx control register (index 0 = AXISRAM1).
+    array:
+      len: 6
+      stride: 128
+    byte_offset: 0
+    fieldset: AXISRAMCR
+  - name: AXISRAMISR
+    description: RAMCFG AXISRAMx interrupt status register (index 0 = AXISRAM1).
+    array:
+      len: 6
+      stride: 128
+    byte_offset: 8
+    access: Read
+    fieldset: ISR_NOECC
+  - name: AXISRAMERKEYR
+    description: RAMCFG AXISRAMx erase key register (index 0 = AXISRAM1).
+    array:
+      len: 6
+      stride: 128
+    byte_offset: 40
+    access: Write
+    fieldset: ERKEYR
+  - name: AHBSRAMCR
+    description: RAMCFG AHBSRAMx control register (index 0 = AHBSRAM1).
+    array:
+      len: 2
+      stride: 128
+    byte_offset: 768
+    fieldset: CR_NOECC
+  - name: AHBSRAMISR
+    description: RAMCFG AHBSRAMx interrupt status register (index 0 = AHBSRAM1).
+    array:
+      len: 2
+      stride: 128
+    byte_offset: 776
+    access: Read
+    fieldset: ISR_NOECC
+  - name: AHBSRAMERKEYR
+    description: RAMCFG AHBSRAMx erase key register (index 0 = AHBSRAM1).
+    array:
+      len: 2
+      stride: 128
+    byte_offset: 808
+    access: Write
+    fieldset: ERKEYR
+  - name: VENCRAMCR
+    description: RAMCFG VENCRAM control register.
+    byte_offset: 1024
+    fieldset: CR_NOECC
+  - name: VENCRAMISR
+    description: RAMCFG VENCRAM interrupt status register.
+    byte_offset: 1032
+    access: Read
+    fieldset: ISR_NOECC
+  - name: VENCRAMERKEYR
+    description: RAMCFG VENCRAM erase key register.
+    byte_offset: 1064
+    access: Write
+    fieldset: ERKEYR
+  - name: BKPSRAMCR
+    description: RAMCFG BKPSRAM control register.
+    byte_offset: 1152
+    fieldset: CR
+  - name: BKPSRAMIER
+    description: RAMCFG BKPSRAM interrupt enable register.
+    byte_offset: 1156
+    fieldset: IER
+  - name: BKPSRAMISR
+    description: RAMCFG BKPSRAM interrupt status register.
+    byte_offset: 1160
+    access: Read
+    fieldset: ISR
+  - name: BKPSRAMSEAR
+    description: RAMCFG BKPSRAM ECC single error address register (RAMCFG_BKPSRAMESEAR in the RM).
+    byte_offset: 1164
+    access: Read
+    fieldset: SEAR
+  - name: BKPSRAMDEAR
+    description: RAMCFG BKPSRAM ECC double error address register (RAMCFG_BKPSRAMEDEAR in the RM).
+    byte_offset: 1168
+    access: Read
+    fieldset: DEAR
+  - name: BKPSRAMICR
+    description: RAMCFG BKPSRAM interrupt clear register.
+    byte_offset: 1172
+    fieldset: ICR
+  - name: BKPSRAMECCKEYR
+    description: RAMCFG BKPSRAM ECC key register.
+    byte_offset: 1188
+    access: Write
+    fieldset: ECCKEYR
+  - name: BKPSRAMERKEYR
+    description: RAMCFG BKPSRAM erase key register.
+    byte_offset: 1192
+    access: Write
+    fieldset: ERKEYR
+  - name: FLEXRAMCR
+    description: RAMCFG FLEXRAM control register.
+    byte_offset: 1280
+    fieldset: CR_NOECC
+  - name: FLEXRAMISR
+    description: RAMCFG FLEXRAM interrupt status register.
+    byte_offset: 1288
+    access: Read
+    fieldset: ISR_NOECC
+  - name: FLEXRAMERKEYR
+    description: RAMCFG FLEXRAM erase key register.
+    byte_offset: 1320
+    access: Write
+    fieldset: ERKEYR
+fieldset/AXISRAMCR:
+  description: RAMCFG AXISRAM control register.
+  fields:
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+  - name: SRAMSD
+    description: Shutdown AXISRAM (memory not powered, content lost). Not on AXISRAM1.
+    bit_offset: 20
+    bit_size: 1
+fieldset/CR:
+  description: RAMCFG memory control register (memories with ECC).
+  fields:
+  - name: ECCE
+    description: ECC enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: ALE
+    description: Address latch enable.
+    bit_offset: 4
+    bit_size: 1
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+fieldset/CR_NOECC:
+  description: RAMCFG memory control register (memories without ECC).
+  fields:
+  - name: SRAMER
+    description: SRAM erase.
+    bit_offset: 8
+    bit_size: 1
+fieldset/DEAR:
+  description: RAMCFG memory ECC double error address register.
+  fields:
+  - name: EDEA
+    description: ECC double error address.
+    bit_offset: 0
+    bit_size: 11
+fieldset/ECCKEYR:
+  description: RAMCFG memory ECC key register.
+  fields:
+  - name: ECCKEY
+    description: ECC write protection key.
+    bit_offset: 0
+    bit_size: 8
+fieldset/ERKEYR:
+  description: RAMCFG memory erase key register.
+  fields:
+  - name: ERASEKEY
+    description: Erase write protection key.
+    bit_offset: 0
+    bit_size: 8
+fieldset/ICR:
+  description: RAMCFG memory interrupt clear register.
+  fields:
+  - name: CSEDC
+    description: Clear ECC single error detected and corrected.
+    bit_offset: 0
+    bit_size: 1
+  - name: CDED
+    description: Clear ECC double error detected.
+    bit_offset: 1
+    bit_size: 1
+fieldset/IER:
+  description: RAMCFG memory interrupt enable register.
+  fields:
+  - name: SEIE
+    description: ECC single error interrupt enable.
+    bit_offset: 0
+    bit_size: 1
+  - name: DEIE
+    description: ECC double error interrupt enable.
+    bit_offset: 1
+    bit_size: 1
+fieldset/ISR:
+  description: RAMCFG memory interrupt status register (memories with ECC).
+  fields:
+  - name: SEDC
+    description: ECC single error detected and corrected.
+    bit_offset: 0
+    bit_size: 1
+  - name: DED
+    description: ECC double error detected.
+    bit_offset: 1
+    bit_size: 1
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/ISR_NOECC:
+  description: RAMCFG memory interrupt status register (memories without ECC).
+  fields:
+  - name: SRAMBUSY
+    description: SRAM busy with erase operation.
+    bit_offset: 8
+    bit_size: 1
+fieldset/SEAR:
+  description: RAMCFG memory ECC single error address register.
+  fields:
+  - name: ESEA
+    description: ECC single error address.
+    bit_offset: 0
+    bit_size: 11

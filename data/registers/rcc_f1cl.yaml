@@ -426,7 +426,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: PLLSRC
   - name: PLLXTPRE
-    description: HSE divider for PLL entry
+    description: LSB of PREDIV1 division factor. Same bit as CFGR2.PREDIV1[0]; divides the PREDIV1 input by 1 or 2 only when CFGR2.PREDIV1[3:1] is 0.
     bit_offset: 17
     bit_size: 1
     enum: PLLXTPRE
@@ -477,12 +477,12 @@ fieldset/CFGR2:
     description: I2S2 clock source
     bit_offset: 17
     bit_size: 1
-    enum: I2S2SRC
+    enum: I2SSRC
   - name: I2S3SRC
     description: I2S3 clock source
     bit_offset: 18
     bit_size: 1
-    enum: I2S2SRC
+    enum: I2SSRC
 fieldset/CIR:
   description: Clock interrupt register (RCC_CIR)
   fields:
@@ -721,14 +721,14 @@ enum/HPRE:
   - name: Div512
     description: SYSCLK divided by 512
     value: 15
-enum/I2S2SRC:
+enum/I2SSRC:
   bit_size: 1
   variants:
   - name: SYS
     description: System clock (SYSCLK) selected as I2S clock entry
     value: 0
-  - name: PLL3
-    description: PLL3 VCO clock selected as I2S clock entry
+  - name: PLL3_VCO
+    description: PLL3 VCO clock (2 x PLL3CLK) selected as I2S clock entry
     value: 1
 enum/MCOSEL:
   bit_size: 4
@@ -745,20 +745,20 @@ enum/MCOSEL:
   - name: HSE
     description: HSE oscillator clock selected
     value: 6
-  - name: PLL
+  - name: PLL_DIV_2
     description: PLL clock divided by 2 selected
     value: 7
   - name: PLL2
     description: PLL2 clock selected
     value: 8
-  - name: PLL3DIV2
+  - name: PLL3_DIV_2
     description: PLL3 clock divided by 2 selected
     value: 9
   - name: XT1
-    description: XT1 external oscillator selected
+    description: XT1 external 3-25 MHz oscillator clock selected (for Ethernet)
     value: 10
   - name: PLL3
-    description: PLL3 clock selected
+    description: PLL3 clock selected (for Ethernet)
     value: 11
 enum/PLL2MUL:
   bit_size: 4
@@ -821,7 +821,7 @@ enum/PLLSRC:
     description: HSI divided by 2 selected as PLL input clock
     value: 0
   - name: HSE_Div_PREDIV
-    description: HSE divided by PREDIV selected as PLL input clock
+    description: Clock from PREDIV1 (HSE or PLL2, see CFGR2.PREDIV1SRC) selected as PLL input clock
     value: 1
 enum/PLLXTPRE:
   bit_size: 1
@@ -922,8 +922,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_128
+    description: HSE oscillator clock divided by 128 used as RTC clock
     value: 3
 enum/SW:
   bit_size: 2

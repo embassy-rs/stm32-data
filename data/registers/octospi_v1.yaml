@@ -108,7 +108,7 @@ block/OCTOSPI:
     byte_offset: 416
     fieldset: WABR
   - name: HLCR
-    description: OCTOSPI HyperBus latency configuration register
+    description: HyperBus latency configuration register
     byte_offset: 512
     fieldset: HLCR
 fieldset/ABR:
@@ -122,7 +122,7 @@ fieldset/AR:
   description: address register
   fields:
   - name: ADDRESS
-    description: Address to be sent to the external device. In HyperBus protocol, this field must be even as this protocol is 16-bit word oriented. In dual-memory configuration, AR[0] is forced to 1. Writes to. this field are ignored when BUSY = 1 or when FMODE = 11 (Memory-mapped mode).
+    description: Address to be sent to the external device. In HyperBus protocol, this field must be even as this protocol is 16-bit word oriented. In dual-memory configuration, AR[0] is forced to 0. Writes to. this field are ignored when BUSY = 1 or when FMODE = 11 (Memory-mapped mode).
     bit_offset: 0
     bit_size: 32
 fieldset/CCR:
@@ -211,15 +211,14 @@ fieldset/CR:
     bit_offset: 6
     bit_size: 1
   - name: FSEL
-    description: Flash select. This bit selects the Flash memory to be addressed in Single-, Dual-, Quad-SPI mode in single-memory configuration (when DMM = 0). This bit is ignored when DMM = 1 or when Octal-SPI mode is selected.
+    description: Flash select (called MSEL, external memory select, in RM0456). This bit selects the Flash memory to be addressed in Single-, Dual-, Quad-SPI mode in single-memory configuration (when DMM = 0). This bit is ignored when DMM = 1 or when Octal-SPI mode is selected.
     bit_offset: 7
     bit_size: 1
     enum: FlashSelect
   - name: FTHRES
-    description: 'FIFO threshold level. This field defines, in Indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in SR, to be set. ... Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES[4:0] value.'
+    description: 'FIFO threshold level. This field defines, in indirect mode, the threshold number of bytes in the FIFO that causes the FIFO threshold flag FTF in SR to be set: FTF is set when there are FTHRES+1 or more free bytes (indirect-write) or valid bytes (indirect-read) in the FIFO. Note: If DMAEN = 1, the DMA controller for the corresponding channel must be disabled before changing the FTHRES[4:0] value.'
     bit_offset: 8
     bit_size: 5
-    enum: Threshold
   - name: TEIE
     description: Transfer error interrupt enable. This bit enables the transfer error interrupt.
     bit_offset: 16
@@ -270,7 +269,7 @@ fieldset/DCR1:
     bit_offset: 3
     bit_size: 1
   - name: CSHT
-    description: Chip-select high time CSHT + 1 defines the minimum number of CLK cycles where the chip-select (NCS) must remain high between commands issued to the external device. ...
+    description: Chip-select high time. CSHT + 1 defines the minimum number of CLK cycles where the chip-select (NCS) must remain high between commands issued to the external device. ... Only bits 10:8 (CSHT[2:0], up to 8 cycles) are implemented on STM32L4R/L4S and STM32H7A3/7B3/7B0.
     bit_offset: 8
     bit_size: 6
   - name: DEVSIZE
@@ -278,7 +277,7 @@ fieldset/DCR1:
     bit_offset: 16
     bit_size: 5
   - name: MTYP
-    description: 'Memory type. This bit indicates the type of memory to be supported. Note: In. this mode, DQS signal polarity is inverted with respect to the memory clock signal. This is the default value and care must be taken to change MTYP[2:0] for memories different from Micron. Others: Reserved'
+    description: 'Memory type. This bit indicates the type of memory to be supported. Note: In. this mode, DQS signal polarity is inverted with respect to the memory clock signal. This is the default value and care must be taken to change MTYP[2:0] for memories different from Micron.'
     bit_offset: 24
     bit_size: 3
     enum: MemType
@@ -290,9 +289,10 @@ fieldset/DCR2:
     bit_offset: 0
     bit_size: 8
   - name: WRAPSIZE
-    description: 'Wrap size. This field indicates the wrap size to which the memory is configured. For memories which have a separate command for wrapped instructions, this field indicates the wrap-size associated with the command held in the OCTOSPI1_WPIR register. 110-111: Reserved'
+    description: Wrap size. This field indicates the wrap size to which the memory is configured. For memories which have a separate command for wrapped instructions, this field indicates the wrap-size associated with the command held in the WPIR register.
     bit_offset: 16
     bit_size: 3
+    enum: WrapSize
 fieldset/DCR3:
   description: device configuration register 3
   fields:
@@ -345,7 +345,7 @@ fieldset/FCR:
     bit_offset: 4
     bit_size: 1
 fieldset/HLCR:
-  description: OCTOSPI HyperBus latency configuration register
+  description: HyperBus latency configuration register
   fields:
   - name: LM
     description: Latency mode. This bit selects the Latency mode.
@@ -396,7 +396,7 @@ fieldset/PSMKR:
   description: polling status mask register
   fields:
   - name: MASK
-    description: 'Status mask Mask to be applied to the status bytes received in Automatic status-polling mode For bit n:'
+    description: 'Status mask Mask to be applied to the status bytes received in Automatic status-polling mode For bit n: 0 = bit n of the data received in automatic status-polling mode is masked and its value is not considered in the matching logic, 1 = bit n is unmasked and its value is compared with the value of bit n of PSMAR.'
     bit_offset: 0
     bit_size: 32
 fieldset/SR:
@@ -454,7 +454,7 @@ fieldset/WABR:
     bit_offset: 0
     bit_size: 32
 fieldset/WCCR:
-  description: OCTOSPI write communication configuration register
+  description: write communication configuration register
   fields:
   - name: IMODE
     description: 'Instruction mode. This field defines the instruction phase mode of operation. 101-111: Reserved'
@@ -526,7 +526,7 @@ fieldset/WPABR:
     bit_offset: 0
     bit_size: 32
 fieldset/WPCCR:
-  description: OCTOSPI wrap communication configuration register
+  description: wrap communication configuration register
   fields:
   - name: IMODE
     description: 'Instruction mode. This field defines the instruction phase mode of operation. 101-111: Reserved'
@@ -664,8 +664,8 @@ enum/MemType:
   - name: Macronix
     description: Macronix mode, D1/D0 ordering in DTR 8-data-bit mode. Regular-command protocol in Single-, Dual-, Quad- and Octal-SPI modes.
     value: 1
-  - name: B_Standard
-    description: Standard mode
+  - name: Standard
+    description: Standard mode, D0/D1 ordering with DQS and CLK having the same polarity during read operation.
     value: 2
   - name: MacronixRam
     description: Macronix RAM mode, D1/D0 ordering in DTR 8-data-bit mode. Regular-command protocol in Single-, Dual-, Quad- and Octal-SPI modes with dedicated address mapping.
@@ -680,19 +680,19 @@ enum/PhaseMode:
   bit_size: 3
   variants:
   - name: None
-    description: No alternate bytes
+    description: No phase (instruction/address/alternate bytes/data phase skipped)
     value: 0
   - name: OneLine
-    description: Alternate bytes on a single line
+    description: Single line
     value: 1
   - name: TwoLines
-    description: Alternate bytes on two lines
+    description: Two lines
     value: 2
   - name: FourLines
-    description: Alternate bytes on four lines
+    description: Four lines
     value: 3
   - name: EightLines
-    description: Alternate bytes on eight lines
+    description: Eight lines
     value: 4
 enum/SampleShift:
   bit_size: 1
@@ -707,26 +707,33 @@ enum/SizeInBits:
   bit_size: 2
   variants:
   - name: 8Bit
-    description: 8-bit alternate bytes
+    description: 8-bit
     value: 0
   - name: 16Bit
-    description: 16-bit alternate bytes
+    description: 16-bit
     value: 1
   - name: 24Bit
-    description: 24-bit alternate bytes
+    description: 24-bit
     value: 2
   - name: 32Bit
-    description: 32-bit alternate bytes
+    description: 32-bit
     value: 3
-enum/Threshold:
-  bit_size: 5
+enum/WrapSize:
+  description: Wrap size
+  bit_size: 3
   variants:
-  - name: NeedOneByte
-    description: FTF is set if there are one or more free bytes available to be written to in the FIFO in Indirect-write mode, or if there are one or more valid bytes can be read from the FIFO in Indirect-read mode.
+  - name: NotSupported
+    description: Wrapped reads are not supported by the memory
     value: 0
-  - name: NeedTwoBytes
-    description: FTF is set if there are two or more free bytes available to be written to in the FIFO in Indirect‑write mode, or if there are two or more valid bytes can be read from the FIFO in Indirect-read mode.
-    value: 1
-  - name: NeedThirtyTwoBytes
-    description: FTF is set if there are 32 free bytes available to be written to in the FIFO in Indirect-write mode, or if there are 32 valid bytes can be read from the FIFO in Indirect-read mode.
-    value: 31
+  - name: Bytes16
+    description: External memory supports wrap size of 16 bytes
+    value: 2
+  - name: Bytes32
+    description: External memory supports wrap size of 32 bytes
+    value: 3
+  - name: Bytes64
+    description: External memory supports wrap size of 64 bytes
+    value: 4
+  - name: Bytes128
+    description: External memory supports wrap size of 128 bytes
+    value: 5

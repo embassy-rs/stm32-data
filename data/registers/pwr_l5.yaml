@@ -75,7 +75,6 @@ fieldset/CR1:
     description: Low-power run
     bit_offset: 14
     bit_size: 1
-    enum: LPR
 fieldset/CR2:
   description: Power control register 2
   fields:
@@ -101,7 +100,7 @@ fieldset/CR2:
     bit_offset: 6
     bit_size: 1
   - name: PVME4
-    description: 'Peripheral voltage monitoring 4 enable: VDDA vs. 2.2V'
+    description: 'Peripheral voltage monitoring 4 enable: VDDA vs. 1.8V'
     bit_offset: 7
     bit_size: 1
   - name: IOSV
@@ -132,40 +131,27 @@ fieldset/CR3:
     bit_offset: 10
     bit_size: 1
   - name: ULPMEN
-    description: ULPMEN
+    description: Ultra-low-power mode enable
     bit_offset: 11
     bit_size: 1
   - name: UCPD_STDBY
-    description: UCPD_STDBY
+    description: USB Type-C and power delivery Standby mode
     bit_offset: 13
     bit_size: 1
   - name: UCPD_DBDIS
-    description: UCPD_DBDIS
+    description: USB Type-C and power delivery dead battery disable
     bit_offset: 14
     bit_size: 1
 fieldset/CR4:
   description: Power control register 4
   fields:
-  - name: WP1
-    description: Wakeup pin WKUP1 polarity
+  - name: WP
+    description: Wakeup pin WKUP polarity
     bit_offset: 0
     bit_size: 1
-  - name: WP2
-    description: Wakeup pin WKUP2 polarity
-    bit_offset: 1
-    bit_size: 1
-  - name: WP3
-    description: Wakeup pin WKUP3 polarity
-    bit_offset: 2
-    bit_size: 1
-  - name: WP4
-    description: Wakeup pin WKUP4 polarity
-    bit_offset: 3
-    bit_size: 1
-  - name: WP5
-    description: Wakeup pin WKUP5 polarity
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: VBE
     description: VBAT battery charging enable
     bit_offset: 8
@@ -175,19 +161,19 @@ fieldset/CR4:
     bit_offset: 9
     bit_size: 1
   - name: SMPSBYP
-    description: SMPSBYP
+    description: SMPS Bypass mode
     bit_offset: 12
     bit_size: 1
   - name: EXTSMPSEN
-    description: EXTSMPSEN
+    description: Enable external SMPS mode
     bit_offset: 13
     bit_size: 1
   - name: SMPSFSTEN
-    description: SMPSFSTEN
+    description: Enable SMPS fast soft start
     bit_offset: 14
     bit_size: 1
   - name: SMPSLPEN
-    description: SMPSLPEN
+    description: Enable SMPS low-power mode
     bit_offset: 15
     bit_size: 1
 fieldset/PCR:
@@ -204,7 +190,7 @@ fieldset/PRIVCFGR:
   description: Power privilege configuration register
   fields:
   - name: PRIV
-    description: PRIV
+    description: Privilege protection
     bit_offset: 0
     bit_size: 1
 fieldset/SCR:
@@ -217,78 +203,60 @@ fieldset/SCR:
     array:
       len: 5
       stride: 1
-  - name: SBF
+  - name: CSBF
     description: Clear standby flag
     bit_offset: 8
     bit_size: 1
 fieldset/SECCFGR:
   description: Power secure configuration register
   fields:
-  - name: WUP1SEC
-    description: WKUP1 pin security
+  - name: WUPSEC
+    description: WKUP pin security
     bit_offset: 0
     bit_size: 1
-  - name: WUP2SEC
-    description: WKUP2 pin security
-    bit_offset: 1
-    bit_size: 1
-  - name: WUP3SEC
-    description: WKUP3 pin security
-    bit_offset: 2
-    bit_size: 1
-  - name: WUP4SEC
-    description: WKUP4 pin security
-    bit_offset: 3
-    bit_size: 1
-  - name: WUP5SEC
-    description: WKUP5 pin security
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: LPMSEC
-    description: LPMSEC
+    description: Low-power mode security
     bit_offset: 8
     bit_size: 1
   - name: VDMSEC
-    description: VDMSEC
+    description: Voltage detection and monitoring security
     bit_offset: 9
     bit_size: 1
   - name: VBSEC
-    description: VBSEC
+    description: Voltage battery security
     bit_offset: 10
     bit_size: 1
   - name: APCSEC
-    description: APCSEC
+    description: APC security
     bit_offset: 11
     bit_size: 1
 fieldset/SR1:
   description: Power status register 1
   fields:
-  - name: CWUF1
-    description: Wakeup flag 1
+  - name: WUF
+    description: Wakeup flag
     bit_offset: 0
     bit_size: 1
-  - name: CWUF2
-    description: Wakeup flag 2
-    bit_offset: 1
-    bit_size: 1
-  - name: CWUF3
-    description: Wakeup flag 3
-    bit_offset: 2
-    bit_size: 1
-  - name: CWUF4
-    description: Wakeup flag 4
-    bit_offset: 3
-    bit_size: 1
-  - name: CWUF5
-    description: Wakeup flag 5
-    bit_offset: 4
-    bit_size: 1
-  - name: CSBF
+    array:
+      len: 5
+      stride: 1
+  - name: SBF
     description: Standby flag
     bit_offset: 8
     bit_size: 1
-  - name: WUFI
-    description: Wakeup flag internal
+  - name: SMPSBYPRDY
+    description: SMPS Bypass ready
+    bit_offset: 12
+    bit_size: 1
+  - name: EXTSMPSRDY
+    description: External SMPS mode ready
+    bit_offset: 13
+    bit_size: 1
+  - name: SMPSHPRDY
+    description: SMPS High-power mode ready
     bit_offset: 15
     bit_size: 1
 fieldset/SR2:
@@ -323,7 +291,7 @@ fieldset/SR2:
     bit_offset: 14
     bit_size: 1
   - name: PVMO4
-    description: 'Peripheral voltage monitoring output: VDDA vs. 2.2 V'
+    description: 'Peripheral voltage monitoring output: VDDA vs. 1.8 V'
     bit_offset: 15
     bit_size: 1
 enum/LPMS:
@@ -344,15 +312,6 @@ enum/LPMS:
   - name: Shutdown
     description: Shutdown mode
     value: 4
-enum/LPR:
-  bit_size: 1
-  variants:
-  - name: MainMode
-    description: Voltage regulator in Main mode
-    value: 0
-  - name: LowPowerMode
-    description: Voltage regulator in low-power mode
-    value: 1
 enum/PLS:
   bit_size: 3
   variants:

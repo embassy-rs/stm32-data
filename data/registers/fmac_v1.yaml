@@ -94,6 +94,7 @@ fieldset/PARAM:
     description: Function
     bit_offset: 24
     bit_size: 7
+    enum: FUNC
   - name: START
     description: Enable execution
     bit_offset: 31
@@ -102,7 +103,7 @@ fieldset/RDATA:
   description: Read data register
   fields:
   - name: RES
-    description: Read data (contents of the Y output buffer at the address indicated by the READ pointer)
+    description: Read data, q1.15 format (contents of the Y output buffer at the address indicated by the READ pointer)
     bit_offset: 0
     bit_size: 16
 fieldset/SR:
@@ -132,7 +133,7 @@ fieldset/WDATA:
   description: Write data register
   fields:
   - name: WDATA
-    description: Write data (write data are transferred to the address indicated by the write pointer)
+    description: Write data, q1.15 format (write data are transferred to the address indicated by the write pointer)
     bit_offset: 0
     bit_size: 16
 fieldset/X1BUFCFG:
@@ -150,6 +151,7 @@ fieldset/X1BUFCFG:
     description: Watermark for buffer full flag
     bit_offset: 24
     bit_size: 2
+    enum: WATERMARK
 fieldset/X2BUFCFG:
   description: X2 buffer configuration register
   fields:
@@ -176,3 +178,37 @@ fieldset/YBUFCFG:
     description: Watermark for buffer empty flag
     bit_offset: 24
     bit_size: 2
+    enum: WATERMARK
+enum/FUNC:
+  bit_size: 7
+  variants:
+  - name: LOAD_X1
+    description: Load X1 buffer
+    value: 1
+  - name: LOAD_X2
+    description: Load X2 buffer
+    value: 2
+  - name: LOAD_Y
+    description: Load Y buffer
+    value: 3
+  - name: FIR
+    description: Convolution (FIR filter)
+    value: 8
+  - name: IIR
+    description: IIR filter (direct form 1)
+    value: 9
+enum/WATERMARK:
+  bit_size: 2
+  variants:
+  - name: Threshold1
+    description: Threshold = 1
+    value: 0
+  - name: Threshold2
+    description: Threshold = 2
+    value: 1
+  - name: Threshold4
+    description: Threshold = 4
+    value: 2
+  - name: Threshold8
+    description: Threshold = 8
+    value: 3

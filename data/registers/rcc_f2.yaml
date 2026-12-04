@@ -168,8 +168,8 @@ fieldset/AHB1ENR:
     description: USB OTG HS clock enable
     bit_offset: 29
     bit_size: 1
-  - name: USB_OTG_HSULPIEN
-    description: USB OTG HSULPI clock enable
+  - name: USB_OTG_HS_ULPIEN
+    description: USB OTG HS ULPI clock enable
     bit_offset: 30
     bit_size: 1
 fieldset/AHB1LPENR:
@@ -259,7 +259,7 @@ fieldset/AHB1LPENR:
     description: USB OTG HS clock enable during Sleep mode
     bit_offset: 29
     bit_size: 1
-  - name: USB_OTG_HSULPILPEN
+  - name: USB_OTG_HS_ULPILPEN
     description: USB OTG HS ULPI clock enable during Sleep mode
     bit_offset: 30
     bit_size: 1
@@ -307,7 +307,7 @@ fieldset/AHB1RSTR:
     bit_offset: 12
     bit_size: 1
   - name: DMA1RST
-    description: DMA2 reset
+    description: DMA1 reset
     bit_offset: 21
     bit_size: 1
   - name: DMA2RST
@@ -379,7 +379,7 @@ fieldset/AHB2RSTR:
     description: Cryptographic module reset
     bit_offset: 4
     bit_size: 1
-  - name: HSAHRST
+  - name: HASHRST
     description: Hash module reset
     bit_offset: 5
     bit_size: 1
@@ -653,12 +653,12 @@ fieldset/APB1RSTR:
     description: SPI 3 reset
     bit_offset: 15
     bit_size: 1
-  - name: UART2RST
-    description: USART 2 reset
+  - name: USART2RST
+    description: USART2 reset
     bit_offset: 17
     bit_size: 1
-  - name: UART3RST
-    description: USART 3 reset
+  - name: USART3RST
+    description: USART3 reset
     bit_offset: 18
     bit_size: 1
   - name: UART4RST
@@ -911,7 +911,7 @@ fieldset/CFGR:
     bit_size: 3
     enum: PPRE
   - name: RTCPRE
-    description: HSE division factor for RTC clock
+    description: HSE division factor for RTC clock (HSE/RTCPRE; values 0 and 1 give no clock)
     bit_offset: 16
     bit_size: 5
   - name: MCO1SEL
@@ -923,7 +923,7 @@ fieldset/CFGR:
     description: I2S clock selection
     bit_offset: 23
     bit_size: 1
-    enum: ISSRC
+    enum: I2SSRC
   - name: MCO1PRE
     description: MCO1 prescaler
     bit_offset: 24
@@ -1207,13 +1207,13 @@ enum/HPRE:
   - name: Div512
     description: SYSCLK divided by 512
     value: 15
-enum/ISSRC:
+enum/I2SSRC:
   bit_size: 1
   variants:
-  - name: PLLI2S
+  - name: PLLI2S1_R
     description: PLLI2S clock used as I2S clock source
     value: 0
-  - name: CKIN
+  - name: I2S_CKIN
     description: External clock mapped on the I2S_CKIN pin used as I2S clock source
     value: 1
 enum/MCO1SEL:
@@ -1976,7 +1976,7 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
+  - name: HSE_DIV_RTCPRE
     description: HSE oscillator clock divided by a prescaler used as RTC clock
     value: 3
 enum/SPREADSEL:

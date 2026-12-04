@@ -32,14 +32,17 @@ block/I2C:
   - name: ICR
     description: Interrupt clear register
     byte_offset: 28
+    access: Write
     fieldset: ICR
   - name: PECR
     description: PEC register
     byte_offset: 32
+    access: Read
     fieldset: PECR
   - name: RXDR
     description: Receive data register
     byte_offset: 36
+    access: Read
     fieldset: RXDR
   - name: TXDR
     description: Transmit data register
@@ -106,7 +109,7 @@ fieldset/CR1:
     bit_offset: 17
     bit_size: 1
   - name: WUPEN
-    description: Wakeup from STOP enable
+    description: Wakeup from STOP enable (not available on STM32F0x0, F7 and WB0)
     bit_offset: 18
     bit_size: 1
   - name: GCEN
@@ -413,10 +416,10 @@ enum/DIR:
   bit_size: 1
   variants:
   - name: Write
-    description: Write transfer, slave enters receiver mode
+    description: Write transfer (CR2, master mode - master requests a write; ISR, slave mode - slave enters receiver mode)
     value: 0
   - name: Read
-    description: Read transfer, slave enters transmitter mode
+    description: Read transfer (CR2, master mode - master requests a read; ISR, slave mode - slave enters transmitter mode)
     value: 1
 enum/DNF:
   bit_size: 4

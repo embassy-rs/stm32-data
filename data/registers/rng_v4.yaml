@@ -14,28 +14,28 @@ block/RNG:
     byte_offset: 8
     access: Read
   - name: NSCR
-    description: noise source control register.
+    description: noise source control register
     byte_offset: 12
     fieldset: NSCR
   - name: HTCR
-    description: health test control register
+    description: health test control register x. HTCR[0] configures oscillator set 0 (the recommended value applies only to it), HTCR[1..3] configure oscillator sets 1..3
     array:
       len: 4
       stride: 4
     byte_offset: 16
     fieldset: HTCR
   - name: HTSR0
-    description: health test status register 0.
+    description: health test status register 0
     byte_offset: 32
     access: Read
     fieldset: HTSR0
   - name: HTSR1
-    description: health test status register 1.
+    description: health test status register 1
     byte_offset: 36
     access: Read
     fieldset: HTSR1
   - name: NSMR
-    description: noise source mask register.
+    description: noise source mask register
     byte_offset: 48
     fieldset: NSMR
 fieldset/CR:
@@ -58,7 +58,7 @@ fieldset/CR:
     bit_offset: 7
     bit_size: 1
   - name: RNG_CONFIG3
-    description: configuration 3
+    description: RNG configuration 3
     bit_offset: 8
     bit_size: 4
     enum: RNG_CONFIG3
@@ -68,7 +68,7 @@ fieldset/CR:
     bit_size: 1
     enum: NISTC
   - name: RNG_CONFIG2
-    description: configuration 2
+    description: RNG configuration 2
     bit_offset: 13
     bit_size: 3
     enum: RNG_CONFIG2
@@ -78,7 +78,7 @@ fieldset/CR:
     bit_size: 4
     enum: CLKDIV
   - name: RNG_CONFIG1
-    description: configuration 1
+    description: RNG configuration 1
     bit_offset: 20
     bit_size: 8
     enum: RNG_CONFIG1
@@ -99,48 +99,48 @@ fieldset/HTCR:
     bit_size: 32
     enum: HTCFG
 fieldset/HTSR0:
-  description: health test status register 0.
+  description: health test status register 0
   fields:
   - name: RPERRX
-    description: Repetitive error after the XOR.
+    description: Repetitive error after the XOR
     bit_offset: 0
     bit_size: 1
   - name: RPERR
-    description: Repetitive error for oscillator i.
+    description: Repetitive error for oscillator i
     bit_offset: 1
     bit_size: 1
     array:
       len: 9
       stride: 1
 fieldset/HTSR1:
-  description: health test status register 1.
+  description: health test status register 1
   fields:
   - name: ADERRX
-    description: Adaptative error after the XOR.
+    description: Adaptive error after the XOR
     bit_offset: 0
     bit_size: 1
   - name: ADERR
-    description: Adaptative error for oscillator i.
+    description: Adaptive error for oscillator i
     bit_offset: 1
     bit_size: 1
     array:
       len: 9
       stride: 1
 fieldset/NSCR:
-  description: noise source control register.
+  description: noise source control register
   fields:
   - name: EN_OSC
-    description: When the RNG is enabled (RNGEN bit set), each bit of this bitfield enables one of the three inputs from the oscillator instance number x.
+    description: When the RNG is enabled (RNGEN bit set), each bit of this bitfield enables one of the three inputs from the oscillator instance number x
     bit_offset: 0
     bit_size: 3
     array:
       len: 3
       stride: 3
 fieldset/NSMR:
-  description: noise source mask register.
+  description: noise source mask register
   fields:
   - name: MOSC
-    description: Mask oscillator i.
+    description: Mask oscillator i
     bit_offset: 0
     bit_size: 1
     array:
@@ -228,7 +228,7 @@ enum/NISTC:
   bit_size: 1
   variants:
   - name: Default
-    description: Hardware default values for NIST compliant RNG
+    description: Hardware default values for NIST compliant RNG. In this configuration per 128-bit output two conditioning loops are performed and 256 bits of noise source are used
     value: 0
   - name: Custom
     description: Custom values for NIST compliant RNG
@@ -236,27 +236,27 @@ enum/NISTC:
 enum/RNG_CONFIG1:
   bit_size: 8
   variants:
-  - name: ConfigA_C
-    description: Recommended value for config A (NIST certifiable) and C (not NIST certifiable)
-    value: 132
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
+    description: Recommended value for configuration B (NISTC = 1, not NIST certifiable)
     value: 131
+  - name: ConfigC
+    description: Recommended value for configuration C (NISTC = 1, CLKDIV = Div32, not NIST certifiable)
+    value: 132
 enum/RNG_CONFIG2:
   bit_size: 3
   variants:
-  - name: Recommended
-    description: Recommended value for config A, B and C
+  - name: ConfigB_C
+    description: Recommended value for configurations B and C
     value: 0
 enum/RNG_CONFIG3:
   bit_size: 4
   variants:
-  - name: Recommended
-    description: Recommended value for config A (NIST certifiable) and B, C (not NIST certifiable)
+  - name: ConfigB_C
+    description: Recommended value for configurations B and C (not NIST certifiable)
     value: 0xF
 enum/HTCFG:
   bit_size: 32
   variants:
   - name: Recommended
-    description: Recommended value for RNG certification (0x0000_AAC7)
-    value: 43719
+    description: Recommended value for HTCR[0] in configuration B (0x0000_AAC7). Configuration C keeps the reset value
+    value: 0xAAC7

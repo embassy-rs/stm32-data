@@ -2,7 +2,7 @@ block/HSEM:
   description: Hardware semaphore (HSEM).
   items:
   - name: R
-    description: HSEM register HSEM_R%s HSEM_R31.
+    description: HSEM semaphore register.
     array:
       len: 32
       stride: 4
@@ -49,16 +49,17 @@ block/HSEM:
   - name: CR
     description: HSEM Clear register.
     byte_offset: 320
+    access: Write
     fieldset: CR
   - name: KEYR
-    description: HSEM Interrupt clear register.
+    description: HSEM clear semaphore key register.
     byte_offset: 324
     fieldset: KEYR
 fieldset/CR:
   description: HSEM Clear register.
   fields:
   - name: COREID
-    description: COREID of semaphores to be cleared.
+    description: Core ID of semaphores to be cleared.
     bit_offset: 8
     bit_size: 4
   - name: KEY
@@ -69,7 +70,7 @@ fieldset/ICR:
   description: HSEM Interrupt clear register.
   fields:
   - name: ISC
-    description: Interrupt semaphore x clear bit.
+    description: Interrupt semaphore n clear bit.
     bit_offset: 0
     bit_size: 1
     array:
@@ -79,7 +80,7 @@ fieldset/IER:
   description: HSEM Interrupt enable register.
   fields:
   - name: ISE
-    description: Interrupt semaphore x enable bit.
+    description: Interrupt semaphore n enable bit.
     bit_offset: 0
     bit_size: 1
     array:
@@ -89,14 +90,14 @@ fieldset/ISR:
   description: HSEM Interrupt status register.
   fields:
   - name: ISF
-    description: Interrupt semaphore x status bit before enable (mask).
+    description: Interrupt semaphore n status bit before enable (mask).
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
 fieldset/KEYR:
-  description: HSEM Interrupt clear register.
+  description: HSEM clear semaphore key register.
   fields:
   - name: KEY
     description: Semaphore Clear Key.
@@ -106,21 +107,21 @@ fieldset/MISR:
   description: HSEM Masked interrupt status register.
   fields:
   - name: MISF
-    description: masked interrupt semaphore x status bit after enable (mask).
+    description: Masked interrupt semaphore n status bit after enable (mask).
     bit_offset: 0
     bit_size: 1
     array:
       len: 32
       stride: 1
 fieldset/R:
-  description: HSEM register HSEM_R%s HSEM_R31.
+  description: HSEM semaphore register.
   fields:
   - name: PROCID
     description: Semaphore ProcessID.
     bit_offset: 0
     bit_size: 8
   - name: COREID
-    description: Semaphore COREID.
+    description: Semaphore core ID.
     bit_offset: 8
     bit_size: 4
   - name: LOCK
@@ -135,7 +136,7 @@ fieldset/RLR:
     bit_offset: 0
     bit_size: 8
   - name: COREID
-    description: Semaphore COREID.
+    description: Semaphore core ID.
     bit_offset: 8
     bit_size: 4
   - name: LOCK

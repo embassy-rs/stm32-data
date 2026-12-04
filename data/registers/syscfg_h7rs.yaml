@@ -4,6 +4,7 @@ block/SYSCFG:
   - name: BOOTSR
     description: SBS boot status register.
     byte_offset: 0
+    access: Read
     fieldset: BOOTSR
   - name: HDPLCR
     description: SBS hide protection control register.
@@ -12,6 +13,7 @@ block/SYSCFG:
   - name: HDPLSR
     description: SBS hide protection status register.
     byte_offset: 20
+    access: Read
     fieldset: HDPLSR
   - name: DBGCR
     description: SBS debug control register.
@@ -36,6 +38,7 @@ block/SYSCFG:
   - name: MESR
     description: SBS memory erase status register.
     byte_offset: 264
+    access: Read
     fieldset: MESR
   - name: CCCSR
     description: SBS I/O compensation cell control and status register.
@@ -44,6 +47,7 @@ block/SYSCFG:
   - name: CCVALR
     description: SBS compensation cell for I/Os value register.
     byte_offset: 276
+    access: Read
     fieldset: CCVALR
   - name: CCSWVALR
     description: SBS compensation cell for I/Os software value register.
@@ -113,6 +117,7 @@ fieldset/CCCSR:
     description: Compensation cell code selection This bit selects the code to be applied for the I/O compensation cell.
     bit_offset: 1
     bit_size: 1
+    enum: CS
   - name: OCTO1_COMP_EN
     description: XSPIM_P1 compensation cell enable Set this bit to enable the XSPIM_P1 compensation cell.
     bit_offset: 2
@@ -121,6 +126,7 @@ fieldset/CCCSR:
     description: XSPIM_P1 compensation cell code selection This bit selects the code to be applied for the XSPIM_P1 I/O compensation cell.
     bit_offset: 3
     bit_size: 1
+    enum: CS
   - name: OCTO2_COMP_EN
     description: XSPIM_P2 compensation cell enable Set this bit to enable the XSPIM_P2 compensation cell.
     bit_offset: 4
@@ -129,6 +135,7 @@ fieldset/CCCSR:
     description: XSPIM_P2 compensation cell code selection This bit selects the code to be applied for the XSPIM_P2 I/O compensation cell.
     bit_offset: 5
     bit_size: 1
+    enum: CS
   - name: COMP_RDY
     description: Compensation cell ready This bit provides the status of the compensation cell.
     bit_offset: 8
@@ -232,10 +239,10 @@ fieldset/DBGLOCKR:
     bit_size: 8
     enum: DBGCFG_LOCK
 fieldset/EXTICR:
-  description: external interrupt configuration register 2
+  description: external interrupt configuration register
   fields:
   - name: EXTI
-    description: EXTI x configuration (x = 4 to 7)
+    description: EXTI x configuration
     bit_offset: 0
     bit_size: 4
     array:
@@ -255,6 +262,7 @@ fieldset/HDPLCR:
     description: increment HDPL Write 0x6A to increment device HDPL by one. After a write, the register value reverts to its default value (0xB4).
     bit_offset: 0
     bit_size: 8
+    enum: INCR_HDPL
 fieldset/HDPLSR:
   description: SBS hide protection status register.
   fields:
@@ -267,28 +275,12 @@ fieldset/MESR:
   description: SBS memory erase status register.
   fields:
   - name: MEF
-    description: 'memory erase flag This bit is set by hardware when BKPRAM and PKA SRAM erase is ongoing after a POWER ON reset or one tamper event (see Section 50: Tamper and backup registers (TAMP) for details). This bit is cleared when the erase is done.'
+    description: 'memory erase flag. 0: automatic erase of BKPRAM and PKA SRAM (after a power-on reset or a tamper event) ongoing. 1: automatic erase done.'
     bit_offset: 0
     bit_size: 1
 fieldset/PMCR:
   description: SBS product mode and configuration register.
   fields:
-  - name: FMPLUS_PB6
-    description: Fast-mode Plus on PB(6).
-    bit_offset: 4
-    bit_size: 1
-  - name: FMPLUS_PB7
-    description: Fast-mode Plus on PB(7).
-    bit_offset: 5
-    bit_size: 1
-  - name: FMPLUS_PB8
-    description: Fast-mode Plus on PB(8).
-    bit_offset: 6
-    bit_size: 1
-  - name: FMPLUS_PB9
-    description: Fast-mode Plus on PB(9).
-    bit_offset: 7
-    bit_size: 1
   - name: BOOSTEN
     description: booster enable Set this bit to reduce the THD of the analog switches when the supply voltage is below 2.7 V. guaranteeing the same performance as with the full voltage range. To avoid current consumption due to booster activation when V<sub>DDA</sub> < 2.7 V and V<sub>DD</sub> > 2.7 V, V<sub>DD</sub> can be selected as supply voltage for analog switches by setting BOOSTVDDSEL bit in SBS_PMCR. In this case, the BOOSTEN bit must be cleared to avoid unwanted power consumption.
     bit_offset: 8
@@ -303,7 +295,7 @@ fieldset/PMCR:
     bit_size: 3
     enum: ETH_SEL_PHY
   - name: AXIRAM_WS
-    description: AXIRAM wait state Set this bit to add one wait state to all AXIRAMs when ECC = 0. When ECC = 1 there is one wait state by default.
+    description: AXISRAM wait state. Set this bit (default) to add one wait state when accessing AXISRAM4 with ECC = 0.
     bit_offset: 28
     bit_size: 1
     enum: AXIRAM_WS
@@ -318,15 +310,27 @@ enum/AXIRAM_WS:
   bit_size: 1
   variants:
   - name: Ws0
-    description: No wait state added when accessing any AXIRAM with ECC = 0.
+    description: No wait state added when accessing AXISRAM4 with ECC = 0.
     value: 0
   - name: Ws1
-    description: One wait state added when accessing any AXIRAM with ECC = 0. In this case, Fmax = 500 MHz is not guaranteed. (TBC).
+    description: One wait state added when accessing AXISRAM4 with ECC = 0.
+    value: 1
+enum/CS:
+  bit_size: 1
+  variants:
+  - name: Cell
+    description: Code from the cell (available in SBS_CCVALR)
+    value: 0
+  - name: Software
+    description: Code from the SBS software value register (SBS_CCSWVALR)
     value: 1
 enum/DBGCFG_LOCK:
   bit_size: 8
   variants:
-  - name: Unlock
+  - name: Locked
+    description: Recommended value to lock the debug configuration (any value other than 0xB4 locks it).
+    value: 195
+  - name: Allowed
     description: Writes to SBS_DBGCR allowed (default).
     value: 180
 enum/DBG_AUTH_HDPL:
@@ -356,9 +360,21 @@ enum/HDPL:
   - name: HDPL1
     description: HDPL1.
     value: 81
+  - name: HDPL3
+    description: HDPL3, non-boot application (any code other than 0x51/0x8A/0xB4 also means HDPL3).
+    value: 111
   - name: HDPL2
     description: HDPL2.
     value: 138
   - name: HDPL0
     description: HDPL0, corresponding to ST-RSS (default when device is close).
+    value: 180
+enum/INCR_HDPL:
+  bit_size: 8
+  variants:
+  - name: Increment
+    description: Write this value to increment HDPL by one.
+    value: 106
+  - name: NoIncrement
+    description: Default value, no increment.
     value: 180

@@ -14,7 +14,7 @@ block/RNG:
     byte_offset: 8
     access: Read
   - name: HTCR
-    description: health test control register
+    description: health test control register. The magic number 0x17590ABC must be written immediately before every read or write of this register
     byte_offset: 16
     fieldset: HTCR
 fieldset/CR:
@@ -38,7 +38,7 @@ fieldset/CR:
     bit_size: 4
     enum: RNG_CONFIG3
   - name: NISTC
-    description: Non NIST compliant
+    description: NIST custom
     bit_offset: 12
     bit_size: 1
     enum: NISTC
@@ -150,11 +150,8 @@ enum/CLKDIV:
 enum/HTCFG:
   bit_size: 32
   variants:
-  - name: Recommended
-    description: Recommended value for RNG certification (0x0000_AA74)
-    value: 43636
   - name: Magic
-    description: Magic number to be written before any write (0x1759_0ABC)
+    description: Magic number to be written immediately before any read or write of HTCR (0x1759_0ABC). The recommended HTCR value is product-specific (0x0000_AA74 on STM32L4P5/Q5, STM32H72x/73x and STM32WL, 0x0000_A2B3 on STM32L5, 0x0000_72AC on STM32H7A3/B3/B0)
     value: 391711420
 enum/NISTC:
   bit_size: 1
@@ -168,24 +165,27 @@ enum/NISTC:
 enum/RNG_CONFIG1:
   bit_size: 6
   variants:
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
-    value: 15
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
+    description: Recommended value for configuration B (NISTC = 1, not NIST certifiable)
     value: 24
+  - name: ConfigC
+    description: Recommended value for configuration C (NISTC = 0, not NIST certifiable). Labeled configuration A in RM0432 (STM32L4P5/Q5) and RM0468 (STM32H72x/73x)
+    value: 15
 enum/RNG_CONFIG2:
   bit_size: 3
   variants:
-  - name: ConfigA_B
-    description: Recommended value for config A and B
+  - name: ConfigB_C
+    description: Recommended value for configurations B and C
     value: 0
+  - name: LowPower
+    description: Recommended instead of 0 when RNG power consumption is critical (not documented in RM0432 for STM32L4P5/Q5 nor in RM0468 for STM32H72x/73x)
+    value: 1
 enum/RNG_CONFIG3:
   bit_size: 4
   variants:
   - name: ConfigB
-    description: Recommended value for config B (not NIST certifiable)
+    description: Recommended value for configuration B (not NIST certifiable)
     value: 0
-  - name: ConfigA
-    description: Recommended value for config A (NIST certifiable)
+  - name: ConfigC
+    description: Recommended value for configuration C (not NIST certifiable). Ignored by the RNG since configuration C uses NISTC = 0
     value: 13

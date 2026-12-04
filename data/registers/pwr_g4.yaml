@@ -57,6 +57,7 @@ fieldset/CR1:
     description: Low-power mode selection
     bit_offset: 0
     bit_size: 3
+    enum: LPMS
   - name: DBP
     description: Disable backup domain write protection
     bit_offset: 8
@@ -81,45 +82,25 @@ fieldset/CR2:
     description: Power voltage detector level selection
     bit_offset: 1
     bit_size: 3
-  - name: PVMEN1
-    description: 'Peripheral voltage monitoring 1 enable: VDDA vs. COMP min voltage'
-    bit_offset: 4
-    bit_size: 1
-  - name: PVMEN2
-    description: 'Peripheral voltage monitoring 2 enable: VDDA vs. Fast DAC min voltage'
-    bit_offset: 5
-    bit_size: 1
-  - name: PVMEN3
-    description: 'Peripheral voltage monitoring 3 enable: VDDA vs. ADC min voltage 1.62V'
+    enum: PLS
+  - name: PVME1
+    description: 'Peripheral voltage monitoring 1 enable: VDDA vs. ADC/COMP min voltage 1.62 V'
     bit_offset: 6
     bit_size: 1
-  - name: PVMEN4
-    description: 'Peripheral voltage monitoring 4 enable: VDDA vs. OPAMP/DAC min voltage'
+  - name: PVME2
+    description: 'Peripheral voltage monitoring 2 enable: VDDA vs. DAC 1MSPS/DAC 15MSPS min voltage 1.8 V'
     bit_offset: 7
     bit_size: 1
 fieldset/CR3:
   description: Power control register 3
   fields:
-  - name: EWUP1
-    description: Enable Wakeup pin WKUP1
+  - name: EWUP
+    description: Enable Wakeup pin WKUPx
     bit_offset: 0
     bit_size: 1
-  - name: EWUP2
-    description: Enable Wakeup pin WKUP2
-    bit_offset: 1
-    bit_size: 1
-  - name: EWUP3
-    description: Enable Wakeup pin WKUP3
-    bit_offset: 2
-    bit_size: 1
-  - name: EWUP4
-    description: Enable Wakeup pin WKUP4
-    bit_offset: 3
-    bit_size: 1
-  - name: EWUP5
-    description: Enable Wakeup pin WKUP5
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: RRS
     description: SRAM2 retention in Standby mode
     bit_offset: 8
@@ -129,40 +110,27 @@ fieldset/CR3:
     bit_offset: 10
     bit_size: 1
   - name: UCPD1_STDBY
-    description: STDBY
+    description: USB Type-C and Power Delivery standby mode
     bit_offset: 13
     bit_size: 1
   - name: UCPD1_DBDIS
-    description: DBDIS
+    description: USB Type-C and Power Delivery Dead Battery disable
     bit_offset: 14
     bit_size: 1
   - name: EIWUL
-    description: Enable external WakeUp line
+    description: Enable internal wakeup line
     bit_offset: 15
     bit_size: 1
 fieldset/CR4:
   description: Power control register 4
   fields:
-  - name: WP1
-    description: Wakeup pin WKUP1 polarity
+  - name: WP
+    description: 'WKUPx wakeup pin polarity (0: high level/rising edge, 1: low level/falling edge)'
     bit_offset: 0
     bit_size: 1
-  - name: WP2
-    description: Wakeup pin WKUP2 polarity
-    bit_offset: 1
-    bit_size: 1
-  - name: WP3
-    description: Wakeup pin WKUP3 polarity
-    bit_offset: 2
-    bit_size: 1
-  - name: WP4
-    description: Wakeup pin WKUP4 polarity
-    bit_offset: 3
-    bit_size: 1
-  - name: WP5
-    description: Wakeup pin WKUP5 polarity
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: VBE
     description: VBAT battery charging enable
     bit_offset: 8
@@ -171,6 +139,7 @@ fieldset/CR4:
     description: VBAT battery charging resistor selection
     bit_offset: 9
     bit_size: 1
+    enum: VBRS
 fieldset/CR5:
   description: Power control register 5
   fields:
@@ -191,26 +160,13 @@ fieldset/PCR:
 fieldset/SCR:
   description: Power status clear register
   fields:
-  - name: CWUF1
-    description: Clear wakeup flag 1
+  - name: CWUF
+    description: Clear wakeup flag x
     bit_offset: 0
     bit_size: 1
-  - name: CWUF2
-    description: Clear wakeup flag 2
-    bit_offset: 1
-    bit_size: 1
-  - name: CWUF3
-    description: Clear wakeup flag 3
-    bit_offset: 2
-    bit_size: 1
-  - name: CWUF4
-    description: Clear wakeup flag 4
-    bit_offset: 3
-    bit_size: 1
-  - name: CWUF5
-    description: Clear wakeup flag 5
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: CSBF
     description: Clear standby flag
     bit_offset: 8
@@ -218,26 +174,13 @@ fieldset/SCR:
 fieldset/SR1:
   description: Power status register 1
   fields:
-  - name: WUF1
-    description: Wakeup flag 1
+  - name: WUF
+    description: Wakeup flag x
     bit_offset: 0
     bit_size: 1
-  - name: WUF2
-    description: Wakeup flag 2
-    bit_offset: 1
-    bit_size: 1
-  - name: WUF3
-    description: Wakeup flag 3
-    bit_offset: 2
-    bit_size: 1
-  - name: WUF4
-    description: Wakeup flag 4
-    bit_offset: 3
-    bit_size: 1
-  - name: WUF5
-    description: Wakeup flag 5
-    bit_offset: 4
-    bit_size: 1
+    array:
+      len: 5
+      stride: 1
   - name: SBF
     description: Standby flag
     bit_offset: 8
@@ -266,25 +209,70 @@ fieldset/SR2:
     bit_offset: 11
     bit_size: 1
   - name: PVMO1
-    description: 'Peripheral voltage monitoring output: VDDUSB vs. 1.2 V'
-    bit_offset: 12
-    bit_size: 1
-  - name: PVMO2
-    description: 'Peripheral voltage monitoring output: VDDIO2 vs. 0.9 V'
-    bit_offset: 13
-    bit_size: 1
-  - name: PVMO3
     description: 'Peripheral voltage monitoring output: VDDA vs. 1.62 V'
     bit_offset: 14
     bit_size: 1
-  - name: PVMO4
-    description: 'Peripheral voltage monitoring output: VDDA vs. 2.2 V'
+  - name: PVMO2
+    description: 'Peripheral voltage monitoring output: VDDA vs. 1.8 V'
     bit_offset: 15
     bit_size: 1
+enum/LPMS:
+  bit_size: 3
+  variants:
+  - name: Stop0
+    description: Stop 0 mode
+    value: 0
+  - name: Stop1
+    description: Stop 1 mode
+    value: 1
+  - name: Standby
+    description: Standby mode
+    value: 3
+  - name: Shutdown
+    description: Shutdown mode (any value 0b1xx selects Shutdown)
+    value: 4
+enum/PLS:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: VPVD0 PVD threshold 0
+    value: 0
+  - name: Level1
+    description: VPVD1 PVD threshold 1
+    value: 1
+  - name: Level2
+    description: VPVD2 PVD threshold 2
+    value: 2
+  - name: Level3
+    description: VPVD3 PVD threshold 3
+    value: 3
+  - name: Level4
+    description: VPVD4 PVD threshold 4
+    value: 4
+  - name: Level5
+    description: VPVD5 PVD threshold 5
+    value: 5
+  - name: Level6
+    description: VPVD6 PVD threshold 6
+    value: 6
+  - name: External
+    description: External input analog voltage PVD_IN (compared internally to VREFINT)
+    value: 7
+enum/VBRS:
+  bit_size: 1
+  variants:
+  - name: R5kOhm
+    description: Charge VBAT through a 5 kOhm resistor
+    value: 0
+  - name: R1_5kOhm
+    description: Charge VBAT through a 1.5 kOhm resistor
+    value: 1
 enum/VOS:
   bit_size: 2
   variants:
   - name: Range1
+    description: Range 1 (high-performance)
     value: 1
   - name: Range2
+    description: Range 2 (low-power)
     value: 2

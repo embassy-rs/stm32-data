@@ -6,7 +6,7 @@ block/OTFDEC:
     byte_offset: 0
     fieldset: CR
   - name: PRIVCFGR
-    description: OTFDEC_PRIVCFGR.
+    description: OTFDEC privileged access control configuration register.
     byte_offset: 16
     fieldset: PRIVCFGR
   - name: Region
@@ -18,10 +18,12 @@ block/OTFDEC:
   - name: ISR
     description: OTFDEC interrupt status register.
     byte_offset: 768
+    access: Read
     fieldset: ISR
   - name: ICR
     description: OTFDEC interrupt clear register.
     byte_offset: 772
+    access: Write
     fieldset: ICR
   - name: IER
     description: OTFDEC interrupt enable register.
@@ -30,27 +32,28 @@ block/OTFDEC:
 block/Region:
   items:
   - name: CFGR
-    description: OTFDEC region 3 configuration register.
+    description: OTFDEC region x configuration register.
     byte_offset: 0
     fieldset: RegionCFGR
   - name: STARTADDR
-    description: OTFDEC region 3 start address register.
+    description: OTFDEC region x start address register.
     byte_offset: 4
   - name: ENDADDR
-    description: OTFDEC region 3 end address register.
+    description: OTFDEC region x end address register.
     byte_offset: 8
   - name: NONCER
-    description: OTFDEC region 3 nonce register 0.
+    description: OTFDEC region x nonce registers (NONCER0 = nonce bits 31:0, NONCER1 = bits 63:32).
     array:
       len: 2
       stride: 4
     byte_offset: 12
   - name: KEYR
-    description: OTFDEC region 3 key register 0.
+    description: OTFDEC region x key registers (KEYR0 = key bits 31:0 ... KEYR3 = bits 127:96). Write-only, reads return zero.
     array:
       len: 4
       stride: 4
     byte_offset: 20
+    access: Write
 fieldset/CR:
   description: OTFDEC control register.
   fields:
@@ -105,14 +108,14 @@ fieldset/ISR:
     bit_offset: 2
     bit_size: 1
 fieldset/PRIVCFGR:
-  description: OTFDEC_PRIVCFGR.
+  description: OTFDEC privileged access control configuration register.
   fields:
   - name: PRIV
     description: 'Privileged access protection. Unprivileged read accesses to registers return zeros Unprivileged write accesses to registers are ignored. Note: This bit can only be written in privileged mode. There is no limitations on reads.'
     bit_offset: 0
     bit_size: 1
 fieldset/RegionCFGR:
-  description: OTFDEC region 3 configuration register.
+  description: OTFDEC region x configuration register.
   fields:
   - name: REG_EN
     description: 'region on-the-fly decryption enable Note: Garbage is decrypted if region context (version, key, nonce) is not valid when this bit is set.'
@@ -127,12 +130,12 @@ fieldset/RegionCFGR:
     bit_offset: 2
     bit_size: 1
   - name: MODE
-    description: 'operating mode This bitfield selects the OTFDEC operating mode for this region: Others: Reserved When MODE ≠ 11, the standard AES encryption mode is activated. When either of the MODE bits are changed, the region key and associated CRC are zeroed.'
+    description: 'operating mode. Selects the OTFDEC operating mode for this region. When MODE != 11, the standard AES encryption mode is activated. When either of the MODE bits are changed, the region key and associated CRC are zeroed.'
     bit_offset: 4
     bit_size: 2
     enum: MODE
   - name: KEYCRC
-    description: 'region key 8-bit CRC When KEYLOCK = 0, KEYCRC bitfield is automatically computed by hardware while loading the key of this region in this exact sequence: KEYR0 then KEYR1 then KEYR2 then finally KEYR3 (all written once). A new computation starts as soon as a new valid sequence is initiated, and KEYCRC is read as zero until a valid sequence is completed. When KEYLOCK = 1, KEYCRC remains unchanged until the next reset. CRC computation is an 8-bit checksum using the standard CRC-8-CCITT algorithm X8 + X2 + X + 1 (according the convention). Source code is available in . This field is read only. Note: CRC information is updated only after the last bit of the key has been written.'
+    description: 'region key 8-bit CRC When KEYLOCK = 0, KEYCRC bitfield is automatically computed by hardware while loading the key of this region in this exact sequence: KEYR0 then KEYR1 then KEYR2 then finally KEYR3 (all written once). A new computation starts as soon as a new valid sequence is initiated, and KEYCRC is read as zero until a valid sequence is completed. When KEYLOCK = 1, KEYCRC remains unchanged until the next reset. CRC computation is an 8-bit checksum using the standard CRC-8-CCITT algorithm X8 + X2 + X + 1 (according the convention). This field is read only. Note: CRC information is updated only after the last bit of the key has been written.'
     bit_offset: 8
     bit_size: 8
   - name: REG_VERSION

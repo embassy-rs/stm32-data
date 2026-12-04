@@ -2,85 +2,84 @@ block/TAMP:
   description: Tamper and backup registers
   items:
   - name: CR1
-    description: control register 1
+    description: TAMP control register 1.
     byte_offset: 0
     fieldset: CR1
   - name: CR2
-    description: control register 2
+    description: TAMP control register 2.
     byte_offset: 4
     fieldset: CR2
   - name: CR3
-    description: TAMP control register 3
+    description: TAMP control register 3.
     byte_offset: 8
     fieldset: CR3
   - name: FLTCR
-    description: TAMP filter control register
+    description: TAMP filter control register.
     byte_offset: 12
     fieldset: FLTCR
   - name: IER
-    description: TAMP interrupt enable register
+    description: TAMP interrupt enable register.
     byte_offset: 44
     fieldset: IER
   - name: SR
-    description: TAMP status register
+    description: TAMP status register.
     byte_offset: 48
     access: Read
     fieldset: SR
   - name: MISR
-    description: TAMP masked interrupt status register
+    description: TAMP masked interrupt status register.
     byte_offset: 52
     access: Read
     fieldset: MISR
   - name: SCR
-    description: TAMP status clear register
+    description: TAMP status clear register.
     byte_offset: 60
     access: Write
     fieldset: SCR
   - name: COUNTR
-    description: monotonic counter register
+    description: TAMP monotonic counter register.
     byte_offset: 64
-    access: Read
     fieldset: COUNTR
   - name: BKPR
-    description: TAMP backup register
+    description: TAMP backup X register.
     array:
       len: 20
       stride: 4
     byte_offset: 256
     fieldset: BKPR
 fieldset/BKPR:
-  description: TAMP backup register
+  description: TAMP backup X register.
   fields:
   - name: BKP
-    description: BKP
+    description: Backup data. The application can write or read data to and from these registers. In the default (ERASE) configuration this register is reset on a tamper detection event. It is forced to reset value as long as there is at least one internal or external tamper flag being set.
     bit_offset: 0
     bit_size: 32
 fieldset/COUNTR:
-  description: monotonic counter register
+  description: TAMP monotonic counter register.
   fields:
   - name: COUNT
-    description: COUNT
+    description: Monotonic counter value. The counter increments by one when a write access to this register occurs, regardless of the written value. Reading returns the counter value. It does not roll over and freezes upon reaching its maximum value.
     bit_offset: 0
     bit_size: 32
 fieldset/CR1:
-  description: control register 1
+  description: TAMP control register 1.
   fields:
   - name: TAMPE
-    description: Tamper detection on IN X enable
+    description: Tamper detection on TAMP_INx enable.
     bit_offset: 0
     bit_size: 1
     array:
       len: 3
       stride: 1
   - name: ITAMPE
-    description: Internal tamper X enable
+    description: Internal tamper X enable. Only ITAMP3/5/6/8 exist.
     bit_offset: 16
     bit_size: 1
     array:
       len: 8
       stride: 1
 fieldset/CR2:
-  description: control register 2
+  description: TAMP control register 2.
   fields:
   - name: TAMPNOER
     description: Tamper X no erase
@@ -90,18 +89,16 @@ fieldset/CR2:
       len: 3
       stride: 1
   - name: TAMPMSK
-    description: Tamper X mask. The tamper X interrupt must not be enabled when TAMPMSK is set.
+    description: Tamper X mask. The tamper X interrupt must not be enabled when TAMPxMSK is set.
     bit_offset: 16
     bit_size: 1
     array:
       len: 3
       stride: 1
-    enum: TAMPMSK
   - name: BKERASE
-    description: Backup registers erase
+    description: Backup registers erase. Writing 1 to this bit resets the backup registers. Writing 0 has no effect. This bit is always read as 0.
     bit_offset: 23
     bit_size: 1
-    enum: BKERASE
   - name: TAMPTRG
     description: Active level for tamper X input
     bit_offset: 24
@@ -111,39 +108,39 @@ fieldset/CR2:
       stride: 1
     enum: TAMPTRG
 fieldset/CR3:
-  description: TAMP control register 3
+  description: TAMP control register 3.
   fields:
   - name: ITAMPNOER
-    description: Internal Tamper X no erase
+    description: Internal Tamper X no erase. Only ITAMP3/5/6/8 exist.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
 fieldset/FLTCR:
-  description: TAMP filter control register
+  description: TAMP filter control register.
   fields:
   - name: TAMPFREQ
-    description: Tamper sampling frequency. Determines the frequency at which each of the INx inputs are sampled.
+    description: Tamper sampling frequency. Determines the frequency at which each of the TAMP_INx inputs are sampled.
     bit_offset: 0
     bit_size: 3
     enum: TAMPFREQ
   - name: TAMPFLT
-    description: INx filter count. These bits determines the number of consecutive samples at the specified level (TAMP*TRG) needed to activate a tamper event. TAMPFLT is valid for each of the INx inputs.
+    description: TAMP_INx filter count. Determines the number of consecutive samples at the specified level (TAMPxTRG) needed to activate a tamper event. TAMPFLT is valid for each of the TAMP_INx inputs.
     bit_offset: 3
     bit_size: 2
     enum: TAMPFLT
   - name: TAMPPRCH
-    description: INx precharge duration. These bit determines the duration of time during which the pull-up/is activated before each sample. TAMPPRCH is valid for each of the INx inputs.
+    description: TAMP_INx precharge duration. Determines the duration of time during which the pull-up is activated before each sample. TAMPPRCH is valid for each of the TAMP_INx inputs.
     bit_offset: 5
     bit_size: 2
     enum: TAMPPRCH
   - name: TAMPPUDIS
-    description: INx pull-up disable. This bit determines if each of the TAMPx pins are precharged before each sample.
+    description: 'TAMP_INx pull-up disable. Determines if each of the TAMP_INx pins are precharged before each sample. 0: precharge TAMP_INx pins before sampling (enable internal pull-up). 1: disable precharge of TAMP_INx pins.'
     bit_offset: 7
     bit_size: 1
 fieldset/IER:
-  description: TAMP interrupt enable register
+  description: TAMP interrupt enable register.
   fields:
   - name: TAMPIE
     description: Tamper X interrupt enable
@@ -153,14 +150,14 @@ fieldset/IER:
       len: 3
       stride: 1
   - name: ITAMPIE
-    description: Internal tamper X interrupt enable
+    description: Internal tamper X interrupt enable. Only ITAMP3/5/6/8 exist.
     bit_offset: 16
     bit_size: 1
     array:
       len: 8
       stride: 1
 fieldset/MISR:
-  description: TAMP masked interrupt status register
+  description: TAMP masked interrupt status register.
   fields:
   - name: TAMPMF
     description: Tamper X interrupt masked flag
@@ -170,14 +167,14 @@ fieldset/MISR:
       len: 3
       stride: 1
   - name: ITAMPMF
-    description: Internal tamper X interrupt masked flag
+    description: Internal tamper X interrupt masked flag. Only ITAMP3/5/6/8 exist.
     bit_offset: 16
     bit_size: 1
     array:
       len: 8
       stride: 1
 fieldset/SCR:
-  description: TAMP status clear register
+  description: TAMP status clear register.
   fields:
   - name: CTAMPF
     description: Clear tamper X detection flag
@@ -187,14 +184,14 @@ fieldset/SCR:
       len: 3
       stride: 1
   - name: CITAMPF
-    description: Clear internal tamper X detection flag
+    description: Clear internal tamper X detection flag. Only ITAMP3/5/6/8 exist.
     bit_offset: 16
     bit_size: 1
     array:
       len: 8
       stride: 1
 fieldset/SR:
-  description: TAMP status register
+  description: TAMP status register.
   fields:
   - name: TAMPF
     description: Tamper X detection flag
@@ -204,32 +201,26 @@ fieldset/SR:
       len: 3
       stride: 1
   - name: ITAMPF
-    description: Internal tamper X detection flag
+    description: Internal tamper X detection flag. Only ITAMP3/5/6/8 exist.
     bit_offset: 16
     bit_size: 1
     array:
       len: 8
       stride: 1
-enum/BKERASE:
-  bit_size: 1
-  variants:
-  - name: Reset
-    description: Reset backup registers
-    value: 1
 enum/TAMPFLT:
   bit_size: 2
   variants:
   - name: NoFilter
-    description: Tamper event is activated on edge of TAMP_INx input transitions to the active level (no internal pull-up on TAMP_INx input)"
+    description: Tamper event is activated on edge of TAMP_INx input transitions to the active level (no internal pull-up on TAMP_INx input).
     value: 0
   - name: Filter2
-    description: Tamper event is activated after 2 consecutive samples at the active level"
+    description: Tamper event is activated after 2 consecutive samples at the active level.
     value: 1
   - name: Filter4
-    description: Tamper event is activated after 4 consecutive samples at the active level"
+    description: Tamper event is activated after 4 consecutive samples at the active level.
     value: 2
   - name: Filter8
-    description: Tamper event is activated after 8 consecutive samples at the active level"
+    description: Tamper event is activated after 8 consecutive samples at the active level.
     value: 3
 enum/TAMPFREQ:
   bit_size: 3
@@ -258,15 +249,6 @@ enum/TAMPFREQ:
   - name: Hz_128
     description: RTCCLK / 256 (128 Hz when RTCCLK = 32768 Hz)
     value: 7
-enum/TAMPMSK:
-  bit_size: 1
-  variants:
-  - name: ResetBySoftware
-    description: Tamper x event generates a trigger event and TAMPxF must be cleared by software to allow next tamper event detection
-    value: 0
-  - name: ResetByHardware
-    description: Tamper x event generates a trigger event. TAMPxF is masked and internally cleared by hardware. The backup registers are not erased. The tamper x interrupt must not be enabled when TAMP3MSK is set
-    value: 1
 enum/TAMPPRCH:
   bit_size: 2
   variants:
@@ -286,8 +268,8 @@ enum/TAMPTRG:
   bit_size: 1
   variants:
   - name: FilteredLowOrUnfilteredHigh
-    description: If TAMPFLT != 00 Tamper x input staying low triggers a tamper detection event. If TAMPFLT = 00 Tamper x input rising edge and high level triggers a tamper detection event
+    description: If TAMPFLT != 00, tamper x input staying low triggers a tamper detection event. If TAMPFLT = 00, tamper x input rising edge triggers a tamper detection event.
     value: 0
   - name: FilteredHighOrUnfilteredLow
-    description: If TAMPFLT != 00 Tamper x input staying high triggers a tamper detection event. If TAMPFLT = 00 Tamper x input falling edge and low level triggers a tamper detection event
+    description: If TAMPFLT != 00, tamper x input staying high triggers a tamper detection event. If TAMPFLT = 00, tamper x input falling edge triggers a tamper detection event.
     value: 1

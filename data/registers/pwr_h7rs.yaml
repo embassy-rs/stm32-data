@@ -65,10 +65,6 @@ block/PWR:
     description: PWR port P pull-down control register.
     byte_offset: 68
     fieldset: PDCRP
-  - name: PDR1
-    description: PWR debug register 1.
-    byte_offset: 80
-    fieldset: PDR1
 fieldset/APCR:
   description: PWR apply pull configuration register.
   fields:
@@ -118,18 +114,13 @@ fieldset/CR1:
     bit_size: 3
     enum: PLS
   - name: DBP
-    description: Disable backup domain write protection In reset state, the RCC_BDCR register, the RTC registers (including the backup registers), BREN and MOEN bits in the PWR_CSR1 register, are protected against parasitic write access. This bit must be set to enable write access to these registers.
+    description: Disable backup domain write protection In reset state, the RCC_BDCR register, the RTC registers (including the backup registers), BREN and MONEN bits in the PWR_CSR1 register, are protected against parasitic write access. This bit must be set to enable write access to these registers.
     bit_offset: 8
     bit_size: 1
   - name: FLPS
-    description: Flash low-power mode in Stop mode This bit allows to obtain the best trade-off between low-power consumption and restart time when exiting from Stop mode. When it is set, the Flash memory enters low-power mode when device is in Stop mode. consumption).
+    description: Flash low-power mode in Stop mode This bit allows to obtain the best trade-off between low-power consumption and restart time when exiting from Stop mode. When it is set, the Flash memory enters low-power mode when device is in Stop mode.
     bit_offset: 9
     bit_size: 1
-  - name: RLPSN
-    description: RAM low power mode disable in STOP. When set the RAMs will not enter to low power mode when the system enters to STOP.
-    bit_offset: 10
-    bit_size: 1
-    enum: RLPSN
   - name: BOOSTE
     description: analog switch VBoost control This bit enables the booster to guarantee the analog switch AC performance when the VDD supply voltage is below 2.7 V (reduction of the total harmonic distortion to have the same switch performance over the full supply voltage range) The VDD supply voltage can be monitored through the PVD and the PLS bits.
     bit_offset: 11
@@ -194,11 +185,11 @@ fieldset/CSR2:
     bit_offset: 2
     bit_size: 1
   - name: SDEXTHP
-    description: 'SMPS external power delivery selection Note: Illegal combinations of SDHILEVEL, SMPSEXTHP, SDEN, LDOEN and BYPASS are described in Table 41.'
+    description: 'SMPS external power delivery selection (SMPSEXTHP in the reference manual). Note: Illegal combinations of SDHILEVEL, SMPSEXTHP, SDEN, LDOEN and BYPASS are described in Table 41.'
     bit_offset: 3
     bit_size: 1
   - name: SDLEVEL
-    description: SMPS step-down converter voltage output for LDO or external supply This bit is used when both the LDO and SMPS step-down converter are enabled with SDEN and LDOEN enabled or when SMPSEXTHP is enabled. In this case SDHILEVEL has to be set to 1 to confirm the regulator settings.
+    description: SMPS step-down converter voltage output for LDO or external supply (SDHILEVEL in the reference manual). This bit is used when both the LDO and SMPS step-down converter are enabled with SDEN and LDOEN enabled or when SMPSEXTHP is enabled. In this case SDHILEVEL has to be set to 1 to confirm the regulator settings.
     bit_offset: 4
     bit_size: 1
     enum: SDLEVEL
@@ -212,12 +203,12 @@ fieldset/CSR2:
     bit_size: 1
     enum: VBRS
   - name: XSPICAP1
-    description: XSPI port 1 capacitor control bits see the product datasheet for more details.
+    description: XSPI port 1 capacitor control bits (not documented in RM0477, where bits 13:10 are reserved; defined in the CMSIS header).
     bit_offset: 10
     bit_size: 2
     enum: XSPICAP
   - name: XSPICAP2
-    description: XSPI port 2 capacitor control bits see the product datasheet for more details.
+    description: XSPI port 2 capacitor control bits (not documented in RM0477, where bits 13:10 are reserved; defined in the CMSIS header).
     bit_offset: 12
     bit_size: 2
     enum: XSPICAP
@@ -347,26 +338,9 @@ fieldset/PDCRP:
     bit_offset: 8
     bit_size: 1
   - name: PDP12P15
-    description: Port P12-P15 pull-down activation When set, four pull-down resistors are activated on P8 to P11 when the APC bit is set in PWR_APCR.
+    description: Port P12-P15 pull-down activation When set, four pull-down resistors are activated on P12 to P15 when the APC bit is set in PWR_APCR.
     bit_offset: 12
     bit_size: 1
-fieldset/PDR1:
-  description: PWR debug register 1.
-  fields:
-  - name: UNLOCKED
-    description: Debug Register Unlocked.
-    bit_offset: 0
-    bit_size: 1
-    enum: UNLOCKED
-  - name: SDFPWMEN
-    description: Step down converter force PWM mode.
-    bit_offset: 3
-    bit_size: 1
-  - name: SYNC_ADC
-    description: (Non-User bit).
-    bit_offset: 16
-    bit_size: 1
-    enum: SYNC_ADC
 fieldset/PUCRN:
   description: PWR port N pull-up control register.
   fields:
@@ -401,23 +375,22 @@ fieldset/SR1:
   description: PWR control status register 1.
   fields:
   - name: ACTVOS
-    description: VOS currently applied for V<sub>CORE</sub> voltage scaling selection. These bit reflect the last VOS value applied to the PMU.
+    description: VOS currently applied for V_CORE voltage scaling selection. These bit reflect the last VOS value applied to the PMU.
     bit_offset: 0
     bit_size: 1
+    enum: VOS
   - name: ACTVOSRDY
     description: Voltage levels ready bit for currently used ACTVOS and SDHILEVEL This bit is set to 1 by hardware when the voltage regulator and the SMPS step-down converter are both disabled and Bypass mode is selected in PWR control register 2 (PWR_CSR2).
     bit_offset: 1
     bit_size: 1
   - name: PVDO
-    description: 'Programmable voltage detect output This bit is set and cleared by hardware. It is valid only if the PVD has been enabled by the PVDE bit. PLS[2:0] bits. bits. Note: Since the PVD is disabled in Standby mode, this bit is equal to 0 after Standby or reset until the PVDE bit is set.'
+    description: 'Programmable voltage detect output This bit is set and cleared by hardware. It is valid only if the PVD has been enabled by the PVDE bit. 0 = VDD or PVD_IN voltage is equal or higher than the PVD threshold selected through the PLS[2:0] bits, 1 = lower. Note: Since the PVD is disabled in Standby mode, this bit is equal to 0 after Standby or reset until the PVDE bit is set.'
     bit_offset: 4
     bit_size: 1
-    enum: PVDO
   - name: AVDO
-    description: 'Analog voltage detector output on VDDA This bit is set and cleared by hardware. It is valid only if AVD on VDDA is enabled by the AVDEN bit. Note: Since the AVD is disabled in Standby mode, this bit is equal to 0 after Standby or reset until the AVDEN bit is set.'
+    description: 'Analog voltage detector output on VDDA This bit is set and cleared by hardware. It is valid only if AVD on VDDA is enabled by the AVDEN bit. 0 = VDDA is equal or higher than the AVD threshold selected with the ALS[1:0] bits, 1 = lower. Note: Since the AVD is disabled in Standby mode, this bit is equal to 0 after Standby or reset until the AVDEN bit is set.'
     bit_offset: 13
     bit_size: 1
-    enum: AVDO
 fieldset/UCPDR:
   description: PWR USB Type-C and Power Delivery register.
   fields:
@@ -433,7 +406,7 @@ fieldset/WKUPCR:
   description: PWR wakeup clear register.
   fields:
   - name: WKUPC
-    description: Clear Wakeup pin flag for WKUP1 These bits are always read as 0.
+    description: Clear Wakeup pin flag for WKUPn These bits are always read as 0.
     bit_offset: 0
     bit_size: 1
     array:
@@ -469,7 +442,7 @@ fieldset/WKUPFR:
   description: PWR wakeup flag register.
   fields:
   - name: WKUPF
-    description: Wakeup pin WKUP flag. This bit is set by hardware and cleared only by a Reset pin or by setting the WKUPC1 bit in the PWR wakeup clear register (PWR_WKUPCR).
+    description: Wakeup pin WKUPn flag. This bit is set by hardware and cleared only by a Reset pin or by setting the WKUPCn bit in the PWR wakeup clear register (PWR_WKUPCR).
     bit_offset: 0
     bit_size: 1
     array:
@@ -490,22 +463,13 @@ enum/ALS:
   - name: Level4
     description: AVD level 4.
     value: 3
-enum/AVDO:
-  bit_size: 1
-  variants:
-  - name: AboveOrEqual
-    description: VDDA is equal or higher than the AVD threshold selected with the ALS[1:0] bits.
-    value: 0
-  - name: Below
-    description: VDDA is lower than the AVD threshold selected with the ALS[1:0] bits.
-    value: 1
 enum/PDDS:
   bit_size: 1
   variants:
-  - name: Stop
+  - name: StopMode
     description: Stop mode when device enters Deepsleep.
     value: 0
-  - name: Standby
+  - name: StandbyMode
     description: Standby mode when device enters Deepsleep.
     value: 1
 enum/PLS:
@@ -535,30 +499,14 @@ enum/PLS:
   - name: External
     description: External voltage level on PVD_IN pin, compared to internal VREFINT level.
     value: 7
-enum/PVDO:
-  bit_size: 1
-  variants:
-  - name: AboveOrEqual
-    description: VDD or PVD_IN voltage is equal or higher than the PVD threshold selected through the.
-    value: 0
-  - name: Below
-    description: VDD or PVD_IN voltage is lower than the PVD threshold selected through the PLS[2:0].
-    value: 1
-enum/RLPSN:
-  bit_size: 1
-  variants:
-  - name: LowPower
-    description: RAM enters to low power mode when system enters to STOP.
-    value: 0
-  - name: Normal
-    description: RAM remains in normal mode when system enters to STOP.
-    value: 1
 enum/SDLEVEL:
   bit_size: 1
   variants:
   - name: Reset
+    description: Reset value.
     value: 0
   - name: V1_8
+    description: 1.8 V.
     value: 1
 enum/SVOS:
   bit_size: 1
@@ -569,32 +517,14 @@ enum/SVOS:
   - name: High
     description: SVOS High (default).
     value: 1
-enum/SYNC_ADC:
-  bit_size: 1
-  variants:
-  - name: FreeRunning
-    description: SD_Converter clock free running.
-    value: 0
-  - name: Synchronized
-    description: SD_Converter clock synchronised to ADC.
-    value: 1
-enum/UNLOCKED:
-  bit_size: 1
-  variants:
-  - name: Locked
-    description: 'accessed locked: key was not written and after each register write access.'
-    value: 0
-  - name: Unlocked
-    description: after key 0xCAFECAFE was written in this register.
-    value: 1
 enum/VBRS:
   bit_size: 1
   variants:
-  - name: Ohm5k
-    description: Charge VBAT through a 5 k resistor.
+  - name: R5kOhm
+    description: Charge VBAT through a 5 kOhm resistor.
     value: 0
-  - name: Ohm1_5k
-    description: Charge VBAT through a 1.5 k resistor.
+  - name: R1_5kOhm
+    description: Charge VBAT through a 1.5 kOhm resistor.
     value: 1
 enum/VOS:
   bit_size: 1
@@ -630,7 +560,7 @@ enum/XSPICAP:
   bit_size: 2
   variants:
   - name: Disabled
-    description: 'XSPI Capacitor OFF (default) note: to confirm with analog design.'
+    description: XSPI Capacitor OFF (default).
     value: 0
   - name: OneThird
     description: XSPI Capacitor set to 1/3.

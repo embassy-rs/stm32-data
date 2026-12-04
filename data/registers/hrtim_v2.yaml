@@ -77,10 +77,12 @@ block/HRTIM:
   - name: ODISR
     description: 'High Resolution Timer: Output Disable Register'
     byte_offset: 920
+    access: Write
     fieldset: HRTIM_ODISR
   - name: ODSR
     description: 'High Resolution Timer: Output Disable Status Register'
     byte_offset: 924
+    access: Read
     fieldset: HRTIM_ODSR
   - name: BMCR
     description: 'High Resolution Timer: Burst Mode Control Register'
@@ -136,7 +138,7 @@ block/HRTIM:
     fieldset: HRTIM_FLTINR1
   - name: FLTINR2
     description: 'High Resolution Timer: Fault Input Register 2'
-    byte_offset: 976
+    byte_offset: 980
     fieldset: HRTIM_FLTINR2
   - name: BDMUPR
     description: 'High Resolution Timer: Burst DMA Master timer update Register'
@@ -175,6 +177,14 @@ block/HRTIM:
     description: 'High Resolution Timer: ADC Post Scaler Register 2'
     byte_offset: 1028
     fieldset: HRTIM_ADCPS2
+  - name: FLTINR3
+    description: 'High Resolution Timer: Fault Input Register 3'
+    byte_offset: 1032
+    fieldset: HRTIM_FLTINR3
+  - name: FLTINR4
+    description: 'High Resolution Timer: Fault Input Register 4'
+    byte_offset: 1036
+    fieldset: HRTIM_FLTINR4
 block/HRTIM_TIM:
   description: 'High Resolution Timer: Timing Unit'
   items:
@@ -289,159 +299,341 @@ block/HRTIM_TIM:
     description: Timer X Control Register 2
     byte_offset: 108
     fieldset: TIMXCR2
+  - name: EEFR3
+    description: Timer X External Event Filtering Register 3
+    byte_offset: 112
+    fieldset: TIMXEEFR3
 fieldset/HRTIM_ADC1R:
-  description: 'High Resolution Timer: ADC Trigger 1 Register'
+  description: 'High Resolution Timer: ADC Trigger 1 and 3 Register'
   fields:
   - name: ADCMC
-    description: ADC trigger X on Master Compare Y
+    description: ADC trigger 1/3 on master compare X
     bit_offset: 0
     bit_size: 1
     array:
       len: 4
       stride: 1
   - name: ADCMPER
-    description: ADC trigger X on Master Period
+    description: ADC trigger 1/3 on master period
     bit_offset: 4
     bit_size: 1
   - name: ADCEEV
-    description: ADC trigger X on External Event Y
+    description: ADC trigger 1/3 on external event X+1 (X = 0..4)
     bit_offset: 5
     bit_size: 1
     array:
       len: 5
       stride: 1
-  - name: ADCTC2
-    description: ADC trigger X on Timer Y Compare 2
+  - name: ADCTFC2
+    description: ADC trigger 1/3 on timer F compare 2
     bit_offset: 10
     bit_size: 1
-    array:
-      offsets:
-      - 0
-  - name: ADCTC3
-    description: ADC trigger X on Timer Y Compare 3
+  - name: ADCTAC3
+    description: ADC trigger 1/3 on timer A compare 3
     bit_offset: 11
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 5
-      - 10
-      - 14
-      - 18
-      - 4
-  - name: ADCTC4
-    description: ADC trigger X on Timer Y Compare 3
+  - name: ADCTAC4
+    description: ADC trigger 1/3 on timer A compare 4
     bit_offset: 12
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 5
-      - 10
-      - 14
-      - 18
-      - 8
-  - name: ADCTPER
-    description: ADC trigger X on Timer Y Period
+  - name: ADCTAPER
+    description: ADC trigger 1/3 on timer A period
     bit_offset: 13
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 5
-      - 10
-      - 14
-      - 18
-      - 11
-  - name: ADCTRST
-    description: ADC trigger X on Timer Y Reset
+  - name: ADCTARST
+    description: ADC trigger 1/3 on timer A reset and counter roll-over
     bit_offset: 14
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 5
-      - 14
+  - name: ADCTFC3
+    description: ADC trigger 1/3 on timer F compare 3
+    bit_offset: 15
+    bit_size: 1
+  - name: ADCTBC3
+    description: ADC trigger 1/3 on timer B compare 3
+    bit_offset: 16
+    bit_size: 1
+  - name: ADCTBC4
+    description: ADC trigger 1/3 on timer B compare 4
+    bit_offset: 17
+    bit_size: 1
+  - name: ADCTBPER
+    description: ADC trigger 1/3 on timer B period
+    bit_offset: 18
+    bit_size: 1
+  - name: ADCTBRST
+    description: ADC trigger 1/3 on timer B reset and counter roll-over
+    bit_offset: 19
+    bit_size: 1
+  - name: ADCTFC4
+    description: ADC trigger 1/3 on timer F compare 4
+    bit_offset: 20
+    bit_size: 1
+  - name: ADCTCC3
+    description: ADC trigger 1/3 on timer C compare 3
+    bit_offset: 21
+    bit_size: 1
+  - name: ADCTCC4
+    description: ADC trigger 1/3 on timer C compare 4
+    bit_offset: 22
+    bit_size: 1
+  - name: ADCTCPER
+    description: ADC trigger 1/3 on timer C period
+    bit_offset: 23
+    bit_size: 1
+  - name: ADCTFPER
+    description: ADC trigger 1/3 on timer F period
+    bit_offset: 24
+    bit_size: 1
+  - name: ADCTDC3
+    description: ADC trigger 1/3 on timer D compare 3
+    bit_offset: 25
+    bit_size: 1
+  - name: ADCTDC4
+    description: ADC trigger 1/3 on timer D compare 4
+    bit_offset: 26
+    bit_size: 1
+  - name: ADCTDPER
+    description: ADC trigger 1/3 on timer D period
+    bit_offset: 27
+    bit_size: 1
+  - name: ADCTFRST
+    description: ADC trigger 1/3 on timer F reset and counter roll-over
+    bit_offset: 28
+    bit_size: 1
+  - name: ADCTEC3
+    description: ADC trigger 1/3 on timer E compare 3
+    bit_offset: 29
+    bit_size: 1
+  - name: ADCTEC4
+    description: ADC trigger 1/3 on timer E compare 4
+    bit_offset: 30
+    bit_size: 1
+  - name: ADCTEPER
+    description: ADC trigger 1/3 on timer E period
+    bit_offset: 31
+    bit_size: 1
 fieldset/HRTIM_ADC2R:
-  description: 'High Resolution Timer: ADC Trigger 2 Register'
+  description: 'High Resolution Timer: ADC Trigger 2 and 4 Register'
   fields:
   - name: ADCMC
-    description: ADC trigger X on Master Compare Y
+    description: ADC trigger 2/4 on master compare X
     bit_offset: 0
     bit_size: 1
     array:
       len: 4
       stride: 1
   - name: ADCMPER
-    description: ADC trigger X on Master Period
+    description: ADC trigger 2/4 on master period
     bit_offset: 4
     bit_size: 1
   - name: ADCEEV
-    description: ADC trigger X on External Event Y
+    description: ADC trigger 2/4 on external event X+6 (X = 0..4)
     bit_offset: 5
     bit_size: 1
     array:
       len: 5
       stride: 1
-  - name: ADCTC2
-    description: ADC trigger X on Timer Y Compare 2
+  - name: ADCTAC2
+    description: ADC trigger 2/4 on timer A compare 2
     bit_offset: 10
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 13
-      - 18
-      - 1
-  - name: ADCTC4
-    description: ADC trigger X on Timer Y Compare 3
+  - name: ADCTFC2
+    description: ADC trigger 2/4 on timer F compare 2
+    bit_offset: 11
+    bit_size: 1
+  - name: ADCTAC4
+    description: ADC trigger 2/4 on timer A compare 4
     bit_offset: 12
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 13
-      - 18
-      - 7
-  - name: ADCTPER
-    description: ADC trigger X on Timer Y Period
+  - name: ADCTAPER
+    description: ADC trigger 2/4 on timer A period
     bit_offset: 13
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 13
-      - 11
-  - name: ADCTC3
-    description: ADC trigger X on Timer Y Compare 3
+  - name: ADCTBC2
+    description: ADC trigger 2/4 on timer B compare 2
+    bit_offset: 14
+    bit_size: 1
+  - name: ADCTFC3
+    description: ADC trigger 2/4 on timer F compare 3
     bit_offset: 15
     bit_size: 1
-    array:
-      offsets:
-      - 14
-      - 0
-  - name: ADCTRST
-    description: ADC trigger X on Timer Y Reset
+  - name: ADCTBC4
+    description: ADC trigger 2/4 on timer B compare 4
+    bit_offset: 16
+    bit_size: 1
+  - name: ADCTBPER
+    description: ADC trigger 2/4 on timer B period
+    bit_offset: 17
+    bit_size: 1
+  - name: ADCTCC2
+    description: ADC trigger 2/4 on timer C compare 2
+    bit_offset: 18
+    bit_size: 1
+  - name: ADCTFC4
+    description: ADC trigger 2/4 on timer F compare 4
+    bit_offset: 19
+    bit_size: 1
+  - name: ADCTCC4
+    description: ADC trigger 2/4 on timer C compare 4
+    bit_offset: 20
+    bit_size: 1
+  - name: ADCTCPER
+    description: ADC trigger 2/4 on timer C period
+    bit_offset: 21
+    bit_size: 1
+  - name: ADCTCRST
+    description: ADC trigger 2/4 on timer C reset and counter roll-over
     bit_offset: 22
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 5
-      - 9
+  - name: ADCTDC2
+    description: ADC trigger 2/4 on timer D compare 2
+    bit_offset: 23
+    bit_size: 1
+  - name: ADCTFPER
+    description: ADC trigger 2/4 on timer F period
+    bit_offset: 24
+    bit_size: 1
+  - name: ADCTDC4
+    description: ADC trigger 2/4 on timer D compare 4
+    bit_offset: 25
+    bit_size: 1
+  - name: ADCTDPER
+    description: ADC trigger 2/4 on timer D period
+    bit_offset: 26
+    bit_size: 1
+  - name: ADCTDRST
+    description: ADC trigger 2/4 on timer D reset and counter roll-over
+    bit_offset: 27
+    bit_size: 1
+  - name: ADCTEC2
+    description: ADC trigger 2/4 on timer E compare 2
+    bit_offset: 28
+    bit_size: 1
+  - name: ADCTEC3
+    description: ADC trigger 2/4 on timer E compare 3
+    bit_offset: 29
+    bit_size: 1
+  - name: ADCTEC4
+    description: ADC trigger 2/4 on timer E compare 4
+    bit_offset: 30
+    bit_size: 1
+  - name: ADCTERST
+    description: ADC trigger 2/4 on timer E reset and counter roll-over
+    bit_offset: 31
+    bit_size: 1
+fieldset/HRTIM_ADCER:
+  description: HRTIM ADC Extended Trigger Register
+  fields:
+  - name: ADC5TRG
+    description: ADC trigger 5 selection
+    bit_offset: 0
+    bit_size: 5
+  - name: ADC6TRG
+    description: ADC trigger 6 selection
+    bit_offset: 5
+    bit_size: 5
+  - name: ADC7TRG
+    description: ADC trigger 7 selection
+    bit_offset: 10
+    bit_size: 5
+  - name: ADC8TRG
+    description: ADC trigger 8 selection
+    bit_offset: 16
+    bit_size: 5
+  - name: ADC9TRG
+    description: ADC trigger 9 selection
+    bit_offset: 21
+    bit_size: 5
+  - name: ADC10TRG
+    description: ADC trigger 10 selection
+    bit_offset: 26
+    bit_size: 5
+fieldset/HRTIM_ADCPS1:
+  description: HRTIM ADC Post Scaler Register 1
+  fields:
+  - name: ADC1PSC
+    description: ADC1 Post Scaler
+    bit_offset: 0
+    bit_size: 5
+  - name: ADC2PSC
+    description: ADC2 Post Scaler
+    bit_offset: 6
+    bit_size: 5
+  - name: ADC3PSC
+    description: ADC3 Post Scaler
+    bit_offset: 12
+    bit_size: 5
+  - name: ADC4PSC
+    description: ADC4 Post Scaler
+    bit_offset: 18
+    bit_size: 5
+  - name: ADC5PSC
+    description: ADC5 Post Scaler
+    bit_offset: 24
+    bit_size: 5
+fieldset/HRTIM_ADCPS2:
+  description: HRTIM ADC Post Scaler Register 2
+  fields:
+  - name: ADC6PSC
+    description: ADC6 Post Scaler
+    bit_offset: 0
+    bit_size: 5
+  - name: ADC7PSC
+    description: ADC7 Post Scaler
+    bit_offset: 6
+    bit_size: 5
+  - name: ADC8PSC
+    description: ADC8 Post Scaler
+    bit_offset: 12
+    bit_size: 5
+  - name: ADC9PSC
+    description: ADC9 Post Scaler
+    bit_offset: 18
+    bit_size: 5
+  - name: ADC10PSC
+    description: ADC10 Post Scaler
+    bit_offset: 24
+    bit_size: 5
+fieldset/HRTIM_ADCUR:
+  description: HRTIM ADC Trigger Update Register
+  fields:
+  - name: AD5USRC
+    description: ADC trigger 5 update source
+    bit_offset: 0
+    bit_size: 3
+    enum: ADUSRC
+  - name: AD6USRC
+    description: ADC trigger 6 update source
+    bit_offset: 4
+    bit_size: 3
+    enum: ADUSRC
+  - name: AD7USRC
+    description: ADC trigger 7 update source
+    bit_offset: 8
+    bit_size: 3
+    enum: ADUSRC
+  - name: AD8USRC
+    description: ADC trigger 8 update source
+    bit_offset: 12
+    bit_size: 3
+    enum: ADUSRC
+  - name: AD9USRC
+    description: ADC trigger 9 update source
+    bit_offset: 16
+    bit_size: 3
+    enum: ADUSRC
+  - name: AD10USRC
+    description: ADC trigger 10 update source
+    bit_offset: 20
+    bit_size: 3
+    enum: ADUSRC
 fieldset/HRTIM_BDMADR:
   description: 'High Resolution Timer:  Burst DMA Data Register'
   fields:
   - name: BDMADR
     description: Burst DMA Data register
     bit_offset: 0
-    bit_size: 31
+    bit_size: 32
 fieldset/HRTIM_BDMUPR:
   description: 'High Resolution Timer: Burst DMA Master timer update Register'
   fields:
@@ -583,11 +775,13 @@ fieldset/HRTIM_BMCR:
   - name: BMCLK
     description: Burst Mode Clock source
     bit_offset: 2
-    bit_size: 3
+    bit_size: 4
+    enum: BMCLK
   - name: BMPRSC
     description: Burst Mode Prescaler
     bit_offset: 6
-    bit_size: 3
+    bit_size: 4
+    enum: BMPRSC
   - name: BMPREN
     description: Burst Mode Preload Enable
     bit_offset: 10
@@ -606,6 +800,7 @@ fieldset/HRTIM_BMCR:
   - name: BMSTAT
     bit_offset: 31
     bit_size: 1
+    description: Burst Mode Status
 fieldset/HRTIM_BMPER:
   description: 'High Resolution Timer: Burst Mode Period Register'
   fields:
@@ -635,50 +830,86 @@ fieldset/HRTIM_BMTRGR:
     array:
       len: 4
       stride: 1
-  - name: TRST
-    description: Timer X reset or roll-over
+  - name: TARST
+    description: Timer A reset or roll-over
     bit_offset: 7
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 12
-      - 11
-  - name: TREP
-    description: Timer X repetition
+  - name: TAREP
+    description: Timer A repetition
     bit_offset: 8
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 12
-      - 16
-      - 13
-  - name: TCMP1
-    description: Timer X compare 1 event
+  - name: TACMP1
+    description: Timer A compare 1 event
     bit_offset: 9
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 8
-      - 16
-      - 14
-  - name: TCMP2
-    description: Timer X compare 2 event
+  - name: TACMP2
+    description: Timer A compare 2 event
     bit_offset: 10
     bit_size: 1
-    array:
-      offsets:
-      - 0
-      - 4
-      - 12
-      - 16
+  - name: TBRST
+    description: Timer B reset or roll-over
+    bit_offset: 11
+    bit_size: 1
+  - name: TBREP
+    description: Timer B repetition
+    bit_offset: 12
+    bit_size: 1
+  - name: TBCMP1
+    description: Timer B compare 1 event
+    bit_offset: 13
+    bit_size: 1
+  - name: TBCMP2
+    description: Timer B compare 2 event
+    bit_offset: 14
+    bit_size: 1
+  - name: TCRST
+    description: Timer C reset or roll-over
+    bit_offset: 15
+    bit_size: 1
+  - name: TCREP
+    description: Timer C repetition
+    bit_offset: 16
+    bit_size: 1
+  - name: TCCMP1
+    description: Timer C compare 1 event
+    bit_offset: 17
+    bit_size: 1
+  - name: TFRST
+    description: Timer F reset or roll-over
+    bit_offset: 18
+    bit_size: 1
+  - name: TDRST
+    description: Timer D reset or roll-over
+    bit_offset: 19
+    bit_size: 1
+  - name: TDREP
+    description: Timer D repetition
+    bit_offset: 20
+    bit_size: 1
+  - name: TFREP
+    description: Timer F repetition
+    bit_offset: 21
+    bit_size: 1
+  - name: TDCMP2
+    description: Timer D compare 2 event
+    bit_offset: 22
+    bit_size: 1
+  - name: TFCMP1
+    description: Timer F compare 1 event
+    bit_offset: 23
+    bit_size: 1
+  - name: TEREP
+    description: Timer E repetition
+    bit_offset: 24
+    bit_size: 1
+  - name: TECMP1
+    description: Timer E compare 1 event
+    bit_offset: 25
+    bit_size: 1
+  - name: TECMP2
+    description: Timer E compare 2 event
+    bit_offset: 26
+    bit_size: 1
   - name: TAEEV7
     description: Timer A period following external event 7
     bit_offset: 27
@@ -719,7 +950,8 @@ fieldset/HRTIM_CR1:
     bit_size: 3
     array:
       len: 4
-      stride: 2
+      stride: 3
+    enum: ADUSRC
 fieldset/HRTIM_CR2:
   description: 'High Resolution Timer: Control Register 2'
   fields:
@@ -745,6 +977,13 @@ fieldset/HRTIM_CR2:
     array:
       len: 6
       stride: 1
+  - name: SWP
+    description: Swap timer X outputs
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 6
+      stride: 1
 fieldset/HRTIM_DLLCR:
   description: 'High Resolution Timer: DLL Control Register'
   fields:
@@ -760,6 +999,7 @@ fieldset/HRTIM_DLLCR:
     description: DLL Calibration Rate
     bit_offset: 2
     bit_size: 2
+    enum: CALRTE
 fieldset/HRTIM_EECR1:
   description: 'High Resolution Timer: External Events Control Register 1'
   fields:
@@ -796,10 +1036,11 @@ fieldset/HRTIM_EECR1:
       - 12
       - 18
       - 24
+    enum: EESNS
   - name: EEFAST
     description: External Event X Fast Mode
     bit_offset: 5
-    bit_size: 2
+    bit_size: 1
     array:
       offsets:
       - 0
@@ -843,13 +1084,14 @@ fieldset/HRTIM_EECR2:
       - 12
       - 18
       - 24
+    enum: EESNS
 fieldset/HRTIM_EECR3:
-  description: 'High Resolution Timer: External Events Control Register 2'
+  description: 'High Resolution Timer: External Events Control Register 3'
   fields:
   - name: EEF
     description: External Event X filter
     bit_offset: 0
-    bit_size: 3
+    bit_size: 4
     array:
       offsets:
       - 0
@@ -857,10 +1099,12 @@ fieldset/HRTIM_EECR3:
       - 12
       - 18
       - 24
+    enum: FILTER
   - name: EEVSD
     description: External Event Sampling Clock Division
     bit_offset: 30
     bit_size: 2
+    enum: SAMPLINGDIV
 fieldset/HRTIM_FLTINR1:
   description: 'High Resolution Timer: Fault Input Register 1'
   fields:
@@ -885,7 +1129,7 @@ fieldset/HRTIM_FLTINR1:
       - 16
       - 24
   - name: FLTSRC
-    description: Fault X source
+    description: Fault X source bit 0
     bit_offset: 2
     bit_size: 1
     array:
@@ -904,6 +1148,7 @@ fieldset/HRTIM_FLTINR1:
       - 8
       - 16
       - 24
+    enum: FILTER
   - name: FLTLCK
     description: Fault X Lock
     bit_offset: 7
@@ -918,54 +1163,169 @@ fieldset/HRTIM_FLTINR2:
   description: 'High Resolution Timer: Fault Input Register 2'
   fields:
   - name: FLTE
-    description: Fault X enable
+    description: Fault X+5 enable
     bit_offset: 0
     bit_size: 1
     array:
       offsets:
       - 0
+      - 8
   - name: FLTP
-    description: Fault X polarity
+    description: Fault X+5 polarity
     bit_offset: 1
     bit_size: 1
     array:
       offsets:
       - 0
+      - 8
   - name: FLTSRC
-    description: Fault X source
+    description: Fault X+5 source bit 0
     bit_offset: 2
     bit_size: 1
     array:
       offsets:
       - 0
+      - 8
   - name: FLTF
-    description: Fault X filter
+    description: Fault X+5 filter
     bit_offset: 3
     bit_size: 4
     array:
       offsets:
       - 0
+      - 8
+    enum: FILTER
   - name: FLTLCK
-    description: Fault X Lock
+    description: Fault X+5 Lock
     bit_offset: 7
     bit_size: 1
     array:
       offsets:
       - 0
+      - 8
+  - name: FLTSRC_1
+    description: Fault X source bit 1
+    bit_offset: 16
+    bit_size: 1
+    array:
+      len: 6
+      stride: 1
   - name: FLTSD
     description: Fault Sampling clock division
     bit_offset: 24
     bit_size: 2
+    enum: SAMPLINGDIV
+fieldset/HRTIM_FLTINR3:
+  description: 'High Resolution Timer: Fault Input Register 3'
+  fields:
+  - name: FLTBLKE
+    description: Fault X blanking enable
+    bit_offset: 0
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+      - 16
+      - 24
+  - name: FLTBLKS
+    description: Fault X blanking source
+    bit_offset: 1
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+      - 16
+      - 24
+  - name: FLTCNT
+    description: Fault X counter
+    bit_offset: 2
+    bit_size: 4
+    array:
+      offsets:
+      - 0
+      - 8
+      - 16
+      - 24
+  - name: FLTCRES
+    description: Fault X counter reset
+    bit_offset: 6
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+      - 16
+      - 24
+  - name: FLTRSTM
+    description: Fault X reset mode
+    bit_offset: 7
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+      - 16
+      - 24
+fieldset/HRTIM_FLTINR4:
+  description: 'High Resolution Timer: Fault Input Register 4'
+  fields:
+  - name: FLTBLKE
+    description: Fault X+5 blanking enable
+    bit_offset: 0
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+  - name: FLTBLKS
+    description: Fault X+5 blanking source
+    bit_offset: 1
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+  - name: FLTCNT
+    description: Fault X+5 counter
+    bit_offset: 2
+    bit_size: 4
+    array:
+      offsets:
+      - 0
+      - 8
+  - name: FLTCRES
+    description: Fault X+5 counter reset
+    bit_offset: 6
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
+  - name: FLTRSTM
+    description: Fault X+5 reset mode
+    bit_offset: 7
+    bit_size: 1
+    array:
+      offsets:
+      - 0
+      - 8
 fieldset/HRTIM_ICR:
   description: 'High Resolution Timer: Interrupt Clear Register'
   fields:
   - name: FLT
-    description: Fault X Interrupt Flag Clear
+    description: Fault X Interrupt Flag Clear (index 5 = fault 6)
     bit_offset: 0
     bit_size: 1
     array:
-      len: 5
-      stride: 1
+      offsets:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 6
   - name: SYSFLT
     description: System Fault Interrupt Flag Clear
     bit_offset: 5
@@ -982,12 +1342,17 @@ fieldset/HRTIM_IER:
   description: 'High Resolution Timer: Interrupt Enable Register'
   fields:
   - name: FLT
-    description: Fault X Interrupt Flag Enable
+    description: Fault X Interrupt Flag Enable (index 5 = fault 6)
     bit_offset: 0
     bit_size: 1
     array:
-      len: 5
-      stride: 1
+      offsets:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 6
   - name: SYSFLT
     description: System Fault Interrupt Flag Enable
     bit_offset: 5
@@ -1004,12 +1369,17 @@ fieldset/HRTIM_ISR:
   description: 'High Resolution Timer: Interrupt Status Register'
   fields:
   - name: FLT
-    description: Fault X Interrupt Flag
+    description: Fault X Interrupt Flag (index 5 = fault 6)
     bit_offset: 0
     bit_size: 1
     array:
-      len: 5
-      stride: 1
+      offsets:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 6
   - name: SYSFLT
     description: System Fault Interrupt Flag
     bit_offset: 5
@@ -1140,6 +1510,7 @@ fieldset/MCR:
     description: Interleaved mode.
     bit_offset: 6
     bit_size: 2
+    enum: INTLVD
   - name: SYNCIN
     description: Synchronization input
     bit_offset: 8
@@ -1292,7 +1663,7 @@ fieldset/MREP:
     bit_offset: 0
     bit_size: 8
 fieldset/TIMXCCR:
-  description: Timerx Capture 2 Control Register
+  description: Timerx Capture X Control Register
   fields:
   - name: SWCPT
     description: Software Capture
@@ -1309,61 +1680,76 @@ fieldset/TIMXCCR:
     array:
       len: 10
       stride: 1
+  - name: TWSET
+    description: Timer A output 1 set (timer F in timer A)
+    bit_offset: 12
+    bit_size: 1
+  - name: TWRST
+    description: Timer A output 1 reset (timer F in timer A)
+    bit_offset: 13
+    bit_size: 1
+  - name: TWCMP
+    description: Timer A compare X (timer F in timer A)
+    bit_offset: 14
+    bit_size: 1
+    array:
+      len: 2
+      stride: 1
   - name: TXSET
-    description: Timer X output Set
+    description: Timer B output 1 set (timer F in timer B)
     bit_offset: 16
     bit_size: 1
   - name: TXRST
-    description: Timer X output Reset
+    description: Timer B output 1 reset (timer F in timer B)
     bit_offset: 17
     bit_size: 1
   - name: TXCMP
-    description: Timer X Compare X
+    description: Timer B compare X (timer F in timer B)
     bit_offset: 18
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: TYSET
-    description: Timer Y output Set
+    description: Timer C output 1 set (timer F in timer C)
     bit_offset: 20
     bit_size: 1
   - name: TYRST
-    description: Timer Y output Reset
+    description: Timer C output 1 reset (timer F in timer C)
     bit_offset: 21
     bit_size: 1
   - name: TYCMP
-    description: Timer Y Compare X
+    description: Timer C compare X (timer F in timer C)
     bit_offset: 22
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: TZSET
-    description: Timer Z output Set
+    description: Timer D output 1 set (timer F in timer D)
     bit_offset: 24
     bit_size: 1
   - name: TZRST
-    description: Timer Z output Reset
+    description: Timer D output 1 reset (timer F in timer D)
     bit_offset: 25
     bit_size: 1
   - name: TZCMP
-    description: Timer Z Compare X
+    description: Timer D compare X (timer F in timer D)
     bit_offset: 26
     bit_size: 1
     array:
       len: 2
       stride: 1
   - name: TTSET
-    description: Timer T output Set
+    description: Timer E output 1 set (timer F in timer E)
     bit_offset: 28
     bit_size: 1
   - name: TTRST
-    description: Timer T output Reset
+    description: Timer E output 1 reset (timer F in timer E)
     bit_offset: 29
     bit_size: 1
   - name: TTCMP
-    description: Timer T Compare X
+    description: Timer E compare X (timer F in timer E)
     bit_offset: 30
     bit_size: 1
     array:
@@ -1416,6 +1802,10 @@ fieldset/TIMXCPT:
     description: Timerx Capture X value
     bit_offset: 0
     bit_size: 16
+  - name: DIR
+    description: Timer x capture X direction status (up-down mode)
+    bit_offset: 16
+    bit_size: 1
 fieldset/TIMXCR:
   description: Timerx Control Register
   fields:
@@ -1439,6 +1829,15 @@ fieldset/TIMXCR:
     description: Push-Pull mode enable
     bit_offset: 6
     bit_size: 1
+  - name: INTLVD
+    description: Interleaved mode
+    bit_offset: 7
+    bit_size: 2
+    enum: INTLVD
+  - name: RSYNCU
+    description: Re-synchronized update
+    bit_offset: 9
+    bit_size: 1
   - name: SYNCRST
     description: Synchronization Resets Timer X
     bit_offset: 10
@@ -1457,14 +1856,6 @@ fieldset/TIMXCR:
     bit_offset: 14
     bit_size: 2
     enum: DELCMP
-  - name: REPU
-    description: Timer X Repetition update
-    bit_offset: 17
-    bit_size: 1
-  - name: RSTU
-    description: Timer X reset update
-    bit_offset: 18
-    bit_size: 1
   - name: TU
     description: Timer X update
     bit_offset: 16
@@ -1477,12 +1868,20 @@ fieldset/TIMXCR:
       - 6
       - 7
       - 0
+  - name: REPU
+    description: Timer X Repetition update
+    bit_offset: 17
+    bit_size: 1
+  - name: RSTU
+    description: Timer X reset update
+    bit_offset: 18
+    bit_size: 1
   - name: MSTU
     description: Master Timer update
     bit_offset: 24
     bit_size: 1
   - name: DACSYNC
-    description: AC Synchronization
+    description: DAC Synchronization
     bit_offset: 25
     bit_size: 2
     enum: DACSYNC
@@ -1495,6 +1894,62 @@ fieldset/TIMXCR:
     bit_offset: 28
     bit_size: 4
     enum: UPDGAT
+fieldset/TIMXCR2:
+  description: HRTIM Timer X Control Register 2
+  fields:
+  - name: DCDE
+    description: Dual Channel DAC trigger enable
+    bit_offset: 0
+    bit_size: 1
+  - name: DCDS
+    description: Dual Channel DAC Step trigger
+    bit_offset: 1
+    bit_size: 1
+  - name: DCDR
+    description: Dual Channel DAC Reset trigger
+    bit_offset: 2
+    bit_size: 1
+  - name: UDM
+    description: Up-Down Mode
+    bit_offset: 4
+    bit_size: 1
+  - name: ROM
+    description: Roll-Over Mode
+    bit_offset: 6
+    bit_size: 2
+    enum: ROM
+  - name: OUTROM
+    description: Output Roll-Over Mode
+    bit_offset: 8
+    bit_size: 2
+    enum: ROM
+  - name: ADROM
+    description: ADC Roll-Over Mode
+    bit_offset: 10
+    bit_size: 2
+    enum: ROM
+  - name: BMROM
+    description: Burst Mode Roll-Over Mode
+    bit_offset: 12
+    bit_size: 2
+    enum: ROM
+  - name: FEROM
+    description: Fault and Event Roll-Over Mode
+    bit_offset: 14
+    bit_size: 2
+    enum: ROM
+  - name: GTCMP1
+    description: Greater than Compare 1 PWM mode
+    bit_offset: 16
+    bit_size: 1
+  - name: GTCMP3
+    description: Greater than Compare 3 PWM mode
+    bit_offset: 17
+    bit_size: 1
+  - name: TRGHLF
+    description: Triggered-half mode
+    bit_offset: 20
+    bit_size: 1
 fieldset/TIMXDIER:
   description: Timerx DMA / Interrupt Enable Register
   fields:
@@ -1649,6 +2104,29 @@ fieldset/TIMXEEF:
       len: 5
       stride: 6
     enum: EEFLTR
+fieldset/TIMXEEFR3:
+  description: Timer X External Event Filtering Register 3
+  fields:
+  - name: EEVYCE
+    description: External event counter enable
+    bit_offset: 0
+    bit_size: 1
+  - name: EEVYCRES
+    description: External event counter reset
+    bit_offset: 1
+    bit_size: 1
+  - name: EEVYRSTM
+    description: External event counter reset mode
+    bit_offset: 2
+    bit_size: 1
+  - name: EEVYSEL
+    description: External event counter source selection (0..9 = external event 1..10)
+    bit_offset: 4
+    bit_size: 4
+  - name: EEVYCNT
+    description: External event counter threshold
+    bit_offset: 8
+    bit_size: 6
 fieldset/TIMXFLT:
   description: Timerx Fault Register
   fields:
@@ -1657,7 +2135,7 @@ fieldset/TIMXFLT:
     bit_offset: 0
     bit_size: 1
     array:
-      len: 5
+      len: 6
       stride: 1
   - name: FLTLCK
     description: Fault sources Lock
@@ -1888,7 +2366,7 @@ fieldset/TIMXRST:
     bit_offset: 1
     bit_size: 1
   - name: CMP
-    description: Timer X compare X reset
+    description: Timer X compare 2 (index 0) / compare 4 (index 1) reset
     bit_offset: 2
     bit_size: 1
     array:
@@ -1933,7 +2411,6 @@ fieldset/TIMXRST:
       - 3
       - 6
       - 9
-
 fieldset/TIMXSETR:
   description: Timerx OutputX Set/Reset Register
   fields:
@@ -1985,157 +2462,123 @@ fieldset/TIMXSETR:
     description: Registers update (transfer preload to active)
     bit_offset: 31
     bit_size: 1
-fieldset/TIMXCR2:
-  description: HRTIM Timer X Control Register 2
-  fields:
-  - name: DCDE
-    description: Dual Channel DAC trigger enable
-    bit_offset: 0
-    bit_size: 1
-  - name: DCDS
-    description: Dual Channel DAC Step trigger
-    bit_offset: 1
-    bit_size: 1
-  - name: DCDR
-    description: Dual Channel DAC Reset trigger
-    bit_offset: 2
-    bit_size: 1
-  - name: UDM
-    description: Up-Down Mode
-    bit_offset: 4
-    bit_size: 1
-  - name: ROM
-    description: Roll-Over Mode
-    bit_offset: 6
-    bit_size: 2
-  - name: OUTROM
-    description: Output Roll-Over Mode
-    bit_offset: 8
-    bit_size: 2
-  - name: ADROM
-    description: ADC Roll-Over Mode
-    bit_offset: 10
-    bit_size: 2
-  - name: BMROM
-    description: Burst Mode Roll-Over Mode
-    bit_offset: 12
-    bit_size: 2
-  - name: FEROM
-    description: Fault and Event Roll-Over Mode
-    bit_offset: 14
-    bit_size: 2
-  - name: GTCMP1
-    description: Greater than Compare 1 PWM mode
-    bit_offset: 16
-    bit_size: 1
-  - name: GTCMP3
-    description: Greater than Compare 3 PWM mode
-    bit_offset: 17
-    bit_size: 1
-  - name: TRGHLF
-    description: Triggered-half mode
-    bit_offset: 20
-    bit_size: 1
-fieldset/HRTIM_ADCPS1:
-  description: HRTIM ADC Post Scaler Register 1
-  fields:
-  - name: ADC1PSC
-    description: ADC1 Post Scaler
-    bit_offset: 0
-    bit_size: 5
-  - name: ADC2PSC
-    description: ADC2 Post Scaler
-    bit_offset: 6
-    bit_size: 5
-  - name: ADC3PSC
-    description: ADC3 Post Scaler
-    bit_offset: 12
-    bit_size: 5
-  - name: ADC4PSC
-    description: ADC4 Post Scaler
-    bit_offset: 18
-    bit_size: 5
-  - name: ADC5PSC
-    description: ADC5 Post Scaler
-    bit_offset: 24
-    bit_size: 5
-fieldset/HRTIM_ADCPS2:
-  description: HRTIM ADC Post Scaler Register 2
-  fields:
-  - name: ADC6PSC
-    description: ADC6 Post Scaler
-    bit_offset: 0
-    bit_size: 5
-  - name: ADC7PSC
-    description: ADC7 Post Scaler
-    bit_offset: 6
-    bit_size: 5
-  - name: ADC8PSC
-    description: ADC8 Post Scaler
-    bit_offset: 12
-    bit_size: 5
-  - name: ADC9PSC
-    description: ADC9 Post Scaler
-    bit_offset: 18
-    bit_size: 5
-  - name: ADC10PSC
-    description: ADC10 Post Scaler
-    bit_offset: 24
-    bit_size: 5
-fieldset/HRTIM_ADCER:
-  description: HRTIM ADC Extended Trigger Register
-  fields:
-  - name: ADC5TRG
-    description: ADC5TRG.
-    bit_offset: 0
-    bit_size: 5
-  - name: ADC6TRG
-    description: ADC6TRG.
-    bit_offset: 5
-    bit_size: 5
-  - name: ADC7TRG
-    description: ADC7TRG.
-    bit_offset: 10
-    bit_size: 5
-  - name: ADC8TRG
-    description: ADC8TRG.
-    bit_offset: 16
-    bit_size: 5
-  - name: ADC9TRG
-    description: ADC9TRG.
-    bit_offset: 21
-    bit_size: 5
-  - name: ADC10TRG
-    description: ADC10TRG.
-    bit_offset: 26
-    bit_size: 5
-fieldset/HRTIM_ADCUR:
-  description: HRTIM ADC Trigger Update Register
-  fields:
-  - name: AD5USRC
-    description: AD5USRC.
-    bit_offset: 0
-    bit_size: 3
-  - name: AD6USRC
-    description: AD6USRC.
-    bit_offset: 4
-    bit_size: 3
-  - name: AD7USRC
-    description: AD7USRC.
-    bit_offset: 8
-    bit_size: 3
-  - name: AD8USRC
-    description: AD8USRC.
-    bit_offset: 12
-    bit_size: 3
-  - name: AD9USRC
-    description: AD9USRC.
-    bit_offset: 16
-    bit_size: 3
-  - name: AD10USRC
-    description: AD10USRC.
-    bit_offset: 20
-    bit_size: 3
+enum/ADUSRC:
+  description: ADC trigger update source
+  bit_size: 3
+  variants:
+  - name: MASTER
+    description: Master timer
+    value: 0
+  - name: TIMER_A
+    description: Timer A
+    value: 1
+  - name: TIMER_B
+    description: Timer B
+    value: 2
+  - name: TIMER_C
+    description: Timer C
+    value: 3
+  - name: TIMER_D
+    description: Timer D
+    value: 4
+  - name: TIMER_E
+    description: Timer E
+    value: 5
+  - name: TIMER_F
+    description: Timer F
+    value: 6
+enum/BMCLK:
+  description: Burst mode clock source
+  bit_size: 4
+  variants:
+  - name: MASTER
+    description: Master timer counter reset/roll-over
+    value: 0
+  - name: TIMER_A
+    description: Timer A counter reset/roll-over
+    value: 1
+  - name: TIMER_B
+    description: Timer B counter reset/roll-over
+    value: 2
+  - name: TIMER_C
+    description: Timer C counter reset/roll-over
+    value: 3
+  - name: TIMER_D
+    description: Timer D counter reset/roll-over
+    value: 4
+  - name: TIMER_E
+    description: Timer E counter reset/roll-over
+    value: 5
+  - name: ON_CHIP_EVENT1
+    description: On-chip event 1 (hrtim_bm_ck1), acting as a burst mode counter clock
+    value: 6
+  - name: ON_CHIP_EVENT2
+    description: On-chip event 2 (hrtim_bm_ck2), acting as a burst mode counter clock
+    value: 7
+  - name: ON_CHIP_EVENT3
+    description: On-chip event 3 (hrtim_bm_ck3), acting as a burst mode counter clock
+    value: 8
+  - name: ON_CHIP_EVENT4
+    description: On-chip event 4 (hrtim_bm_ck4), acting as a burst mode counter clock
+    value: 9
+  - name: PRESCALED
+    description: Prescaled f_HRTIM clock (as per BMPRSC setting)
+    value: 10
+  - name: TIMER_F
+    description: Timer F counter reset/roll-over
+    value: 11
+enum/BMPRSC:
+  description: Burst mode prescaler
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: Clock not divided
+    value: 0
+  - name: Div2
+    description: Division by 2
+    value: 1
+  - name: Div4
+    description: Division by 4
+    value: 2
+  - name: Div8
+    description: Division by 8
+    value: 3
+  - name: Div16
+    description: Division by 16
+    value: 4
+  - name: Div32
+    description: Division by 32
+    value: 5
+  - name: Div64
+    description: Division by 64
+    value: 6
+  - name: Div128
+    description: Division by 128
+    value: 7
+  - name: Div256
+    description: Division by 256
+    value: 8
+  - name: Div512
+    description: Division by 512
+    value: 9
+  - name: Div1024
+    description: Division by 1024
+    value: 10
+  - name: Div2048
+    description: Division by 2048
+    value: 11
+  - name: Div4096
+    description: Division by 4096
+    value: 12
+  - name: Div8192
+    description: Division by 8192
+    value: 13
+  - name: Div16384
+    description: Division by 16384
+    value: 14
+  - name: Div32768
+    description: Division by 32768
+    value: 15
 enum/BRSTDMA:
   bit_size: 2
   variants:
@@ -2148,6 +2591,22 @@ enum/BRSTDMA:
   - name: Rollover
     description: Update done on master timer roll-over following a DMA burst transfer completion
     value: 2
+enum/CALRTE:
+  description: DLL calibration rate
+  bit_size: 2
+  variants:
+  - name: Cycles1048576
+    description: 1048576 * t_HRTIM
+    value: 0
+  - name: Cycles131072
+    description: 131072 * t_HRTIM
+    value: 1
+  - name: Cycles16384
+    description: 16384 * t_HRTIM
+    value: 2
+  - name: Cycles2048
+    description: 2048 * t_HRTIM
+    value: 3
 enum/CPPSTAT:
   bit_size: 1
   variants:
@@ -2178,41 +2637,41 @@ enum/DELCMP:
   - name: Standard
     description: CMP register is always active (standard compare mode)
     value: 0
-  - name: Capture1
-    description: CMP is recomputed and is active following a capture 1 event
+  - name: CaptureX
+    description: Compare value recomputed and active following a capture event (capture 1 for DELCMP2, capture 2 for DELCMP4)
     value: 1
   - name: CaptureX_Compare1
-    description: CMP is recomputed and is active following a capture 1 event or a Compare 1 match
+    description: Compare value recomputed and active following a capture event, or after compare 1 match (timeout)
     value: 2
   - name: CaptureX_Compare3
-    description: CMP is recomputed and is active following a capture 1 event or a Compare 3 match
+    description: Compare value recomputed and active following a capture event, or after compare 3 match (timeout)
     value: 3
 enum/DLYPRT:
   bit_size: 3
   variants:
-  - name: Output1_EE6
-    description: Output 1 delayed idle on external event 6
+  - name: Output1_Eev1st
+    description: Output 1 delayed idle on EEV6 for timers A..C, EEV8 for timers D..F
     value: 0
-  - name: Output2_EE6
-    description: Output 2 delayed idle on external event 6
+  - name: Output2_Eev1st
+    description: Output 2 delayed idle on EEV6 for timers A..C, EEV8 for timers D..F
     value: 1
-  - name: Output1And2_EE6
-    description: Output 1 and 2 delayed idle on external event 6
+  - name: Output1And2_Eev1st
+    description: Output 1 and 2 delayed idle on EEV6 for timers A..C, EEV8 for timers D..F
     value: 2
-  - name: Balanced_EE6
-    description: Balanced idle on external event 6
+  - name: Balanced_Eev1st
+    description: Balanced idle on EEV6 for timers A..C, EEV8 for timers D..F
     value: 3
-  - name: Output1_EE7
-    description: Output 1 delayed idle on external event 7
+  - name: Output1_Eev2nd
+    description: Output 1 delayed idle on EEV7 for timers A..C, EEV9 for timers D..F
     value: 4
-  - name: Output2_EE7
-    description: Output 2 delayed idle on external event 7
+  - name: Output2_Eev2nd
+    description: Output 2 delayed idle on EEV7 for timers A..C, EEV9 for timers D..F
     value: 5
-  - name: Output1And2_EE7
-    description: Output 1 and 2 delayed idle on external event 7
+  - name: Output1And2_Eev2nd
+    description: Output 1 and 2 delayed idle on EEV7 for timers A..C, EEV9 for timers D..F
     value: 6
-  - name: Balanced_EE7
-    description: Balanced idle on external event 7
+  - name: Balanced_Eev2nd
+    description: Balanced idle on EEV7 for timers A..C, EEV9 for timers D..F
     value: 7
 enum/EEFLTR:
   bit_size: 4
@@ -2265,6 +2724,22 @@ enum/EEFLTR:
   - name: WindowTIMWIN
     description: 'Windowing from another timing unit: TIMWIN source'
     value: 15
+enum/EESNS:
+  description: External event sensitivity
+  bit_size: 2
+  variants:
+  - name: Level
+    description: On active level defined by EExPOL bit
+    value: 0
+  - name: RisingEdge
+    description: Rising edge, whatever EExPOL bit value
+    value: 1
+  - name: FallingEdge
+    description: Falling edge, whatever EExPOL bit value
+    value: 2
+  - name: BothEdges
+    description: Both edges, whatever EExPOL bit value
+    value: 3
 enum/FAULT:
   bit_size: 2
   variants:
@@ -2280,6 +2755,71 @@ enum/FAULT:
   - name: SetHighZ
     description: Output goes to high-z state after a fault event
     value: 3
+enum/FILTER:
+  description: Digital filter (external events and faults)
+  bit_size: 4
+  variants:
+  - name: Disabled
+    description: Filter disabled
+    value: 0
+  - name: FhrtimN2
+    description: f_SAMPLING = f_HRTIM, N=2
+    value: 1
+  - name: FhrtimN4
+    description: f_SAMPLING = f_HRTIM, N=4
+    value: 2
+  - name: FhrtimN8
+    description: f_SAMPLING = f_HRTIM, N=8
+    value: 3
+  - name: Div2N6
+    description: f_SAMPLING = f_EEVS/2 (f_FLTS/2 for faults), N=6
+    value: 4
+  - name: Div2N8
+    description: f_SAMPLING = f_EEVS/2 (f_FLTS/2 for faults), N=8
+    value: 5
+  - name: Div4N6
+    description: f_SAMPLING = f_EEVS/4 (f_FLTS/4 for faults), N=6
+    value: 6
+  - name: Div4N8
+    description: f_SAMPLING = f_EEVS/4 (f_FLTS/4 for faults), N=8
+    value: 7
+  - name: Div8N6
+    description: f_SAMPLING = f_EEVS/8 (f_FLTS/8 for faults), N=6
+    value: 8
+  - name: Div8N8
+    description: f_SAMPLING = f_EEVS/8 (f_FLTS/8 for faults), N=8
+    value: 9
+  - name: Div16N5
+    description: f_SAMPLING = f_EEVS/16 (f_FLTS/16 for faults), N=5
+    value: 10
+  - name: Div16N6
+    description: f_SAMPLING = f_EEVS/16 (f_FLTS/16 for faults), N=6
+    value: 11
+  - name: Div16N8
+    description: f_SAMPLING = f_EEVS/16 (f_FLTS/16 for faults), N=8
+    value: 12
+  - name: Div32N5
+    description: f_SAMPLING = f_EEVS/32 (f_FLTS/32 for faults), N=5
+    value: 13
+  - name: Div32N6
+    description: f_SAMPLING = f_EEVS/32 (f_FLTS/32 for faults), N=6
+    value: 14
+  - name: Div32N8
+    description: f_SAMPLING = f_EEVS/32 (f_FLTS/32 for faults), N=8
+    value: 15
+enum/INTLVD:
+  description: Interleaved mode
+  bit_size: 2
+  variants:
+  - name: Disabled
+    description: Interleaved mode disabled
+    value: 0
+  - name: Triple
+    description: Triple interleaved mode
+    value: 1
+  - name: Quad
+    description: Quad interleaved mode
+    value: 2
 enum/IPPSTAT:
   bit_size: 1
   variants:
@@ -2298,6 +2838,35 @@ enum/POL:
   - name: ActiveLow
     description: Negative polarity (output active low)
     value: 1
+enum/ROM:
+  description: Roll-over mode (up-down counting mode)
+  bit_size: 2
+  variants:
+  - name: ZeroOrPeriod
+    description: Event generated when the counter is equal to 0 or to the period value
+    value: 0
+  - name: Zero
+    description: Event generated when the counter is equal to 0
+    value: 1
+  - name: Period
+    description: Event generated when the counter is equal to the period value
+    value: 2
+enum/SAMPLINGDIV:
+  description: Sampling clock division
+  bit_size: 2
+  variants:
+  - name: Div1
+    description: f_SAMPLING = f_HRTIM
+    value: 0
+  - name: Div2
+    description: f_SAMPLING = f_HRTIM / 2
+    value: 1
+  - name: Div4
+    description: f_SAMPLING = f_HRTIM / 4
+    value: 2
+  - name: Div8
+    description: f_SAMPLING = f_HRTIM / 8
+    value: 3
 enum/SDT:
   bit_size: 1
   variants:

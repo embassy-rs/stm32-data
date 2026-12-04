@@ -41,6 +41,7 @@ fieldset/CR1:
     description: PVD level selection
     bit_offset: 5
     bit_size: 3
+    enum: PLS
   - name: DBP
     description: Disable backup domain write protection
     bit_offset: 8
@@ -58,7 +59,7 @@ fieldset/CR1:
     bit_offset: 11
     bit_size: 1
   - name: ADCDC1
-    description: ADCDC1
+    description: ADC DC-coupling improvement, refer to AN4073. Can only be set at 2.7 to 3.6 V supply with the prefetch off.
     bit_offset: 13
     bit_size: 1
   - name: VOS
@@ -78,23 +79,25 @@ fieldset/CR1:
     description: Under-drive enable in stop mode
     bit_offset: 18
     bit_size: 2
+    enum: UDEN
 fieldset/CR2:
   description: power control register
   fields:
   - name: CWUPF
-    description: Clear Wakeup Pin flag for PA0
+    description: Clear Wakeup Pin flag for WKUPx (PA0, PA2, PC1, PC13, PI8, PI11)
     bit_offset: 0
     bit_size: 1
     array:
       len: 6
       stride: 1
   - name: WUPP
-    description: Wakeup pin polarity bit for PA0
+    description: Wakeup pin polarity bit for WKUPx (PA0, PA2, PC1, PC13, PI8, PI11)
     bit_offset: 8
     bit_size: 1
     array:
       len: 6
       stride: 1
+    enum: WUPP
 fieldset/CSR1:
   description: power control/status register
   fields:
@@ -115,7 +118,7 @@ fieldset/CSR1:
     bit_offset: 3
     bit_size: 1
   - name: EIWUP
-    description: Enable internal wakeup
+    description: Enable internal wakeup (not available on STM32F76x/F77x)
     bit_offset: 8
     bit_size: 1
   - name: BRE
@@ -135,21 +138,22 @@ fieldset/CSR1:
     bit_offset: 17
     bit_size: 1
   - name: UDRDY
-    description: Under-drive ready flag
+    description: Under-drive ready flag, cleared by writing 1s
     bit_offset: 18
     bit_size: 2
+    enum: UDRDY
 fieldset/CSR2:
   description: power control/status register
   fields:
   - name: WUPF
-    description: Wakeup Pin flag for PA0
+    description: Wakeup Pin flag for WKUPx (PA0, PA2, PC1, PC13, PI8, PI11)
     bit_offset: 0
     bit_size: 1
     array:
       len: 6
       stride: 1
   - name: EWUP
-    description: Enable Wakeup pin for PA0
+    description: Enable Wakeup pin WKUPx (PA0, PA2, PC1, PC13, PI8, PI11)
     bit_offset: 8
     bit_size: 1
     array:
@@ -164,6 +168,51 @@ enum/PDDS:
   - name: STANDBY_MODE
     description: Enter Standby mode when the CPU enters deepsleep
     value: 1
+enum/PLS:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: PVD threshold 0 (2.0 V)
+    value: 0
+  - name: Level1
+    description: PVD threshold 1 (2.1 V)
+    value: 1
+  - name: Level2
+    description: PVD threshold 2 (2.3 V)
+    value: 2
+  - name: Level3
+    description: PVD threshold 3 (2.5 V)
+    value: 3
+  - name: Level4
+    description: PVD threshold 4 (2.6 V)
+    value: 4
+  - name: Level5
+    description: PVD threshold 5 (2.7 V)
+    value: 5
+  - name: Level6
+    description: PVD threshold 6 (2.8 V)
+    value: 6
+  - name: Level7
+    description: PVD threshold 7 (2.9 V)
+    value: 7
+enum/UDEN:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Under-drive disable
+    value: 0
+  - name: ENABLE
+    description: Under-drive enable
+    value: 3
+enum/UDRDY:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Under-drive is disabled
+    value: 0
+  - name: ACTIVATED
+    description: Under-drive mode is activated in Stop mode
+    value: 3
 enum/VOS:
   bit_size: 2
   variants:
@@ -176,3 +225,12 @@ enum/VOS:
   - name: SCALE1
     description: Scale 1 mode (reset value)
     value: 3
+enum/WUPP:
+  bit_size: 1
+  variants:
+  - name: High
+    description: Detection on rising edge
+    value: 0
+  - name: Low
+    description: Detection on falling edge
+    value: 1

@@ -24,16 +24,19 @@ block/TAMP:
   - name: ATSEEDR
     description: TAMP active tamper seed register.
     byte_offset: 20
+    access: Write
+    fieldset: ATSEEDR
   - name: ATOR
     description: TAMP active tamper output register.
     byte_offset: 24
+    access: Read
     fieldset: ATOR
   - name: ATCR2
     description: TAMP active tamper control register 2.
     byte_offset: 28
     fieldset: ATCR2
   - name: SECCFGR
-    description: TAMP secure mode register.
+    description: TAMP secure configuration register. On STM32H503 (no TrustZone) this is TAMP_CFGR, which only has BKPRW/BKPW (same positions as BKPRWSEC/BKPWSEC).
     byte_offset: 32
     fieldset: SECCFGR
   - name: PRIVCFGR
@@ -47,22 +50,27 @@ block/TAMP:
   - name: SR
     description: TAMP status register.
     byte_offset: 48
+    access: Read
     fieldset: SR
   - name: MISR
     description: TAMP non-secure masked interrupt status register.
     byte_offset: 52
+    access: Read
     fieldset: MISR
   - name: SMISR
-    description: TAMP secure masked interrupt status register.
+    description: TAMP secure masked interrupt status register. Not available on STM32H503.
     byte_offset: 56
+    access: Read
     fieldset: SMISR
   - name: SCR
     description: TAMP status clear register.
     byte_offset: 60
+    access: Write
     fieldset: SCR
-  - name: COUNT1R
+  - name: COUNTR
     description: TAMP monotonic counter 1 register.
     byte_offset: 64
+    fieldset: COUNTR
   - name: OR
     description: TAMP option register.
     byte_offset: 80
@@ -72,49 +80,51 @@ block/TAMP:
     byte_offset: 84
     fieldset: RPCFGR
   - name: BKPR
-    description: TAMP backup x register. (x=0-31)
+    description: TAMP backup X register.
     array:
       len: 32
       stride: 4
     byte_offset: 256
+    fieldset: BKPR
 fieldset/ATCR1:
   description: TAMP active tamper control register 1.
   fields:
   - name: TAMPAM
-    description: Tamper x active mode. (x=1-8)
+    description: 'Tamper X active mode. 0: passive, 1: active.'
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
   - name: ATOSEL
-    description: Active tamper shared output x selection The selected output must be available in the package pinout. (x=1-4)
+    description: 'Active tamper shared output X selection (0: TAMP_OUT1 ... 3: TAMP_OUT4). The selected output must be available in the package pinout.'
     bit_offset: 8
     bit_size: 2
     array:
       len: 4
       stride: 2
   - name: ATCKSEL
-    description: Active tamper RTC asynchronous prescaler clock selection These bits selects the RTC asynchronous prescaler stage output.The selected clock is CK_ATPRE. fCK_ATPRE = fRTCCLK / 2ATCKSEL when (PREDIV_A+1) = 128. ... These bits can be written only when all active tampers are disabled. The write protection remains for up to 1.5 ck_atpre cycles after all the active tampers are disable.
+    description: Active tamper RTC asynchronous prescaler clock selection. The selected clock is CK_ATPRE = RTCCLK / 2^ATCKSEL. In devices with limited active tamper prescaler, values 0x8 to 0xA and 0xC to 0xF are not supported, and 0xB selects RTCCLK/2048 only when (PREDIV_A+1) = 128 and (PREDIV_S+1) is a multiple of 16. These bits can be written only when all active tampers are disabled.
     bit_offset: 16
-    bit_size: 3
+    bit_size: 4
+    enum: ATCKSEL
   - name: ATPER
-    description: Active tamper output change period The tamper output is changed every CK_ATPER = (2ATPER x CK_ATPRE) cycles. Refer to.
+    description: Active tamper output change period. The tamper output is changed every CK_ATPER = (2^ATPER x CK_ATPRE) cycles.
     bit_offset: 24
     bit_size: 3
   - name: ATOSHARE
-    description: Active tamper output sharing TAMP_IN1 is compared with TAMPOUTSEL1 TAMP_IN2 is compared with TAMPOUTSEL2 TAMP_IN3 is compared with TAMPOUTSEL3 TAMP_IN4 is compared with TAMPOUTSEL4 TAMP_IN5 is compared with TAMPOUTSEL5 TAMP_IN6 is compared with TAMPOUTSEL6 TAMP_IN7 is compared with TAMPOUTSEL7 TAMP_IN8 is compared with TAMPOUTSEL8.
+    description: 'Active tamper output sharing. 0: each active tamper input TAMP_INx is compared with its dedicated output TAMP_OUTx. 1: each active tamper input TAMP_INx is compared with TAMPOUTSELx defined by the ATOSELx bits.'
     bit_offset: 30
     bit_size: 1
   - name: FLTEN
-    description: Active tamper filter enable.
+    description: Active tamper filter enable. When set, a tamper event is detected when 2 comparison mismatches occur out of 4 consecutive samples.
     bit_offset: 31
     bit_size: 1
 fieldset/ATCR2:
   description: TAMP active tamper control register 2.
   fields:
   - name: ATOSEL
-    description: Active tamper shared output x selection The selected output must be available in the package pinout. Bits 9:8 are the mirror of ATOSELx[1:0] in the TAMP_ATCR1, and so can also be read or written through TAMP_ATCR1. (x=1-8)
+    description: 'Active tamper shared output X selection (0: TAMP_OUT1 ... 7: TAMP_OUT8). The selected output must be available in the package pinout. Bits 9:8 are the mirror of ATOSEL1[1:0] in ATCR1, and so can also be read or written through ATCR1.'
     bit_offset: 8
     bit_size: 3
     array:
@@ -135,80 +145,56 @@ fieldset/ATOR:
     description: Active tamper initialization status This flag is set by hardware when the PRNG has absorbed the first 128-bit seed, meaning that the enabled active tampers are functional. This flag is cleared when the active tampers are disabled.
     bit_offset: 15
     bit_size: 1
+fieldset/ATSEEDR:
+  description: TAMP active tamper seed register.
+  fields:
+  - name: SEED
+    description: Pseudo-random generator seed value. This register must be written four times with 32-bit values to provide the 128-bit seed to the PRNG. Writing to this register automatically sends the seed value to the PRNG.
+    bit_offset: 0
+    bit_size: 32
+fieldset/BKPR:
+  description: TAMP backup X register.
+  fields:
+  - name: BKP
+    description: Backup data. The application can write or read data to and from these registers. In the default (ERASE) configuration this register is reset on a tamper detection event. It is forced to reset value as long as there is at least one internal or external tamper flag being set.
+    bit_offset: 0
+    bit_size: 32
+fieldset/COUNTR:
+  description: TAMP monotonic counter 1 register.
+  fields:
+  - name: COUNT
+    description: Monotonic counter value. The counter increments by one when a write access to this register occurs, regardless of the written value. Reading returns the counter value. It does not roll over and freezes upon reaching its maximum value.
+    bit_offset: 0
+    bit_size: 32
 fieldset/CR1:
   description: TAMP control register 1.
   fields:
   - name: TAMPE
-    description: Tamper detection on TAMP_INx enable. (x=1-8)
+    description: Tamper detection on TAMP_INx enable.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: ITAMP1E
-    description: Internal tamper 1 enable.
+  - name: ITAMPE
+    description: Internal tamper X enable. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: ITAMP2E
-    description: Internal tamper 2 enable.
-    bit_offset: 17
-    bit_size: 1
-  - name: ITAMP3E
-    description: Internal tamper 3 enable.
-    bit_offset: 18
-    bit_size: 1
-  - name: ITAMP4E
-    description: Internal tamper 4 enable.
-    bit_offset: 19
-    bit_size: 1
-  - name: ITAMP5E
-    description: Internal tamper 5 enable.
-    bit_offset: 20
-    bit_size: 1
-  - name: ITAMP6E
-    description: Internal tamper 6 enable.
-    bit_offset: 21
-    bit_size: 1
-  - name: ITAMP7E
-    description: Internal tamper 7 enable.
-    bit_offset: 22
-    bit_size: 1
-  - name: ITAMP8E
-    description: Internal tamper 8 enable.
-    bit_offset: 23
-    bit_size: 1
-  - name: ITAMP9E
-    description: Internal tamper 9 enable.
-    bit_offset: 24
-    bit_size: 1
-  - name: ITAMP11E
-    description: Internal tamper 11 enable.
-    bit_offset: 26
-    bit_size: 1
-  - name: ITAMP12E
-    description: Internal tamper 12 enable.
-    bit_offset: 27
-    bit_size: 1
-  - name: ITAMP13E
-    description: Internal tamper 13 enable.
-    bit_offset: 28
-    bit_size: 1
-  - name: ITAMP15E
-    description: Internal tamper 15 enable.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/CR2:
   description: TAMP control register 2.
   fields:
   - name: TAMPPOM
-    description: Tamper x potential mode. (x=1-8)
+    description: Tamper X potential mode.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
   - name: TAMPMSK
-    description: Tamper x mask. The tamper x interrupt must not be enabled when TAMPxMSK is set. (x=1-3)
+    description: Tamper X mask. The tamper X interrupt must not be enabled when TAMPxMSK is set.
     bit_offset: 16
     bit_size: 1
     array:
@@ -219,214 +205,83 @@ fieldset/CR2:
     bit_offset: 22
     bit_size: 1
   - name: BKERASE
-    description: Backup registers and device secrets erase Writing ‘1’ to this bit reset the backup registers and device secrets(1). Writing 0 has no effect. This bit is always read as 0.
+    description: Backup registers and device secrets erase. Writing 1 to this bit resets the backup registers and device secrets. Writing 0 has no effect. This bit is always read as 0.
     bit_offset: 23
     bit_size: 1
   - name: TAMPTRG
-    description: Active level for tamper x input If TAMPFLT = 00 Tamper x input rising edge triggers a tamper detection event. If TAMPFLT = 00 Tamper x input falling edge triggers a tamper detection event. (x=1-8)
+    description: Active level for tamper X input.
     bit_offset: 24
     bit_size: 1
     array:
       len: 8
       stride: 1
+    enum: TAMPTRG
 fieldset/CR3:
   description: TAMP control register 3.
   fields:
-  - name: ITAMP1POM
-    description: Internal tamper 1 potential mode.
+  - name: ITAMPPOM
+    description: Internal tamper X potential mode. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 0
     bit_size: 1
-  - name: ITAMP2POM
-    description: Internal tamper 2 potential mode.
-    bit_offset: 1
-    bit_size: 1
-  - name: ITAMP3POM
-    description: Internal tamper 3 potential mode.
-    bit_offset: 2
-    bit_size: 1
-  - name: ITAMP4POM
-    description: Internal tamper 4 potential mode.
-    bit_offset: 3
-    bit_size: 1
-  - name: ITAMP5POM
-    description: Internal tamper 5 potential mode.
-    bit_offset: 4
-    bit_size: 1
-  - name: ITAMP6POM
-    description: Internal tamper 6 potential mode.
-    bit_offset: 5
-    bit_size: 1
-  - name: ITAMP7POM
-    description: Internal tamper 7 potential mode.
-    bit_offset: 6
-    bit_size: 1
-  - name: ITAMP8POM
-    description: Internal tamper 8 potential mode.
-    bit_offset: 7
-    bit_size: 1
-  - name: ITAMP9POM
-    description: Internal tamper 9 potential mode.
-    bit_offset: 8
-    bit_size: 1
-  - name: ITAMP11POM
-    description: Internal tamper 11 potential mode.
-    bit_offset: 10
-    bit_size: 1
-  - name: ITAMP12POM
-    description: Internal tamper 12 potential mode.
-    bit_offset: 11
-    bit_size: 1
-  - name: ITAMP13POM
-    description: Internal tamper 13 potential mode.
-    bit_offset: 12
-    bit_size: 1
-  - name: ITAMP15POM
-    description: Internal tamper 15 potential mode.
-    bit_offset: 14
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/FLTCR:
   description: TAMP filter control register.
   fields:
   - name: TAMPFREQ
-    description: Tamper sampling frequency Determines the frequency at which each of the TAMP_INx inputs are sampled.
+    description: Tamper sampling frequency. Determines the frequency at which each of the TAMP_INx inputs are sampled.
     bit_offset: 0
     bit_size: 3
+    enum: TAMPFREQ
   - name: TAMPFLT
-    description: TAMP_INx filter count These bits determines the number of consecutive samples at the specified level (TAMP*TRG) needed to activate a tamper event. TAMPFLT is valid for each of the TAMP_INx inputs.
+    description: TAMP_INx filter count. Determines the number of consecutive samples at the specified level (TAMPxTRG) needed to activate a tamper event. TAMPFLT is valid for each of the TAMP_INx inputs.
     bit_offset: 3
     bit_size: 2
+    enum: TAMPFLT
   - name: TAMPPRCH
-    description: TAMP_INx precharge duration These bit determines the duration of time during which the pull-up/is activated before each sample. TAMPPRCH is valid for each of the TAMP_INx inputs.
+    description: TAMP_INx precharge duration. Determines the duration of time during which the pull-up is activated before each sample. TAMPPRCH is valid for each of the TAMP_INx inputs.
     bit_offset: 5
     bit_size: 2
+    enum: TAMPPRCH
   - name: TAMPPUDIS
-    description: TAMP_INx pull-up disable This bit determines if each of the TAMPx pins are precharged before each sample.
+    description: 'TAMP_INx pull-up disable. Determines if each of the TAMP_INx pins are precharged before each sample. 0: precharge TAMP_INx pins before sampling (enable internal pull-up). 1: disable precharge of TAMP_INx pins.'
     bit_offset: 7
     bit_size: 1
 fieldset/IER:
   description: TAMP interrupt enable register.
   fields:
   - name: TAMPIE
-    description: Tamper x interrupt enable. (x=1-8)
+    description: Tamper X interrupt enable.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: ITAMP1IE
-    description: Internal tamper 1 interrupt enable.
+  - name: ITAMPIE
+    description: Internal tamper X interrupt enable. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: ITAMP2IE
-    description: Internal tamper 2 interrupt enable.
-    bit_offset: 17
-    bit_size: 1
-  - name: ITAMP3IE
-    description: Internal tamper 3 interrupt enable.
-    bit_offset: 18
-    bit_size: 1
-  - name: ITAMP4IE
-    description: Internal tamper 4 interrupt enable.
-    bit_offset: 19
-    bit_size: 1
-  - name: ITAMP5IE
-    description: Internal tamper 5 interrupt enable.
-    bit_offset: 20
-    bit_size: 1
-  - name: ITAMP6IE
-    description: Internal tamper 6 interrupt enable.
-    bit_offset: 21
-    bit_size: 1
-  - name: ITAMP7IE
-    description: Internal tamper 7 interrupt enable.
-    bit_offset: 22
-    bit_size: 1
-  - name: ITAMP8IE
-    description: Internal tamper 8 interrupt enable.
-    bit_offset: 23
-    bit_size: 1
-  - name: ITAMP9IE
-    description: Internal tamper 9 interrupt enable.
-    bit_offset: 24
-    bit_size: 1
-  - name: ITAMP11IE
-    description: Internal tamper 11 interrupt enable.
-    bit_offset: 26
-    bit_size: 1
-  - name: ITAMP12IE
-    description: Internal tamper 12 interrupt enable.
-    bit_offset: 27
-    bit_size: 1
-  - name: ITAMP13IE
-    description: Internal tamper 13 interrupt enable.
-    bit_offset: 28
-    bit_size: 1
-  - name: ITAMP15IE
-    description: Internal tamper 15 interrupt enable.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/MISR:
   description: TAMP non-secure masked interrupt status register.
   fields:
   - name: TAMPMF
-    description: TAMP1 non-secure interrupt masked flag This flag is set by hardware when the tamper 1 non-secure interrupt is raised.
+    description: TAMPx non-secure interrupt masked flag. This flag is set by hardware when the tamper X non-secure interrupt is raised.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: ITAMP1MF
-    description: Internal tamper 1 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 1 non-secure interrupt is raised.
+  - name: ITAMPMF
+    description: Internal tamper X non-secure interrupt masked flag. This flag is set by hardware when the internal tamper X non-secure interrupt is raised. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: ITAMP2MF
-    description: Internal tamper 2 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 2 non-secure interrupt is raised.
-    bit_offset: 17
-    bit_size: 1
-  - name: ITAMP3MF
-    description: Internal tamper 3 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 3 non-secure interrupt is raised.
-    bit_offset: 18
-    bit_size: 1
-  - name: ITAMP4MF
-    description: Internal tamper 4 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 4 non-secure interrupt is raised.
-    bit_offset: 19
-    bit_size: 1
-  - name: ITAMP5MF
-    description: Internal tamper 5 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 5 non-secure interrupt is raised.
-    bit_offset: 20
-    bit_size: 1
-  - name: ITAMP6MF
-    description: Internal tamper 6 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 6 non-secure interrupt is raised.
-    bit_offset: 21
-    bit_size: 1
-  - name: ITAMP7MF
-    description: Internal tamper 7 tamper non-secure interrupt masked flag This flag is set by hardware when the internal tamper 7 non-secure interrupt is raised.
-    bit_offset: 22
-    bit_size: 1
-  - name: ITAMP8MF
-    description: Internal tamper 8 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 8 non-secure interrupt is raised.
-    bit_offset: 23
-    bit_size: 1
-  - name: ITAMP9MF
-    description: internal tamper 9 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 9 non-secure interrupt is raised.
-    bit_offset: 24
-    bit_size: 1
-  - name: ITAMP11MF
-    description: internal tamper 11 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 11 non-secure interrupt is raised.
-    bit_offset: 26
-    bit_size: 1
-  - name: ITAMP12MF
-    description: internal tamper 12 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 12 non-secure interrupt is raised.
-    bit_offset: 27
-    bit_size: 1
-  - name: ITAMP13MF
-    description: internal tamper 13 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 13 non-secure interrupt is raised.
-    bit_offset: 28
-    bit_size: 1
-  - name: ITAMP15MF
-    description: internal tamper 15 non-secure interrupt masked flag This flag is set by hardware when the internal tamper 15 non-secure interrupt is raised.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/OR:
   description: TAMP option register.
   fields:
@@ -466,222 +321,204 @@ fieldset/PRIVCFGR:
     bit_offset: 30
     bit_size: 1
   - name: TAMPPRIV
-    description: 'Tamper privilege protection (excluding backup registers) Note: Refer to for details on the read protection.'
+    description: Tamper privilege protection (excluding monotonic counters and backup registers).
     bit_offset: 31
     bit_size: 1
 fieldset/RPCFGR:
-  description: TAMP erase configuration register.
+  description: TAMP resources protection configuration register.
   fields:
   - name: RPCFG0
-    description: Configurable resource 0 protection.
+    description: 'Configurable resource 0 protection. 0: resource 0 is not included in the device secrets protected by TAMP. 1: resource 0 is included in the device secrets protected by TAMP.'
     bit_offset: 0
     bit_size: 1
 fieldset/SCR:
   description: TAMP status clear register.
   fields:
   - name: CTAMPF
-    description: Clear TAMPx detection flag. Writing 1 in this bit clears the TAMPxF bit in the TAMP_SR register. (x=1-8)
+    description: Clear TAMPx detection flag. Writing 1 in this bit clears the TAMPxF bit in the SR register.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: CITAMP1F
-    description: Clear ITAMP1 detection flag Writing 1 in this bit clears the ITAMP1F bit in the TAMP_SR register.
+  - name: CITAMPF
+    description: Clear ITAMPx detection flag. Writing 1 in this bit clears the ITAMPxF bit in the SR register. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: CITAMP2F
-    description: Clear ITAMP2 detection flag Writing 1 in this bit clears the ITAMP2F bit in the TAMP_SR register.
-    bit_offset: 17
-    bit_size: 1
-  - name: CITAMP3F
-    description: Clear ITAMP3 detection flag Writing 1 in this bit clears the ITAMP3F bit in the TAMP_SR register.
-    bit_offset: 18
-    bit_size: 1
-  - name: CITAMP4F
-    description: Clear ITAMP4 detection flag Writing 1 in this bit clears the ITAMP4F bit in the TAMP_SR register.
-    bit_offset: 19
-    bit_size: 1
-  - name: CITAMP5F
-    description: Clear ITAMP5 detection flag Writing 1 in this bit clears the ITAMP5F bit in the TAMP_SR register.
-    bit_offset: 20
-    bit_size: 1
-  - name: CITAMP6F
-    description: Clear ITAMP6 detection flag Writing 1 in this bit clears the ITAMP6F bit in the TAMP_SR register.
-    bit_offset: 21
-    bit_size: 1
-  - name: CITAMP7F
-    description: Clear ITAMP7 detection flag Writing 1 in this bit clears the ITAMP7F bit in the TAMP_SR register.
-    bit_offset: 22
-    bit_size: 1
-  - name: CITAMP8F
-    description: Clear ITAMP8 detection flag Writing 1 in this bit clears the ITAMP8F bit in the TAMP_SR register.
-    bit_offset: 23
-    bit_size: 1
-  - name: CITAMP9F
-    description: Clear ITAMP9 detection flag Writing 1 in this bit clears the ITAMP9F bit in the TAMP_SR register.
-    bit_offset: 24
-    bit_size: 1
-  - name: CITAMP11F
-    description: Clear ITAMP11 detection flag Writing 1 in this bit clears the ITAMP11F bit in the TAMP_SR register.
-    bit_offset: 26
-    bit_size: 1
-  - name: CITAMP12F
-    description: Clear ITAMP12 detection flag Writing 1 in this bit clears the ITAMP12F bit in the TAMP_SR register.
-    bit_offset: 27
-    bit_size: 1
-  - name: CITAMP13F
-    description: Clear ITAMP13 detection flag Writing 1 in this bit clears the ITAMP13F bit in the TAMP_SR register.
-    bit_offset: 28
-    bit_size: 1
-  - name: CITAMP15F
-    description: Clear ITAMP15 detection flag Writing 1 in this bit clears the ITAMP15F bit in the TAMP_SR register.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/SECCFGR:
-  description: TAMP secure mode register.
+  description: TAMP secure configuration register.
   fields:
   - name: BKPRWSEC
-    description: 'Backup registers read/write protection offset Protection zone 1 is defined for backup registers from TAMP_BKP0R to TAMP_BKPxR (x = BKPRWSEC-1, from 0 to 128). if TZEN=1, these backup registers can be read and written only with secure access. If TZEN=0: the protection zone 1 can be read and written with non-secure access. If BKPRWSEC = 0: there is no protection zone 1. If BKPRWPRIV is set, BKPRWSEC[7:0] can be written only in privileged mode.'
+    description: Backup registers read/write protection offset. Protection zone 1 is defined for backup registers from BKP0R to BKPxR (x = BKPRWSEC-1). BKPRWSEC value must be from 0 to 32. If TZEN=1, these backup registers can be read and written only with secure access. If TZEN=0, protection zone 1 can be read and written with non-secure access. If BKPRWSEC = 0, there is no protection zone 1. If BKPRWPRIV is set, BKPRWSEC can be written only in privileged mode. On STM32H503 this register is TAMP_CFGR with BKPRW/BKPW at the same positions.
     bit_offset: 0
     bit_size: 8
   - name: CNT1SEC
-    description: Monotonic counter 1 secure protection.
+    description: Monotonic counter 1 secure protection. Not available on STM32H503.
     bit_offset: 15
     bit_size: 1
   - name: BKPWSEC
-    description: 'Backup registers write protection offset Protection zone 2 is defined for backup registers from TAMP_BKPyR (y = BKPRWSEC, from 0 to 128) to TAMP_BKPzR (z = BKPWSEC-1, from 0 to 128, BKPWSEC ≥ BKPRWSEC): if TZEN=1, these backup registers can be written only with secure access. They can be read with secure or non-secure access. Protection zone 3 defined for backup registers from TAMP_BKPtR (t = BKPWSEC, from 0 to 127). They can be read or written with secure or non-secure access. If TZEN=0: the protection zone 2 can be read and written with non-secure access. If BKPWSEC = 0 or if BKPWSEC ≤ BKPRWSEC: there is no protection zone 2. If BKPWPRIV is set, BKPRWSEC[7:0] can be written only in privileged mode.'
+    description: Backup registers write protection offset. Protection zone 2 is defined for backup registers from BKPyR (y = BKPRWSEC) to BKPzR (z = BKPWSEC-1, BKPWSEC >= BKPRWSEC). BKPWSEC value must be from 0 to 32. If TZEN=1, these backup registers can be written only with secure access; they can be read with secure or non-secure access. Protection zone 3 is defined for backup registers from BKPtR (t = BKPWSEC); they can be read or written with secure or non-secure access. If TZEN=0, protection zone 2 can be read and written with non-secure access. If BKPWSEC = 0 or BKPWSEC <= BKPRWSEC, there is no protection zone 2. If BKPWPRIV is set, BKPWSEC can be written only in privileged mode. On STM32H503 this register is TAMP_CFGR with BKPRW/BKPW at the same positions.
     bit_offset: 16
     bit_size: 8
   - name: BHKLOCK
-    description: Boot hardware key lock This bit can be read and can only be written to 1 by software. It is cleared by hardware together with the backup registers following a tamper detection event or when the readout protection (RDP) is disabled.
+    description: Boot hardware key lock. This bit can be read and can only be written to 1 by software. It is cleared by hardware together with the backup registers following a tamper detection event or when the product state is opened (or the readout protection is disabled). Not available on STM32H503.
     bit_offset: 30
     bit_size: 1
   - name: TAMPSEC
-    description: 'Tamper protection (excluding monotonic counters and backup registers) Note: Refer to for details on the read protection.'
+    description: Tamper protection (excluding monotonic counters and backup registers). Not available on STM32H503.
     bit_offset: 31
     bit_size: 1
 fieldset/SMISR:
   description: TAMP secure masked interrupt status register.
   fields:
   - name: TAMPMF
-    description: TAMPx secure interrupt masked flag. This flag is set by hardware when the tamper x secure interrupt is raised. (x=1-8)
+    description: TAMPx secure interrupt masked flag. This flag is set by hardware when the tamper X secure interrupt is raised.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: ITAMP1MF
-    description: Internal tamper 1 secure interrupt masked flag This flag is set by hardware when the internal tamper 1 secure interrupt is raised.
+  - name: ITAMPMF
+    description: Internal tamper X secure interrupt masked flag. This flag is set by hardware when the internal tamper X secure interrupt is raised. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: ITAMP2MF
-    description: Internal tamper 2 secure interrupt masked flag This flag is set by hardware when the internal tamper 2 secure interrupt is raised.
-    bit_offset: 17
-    bit_size: 1
-  - name: ITAMP3MF
-    description: Internal tamper 3 secure interrupt masked flag This flag is set by hardware when the internal tamper 3 secure interrupt is raised.
-    bit_offset: 18
-    bit_size: 1
-  - name: ITAMP4MF
-    description: Internal tamper 4 secure interrupt masked flag This flag is set by hardware when the internal tamper 4 secure interrupt is raised.
-    bit_offset: 19
-    bit_size: 1
-  - name: ITAMP5MF
-    description: Internal tamper 5 secure interrupt masked flag This flag is set by hardware when the internal tamper 5 secure interrupt is raised.
-    bit_offset: 20
-    bit_size: 1
-  - name: ITAMP6MF
-    description: Internal tamper 6 secure interrupt masked flag This flag is set by hardware when the internal tamper 6 secure interrupt is raised.
-    bit_offset: 21
-    bit_size: 1
-  - name: ITAMP7MF
-    description: Internal tamper 7 secure interrupt masked flag This flag is set by hardware when the internal tamper 7 secure interrupt is raised.
-    bit_offset: 22
-    bit_size: 1
-  - name: ITAMP8MF
-    description: Internal tamper 8 secure interrupt masked flag This flag is set by hardware when the internal tamper 8 secure interrupt is raised.
-    bit_offset: 23
-    bit_size: 1
-  - name: ITAMP9MF
-    description: internal tamper 9 secure interrupt masked flag This flag is set by hardware when the internal tamper 9 secure interrupt is raised.
-    bit_offset: 24
-    bit_size: 1
-  - name: ITAMP11MF
-    description: internal tamper 11 secure interrupt masked flag This flag is set by hardware when the internal tamper 11 secure interrupt is raised.
-    bit_offset: 26
-    bit_size: 1
-  - name: ITAMP12MF
-    description: internal tamper 12 secure interrupt masked flag This flag is set by hardware when the internal tamper 12 secure interrupt is raised.
-    bit_offset: 27
-    bit_size: 1
-  - name: ITAMP13MF
-    description: internal tamper 13 secure interrupt masked flag This flag is set by hardware when the internal tamper 13 secure interrupt is raised.
-    bit_offset: 28
-    bit_size: 1
-  - name: ITAMP15MF
-    description: internal tamper 15 secure interrupt masked flag This flag is set by hardware when the internal tamper 15 secure interrupt is raised.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
 fieldset/SR:
   description: TAMP status register.
   fields:
   - name: TAMPF
-    description: TAMPx detection flag. This flag is set by hardware when a tamper detection event is detected on the TAMPx input. (x=1-8)
+    description: TAMPx detection flag. This flag is set by hardware when a tamper detection event is detected on the TAMPx input.
     bit_offset: 0
     bit_size: 1
     array:
       len: 8
       stride: 1
-  - name: ITAMP1F
-    description: Internal tamper 1 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 1.
+  - name: ITAMPF
+    description: Internal tamper X detection flag. This flag is set by hardware when a tamper detection event is detected on the internal tamper X. ITAMP10 and ITAMP14 do not exist.
     bit_offset: 16
     bit_size: 1
-  - name: ITAMP2F
-    description: Internal tamper 2 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 2.
-    bit_offset: 17
-    bit_size: 1
-  - name: ITAMP3F
-    description: Internal tamper 3 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 3.
-    bit_offset: 18
-    bit_size: 1
-  - name: ITAMP4F
-    description: Internal tamper 4 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 4.
-    bit_offset: 19
-    bit_size: 1
-  - name: ITAMP5F
-    description: Internal tamper 5 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 5.
-    bit_offset: 20
-    bit_size: 1
-  - name: ITAMP6F
-    description: Internal tamper 6 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 6.
-    bit_offset: 21
-    bit_size: 1
-  - name: ITAMP7F
-    description: Internal tamper 7 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 7.
-    bit_offset: 22
-    bit_size: 1
-  - name: ITAMP8F
-    description: Internal tamper 8 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 8.
-    bit_offset: 23
-    bit_size: 1
-  - name: ITAMP9F
-    description: Internal tamper 9 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 9.
-    bit_offset: 24
-    bit_size: 1
-  - name: ITAMP11F
-    description: Internal tamper 11 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 11.
-    bit_offset: 26
-    bit_size: 1
-  - name: ITAMP12F
-    description: Internal tamper 12 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 12.
-    bit_offset: 27
-    bit_size: 1
-  - name: ITAMP13F
-    description: Internal tamper 13 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 13.
-    bit_offset: 28
-    bit_size: 1
-  - name: ITAMP15F
-    description: Internal tamper 15 flag This flag is set by hardware when a tamper detection event is detected on the internal tamper 15.
-    bit_offset: 30
-    bit_size: 1
+    array:
+      len: 15
+      stride: 1
+enum/ATCKSEL:
+  bit_size: 4
+  variants:
+  - name: Div1
+    description: RTCCLK is selected
+    value: 0
+  - name: Div2
+    description: RTCCLK/2 is selected
+    value: 1
+  - name: Div4
+    description: RTCCLK/4 is selected
+    value: 2
+  - name: Div8
+    description: RTCCLK/8 is selected
+    value: 3
+  - name: Div16
+    description: RTCCLK/16 is selected
+    value: 4
+  - name: Div32
+    description: RTCCLK/32 is selected
+    value: 5
+  - name: Div64
+    description: RTCCLK/64 is selected
+    value: 6
+  - name: Div128
+    description: RTCCLK/128 is selected
+    value: 7
+  - name: Div256
+    description: RTCCLK/256 is selected
+    value: 8
+  - name: Div512
+    description: RTCCLK/512 is selected
+    value: 9
+  - name: Div1024
+    description: RTCCLK/1024 is selected
+    value: 10
+  - name: Div2048
+    description: RTCCLK/2048 is selected
+    value: 11
+  - name: Div4096
+    description: RTCCLK/4096 is selected
+    value: 12
+  - name: Div8192
+    description: RTCCLK/8192 is selected
+    value: 13
+  - name: Div16384
+    description: RTCCLK/16384 is selected
+    value: 14
+  - name: Div32768
+    description: RTCCLK/32768 is selected
+    value: 15
+enum/TAMPFLT:
+  bit_size: 2
+  variants:
+  - name: NoFilter
+    description: Tamper event is activated on edge of TAMP_INx input transitions to the active level (no internal pull-up on TAMP_INx input).
+    value: 0
+  - name: Filter2
+    description: Tamper event is activated after 2 consecutive samples at the active level.
+    value: 1
+  - name: Filter4
+    description: Tamper event is activated after 4 consecutive samples at the active level.
+    value: 2
+  - name: Filter8
+    description: Tamper event is activated after 8 consecutive samples at the active level.
+    value: 3
+enum/TAMPFREQ:
+  bit_size: 3
+  variants:
+  - name: Hz_1
+    description: RTCCLK / 32768 (1 Hz when RTCCLK = 32768 Hz)
+    value: 0
+  - name: Hz_2
+    description: RTCCLK / 16384 (2 Hz when RTCCLK = 32768 Hz)
+    value: 1
+  - name: Hz_4
+    description: RTCCLK / 8192 (4 Hz when RTCCLK = 32768 Hz)
+    value: 2
+  - name: Hz_8
+    description: RTCCLK / 4096 (8 Hz when RTCCLK = 32768 Hz)
+    value: 3
+  - name: Hz_16
+    description: RTCCLK / 2048 (16 Hz when RTCCLK = 32768 Hz)
+    value: 4
+  - name: Hz_32
+    description: RTCCLK / 1024 (32 Hz when RTCCLK = 32768 Hz)
+    value: 5
+  - name: Hz_64
+    description: RTCCLK / 512 (64 Hz when RTCCLK = 32768 Hz)
+    value: 6
+  - name: Hz_128
+    description: RTCCLK / 256 (128 Hz when RTCCLK = 32768 Hz)
+    value: 7
+enum/TAMPPRCH:
+  bit_size: 2
+  variants:
+  - name: Cycles1
+    description: 1 RTCCLK cycle
+    value: 0
+  - name: Cycles2
+    description: 2 RTCCLK cycles
+    value: 1
+  - name: Cycles4
+    description: 4 RTCCLK cycles
+    value: 2
+  - name: Cycles8
+    description: 8 RTCCLK cycles
+    value: 3
+enum/TAMPTRG:
+  bit_size: 1
+  variants:
+  - name: FilteredLowOrUnfilteredHigh
+    description: If TAMPFLT != 00, tamper x input staying low triggers a tamper detection event. If TAMPFLT = 00, tamper x input rising edge triggers a tamper detection event.
+    value: 0
+  - name: FilteredHighOrUnfilteredLow
+    description: If TAMPFLT != 00, tamper x input staying high triggers a tamper detection event. If TAMPFLT = 00, tamper x input falling edge triggers a tamper detection event.
+    value: 1

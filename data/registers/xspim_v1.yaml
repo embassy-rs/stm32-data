@@ -1,34 +1,44 @@
 block/XSPIM:
-  description: XSPIM1 register block.
+  description: XSPI I/O manager.
   items:
   - name: CR
-    description: XSPIM control register.
+    description: control register
     byte_offset: 0
     fieldset: CR
 fieldset/CR:
-  description: XSPIM control register.
+  description: control register
   fields:
   - name: MUXEN
-    description: Multiplexed mode enable This bit enables the multiplexing of the two XSPIs.
+    description: Multiplexed mode enable. This bit enables the multiplexing of the two XSPIs over the same bus.
     bit_offset: 0
     bit_size: 1
   - name: MODE
-    description: XSPI multiplexing mode.
+    description: 'Multiplexing mode. 0: if MUXEN = 0 direct mode, if MUXEN = 1 arbitration mode to output Port 1. 1: if MUXEN = 0 swapped mode, if MUXEN = 1 arbitration mode to output Port 2.'
     bit_offset: 1
     bit_size: 1
   - name: CSSEL_OVR_EN
-    description: Chip select selector override enable.
+    description: Chip select selector override enable. When set, CSSEL_OVR_O overwrites the CSSEL signal values coming from XSPI1 and XSPI2.
     bit_offset: 4
     bit_size: 1
-  - name: CSSEL_OVR_O1
-    description: Chip select selector override setting for XSPI1.
+  - name: CSSEL_OVR_O
+    description: Chip select selector override setting for XSPIn (CSSEL_OVR_O[0] is XSPI1, CSSEL_OVR_O[1] is XSPI2).
     bit_offset: 5
     bit_size: 1
-  - name: CSSEL_OVR_O2
-    description: Chip select selector override setting for XSPI2.
-    bit_offset: 6
-    bit_size: 1
+    array:
+      len: 2
+      stride: 1
+    enum: CSSEL
   - name: REQ2ACK_TIME
-    description: REQ to ACK time In Multiplexed mode (MUXEN = 1), this field defines the time between two transactions.
+    description: REQ to ACK time. In multiplexed mode (MUXEN = 1), this field defines the time between two transactions. The value is the number of XSPI clock cycles - 1.
     bit_offset: 16
     bit_size: 8
+enum/CSSEL:
+  description: Chip select selector
+  bit_size: 1
+  variants:
+  - name: NCS1
+    description: Chip select is sent to NCS1
+    value: 0
+  - name: NCS2
+    description: Chip select is sent to NCS2
+    value: 1

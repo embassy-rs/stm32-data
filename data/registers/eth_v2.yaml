@@ -14,7 +14,7 @@ block/ETH:
     byte_offset: 4096
     block: ETHERNET_DMA
 block/ETHERNET_DMA:
-  description: 'Ethernet: DMA mode register (DMA)'
+  description: 'Ethernet: DMA controller'
   items:
   - name: DMAMR
     description: DMA mode register
@@ -148,7 +148,7 @@ block/ETHERNET_MAC:
   - name: MACIVIR
     description: Inner VLAN inclusion register
     byte_offset: 100
-    fieldset: MACIVIR
+    fieldset: MACVIR
   - name: MACQTxFCR
     description: Tx Queue flow control register
     byte_offset: 112
@@ -205,6 +205,11 @@ block/ETHERNET_MAC:
     byte_offset: 276
     access: Read
     fieldset: MACDR
+  - name: MACHWF0R
+    description: HW feature 0 register
+    byte_offset: 284
+    access: Read
+    fieldset: MACHWF0R
   - name: MACHWF1R
     description: HW feature 1 register
     byte_offset: 288
@@ -215,6 +220,11 @@ block/ETHERNET_MAC:
     byte_offset: 292
     access: Read
     fieldset: MACHWF2R
+  - name: MACHWF3R
+    description: HW feature 3 register
+    byte_offset: 296
+    access: Read
+    fieldset: MACHWF3R
   - name: MACMDIOAR
     description: MDIO address register
     byte_offset: 512
@@ -227,6 +237,10 @@ block/ETHERNET_MAC:
     description: ARP address register
     byte_offset: 528
     fieldset: MACARPAR
+  - name: MACCSRSWCR
+    description: CSR software control register
+    byte_offset: 560
+    fieldset: MACCSRSWCR
   - name: MACA0HR
     description: Address 0 high register
     byte_offset: 768
@@ -234,7 +248,7 @@ block/ETHERNET_MAC:
   - name: MACA0LR
     description: Address 0 low register
     byte_offset: 772
-    fieldset: MACA0LR
+    fieldset: MACALR
   - name: MACAHR
     description: Address 1/2/3 high register
     array:
@@ -321,54 +335,13 @@ block/ETHERNET_MAC:
     byte_offset: 2040
     access: Read
     fieldset: RX_LPI_TRAN_CNTR
-  - name: MACL3L4C0R
-    description: L3 and L4 control 0 register
+  - name: MACL3L4
+    description: Layer 3 and layer 4 filter
+    array:
+      len: 2
+      stride: 48
     byte_offset: 2304
-    fieldset: MACL3L4C0R
-  - name: MACL4A0R
-    description: Layer4 address filter 0 register
-    byte_offset: 2308
-    fieldset: MACL4A0R
-  - name: MACL3A00R
-    description: MACL3A00R
-    byte_offset: 2320
-    fieldset: MACL3A00R
-  - name: MACL3A10R
-    description: Layer3 address 1 filter 0 register
-    byte_offset: 2324
-    fieldset: MACL3A10R
-  - name: MACL3A20
-    description: Layer3 Address 2 filter 0 register
-    byte_offset: 2328
-    fieldset: MACL3A20
-  - name: MACL3A30
-    description: Layer3 Address 3 filter 0 register
-    byte_offset: 2332
-    fieldset: MACL3A30
-  - name: MACL3L4C1R
-    description: L3 and L4 control 1 register
-    byte_offset: 2352
-    fieldset: MACL3L4C1R
-  - name: MACL4A1R
-    description: Layer 4 address filter 1 register
-    byte_offset: 2356
-    fieldset: MACL4A1R
-  - name: MACL3A01R
-    description: Layer3 address 0 filter 1 Register
-    byte_offset: 2368
-    fieldset: MACL3A01R
-  - name: MACL3A11R
-    description: Layer3 address 1 filter 1 register
-    byte_offset: 2372
-    fieldset: MACL3A11R
-  - name: MACL3A21R
-    description: Layer3 address 2 filter 1 Register
-    byte_offset: 2376
-    fieldset: MACL3A21R
-  - name: MACL3A31R
-    description: Layer3 address 3 filter 1 register
-    byte_offset: 2380
-    fieldset: MACL3A31R
+    block: MACL3L4
   - name: MACTSCR
     description: Timestamp control Register
     byte_offset: 2816
@@ -390,7 +363,7 @@ block/ETHERNET_MAC:
   - name: MACSTSUR
     description: System time seconds update register
     byte_offset: 2832
-    fieldset: MACSTSUR
+    fieldset: MACSTSR
   - name: MACSTNUR
     description: System time nanoseconds update register
     byte_offset: 2836
@@ -485,7 +458,7 @@ block/ETHERNET_MAC:
     byte_offset: 3024
     fieldset: MACLMIR
 block/ETHERNET_MTL:
-  description: 'Ethernet: MTL mode register (MTL)'
+  description: 'Ethernet: MAC transaction layer (MTL)'
   items:
   - name: MTLOMR
     description: Operating mode Register
@@ -528,6 +501,24 @@ block/ETHERNET_MTL:
     byte_offset: 312
     access: Read
     fieldset: MTLRxQDR
+block/MACL3L4:
+  description: Layer 3 and layer 4 filter
+  items:
+  - name: MACL3L4CR
+    description: L3 and L4 control register
+    byte_offset: 0
+    fieldset: MACL3L4CR
+  - name: MACL4AR
+    description: Layer 4 address register
+    byte_offset: 4
+    fieldset: MACL4AR
+  - name: MACL3AR
+    description: Layer 3 address register
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 16
+    fieldset: MACL3AR
 fieldset/DMACCARxBR:
   description: Channel current application receive buffer register
   fields:
@@ -677,6 +668,11 @@ fieldset/DMACRxIWTR:
     description: Receive Interrupt Watchdog Timer Count
     bit_offset: 0
     bit_size: 8
+  - name: RWTU
+    description: Receive Interrupt Watchdog Timer Count Units
+    bit_offset: 16
+    bit_size: 2
+    enum: RWTU
 fieldset/DMACRxRLR:
   description: Channel Rx descriptor ring length register
   fields:
@@ -684,6 +680,10 @@ fieldset/DMACRxRLR:
     description: Receive Descriptor Ring Length
     bit_offset: 0
     bit_size: 10
+  - name: ARBS
+    description: Alternate Receive Buffer Size
+    bit_offset: 16
+    bit_size: 8
 fieldset/DMACSR:
   description: Channel status register
   fields:
@@ -715,11 +715,11 @@ fieldset/DMACSR:
     description: Receive Watchdog Timeout
     bit_offset: 9
     bit_size: 1
-  - name: ET
+  - name: ETI
     description: Early Transmit Interrupt
     bit_offset: 10
     bit_size: 1
-  - name: ER
+  - name: ERI
     description: Early Receive Interrupt
     bit_offset: 11
     bit_size: 1
@@ -794,18 +794,20 @@ fieldset/DMADSR:
     description: AHB Master Write Channel
     bit_offset: 0
     bit_size: 1
-  - name: RPS0
+  - name: RPS
     description: DMA Channel Receive Process State
     bit_offset: 8
     bit_size: 4
-  - name: TPS0
+    enum: RPS
+  - name: TPS
     description: DMA Channel Transmit Process State
     bit_offset: 12
     bit_size: 4
+    enum: TPS
 fieldset/DMAISR:
   description: Interrupt status register
   fields:
-  - name: DC0IS
+  - name: DCIS
     description: DMA Channel Interrupt Status
     bit_offset: 0
     bit_size: 1
@@ -828,6 +830,7 @@ fieldset/DMAMR:
     description: DMA Tx or Rx Arbitration Scheme
     bit_offset: 1
     bit_size: 1
+    enum: DA
   - name: TXPR
     description: Transmit priority
     bit_offset: 11
@@ -836,10 +839,12 @@ fieldset/DMAMR:
     description: Priority ratio
     bit_offset: 12
     bit_size: 3
+    enum: PR
   - name: INTM
     description: Interrupt Mode
     bit_offset: 16
     bit_size: 2
+    enum: INTM
 fieldset/DMASBMR:
   description: System bus mode register
   fields:
@@ -877,13 +882,6 @@ fieldset/MACA0HR:
     description: Address Enable
     bit_offset: 31
     bit_size: 1
-fieldset/MACA0LR:
-  description: Address 0 low register
-  fields:
-  - name: ADDRLO
-    description: MAC Address 0 [31:0]
-    bit_offset: 0
-    bit_size: 32
 fieldset/MACACR:
   description: Auxiliary control register
   fields:
@@ -918,7 +916,7 @@ fieldset/MACAHR:
     bit_offset: 31
     bit_size: 1
 fieldset/MACALR:
-  description: Address 1/2/3 low register
+  description: MAC address low register
   fields:
   - name: ADDRLO
     description: MAC Address 1/2/3 [31:0]
@@ -960,6 +958,7 @@ fieldset/MACCR:
     description: Preamble Length for Transmit Packets
     bit_offset: 2
     bit_size: 2
+    enum: PRELEN
   - name: DC
     description: Deferral Check
     bit_offset: 4
@@ -968,6 +967,7 @@ fieldset/MACCR:
     description: Back-Off Limit
     bit_offset: 5
     bit_size: 2
+    enum: BL
   - name: DR
     description: Disable Retry
     bit_offset: 8
@@ -1028,6 +1028,7 @@ fieldset/MACCR:
     description: Inter-Packet Gap
     bit_offset: 24
     bit_size: 3
+    enum: IPG
   - name: IPC
     description: Checksum Offload
     bit_offset: 27
@@ -1036,9 +1037,21 @@ fieldset/MACCR:
     description: Source Address Insertion or Replacement Control
     bit_offset: 28
     bit_size: 3
+    enum: SARC
   - name: ARPEN
     description: ARP Offload Enable
     bit_offset: 31
+    bit_size: 1
+fieldset/MACCSRSWCR:
+  description: CSR software control register
+  fields:
+  - name: RCWE
+    description: Register Clear on Write 1 Enable
+    bit_offset: 0
+    bit_size: 1
+  - name: SEEN
+    description: Slave Error Response Enable (only on STM32H72x/73x/74x/75x)
+    bit_offset: 8
     bit_size: 1
 fieldset/MACDR:
   description: Debug register
@@ -1059,6 +1072,7 @@ fieldset/MACDR:
     description: MAC Transmit Packet Controller Status
     bit_offset: 17
     bit_size: 2
+    enum: TFCSTS
 fieldset/MACECR:
   description: Extended operating mode configuration register
   fields:
@@ -1093,6 +1107,91 @@ fieldset/MACHTR:
     description: MAC Hash Table 32 Bits
     bit_offset: 0
     bit_size: 32
+fieldset/MACHWF0R:
+  description: HW feature 0 register
+  fields:
+  - name: MIISEL
+    description: 10 or 100 Mbps Support
+    bit_offset: 0
+    bit_size: 1
+  - name: GMIISEL
+    description: 1000 Mbps Support
+    bit_offset: 1
+    bit_size: 1
+  - name: HDSEL
+    description: Half-duplex Support
+    bit_offset: 2
+    bit_size: 1
+  - name: PCSSEL
+    description: PCS Registers (TBI, SGMII, or RTBI PHY interface)
+    bit_offset: 3
+    bit_size: 1
+  - name: VLHASH
+    description: VLAN Hash Filter Selected
+    bit_offset: 4
+    bit_size: 1
+  - name: SMASEL
+    description: SMA (MDIO) Interface
+    bit_offset: 5
+    bit_size: 1
+  - name: RWKSEL
+    description: PMT Remote wake-up Packet Enable
+    bit_offset: 6
+    bit_size: 1
+  - name: MGKSEL
+    description: PMT Magic Packet Enable
+    bit_offset: 7
+    bit_size: 1
+  - name: MMCSEL
+    description: RMON Module Enable
+    bit_offset: 8
+    bit_size: 1
+  - name: ARPOFFSEL
+    description: ARP Offload Enabled
+    bit_offset: 9
+    bit_size: 1
+  - name: TSSEL
+    description: IEEE 1588-2008 Timestamp Enabled
+    bit_offset: 12
+    bit_size: 1
+  - name: EEESEL
+    description: Energy Efficient Ethernet Enabled
+    bit_offset: 13
+    bit_size: 1
+  - name: TXCOESEL
+    description: Transmit Checksum Offload Enabled
+    bit_offset: 14
+    bit_size: 1
+  - name: RXCOESEL
+    description: Receive Checksum Offload Enabled
+    bit_offset: 16
+    bit_size: 1
+  - name: ADDMACADRSEL
+    description: MAC Addresses 1-31 Selected
+    bit_offset: 18
+    bit_size: 5
+  - name: MACADR32SEL
+    description: MAC Addresses 32-63 Selected
+    bit_offset: 23
+    bit_size: 1
+  - name: MACADR64SEL
+    description: MAC Addresses 64-127 Selected
+    bit_offset: 24
+    bit_size: 1
+  - name: TSSTSSEL
+    description: Timestamp System Time Source
+    bit_offset: 25
+    bit_size: 2
+    enum: TSSTSSEL
+  - name: SAVLANINS
+    description: Source Address or VLAN Insertion Enable
+    bit_offset: 27
+    bit_size: 1
+  - name: ACTPHYSEL
+    description: Active PHY Selected (bit 31 only on STM32H7Rx/7Sx and STM32H56x/57x)
+    bit_offset: 28
+    bit_size: 4
+    enum: ACTPHYSEL
 fieldset/MACHWF1R:
   description: HW feature 1 register
   fields:
@@ -1140,6 +1239,14 @@ fieldset/MACHWF1R:
     description: AV Feature Enable
     bit_offset: 20
     bit_size: 1
+  - name: RAVSEL
+    description: Rx Side Only AV Feature Enable
+    bit_offset: 21
+    bit_size: 1
+  - name: POUOST
+    description: One Step for PTP over UDP/IP Feature Enable
+    bit_offset: 23
+    bit_size: 1
   - name: HASHTBLSZ
     description: Hash Table Size
     bit_offset: 24
@@ -1163,10 +1270,18 @@ fieldset/MACHWF2R:
     description: Number of DMA Receive Channels
     bit_offset: 12
     bit_size: 4
+  - name: RDCSZ
+    description: Rx DMA Descriptor Cache Size in terms of 16-byte descriptors
+    bit_offset: 16
+    bit_size: 2
   - name: TXCHCNT
     description: Number of DMA Transmit Channels
     bit_offset: 18
     bit_size: 4
+  - name: TDCSZ
+    description: Tx DMA Descriptor Cache Size in terms of 16-byte descriptors
+    bit_offset: 22
+    bit_size: 2
   - name: PPSOUTNUM
     description: Number of PPS Outputs
     bit_offset: 24
@@ -1175,6 +1290,21 @@ fieldset/MACHWF2R:
     description: Number of Auxiliary Snapshot Inputs
     bit_offset: 28
     bit_size: 3
+fieldset/MACHWF3R:
+  description: HW feature 3 register
+  fields:
+  - name: NRVF
+    description: Number of Extended VLAN Tag Filters Enabled
+    bit_offset: 0
+    bit_size: 3
+  - name: CBTISEL
+    description: Queue/Channel based VLAN tag insertion on Tx enable
+    bit_offset: 4
+    bit_size: 1
+  - name: DVLAN
+    description: Double VLAN processing enable
+    bit_offset: 5
+    bit_size: 1
 fieldset/MACIER:
   description: Interrupt enable register
   fields:
@@ -1241,206 +1371,72 @@ fieldset/MACISR:
     description: Receive Status Interrupt
     bit_offset: 14
     bit_size: 1
-fieldset/MACIVIR:
-  description: Inner VLAN inclusion register
+fieldset/MACL3AR:
+  description: Layer 3 address register
   fields:
-  - name: VLT
-    description: VLAN Tag for Transmit Packets
-    bit_offset: 0
-    bit_size: 16
-  - name: VLC
-    description: VLAN Tag Control in Transmit Packets
-    bit_offset: 16
-    bit_size: 2
-  - name: VLP
-    description: VLAN Priority Control
-    bit_offset: 18
-    bit_size: 1
-  - name: CSVL
-    description: C-VLAN or S-VLAN
-    bit_offset: 19
-    bit_size: 1
-  - name: VLTI
-    description: VLAN Tag Input
-    bit_offset: 20
-    bit_size: 1
-fieldset/MACL3A00R:
-  description: MACL3A00R
-  fields:
-  - name: L3A00
-    description: Layer 3 Address 0 Field
+  - name: L3A
+    description: 'Layer 3 address field. IPv4: index 0 is the source address, index 1 the destination address. IPv6: indexes 0..3 hold bits 31:0..127:96 of the address'
     bit_offset: 0
     bit_size: 32
-fieldset/MACL3A01R:
-  description: Layer3 address 0 filter 1 Register
+fieldset/MACL3L4CR:
+  description: L3 and L4 control register
   fields:
-  - name: L3A01
-    description: Layer 3 Address 0 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A10R:
-  description: Layer3 address 1 filter 0 register
-  fields:
-  - name: L3A10
-    description: Layer 3 Address 1 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A11R:
-  description: Layer3 address 1 filter 1 register
-  fields:
-  - name: L3A11
-    description: Layer 3 Address 1 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A20:
-  description: Layer3 Address 2 filter 0 register
-  fields:
-  - name: L3A20
-    description: Layer 3 Address 2 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A21R:
-  description: Layer3 address 2 filter 1 Register
-  fields:
-  - name: L3A21
-    description: Layer 3 Address 2 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A30:
-  description: Layer3 Address 3 filter 0 register
-  fields:
-  - name: L3A30
-    description: Layer 3 Address 3 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3A31R:
-  description: Layer3 address 3 filter 1 register
-  fields:
-  - name: L3A31
-    description: Layer 3 Address 3 Field
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACL3L4C0R:
-  description: L3 and L4 control 0 register
-  fields:
-  - name: L3PEN0
+  - name: L3PEN
     description: Layer 3 Protocol Enable
     bit_offset: 0
     bit_size: 1
-  - name: L3SAM0
+  - name: L3SAM
     description: Layer 3 IP SA Match Enable
     bit_offset: 2
     bit_size: 1
-  - name: L3SAIM0
+  - name: L3SAIM
     description: Layer 3 IP SA Inverse Match Enable
     bit_offset: 3
     bit_size: 1
-  - name: L3DAM0
+  - name: L3DAM
     description: Layer 3 IP DA Match Enable
     bit_offset: 4
     bit_size: 1
-  - name: L3DAIM0
+  - name: L3DAIM
     description: Layer 3 IP DA Inverse Match Enable
     bit_offset: 5
     bit_size: 1
-  - name: L3HSBM0
+  - name: L3HSBM
     description: Layer 3 IP SA Higher Bits Match
     bit_offset: 6
     bit_size: 5
-  - name: L3HDBM0
+  - name: L3HDBM
     description: Layer 3 IP DA Higher Bits Match
     bit_offset: 11
     bit_size: 5
-  - name: L4PEN0
+  - name: L4PEN
     description: Layer 4 Protocol Enable
     bit_offset: 16
     bit_size: 1
-  - name: L4SPM0
+  - name: L4SPM
     description: Layer 4 Source Port Match Enable
     bit_offset: 18
     bit_size: 1
-  - name: L4SPIM0
+  - name: L4SPIM
     description: Layer 4 Source Port Inverse Match Enable
     bit_offset: 19
     bit_size: 1
-  - name: L4DPM0
+  - name: L4DPM
     description: Layer 4 Destination Port Match Enable
     bit_offset: 20
     bit_size: 1
-  - name: L4DPIM0
+  - name: L4DPIM
     description: Layer 4 Destination Port Inverse Match Enable
     bit_offset: 21
     bit_size: 1
-fieldset/MACL3L4C1R:
-  description: L3 and L4 control 1 register
+fieldset/MACL4AR:
+  description: Layer 4 address register
   fields:
-  - name: L3PEN1
-    description: Layer 3 Protocol Enable
-    bit_offset: 0
-    bit_size: 1
-  - name: L3SAM1
-    description: Layer 3 IP SA Match Enable
-    bit_offset: 2
-    bit_size: 1
-  - name: L3SAIM1
-    description: Layer 3 IP SA Inverse Match Enable
-    bit_offset: 3
-    bit_size: 1
-  - name: L3DAM1
-    description: Layer 3 IP DA Match Enable
-    bit_offset: 4
-    bit_size: 1
-  - name: L3DAIM1
-    description: Layer 3 IP DA Inverse Match Enable
-    bit_offset: 5
-    bit_size: 1
-  - name: L3HSBM1
-    description: Layer 3 IP SA Higher Bits Match
-    bit_offset: 6
-    bit_size: 5
-  - name: L3HDBM1
-    description: Layer 3 IP DA Higher Bits Match
-    bit_offset: 11
-    bit_size: 5
-  - name: L4PEN1
-    description: Layer 4 Protocol Enable
-    bit_offset: 16
-    bit_size: 1
-  - name: L4SPM1
-    description: Layer 4 Source Port Match Enable
-    bit_offset: 18
-    bit_size: 1
-  - name: L4SPIM1
-    description: Layer 4 Source Port Inverse Match Enable
-    bit_offset: 19
-    bit_size: 1
-  - name: L4DPM1
-    description: Layer 4 Destination Port Match Enable
-    bit_offset: 20
-    bit_size: 1
-  - name: L4DPIM1
-    description: Layer 4 Destination Port Inverse Match Enable
-    bit_offset: 21
-    bit_size: 1
-fieldset/MACL4A0R:
-  description: Layer4 address filter 0 register
-  fields:
-  - name: L4SP0
+  - name: L4SP
     description: Layer 4 Source Port Number Field
     bit_offset: 0
     bit_size: 16
-  - name: L4DP0
-    description: Layer 4 Destination Port Number Field
-    bit_offset: 16
-    bit_size: 16
-fieldset/MACL4A1R:
-  description: Layer 4 address filter 1 register
-  fields:
-  - name: L4SP1
-    description: Layer 4 Source Port Number Field
-    bit_offset: 0
-    bit_size: 16
-  - name: L4DP1
+  - name: L4DP
     description: Layer 4 Destination Port Number Field
     bit_offset: 16
     bit_size: 16
@@ -1479,10 +1475,6 @@ fieldset/MACLCSR:
     description: PHY Link Status
     bit_offset: 17
     bit_size: 1
-  - name: PLSEN
-    description: PHY Link Status Enable
-    bit_offset: 18
-    bit_size: 1
   - name: LPITXA
     description: LPI Tx Automate
     bit_offset: 19
@@ -1491,13 +1483,17 @@ fieldset/MACLCSR:
     description: LPI Timer Enable
     bit_offset: 20
     bit_size: 1
+  - name: LPITCSE
+    description: LPI Tx Clock Stop Enable
+    bit_offset: 21
+    bit_size: 1
 fieldset/MACLETR:
   description: LPI entry timer register
   fields:
   - name: LPIET
-    description: LPI Entry Timer
-    bit_offset: 3
-    bit_size: 17
+    description: LPI Entry Timer (bits 2:0 are read-only, the granularity is 8 us)
+    bit_offset: 0
+    bit_size: 20
 fieldset/MACLMIR:
   description: Log message interval register
   fields:
@@ -1509,6 +1505,7 @@ fieldset/MACLMIR:
     description: Delay_Req to SYNC Ratio
     bit_offset: 8
     bit_size: 3
+    enum: DRSYNCR
   - name: LMPDRI
     description: Log Min Pdelay_Req Interval
     bit_offset: 24
@@ -1539,6 +1536,7 @@ fieldset/MACMDIOAR:
     description: MII Operation Command
     bit_offset: 2
     bit_size: 2
+    enum: GOC
   - name: SKAP
     description: Skip Address Packet
     bit_offset: 4
@@ -1547,6 +1545,7 @@ fieldset/MACMDIOAR:
     description: CSR Clock Range
     bit_offset: 8
     bit_size: 4
+    enum: CR
   - name: NTC
     description: Number of Training Clocks
     bit_offset: 12
@@ -1648,6 +1647,7 @@ fieldset/MACPFR:
     description: Pass Control Packets
     bit_offset: 6
     bit_size: 2
+    enum: PCF
   - name: SAIF
     description: SA Inverse Filtering
     bit_offset: 8
@@ -1710,7 +1710,7 @@ fieldset/MACPOCR:
 fieldset/MACPPSCR:
   description: PPS control register
   fields:
-  - name: PPSCTRL
+  - name: PPSCMD
     description: Flexible PPS Output (ptp_pps_o[0]) Control or PPSCTRL PPS Output Frequency Control if PPSEN0 is cleared
     bit_offset: 0
     bit_size: 4
@@ -1718,39 +1718,40 @@ fieldset/MACPPSCR:
     description: Flexible PPS Output Mode Enable
     bit_offset: 4
     bit_size: 1
-  - name: TRGTMODSEL0
+  - name: TRGTMODSEL
     description: Target Time Register Mode for PPS Output
     bit_offset: 5
     bit_size: 2
+    enum: TRGTMODSEL
 fieldset/MACPPSIR:
   description: PPS interval register
   fields:
-  - name: PPSINT0
+  - name: PPSINT
     description: PPS Output Signal Interval
     bit_offset: 0
     bit_size: 32
 fieldset/MACPPSTTNR:
   description: PPS target time nanoseconds register
   fields:
-  - name: TTSL0
+  - name: TTSL
     description: Target Time Low for PPS Register
     bit_offset: 0
     bit_size: 31
-  - name: TRGTBUSY0
+  - name: TRGTBUSY
     description: PPS Target Time Register Busy
     bit_offset: 31
     bit_size: 1
 fieldset/MACPPSTTSR:
   description: PPS target time seconds register
   fields:
-  - name: TSTRH0
+  - name: TSTRH
     description: PPS Target Time Seconds Register
     bit_offset: 0
-    bit_size: 31
+    bit_size: 32
 fieldset/MACPPSWR:
   description: PPS width register
   fields:
-  - name: PPSWIDTH0
+  - name: PPSWIDTH
     description: PPS Output Signal Width
     bit_offset: 0
     bit_size: 32
@@ -1769,6 +1770,7 @@ fieldset/MACQTxFCR:
     description: Pause Low Threshold
     bit_offset: 4
     bit_size: 3
+    enum: PLT
   - name: DZPQ
     description: Disable Zero-Quanta Pause
     bit_offset: 7
@@ -1850,10 +1852,6 @@ fieldset/MACSPI2R:
 fieldset/MACSSIR:
   description: Sub-second increment register
   fields:
-  - name: SNSINC
-    description: Sub-nanosecond Increment Value
-    bit_offset: 8
-    bit_size: 8
   - name: SSINC
     description: Sub-second Increment Value
     bit_offset: 16
@@ -1881,13 +1879,6 @@ fieldset/MACSTSR:
   fields:
   - name: TSS
     description: Timestamp Second
-    bit_offset: 0
-    bit_size: 32
-fieldset/MACSTSUR:
-  description: System time seconds update register
-  fields:
-  - name: TSS
-    description: Timestamp Seconds
     bit_offset: 0
     bit_size: 32
 fieldset/MACTSAR:
@@ -1960,13 +1951,13 @@ fieldset/MACTSCR:
     description: Enable MAC Address for PTP Packet Filtering
     bit_offset: 18
     bit_size: 1
-  - name: CSC
-    description: Enable checksum correction during OST for PTP over UDP/IPv4 packets
-    bit_offset: 19
-    bit_size: 1
   - name: TXTSSTSM
     description: Transmit Timestamp Status Mode
     bit_offset: 24
+    bit_size: 1
+  - name: AV8021ASMEN
+    description: AV 802.1AS Mode Enable
+    bit_offset: 28
     bit_size: 1
 fieldset/MACTSEACR:
   description: Timestamp Egress asymmetric correction register
@@ -2003,7 +1994,7 @@ fieldset/MACTSSR:
     description: Timestamp Seconds Overflow
     bit_offset: 0
     bit_size: 1
-  - name: TSTARGT0
+  - name: TSTARGT
     description: Timestamp Target Time Reached
     bit_offset: 1
     bit_size: 1
@@ -2011,7 +2002,7 @@ fieldset/MACTSSR:
     description: Auxiliary Timestamp Trigger Snapshot
     bit_offset: 2
     bit_size: 1
-  - name: TSTRGTERR0
+  - name: TSTRGTERR
     description: Timestamp Target Time Error
     bit_offset: 3
     bit_size: 1
@@ -2067,6 +2058,7 @@ fieldset/MACVIR:
     description: VLAN Tag Control in Transmit Packets
     bit_offset: 16
     bit_size: 2
+    enum: VLC
   - name: VLP
     description: VLAN Priority Control
     bit_offset: 18
@@ -2121,6 +2113,7 @@ fieldset/MACVTR:
     description: Enable VLAN Tag Stripping on Receive
     bit_offset: 21
     bit_size: 2
+    enum: EVLS
   - name: EVLRXS
     description: Enable VLAN Tag in Rx status
     bit_offset: 24
@@ -2141,6 +2134,7 @@ fieldset/MACVTR:
     description: Enable Inner VLAN Tag Stripping on Receive
     bit_offset: 28
     bit_size: 2
+    enum: EVLS
   - name: EIVLRXS
     description: Enable Inner VLAN Tag in Rx Status
     bit_offset: 31
@@ -2152,6 +2146,7 @@ fieldset/MACWTR:
     description: Watchdog Timeout
     bit_offset: 0
     bit_size: 4
+    enum: WTO
   - name: PWE
     description: Programmable Watchdog Enable
     bit_offset: 8
@@ -2282,7 +2277,7 @@ fieldset/MMC_TX_INTERRUPT_MASK:
 fieldset/MTLISR:
   description: Interrupt status Register
   fields:
-  - name: Q0IS
+  - name: QIS
     description: Queue interrupt status
     bit_offset: 0
     bit_size: 1
@@ -2331,10 +2326,12 @@ fieldset/MTLRxQDR:
     description: MTL Rx Queue Read Controller State
     bit_offset: 1
     bit_size: 2
+    enum: RRCSTS
   - name: RXQSTS
     description: MTL Rx Queue Fill-Level Status
     bit_offset: 4
     bit_size: 2
+    enum: RXQSTS
   - name: PRXQ
     description: Number of Packets in Receive Queue
     bit_offset: 16
@@ -2365,6 +2362,7 @@ fieldset/MTLRxQOMR:
     description: Receive Queue Threshold Control
     bit_offset: 0
     bit_size: 2
+    enum: RTC
   - name: FUP
     description: Forward Undersized Good Packets
     bit_offset: 3
@@ -2381,18 +2379,6 @@ fieldset/MTLRxQOMR:
     description: Disable Dropping of TCP/IP Checksum Error Packets
     bit_offset: 6
     bit_size: 1
-  - name: EHFC
-    description: Enable Hardware Flow Control
-    bit_offset: 7
-    bit_size: 1
-  - name: RFA
-    description: Threshold for Activating Flow Control (in half-duplex and full-duplex modes)
-    bit_offset: 8
-    bit_size: 3
-  - name: RFD
-    description: Threshold for Deactivating Flow Control (in half-duplex and full-duplex modes)
-    bit_offset: 14
-    bit_size: 3
   - name: RQS
     description: Receive Queue Size
     bit_offset: 20
@@ -2408,6 +2394,7 @@ fieldset/MTLTxQDR:
     description: MTL Tx Queue Read Controller Status
     bit_offset: 1
     bit_size: 2
+    enum: TRCSTS
   - name: TWCSTS
     description: MTL Tx Queue Write Controller Status
     bit_offset: 3
@@ -2443,10 +2430,12 @@ fieldset/MTLTxQOMR:
     description: Transmit Queue Enable
     bit_offset: 2
     bit_size: 2
+    enum: TXQEN
   - name: TTC
     description: Transmit Threshold Control
     bit_offset: 4
     bit_size: 3
+    enum: TTC
   - name: TQS
     description: Transmit Queue Size
     bit_offset: 16
@@ -2532,3 +2521,534 @@ fieldset/TX_SINGLE_COLLISION_GOOD_PACKETS:
     description: Tx Single Collision Good Packets
     bit_offset: 0
     bit_size: 32
+enum/ACTPHYSEL:
+  bit_size: 4
+  variants:
+  - name: GmiiMii
+    description: GMII or MII
+    value: 0
+  - name: Rgmii
+    description: RGMII
+    value: 1
+  - name: Sgmii
+    description: SGMII
+    value: 2
+  - name: Tbi
+    description: TBI
+    value: 3
+  - name: Rmii
+    description: RMII
+    value: 4
+  - name: Rtbi
+    description: RTBI
+    value: 5
+  - name: Smii
+    description: SMII
+    value: 6
+enum/BL:
+  bit_size: 2
+  variants:
+  - name: BL10
+    description: k = min(n, 10)
+    value: 0
+  - name: BL8
+    description: k = min(n, 8)
+    value: 1
+  - name: BL4
+    description: k = min(n, 4)
+    value: 2
+  - name: BL1
+    description: k = min(n, 1)
+    value: 3
+enum/CR:
+  bit_size: 4
+  variants:
+  - name: Div42
+    description: MDC clock = CSR clock/42
+    value: 0
+  - name: Div62
+    description: MDC clock = CSR clock/62
+    value: 1
+  - name: Div16
+    description: MDC clock = CSR clock/16
+    value: 2
+  - name: Div26
+    description: MDC clock = CSR clock/26
+    value: 3
+  - name: Div102
+    description: MDC clock = CSR clock/102
+    value: 4
+  - name: Div124
+    description: MDC clock = CSR clock/124
+    value: 5
+  - name: FastDiv4
+    description: MDC clock = CSR clock/4, faster than the IEEE 802.3 2.5 MHz limit
+    value: 8
+  - name: FastDiv6
+    description: MDC clock = CSR clock/6, faster than the IEEE 802.3 2.5 MHz limit
+    value: 9
+  - name: FastDiv8
+    description: MDC clock = CSR clock/8, faster than the IEEE 802.3 2.5 MHz limit
+    value: 10
+  - name: FastDiv10
+    description: MDC clock = CSR clock/10, faster than the IEEE 802.3 2.5 MHz limit
+    value: 11
+  - name: FastDiv12
+    description: MDC clock = CSR clock/12, faster than the IEEE 802.3 2.5 MHz limit
+    value: 12
+  - name: FastDiv14
+    description: MDC clock = CSR clock/14, faster than the IEEE 802.3 2.5 MHz limit
+    value: 13
+  - name: FastDiv16
+    description: MDC clock = CSR clock/16, faster than the IEEE 802.3 2.5 MHz limit
+    value: 14
+  - name: FastDiv18
+    description: MDC clock = CSR clock/18, faster than the IEEE 802.3 2.5 MHz limit
+    value: 15
+enum/DA:
+  bit_size: 1
+  variants:
+  - name: RoundRobin
+    description: Weighted Round-Robin with Rx:Tx or Tx:Rx
+    value: 0
+  - name: FixedPriority
+    description: Fixed priority
+    value: 1
+enum/DRSYNCR:
+  bit_size: 3
+  variants:
+  - name: Ratio1
+    description: Delay_Req generated for every received SYNC
+    value: 0
+  - name: Ratio2
+    description: Delay_Req generated every alternate reception of SYNC
+    value: 1
+  - name: Ratio4
+    description: Delay_Req generated for every 4 SYNC messages
+    value: 2
+  - name: Ratio8
+    description: Delay_Req generated for every 8 SYNC messages
+    value: 3
+  - name: Ratio16
+    description: Delay_Req generated for every 16 SYNC messages
+    value: 4
+  - name: Ratio32
+    description: Delay_Req generated for every 32 SYNC messages
+    value: 5
+enum/EVLS:
+  bit_size: 2
+  variants:
+  - name: NoStrip
+    description: Do not strip
+    value: 0
+  - name: StripIfPass
+    description: Strip if VLAN filter passes
+    value: 1
+  - name: StripIfFail
+    description: Strip if VLAN filter fails
+    value: 2
+  - name: AlwaysStrip
+    description: Always strip
+    value: 3
+enum/GOC:
+  bit_size: 2
+  variants:
+  - name: Write
+    description: Write
+    value: 1
+  - name: PostReadIncrementAddress
+    description: Post Read Increment Address for Clause 45 PHY
+    value: 2
+  - name: Read
+    description: Read
+    value: 3
+enum/INTM:
+  bit_size: 2
+  variants:
+  - name: Interrupt
+    description: TI/RI are set on transfer complete and the interrupt is asserted if enabled in DMACIER
+    value: 0
+  - name: NoInterrupt
+    description: TI/RI are set on transfer complete, but no interrupt is asserted for RI/TI events
+    value: 1
+  - name: NoInterruptReassert
+    description: TI/RI are set on transfer complete and set again if another event occurs before they are cleared, no interrupt is asserted for RI/TI events
+    value: 2
+enum/IPG:
+  bit_size: 3
+  variants:
+  - name: IPG96
+    description: 96 bit times
+    value: 0
+  - name: IPG88
+    description: 88 bit times
+    value: 1
+  - name: IPG80
+    description: 80 bit times
+    value: 2
+  - name: IPG72
+    description: 72 bit times
+    value: 3
+  - name: IPG64
+    description: 64 bit times
+    value: 4
+  - name: IPG56
+    description: 56 bit times
+    value: 5
+  - name: IPG48
+    description: 48 bit times
+    value: 6
+  - name: IPG40
+    description: 40 bit times
+    value: 7
+enum/PCF:
+  bit_size: 2
+  variants:
+  - name: PreventAll
+    description: The MAC filters all control packets from reaching the application
+    value: 0
+  - name: ForwardAllExceptPause
+    description: The MAC forwards all control packets except Pause packets to the application even if they fail the Address filter
+    value: 1
+  - name: ForwardAll
+    description: The MAC forwards all control packets to the application even if they fail the Address filter
+    value: 2
+  - name: ForwardAllFiltered
+    description: The MAC forwards the control packets that pass the Address filter
+    value: 3
+enum/PLT:
+  bit_size: 3
+  variants:
+  - name: PLT4
+    description: Pause time minus 4 slot times
+    value: 0
+  - name: PLT28
+    description: Pause time minus 28 slot times
+    value: 1
+  - name: PLT36
+    description: Pause time minus 36 slot times
+    value: 2
+  - name: PLT144
+    description: Pause time minus 144 slot times
+    value: 3
+  - name: PLT256
+    description: Pause time minus 256 slot times
+    value: 4
+  - name: PLT512
+    description: Pause time minus 512 slot times
+    value: 5
+enum/PR:
+  bit_size: 3
+  variants:
+  - name: Ratio1_1
+    description: The priority ratio is 1:1
+    value: 0
+  - name: Ratio2_1
+    description: The priority ratio is 2:1
+    value: 1
+  - name: Ratio3_1
+    description: The priority ratio is 3:1
+    value: 2
+  - name: Ratio4_1
+    description: The priority ratio is 4:1
+    value: 3
+  - name: Ratio5_1
+    description: The priority ratio is 5:1
+    value: 4
+  - name: Ratio6_1
+    description: The priority ratio is 6:1
+    value: 5
+  - name: Ratio7_1
+    description: The priority ratio is 7:1
+    value: 6
+  - name: Ratio8_1
+    description: The priority ratio is 8:1
+    value: 7
+enum/PRELEN:
+  bit_size: 2
+  variants:
+  - name: Preamble7
+    description: 7 bytes of preamble
+    value: 0
+  - name: Preamble5
+    description: 5 bytes of preamble
+    value: 1
+  - name: Preamble3
+    description: 3 bytes of preamble
+    value: 2
+enum/RPS:
+  bit_size: 4
+  variants:
+  - name: Stopped
+    description: Stopped (Reset or Stop Receive Command issued)
+    value: 0
+  - name: RunningFetching
+    description: Running (Fetching Rx Transfer Descriptor)
+    value: 1
+  - name: RunningWaiting
+    description: Running (Waiting for Rx packet)
+    value: 3
+  - name: Suspended
+    description: Suspended (Rx Descriptor Unavailable)
+    value: 4
+  - name: RunningClosing
+    description: Running (Closing the Rx Descriptor)
+    value: 5
+  - name: TimestampWriting
+    description: Timestamp write state
+    value: 6
+  - name: RunningWriting
+    description: Running (Transferring the received packet data from the Rx buffer to the system memory)
+    value: 7
+enum/RRCSTS:
+  bit_size: 2
+  variants:
+  - name: Idle
+    description: Idle state
+    value: 0
+  - name: ReadingData
+    description: Reading packet data
+    value: 1
+  - name: ReadingStatus
+    description: Reading packet status (or timestamp)
+    value: 2
+  - name: Flushing
+    description: Flushing the packet data and status
+    value: 3
+enum/RTC:
+  bit_size: 2
+  variants:
+  - name: RTC64
+    description: 64 bytes
+    value: 0
+  - name: RTC32
+    description: 32 bytes
+    value: 1
+  - name: RTC96
+    description: 96 bytes
+    value: 2
+  - name: RTC128
+    description: 128 bytes
+    value: 3
+enum/RWTU:
+  bit_size: 2
+  variants:
+  - name: Units256
+    description: '256'
+    value: 0
+  - name: Units512
+    description: '512'
+    value: 1
+  - name: Units1024
+    description: '1024'
+    value: 2
+  - name: Units2048
+    description: '2048'
+    value: 3
+enum/RXQSTS:
+  bit_size: 2
+  variants:
+  - name: Empty
+    description: Rx queue empty
+    value: 0
+  - name: BelowThreshold
+    description: Rx queue fill-level below flow-control deactivate threshold
+    value: 1
+  - name: AboveThreshold
+    description: Rx queue fill-level above flow-control activate threshold
+    value: 2
+  - name: Full
+    description: Rx queue full
+    value: 3
+enum/SARC:
+  bit_size: 3
+  variants:
+  - name: InsertAddr0
+    description: Insert MAC address 0 in the SA field of all transmitted packets
+    value: 2
+  - name: ReplaceAddr0
+    description: Replace the SA field of all transmitted packets with MAC address 0
+    value: 3
+  - name: InsertAddr1
+    description: Insert MAC address 1 in the SA field of all transmitted packets
+    value: 6
+  - name: ReplaceAddr1
+    description: Replace the SA field of all transmitted packets with MAC address 1
+    value: 7
+enum/TFCSTS:
+  bit_size: 2
+  variants:
+  - name: Idle
+    description: Idle state
+    value: 0
+  - name: Waiting
+    description: Waiting for status of the previous packet or IPG/backoff period to be over
+    value: 1
+  - name: GeneratingPause
+    description: Generating and transmitting a Pause control packet (in Full-duplex mode)
+    value: 2
+  - name: Transferring
+    description: Transferring input packet for transmission
+    value: 3
+enum/TPS:
+  bit_size: 4
+  variants:
+  - name: Stopped
+    description: Stopped (Reset or Stop Transmit Command issued)
+    value: 0
+  - name: RunningFetching
+    description: Running (Fetching Tx Transfer Descriptor)
+    value: 1
+  - name: RunningWaiting
+    description: Running (Waiting for status)
+    value: 2
+  - name: RunningReading
+    description: Running (Reading Data from system memory buffer and queuing it to the Tx buffer (Tx FIFO))
+    value: 3
+  - name: TimestampWriting
+    description: Timestamp write state
+    value: 4
+  - name: Suspended
+    description: Suspended (Tx Descriptor Unavailable or Tx Buffer Underflow)
+    value: 6
+  - name: RunningClosing
+    description: Running (Closing Tx Descriptor)
+    value: 7
+enum/TRCSTS:
+  bit_size: 2
+  variants:
+  - name: Idle
+    description: Idle state
+    value: 0
+  - name: Read
+    description: Read state (transferring data to the MAC transmitter)
+    value: 1
+  - name: Waiting
+    description: Waiting for pending Tx Status from the MAC transmitter
+    value: 2
+  - name: Flushing
+    description: Flushing the Tx queue because of the Packet Abort request from the MAC
+    value: 3
+enum/TRGTMODSEL:
+  bit_size: 2
+  variants:
+  - name: InterruptOnly
+    description: Target Time registers are programmed only for generating the interrupt event
+    value: 0
+  - name: InterruptAndPps
+    description: Target Time registers are programmed for generating the interrupt event and starting or stopping the PPS output signal generation
+    value: 2
+  - name: PpsOnly
+    description: Target Time registers are programmed only for starting or stopping the PPS output signal generation, no interrupt is asserted
+    value: 3
+enum/TSSTSSEL:
+  bit_size: 2
+  variants:
+  - name: Internal
+    description: Internal
+    value: 1
+  - name: External
+    description: External
+    value: 2
+  - name: Both
+    description: Both
+    value: 3
+enum/TTC:
+  bit_size: 3
+  variants:
+  - name: TTC32
+    description: 32 bytes
+    value: 0
+  - name: TTC64
+    description: 64 bytes
+    value: 1
+  - name: TTC96
+    description: 96 bytes
+    value: 2
+  - name: TTC128
+    description: 128 bytes
+    value: 3
+  - name: TTC192
+    description: 192 bytes
+    value: 4
+  - name: TTC256
+    description: 256 bytes
+    value: 5
+  - name: TTC384
+    description: 384 bytes
+    value: 6
+  - name: TTC512
+    description: 512 bytes
+    value: 7
+enum/TXQEN:
+  bit_size: 2
+  variants:
+  - name: DISABLE
+    description: Not enabled
+    value: 0
+  - name: ENABLE
+    description: Enabled
+    value: 2
+enum/VLC:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No VLAN tag deletion, insertion, or replacement
+    value: 0
+  - name: Delete
+    description: VLAN tag deletion
+    value: 1
+  - name: Insert
+    description: VLAN tag insertion
+    value: 2
+  - name: Replace
+    description: VLAN tag replacement
+    value: 3
+enum/WTO:
+  bit_size: 4
+  variants:
+  - name: Kbytes2
+    description: 2 Kbytes
+    value: 0
+  - name: Kbytes3
+    description: 3 Kbytes
+    value: 1
+  - name: Kbytes4
+    description: 4 Kbytes
+    value: 2
+  - name: Kbytes5
+    description: 5 Kbytes
+    value: 3
+  - name: Kbytes6
+    description: 6 Kbytes
+    value: 4
+  - name: Kbytes7
+    description: 7 Kbytes
+    value: 5
+  - name: Kbytes8
+    description: 8 Kbytes
+    value: 6
+  - name: Kbytes9
+    description: 9 Kbytes
+    value: 7
+  - name: Kbytes10
+    description: 10 Kbytes
+    value: 8
+  - name: Kbytes11
+    description: 11 Kbytes
+    value: 9
+  - name: Kbytes12
+    description: 12 Kbytes
+    value: 10
+  - name: Kbytes13
+    description: 13 Kbytes
+    value: 11
+  - name: Kbytes14
+    description: 14 Kbytes
+    value: 12
+  - name: Kbytes15
+    description: 15 Kbytes
+    value: 13
+  - name: Bytes16383
+    description: 16383 Bytes
+    value: 14

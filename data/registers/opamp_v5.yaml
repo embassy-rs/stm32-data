@@ -6,7 +6,7 @@ block/OPAMP:
     byte_offset: 0
     fieldset: CSR
   - name: TCMR
-    description: Control/status register
+    description: Timer controlled mode register
     byte_offset: 24
     fieldset: TCMR
 fieldset/CSR:
@@ -65,25 +65,25 @@ fieldset/CSR:
     bit_offset: 24
     bit_size: 5
   - name: CALOUT
-    description: OPAMP ouput status flag
+    description: Calibration output
     bit_offset: 30
     bit_size: 1
   - name: LOCK
-    description: LOCK
+    description: CSR lock (write-once, makes CSR read-only until system reset)
     bit_offset: 31
     bit_size: 1
 fieldset/TCMR:
   description: OPAMP timer controlled mode register
   fields:
   - name: VMS_SEL
-    description: Inverting input secondary selection
+    description: 'Inverting input secondary selection. If VM_SEL = 00 or 01: 0 = VINM0, 1 = VINM1. If VM_SEL = 10 or 11: 0 = internal resistor divider middle point (PGA mode), 1 = opamp output (follower mode)'
     bit_offset: 0
     bit_size: 1
   - name: VPS_SEL
     description: Non-inverting input secondary selection
     bit_offset: 1
     bit_size: 2
-    enum: VPS_SEL
+    enum: VP_SEL
   - name: T1CM_EN
     description: TIM1 controlled mux mode enable
     bit_offset: 3
@@ -97,7 +97,7 @@ fieldset/TCMR:
     bit_offset: 5
     bit_size: 1
   - name: LOCK
-    description: Configure this register as read-only
+    description: TCMR lock (write-once, makes TCMR read-only until system reset)
     bit_offset: 31
     bit_size: 1
 enum/CALSEL:
@@ -119,76 +119,76 @@ enum/PGA_GAIN:
   bit_size: 5
   variants:
   - name: Gain2
-    description: Gain 2
+    description: Non-inverting gain 2
     value: 0
   - name: Gain4
-    description: Gain 4
+    description: Non-inverting gain 4
     value: 1
   - name: Gain8
-    description: Gain 8
+    description: Non-inverting gain 8
     value: 2
   - name: Gain16
-    description: Gain 16
+    description: Non-inverting gain 16
     value: 3
   - name: Gain32
-    description: Gain 32
+    description: Non-inverting gain 32
     value: 4
   - name: Gain64
-    description: Gain 64
+    description: Non-inverting gain 64
     value: 5
   - name: Gain2_InputVINM0
-    description: Gain 2, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -1 / non-inverting gain 2 with VINM0 for input or bias
     value: 8
   - name: Gain4_InputVINM0
-    description: Gain 4, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -3 / non-inverting gain 4 with VINM0 for input or bias
     value: 9
   - name: Gain8_InputVINM0
-    description: Gain 8, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -7 / non-inverting gain 8 with VINM0 for input or bias
     value: 10
   - name: Gain16_InputVINM0
-    description: Gain 16, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -15 / non-inverting gain 16 with VINM0 for input or bias
     value: 11
   - name: Gain32_InputVINM0
-    description: Gain 32, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -31 / non-inverting gain 32 with VINM0 for input or bias
     value: 12
   - name: Gain64_InputVINM0
-    description: Gain 64, input/bias connected to VINM0 or inverting gain
+    description: Inverting gain -63 / non-inverting gain 64 with VINM0 for input or bias
     value: 13
   - name: Gain2_FilteringVINM0
-    description: Gain 2, with filtering on VINM0
+    description: Non-inverting gain 2 with filtering on VINM0
     value: 16
   - name: Gain4_FilteringVINM0
-    description: Gain 4, with filtering on VINM0
+    description: Non-inverting gain 4 with filtering on VINM0
     value: 17
   - name: Gain8_FilteringVINM0
-    description: Gain 8, with filtering on VINM0
+    description: Non-inverting gain 8 with filtering on VINM0
     value: 18
   - name: Gain16_FilteringVINM0
-    description: Gain 16, with filtering on VINM0
+    description: Non-inverting gain 16 with filtering on VINM0
     value: 19
   - name: Gain32_FilteringVINM0
-    description: Gain 32, with filtering on VINM0
+    description: Non-inverting gain 32 with filtering on VINM0
     value: 20
   - name: Gain64_FilteringVINM0
-    description: Gain 64, with filtering on VINM0
+    description: Non-inverting gain 64 with filtering on VINM0
     value: 21
   - name: Gain2_InputVINM0FilteringVINM1
-    description: Gain 2, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -1 / non-inverting gain 2 with VINM0 for input or bias, VINM1 for filtering
     value: 24
   - name: Gain4_InputVINM0FilteringVINM1
-    description: Gain 4, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -3 / non-inverting gain 4 with VINM0 for input or bias, VINM1 for filtering
     value: 25
   - name: Gain8_InputVINM0FilteringVINM1
-    description: Gain 8, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -7 / non-inverting gain 8 with VINM0 for input or bias, VINM1 for filtering
     value: 26
   - name: Gain16_InputVINM0FilteringVINM1
-    description: Gain 16, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -15 / non-inverting gain 16 with VINM0 for input or bias, VINM1 for filtering
     value: 27
   - name: Gain32_InputVINM0FilteringVINM1
-    description: Gain 32, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -31 / non-inverting gain 32 with VINM0 for input or bias, VINM1 for filtering
     value: 28
   - name: Gain64_InputVINM0FilteringVINM1
-    description: Gain 64, input/bias connected to VINM0 with filtering on VINM1 or inverting gain
+    description: Inverting gain -63 / non-inverting gain 64 with VINM0 for input or bias, VINM1 for filtering
     value: 29
 enum/VM_SEL:
   bit_size: 2
@@ -202,23 +202,8 @@ enum/VM_SEL:
   - name: PGA
     description: Feedback resistor connected to VINM (PGA mode)
     value: 2
-  - name: Output
-    description: OpAmp output connected to VINM (Follower mode)
-    value: 3
-enum/VPS_SEL:
-  bit_size: 2
-  variants:
-  - name: VINP0
-    description: VINP0 connected to VINP input
-    value: 0
-  - name: VINP1
-    description: VINP1 connected to VINP input
-    value: 1
-  - name: VINP2
-    description: VINP2 connected to VINP input
-    value: 2
-  - name: DAC3_CH1
-    description: DAC3_CH1 connected to VINP input
+  - name: Follower
+    description: Opamp output connected to VINM (follower mode)
     value: 3
 enum/VP_SEL:
   bit_size: 2
@@ -232,6 +217,6 @@ enum/VP_SEL:
   - name: VINP2
     description: VINP2 connected to VINP input
     value: 2
-  - name: DAC3_CH1
-    description: DAC3_CH1 connected to VINP input
+  - name: VINP3_OR_DAC
+    description: VINP3 pin (OPAMP2) or DAC channel (OPAMP1/6 DAC3_CH1, OPAMP3 DAC3_CH2, OPAMP4 DAC4_CH1, OPAMP5 DAC4_CH2) connected to VINP input
     value: 3

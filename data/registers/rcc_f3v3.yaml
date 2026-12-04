@@ -242,16 +242,12 @@ fieldset/APB1ENR:
     description: CAN clock enable
     bit_offset: 25
     bit_size: 1
-  - name: DAC2EN
-    description: DAC2 interface clock enable
-    bit_offset: 26
-    bit_size: 1
   - name: PWREN
     description: Power interface clock enable
     bit_offset: 28
     bit_size: 1
-  - name: DACEN
-    description: DAC interface clock enable
+  - name: DAC1EN
+    description: DAC1 interface clock enable
     bit_offset: 29
     bit_size: 1
   - name: I2C3EN
@@ -270,7 +266,7 @@ fieldset/APB1RSTR:
     bit_offset: 1
     bit_size: 1
   - name: TIM4RST
-    description: Timer 14 reset
+    description: Timer 4 reset
     bit_offset: 2
     bit_size: 1
   - name: TIM6RST
@@ -325,16 +321,12 @@ fieldset/APB1RSTR:
     description: CAN reset
     bit_offset: 25
     bit_size: 1
-  - name: DAC2RST
-    description: DAC2 interface reset
-    bit_offset: 26
-    bit_size: 1
   - name: PWRRST
     description: Power interface reset
     bit_offset: 28
     bit_size: 1
-  - name: DACRST
-    description: DAC interface reset
+  - name: DAC1RST
+    description: DAC1 interface reset
     bit_offset: 29
     bit_size: 1
   - name: I2C3RST
@@ -380,21 +372,9 @@ fieldset/APB2ENR:
     description: TIM17 timer clock enable
     bit_offset: 18
     bit_size: 1
-  - name: TIM19EN
-    description: TIM19 timer clock enable
-    bit_offset: 19
-    bit_size: 1
   - name: TIM20EN
     description: TIM20 timer clock enable
     bit_offset: 20
-    bit_size: 1
-  - name: DBGMCUEN
-    description: MCU debug module clock enable
-    bit_offset: 22
-    bit_size: 1
-  - name: HRTIM1EN
-    description: High Resolution Timer 1 clock enable
-    bit_offset: 29
     bit_size: 1
 fieldset/APB2RSTR:
   description: APB2 peripheral reset register (RCC_APB2RSTR)
@@ -435,21 +415,9 @@ fieldset/APB2RSTR:
     description: TIM17 timer reset
     bit_offset: 18
     bit_size: 1
-  - name: TIM19RST
-    description: TIM19 timer reset
-    bit_offset: 19
-    bit_size: 1
   - name: TIM20RST
     description: TIM20 timer reset
     bit_offset: 20
-    bit_size: 1
-  - name: DBGMCURST
-    description: Debug MCU reset
-    bit_offset: 22
-    bit_size: 1
-  - name: HRTIM1RST
-    description: High Resolution Timer1 reset
-    bit_offset: 29
     bit_size: 1
 fieldset/BDCR:
   description: Backup domain control register (RCC_BDCR)
@@ -512,11 +480,6 @@ fieldset/CFGR:
     bit_offset: 11
     bit_size: 3
     enum: PPRE
-  - name: ADCPRE
-    description: ADC prescaler
-    bit_offset: 14
-    bit_size: 2
-    enum: ADCPRE
   - name: PLLSRC
     description: PLL entry clock source
     bit_offset: 15
@@ -528,7 +491,7 @@ fieldset/CFGR:
     bit_size: 1
     enum: PLLXTPRE
   - name: PLLMUL
-    description: PLL Multiplication Factor
+    description: PLL multiplication factor. Value 0b1111 also selects x16.
     bit_offset: 18
     bit_size: 4
     enum: PLLMUL
@@ -541,7 +504,7 @@ fieldset/CFGR:
     description: I2S external clock source selection
     bit_offset: 23
     bit_size: 1
-    enum: ISSRC
+    enum: I2SSRC
   - name: MCOSEL
     description: Microcontroller clock output
     bit_offset: 24
@@ -552,11 +515,11 @@ fieldset/CFGR:
     bit_offset: 28
     bit_size: 3
     enum: MCOPRE
-  - name: PLLMCODIV
+  - name: PLLNODIV
     description: Do not divide PLL to MCO
     bit_offset: 31
     bit_size: 1
-    enum: PLLMCODIV
+    enum: PLLNODIV
 fieldset/CFGR2:
   description: Clock configuration register 2
   fields:
@@ -567,11 +530,6 @@ fieldset/CFGR2:
     enum: PREDIV
   - name: ADC12PRES
     description: ADC1 and ADC2 prescaler
-    bit_offset: 4
-    bit_size: 5
-    enum: ADCPRES
-  - name: ADC1PRES
-    description: ADC1 prescaler
     bit_offset: 4
     bit_size: 5
     enum: ADCPRES
@@ -598,13 +556,8 @@ fieldset/CFGR3:
     bit_offset: 5
     bit_size: 1
     enum: ICSW
-  - name: CECSW
-    description: HDMI CEC clock source selection
-    bit_offset: 6
-    bit_size: 1
-    enum: CECSW
   - name: I2C3SW
-    description: I2C3 clock source selection
+    description: I2C3 clock source selection (STM32F303xD/E only)
     bit_offset: 6
     bit_size: 1
     enum: ICSW
@@ -628,18 +581,13 @@ fieldset/CFGR3:
     bit_offset: 11
     bit_size: 1
     enum: TIMSW
-  - name: HRTIM1SW
-    description: Hrtim1 clock source selection
-    bit_offset: 12
-    bit_size: 1
-    enum: TIMSW
   - name: TIM17SW
     description: Timer17 clock source selection
     bit_offset: 13
     bit_size: 1
     enum: TIMSW
   - name: TIM20SW
-    description: Timer20 clock source selection
+    description: Timer20 clock source selection (STM32F303xD/E only)
     bit_offset: 15
     bit_size: 1
     enum: TIMSW
@@ -799,7 +747,7 @@ fieldset/CSR:
     bit_offset: 1
     bit_size: 1
   - name: V18PWRRSTF
-    description: Reset flag of the 1.8 V domain
+    description: 1.8 V domain reset flag (reserved on STM32F398xE)
     bit_offset: 23
     bit_size: 1
   - name: RMVF
@@ -834,24 +782,12 @@ fieldset/CSR:
     description: Low-power reset flag
     bit_offset: 31
     bit_size: 1
-enum/ADCPRE:
-  bit_size: 2
-  variants:
-  - name: Div2
-    description: PCLK divided by 2
-    value: 0
-  - name: Div4
-    description: PCLK divided by 4
-    value: 1
-  - name: Div6
-    description: PCLK divided by 6
-    value: 2
-  - name: Div8
-    description: PCLK divided by 8
-    value: 3
 enum/ADCPRES:
   bit_size: 5
   variants:
+  - name: DISABLE
+    description: ADC clock disabled, the ADC can use the AHB clock (ADC_CCR.CKMODE)
+    value: 0
   - name: Div1
     description: PLL clock not divided
     value: 16
@@ -888,15 +824,6 @@ enum/ADCPRES:
   - name: Div256
     description: PLL clock divided by 256
     value: 27
-enum/CECSW:
-  bit_size: 1
-  variants:
-  - name: HSI_DIV_244
-    description: HSI clock divided by 244 selected as CEC clock source
-    value: 0
-  - name: LSE
-    description: LSE clock selected as CEC clock source
-    value: 1
 enum/HPRE:
   bit_size: 4
   variants:
@@ -927,6 +854,15 @@ enum/HPRE:
   - name: Div512
     description: SYSCLK divided by 512
     value: 15
+enum/I2SSRC:
+  bit_size: 1
+  variants:
+  - name: SYS
+    description: System clock used as I2S clock source
+    value: 0
+  - name: I2S_CKIN
+    description: External clock mapped on the I2S_CKIN pin used as I2S clock source
+    value: 1
 enum/ICSW:
   bit_size: 1
   variants:
@@ -935,15 +871,6 @@ enum/ICSW:
     value: 0
   - name: SYS
     description: SYSCLK clock selected as I2C clock source
-    value: 1
-enum/ISSRC:
-  bit_size: 1
-  variants:
-  - name: SYS
-    description: System clock used as I2S clock source
-    value: 0
-  - name: CKIN
-    description: External clock mapped on the I2S_CKIN pin used as I2S clock source
     value: 1
 enum/LSEDRV:
   bit_size: 2
@@ -1009,17 +936,8 @@ enum/MCOSEL:
     description: External 4-32 MHz (HSE) oscillator clock selected
     value: 6
   - name: PLL
-    description: PLL clock selected (divided by 1 or 2, depending en PLLMCODIV)
+    description: PLL clock selected (divided by 1 or 2, depending on PLLNODIV)
     value: 7
-enum/PLLMCODIV:
-  bit_size: 1
-  variants:
-  - name: Div2
-    description: PLL is divided by 2 for MCO
-    value: 0
-  - name: Div1
-    description: PLL is not divided for MCO
-    value: 1
 enum/PLLMUL:
   bit_size: 4
   variants:
@@ -1068,6 +986,15 @@ enum/PLLMUL:
   - name: Mul16
     description: PLL input clock x16
     value: 14
+enum/PLLNODIV:
+  bit_size: 1
+  variants:
+  - name: Div2
+    description: PLL is divided by 2 for MCO
+    value: 0
+  - name: Div1
+    description: PLL is not divided for MCO
+    value: 1
 enum/PLLSRC:
   bit_size: 2
   variants:
@@ -1170,8 +1097,8 @@ enum/RTCSEL:
   - name: LSI
     description: LSI oscillator clock used as RTC clock
     value: 2
-  - name: HSE
-    description: HSE oscillator clock divided by a prescaler used as RTC clock
+  - name: HSE_DIV_32
+    description: HSE oscillator clock divided by 32 used as RTC clock
     value: 3
 enum/SW:
   bit_size: 2

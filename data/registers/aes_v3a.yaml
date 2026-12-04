@@ -8,13 +8,16 @@ block/AES:
   - name: SR
     description: Status register
     byte_offset: 4
+    access: Read
     fieldset: SR
   - name: DINR
     description: Data input register
     byte_offset: 8
+    access: Write
   - name: DOUTR
     description: Data output register
     byte_offset: 12
+    access: Read
   - name: KEYR
     description: Key register
     array:
@@ -28,6 +31,7 @@ block/AES:
       - 40
       - 44
     byte_offset: 16
+    access: Write
   - name: IVR
     description: Initialization vector register
     array:
@@ -41,16 +45,18 @@ block/AES:
       stride: 4
     byte_offset: 64
   - name: IER
-    description: interrupt enable register
+    description: Interrupt enable register
     byte_offset: 768
     fieldset: IER
   - name: ISR
-    description: interrupt status register
+    description: Interrupt status register
     byte_offset: 772
+    access: Read
     fieldset: ISR
   - name: ICR
-    description: interrupt clear register
+    description: Interrupt clear register
     byte_offset: 776
+    access: Write
     fieldset: ICR
 fieldset/CR:
   description: Control register
@@ -95,6 +101,7 @@ fieldset/CR:
     description: Key size selection
     bit_offset: 18
     bit_size: 1
+    enum: KEYSIZE
   - name: NPBLB
     description: Number of padding bytes in last block of payload
     bit_offset: 20
@@ -103,6 +110,7 @@ fieldset/CR:
     description: Key mode selection
     bit_offset: 24
     bit_size: 2
+    enum: KMOD
   - name: IPRST
     description: AES peripheral software reset
     bit_offset: 31
@@ -156,7 +164,7 @@ fieldset/SR:
   description: Status register
   fields:
   - name: CCF
-    description: Computation complete flag
+    description: Computation complete flag (mirror of ISR.CCF)
     bit_offset: 0
     bit_size: 1
   - name: RDERR
@@ -211,27 +219,45 @@ enum/DATATYPE:
 enum/GCMPH:
   bit_size: 2
   variants:
-  - name: Init phase
+  - name: InitPhase
     description: Init phase
     value: 0
-  - name: Header phase
+  - name: HeaderPhase
     description: Header phase
     value: 1
-  - name: Payload phase
+  - name: PayloadPhase
     description: Payload phase
     value: 2
-  - name: Final phase
+  - name: FinalPhase
     description: Final phase
     value: 3
+enum/KEYSIZE:
+  bit_size: 1
+  variants:
+  - name: Bits128
+    description: 128-bit
+    value: 0
+  - name: Bits256
+    description: 256-bit
+    value: 1
+enum/KMOD:
+  bit_size: 2
+  variants:
+  - name: Normal
+    description: Normal key mode, key loaded in the key registers by software
+    value: 0
+  - name: SharedKey
+    description: Shared key mode, key shared by the SAES peripheral
+    value: 2
 enum/MODE:
   bit_size: 2
   variants:
-  - name: Mode1
+  - name: Encryption
     description: Encryption
     value: 0
-  - name: Mode2
+  - name: KeyDerivation
     description: Key derivation (or key preparation for ECB/CBC decryption)
     value: 1
-  - name: Mode3
+  - name: Decryption
     description: Decryption
     value: 2

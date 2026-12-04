@@ -1,5 +1,5 @@
 block/DMA2D:
-  description: DMA2D
+  description: DMA2D.
   items:
   - name: CR
     description: DMA2D control register
@@ -79,18 +79,32 @@ block/DMA2D:
     byte_offset: 72
     fieldset: LWR
   - name: AMTCR
-    description: DMA2D AXI master timer configuration register
+    description: DMA2D master port timer configuration register
     byte_offset: 76
     fieldset: AMTCR
+  - name: FGCLUT
+    description: DMA2D foreground CLUT entry x.
+    array:
+      len: 256
+      stride: 4
+    byte_offset: 1024
+    fieldset: CLUT
+  - name: BGCLUT
+    description: DMA2D background CLUT entry x.
+    array:
+      len: 256
+      stride: 4
+    byte_offset: 2048
+    fieldset: CLUT
 fieldset/AMTCR:
-  description: DMA2D AXI master timer configuration register
+  description: DMA2D master port timer configuration register
   fields:
   - name: EN
     description: Enable. Enables the dead time functionality.
     bit_offset: 0
     bit_size: 1
   - name: DT
-    description: Dead time. Dead time value in the AXI clock cycle inserted between two consecutive accesses on the AXI master port. These bits represent the minimum guaranteed number of cycles between two consecutive AXI accesses.
+    description: Dead time. Dead time value in master port (AHB or AXI) clock cycles inserted between two consecutive accesses on the master port. These bits represent the minimum guaranteed number of cycles between two consecutive accesses.
     bit_offset: 8
     bit_size: 8
 fieldset/BGCMAR:
@@ -133,7 +147,7 @@ fieldset/BGPFCCR:
   description: DMA2D background PFC (pixel format converter) control register
   fields:
   - name: CM
-    description: 'Color mode. These bits define the color format of the foreground image. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only. others: meaningless'
+    description: 'Color mode. These bits define the color format of the background image. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only. others: meaningless'
     bit_offset: 0
     bit_size: 4
     enum: BGPFCCR_CM
@@ -141,12 +155,11 @@ fieldset/BGPFCCR:
     description: CLUT (color lookup table) color mode. These bits define the color format of the CLUT. This register can only be written when the transfer is disabled. Once the CLUT transfer has started, this bit is read-only.
     bit_offset: 4
     bit_size: 1
-    enum: BGPFCCR_CCM
+    enum: CCM
   - name: START
     description: 'Start. This bit is set to start the automatic loading of the CLUT. This bit is automatically reset: ** at the end of the transfer ** when the transfer is aborted by the user application by setting the ABORT bit in the DMA2D_CR ** when a transfer error occurs ** when the transfer has not started due to a configuration error or another transfer operation already on going (data transfer or automatic BackGround CLUT transfer).'
     bit_offset: 5
     bit_size: 1
-    enum: BGPFCCR_START
   - name: CS
     description: CLUT size. These bits define the size of the CLUT used for the BG. Once the CLUT transfer has started, this field is read-only. The number of CLUT entries is equal to CS[7:0] + 1.
     bit_offset: 8
@@ -155,19 +168,38 @@ fieldset/BGPFCCR:
     description: 'Alpha mode. These bits define which alpha channel value to be used for the background image. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only. others: meaningless'
     bit_offset: 16
     bit_size: 2
-    enum: BGPFCCR_AM
+    enum: AM
   - name: AI
     description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only.
     bit_offset: 20
     bit_size: 1
-    enum: BGPFCCR_AI
+    enum: AI
   - name: RBS
     description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only.
     bit_offset: 21
     bit_size: 1
-    enum: BGPFCCR_RBS
+    enum: RBS
   - name: ALPHA
     description: 'Alpha value. These bits define a fixed alpha channel value which can replace the original alpha value or be multiplied with the original alpha value according to the alpha mode selected with bits AM[1: 0]. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only.'
+    bit_offset: 24
+    bit_size: 8
+fieldset/CLUT:
+  description: DMA2D CLUT entry x.
+  fields:
+  - name: BLUE
+    description: Blue value for CLUT entry x.
+    bit_offset: 0
+    bit_size: 8
+  - name: GREEN
+    description: Green value for CLUT entry x.
+    bit_offset: 8
+    bit_size: 8
+  - name: RED
+    description: Red value for CLUT entry x.
+    bit_offset: 16
+    bit_size: 8
+  - name: ALPHA
+    description: Alpha value for CLUT entry x.
     bit_offset: 24
     bit_size: 8
 fieldset/CR:
@@ -177,7 +209,6 @@ fieldset/CR:
     description: Start. This bit can be used to launch the DMA2D according to the parameters loaded in the various configuration registers
     bit_offset: 0
     bit_size: 1
-    enum: CR_START
   - name: SUSP
     description: Suspend. This bit can be used to suspend the current transfer. This bit is set and reset by software. It is automatically reset by hardware when the START bit is reset.
     bit_offset: 1
@@ -186,7 +217,6 @@ fieldset/CR:
     description: Abort. This bit can be used to abort the current transfer. This bit is set by software and is automatically reset by hardware when the START bit is reset.
     bit_offset: 2
     bit_size: 1
-    enum: ABORT
   - name: LOM
     description: Line offset mode. This bit configures how the line offset is expressed (in pixels or bytes) for the foreground, background and output. This bit is set and cleared by software. It can not be modified while a transfer is ongoing.
     bit_offset: 6
@@ -254,7 +284,7 @@ fieldset/FGOR:
   description: DMA2D foreground offset register
   fields:
   - name: LO
-    description: Line offset. Line offset used for the foreground expressed in pixel. This value is used to generate the address. It is added at the end of each line to determine the starting address of the next line. These bits can only be written when data transfers are disabled. Once a data transfer has started, they become read-only. If the image format is 4-bit per pixel, the line offset must be even.
+    description: Line offset. Line offset used for the foreground image, expressed in pixels (LOM=0 in CR) or bytes (LOM=1). This value is used to generate the address. It is added at the end of each line to determine the starting address of the next line. These bits can only be written when data transfers are disabled. Once a data transfer has started, they become read-only. If the image format is 4-bit per pixel, the line offset must be even.
     bit_offset: 0
     bit_size: 16
 fieldset/FGPFCCR:
@@ -269,12 +299,11 @@ fieldset/FGPFCCR:
     description: CLUT color mode. This bit defines the color format of the CLUT. It can only be written when the transfer is disabled. Once the CLUT transfer has started, this bit is read-only.
     bit_offset: 4
     bit_size: 1
-    enum: FGPFCCR_CCM
+    enum: CCM
   - name: START
     description: 'Start. This bit can be set to start the automatic loading of the CLUT. It is automatically reset: ** at the end of the transfer ** when the transfer is aborted by the user application by setting the ABORT bit in DMA2D_CR ** when a transfer error occurs ** when the transfer has not started due to a configuration error or another transfer operation already ongoing (data transfer or automatic background CLUT transfer).'
     bit_offset: 5
     bit_size: 1
-    enum: FGPFCCR_START
   - name: CS
     description: CLUT size. These bits define the size of the CLUT used for the foreground image. Once the CLUT transfer has started, this field is read-only. The number of CLUT entries is equal to CS[7:0] + 1.
     bit_offset: 8
@@ -283,21 +312,22 @@ fieldset/FGPFCCR:
     description: Alpha mode. These bits select the alpha channel value to be used for the foreground image. They can only be written data the transfer are disabled. Once the transfer has started, they become read-only. other configurations are meaningless
     bit_offset: 16
     bit_size: 2
-    enum: FGPFCCR_AM
+    enum: AM
   - name: CSS
-    description: 'Chroma Sub-Sampling. These bits define the chroma sub-sampling mode for YCbCr color mode. Once the transfer has started, these bits are read-only. others: meaningless'
+    description: Chroma Sub-Sampling. These bits define the chroma sub-sampling mode for YCbCr color mode. Once the transfer has started, these bits are read-only. Not available on STM32U575/585/59x/5Ax and STM32L4+.
     bit_offset: 18
     bit_size: 2
+    enum: CSS
   - name: AI
     description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only.
     bit_offset: 20
     bit_size: 1
-    enum: FGPFCCR_AI
+    enum: AI
   - name: RBS
     description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only.
     bit_offset: 21
     bit_size: 1
-    enum: FGPFCCR_RBS
+    enum: RBS
   - name: ALPHA
     description: Alpha value. These bits define a fixed alpha channel value which can replace the original alpha value or be multiplied by the original alpha value according to the alpha mode selected through the AM[1:0] bits. These bits can only be written when data transfers are disabled. Once a transfer has started, they become read-only.
     bit_offset: 24
@@ -309,32 +339,26 @@ fieldset/IFCR:
     description: Clear transfer error interrupt flag. Programming this bit to 1 clears the TEIF flag in the DMA2D_ISR register
     bit_offset: 0
     bit_size: 1
-    enum: CTEIF
   - name: CTCIF
     description: Clear transfer complete interrupt flag. Programming this bit to 1 clears the TCIF flag in the DMA2D_ISR register
     bit_offset: 1
     bit_size: 1
-    enum: CTCIF
   - name: CTWIF
     description: Clear transfer watermark interrupt flag. Programming this bit to 1 clears the TWIF flag in the DMA2D_ISR register
     bit_offset: 2
     bit_size: 1
-    enum: CTWIF
   - name: CAECIF
     description: Clear CLUT access error interrupt flag. Programming this bit to 1 clears the CAEIF flag in the DMA2D_ISR register
     bit_offset: 3
     bit_size: 1
-    enum: CAECIF
   - name: CCTCIF
     description: Clear CLUT transfer complete interrupt flag. Programming this bit to 1 clears the CTCIF flag in the DMA2D_ISR register
     bit_offset: 4
     bit_size: 1
-    enum: CCTCIF
   - name: CCEIF
     description: Clear configuration error interrupt flag. Programming this bit to 1 clears the CEIF flag in the DMA2D_ISR register
     bit_offset: 5
     bit_size: 1
-    enum: CCEIF
 fieldset/ISR:
   description: DMA2D Interrupt Status Register
   fields:
@@ -398,7 +422,7 @@ fieldset/OOR:
   description: DMA2D output offset register
   fields:
   - name: LO
-    description: Line offset. Line offset used for the output (expressed in pixels). This value is used for the address generation. It is added at the end of each line to determine the starting address of the next line. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only.
+    description: Line offset. Line offset used for the output, expressed in pixels (LOM=0 in CR) or bytes (LOM=1). This value is used for the address generation. It is added at the end of each line to determine the starting address of the next line. These bits can only be written when data transfers are disabled. Once the transfer has started, they are read-only.
     bit_offset: 0
     bit_size: 16
 fieldset/OPFCCR:
@@ -410,7 +434,7 @@ fieldset/OPFCCR:
     bit_size: 3
     enum: OPFCCR_CM
   - name: SB
-    description: Swap Bytes
+    description: 'Swap bytes. Note: RM0432 (STM32L4+) documents this bit at position 9, CMSIS headers and all other RMs at position 8.'
     bit_offset: 8
     bit_size: 1
     enum: SB
@@ -418,19 +442,13 @@ fieldset/OPFCCR:
     description: Alpha inverted. This bit inverts the alpha value. Once the transfer has started, this bit is read-only.
     bit_offset: 20
     bit_size: 1
-    enum: OPFCCR_AI
+    enum: AI
   - name: RBS
     description: Red blue swap. This bit allows to swap the R and B to support BGR or ABGR color formats. Once the transfer has started, this bit is read-only.
     bit_offset: 21
     bit_size: 1
-    enum: OPFCCR_RBS
-enum/ABORT:
-  bit_size: 1
-  variants:
-  - name: AbortRequest
-    description: Transfer abort requested
-    value: 1
-enum/BGPFCCR_AI:
+    enum: RBS
+enum/AI:
   bit_size: 1
   variants:
   - name: RegularAlpha
@@ -439,7 +457,7 @@ enum/BGPFCCR_AI:
   - name: InvertedAlpha
     description: Inverted alpha
     value: 1
-enum/BGPFCCR_AM:
+enum/AM:
   bit_size: 2
   variants:
   - name: NoModify
@@ -451,15 +469,6 @@ enum/BGPFCCR_AM:
   - name: Multiply
     description: Multiply with value in ALPHA[7:0]
     value: 2
-enum/BGPFCCR_CCM:
-  bit_size: 1
-  variants:
-  - name: ARGB8888
-    description: CLUT color format ARGB8888
-    value: 0
-  - name: RGB888
-    description: CLUT color format RGB888
-    value: 1
 enum/BGPFCCR_CM:
   bit_size: 4
   variants:
@@ -496,94 +505,7 @@ enum/BGPFCCR_CM:
   - name: A4
     description: Color mode A4
     value: 10
-enum/BGPFCCR_RBS:
-  bit_size: 1
-  variants:
-  - name: Regular
-    description: No red blue swap (RGB or ARGB)
-    value: 0
-  - name: Swap
-    description: Red blue swap (BGR or ABGR)
-    value: 1
-enum/BGPFCCR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Start the automatic loading of the CLUT
-    value: 1
-enum/CAECIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CAEIF flag in the ISR register
-    value: 1
-enum/CCEIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CEIF flag in the ISR register
-    value: 1
-enum/CCTCIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the CTCIF flag in the ISR register
-    value: 1
-enum/CR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Launch the DMA2D
-    value: 1
-enum/LOM:
-  bit_size: 1
-  variants:
-  - name: Pixels
-    description: Line offsets expressed in pixels
-    value: 0
-  - name: Bytes
-    description: Line offsets expressed in bytes
-    value: 1
-enum/CTCIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TCIF flag in the ISR register
-    value: 1
-enum/CTEIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TEIF flag in the ISR register
-    value: 1
-enum/CTWIF:
-  bit_size: 1
-  variants:
-  - name: Clear
-    description: Clear the TWIF flag in the ISR register
-    value: 1
-enum/FGPFCCR_AI:
-  bit_size: 1
-  variants:
-  - name: RegularAlpha
-    description: Regular alpha
-    value: 0
-  - name: InvertedAlpha
-    description: Inverted alpha
-    value: 1
-enum/FGPFCCR_AM:
-  bit_size: 2
-  variants:
-  - name: NoModify
-    description: No modification of alpha channel
-    value: 0
-  - name: Replace
-    description: Replace with value in ALPHA[7:0]
-    value: 1
-  - name: Multiply
-    description: Multiply with value in ALPHA[7:0]
-    value: 2
-enum/FGPFCCR_CCM:
+enum/CCM:
   bit_size: 1
   variants:
   - name: ARGB8888
@@ -592,6 +514,18 @@ enum/FGPFCCR_CCM:
   - name: RGB888
     description: CLUT color format RGB888
     value: 1
+enum/CSS:
+  bit_size: 2
+  variants:
+  - name: NoSubsampling
+    description: 4:4:4 (no chroma subsampling)
+    value: 0
+  - name: Subsampling422
+    description: 4:2:2
+    value: 1
+  - name: Subsampling420
+    description: 4:2:0
+    value: 2
 enum/FGPFCCR_CM:
   bit_size: 4
   variants:
@@ -629,22 +563,16 @@ enum/FGPFCCR_CM:
     description: Color mode A4
     value: 10
   - name: YCbCr
-    description: Color mode YCbCr
+    description: Color mode YCbCr. Not available on STM32U575/585/59x/5Ax and STM32L4+.
     value: 11
-enum/FGPFCCR_RBS:
+enum/LOM:
   bit_size: 1
   variants:
-  - name: Regular
-    description: No red blue swap (RGB or ARGB)
+  - name: Pixels
+    description: Line offsets expressed in pixels
     value: 0
-  - name: Swap
-    description: red blue swap (BGR or ABGR)
-    value: 1
-enum/FGPFCCR_START:
-  bit_size: 1
-  variants:
-  - name: Start
-    description: Start the automatic loading of the CLUT
+  - name: Bytes
+    description: Line offsets expressed in bytes
     value: 1
 enum/MODE:
   bit_size: 3
@@ -667,15 +595,6 @@ enum/MODE:
   - name: MemoryToMemoryPFCBlendingFixedColorBG
     description: Memory-to-memory with blending and fixed color BG (FG fetch only with FG and BG PFC active)
     value: 5
-enum/OPFCCR_AI:
-  bit_size: 1
-  variants:
-  - name: RegularAlpha
-    description: Regular alpha
-    value: 0
-  - name: InvertedAlpha
-    description: Inverted alpha
-    value: 1
 enum/OPFCCR_CM:
   bit_size: 3
   variants:
@@ -694,14 +613,14 @@ enum/OPFCCR_CM:
   - name: ARGB4444
     description: ARGB4444
     value: 4
-enum/OPFCCR_RBS:
+enum/RBS:
   bit_size: 1
   variants:
   - name: Regular
     description: No red blue swap (RGB or ARGB)
     value: 0
   - name: Swap
-    description: Red blue swap (BGR or ABGR)
+    description: red blue swap (BGR or ABGR)
     value: 1
 enum/SB:
   bit_size: 1

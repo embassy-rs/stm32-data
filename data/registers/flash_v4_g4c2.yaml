@@ -82,11 +82,11 @@ fieldset/ACR:
     bit_offset: 12
     bit_size: 1
   - name: RUN_PD
-    description: Flash Power-down mode during Low-power run mode
+    description: Flash Power-down mode during Run or Low-power run mode
     bit_offset: 13
     bit_size: 1
   - name: SLEEP_PD
-    description: Flash Power-down mode during Low-power sleep mode
+    description: Flash Power-down mode during Sleep or Low-power sleep mode
     bit_offset: 14
     bit_size: 1
   - name: DBG_SWEN
@@ -111,7 +111,7 @@ fieldset/CR:
   - name: PNB
     description: Page number
     bit_offset: 3
-    bit_size: 7
+    bit_size: 6
   - name: STRT
     description: Start
     bit_offset: 16
@@ -159,25 +159,13 @@ fieldset/ECCR:
     description: ECC fail address
     bit_offset: 0
     bit_size: 19
-  - name: BK_ECC
-    description: ECC fail for Corrected ECC Error or Double ECC Error in info block
-    bit_offset: 21
-    bit_size: 1
   - name: SYSF_ECC
-    description: ECC fail for Corrected ECC Error or Double ECC Error in info block
+    description: System flash ECC fail
     bit_offset: 22
     bit_size: 1
   - name: ECCIE
     description: ECC correction interrupt enable
     bit_offset: 24
-    bit_size: 1
-  - name: ECCC2
-    description: ECC correction
-    bit_offset: 28
-    bit_size: 1
-  - name: ECCD2
-    description: ECC2 detection
-    bit_offset: 29
     bit_size: 1
   - name: ECCC
     description: ECC correction
@@ -199,19 +187,20 @@ fieldset/OPTR:
     description: BOR reset Level
     bit_offset: 8
     bit_size: 3
+    enum: BOR_LEV
   - name: nRST_STOP
-    description: nRST_STOP
+    description: 'Reset generation when entering Stop mode (0: reset generated, 1: no reset)'
     bit_offset: 12
     bit_size: 1
   - name: nRST_STDBY
-    description: nRST_STDBY
+    description: 'Reset generation when entering Standby mode (0: reset generated, 1: no reset)'
     bit_offset: 13
     bit_size: 1
   - name: nRST_SHDW
-    description: nRST_SHDW
+    description: 'Reset generation when entering Shutdown mode (0: reset generated, 1: no reset)'
     bit_offset: 14
     bit_size: 1
-  - name: IDWG_SW
+  - name: IWDG_SW
     description: Independent watchdog selection
     bit_offset: 16
     bit_size: 1
@@ -231,16 +220,16 @@ fieldset/OPTR:
     description: Boot configuration
     bit_offset: 23
     bit_size: 1
-  - name: SRAM2_PE
-    description: SRAM2 parity check enable
+  - name: SRAM_PE
+    description: 'SRAM1 and CCM SRAM parity check enable (0: parity check enabled, 1: parity check disabled)'
     bit_offset: 24
     bit_size: 1
-  - name: SRAM2_RST
-    description: SRAM2 Erase when system reset
+  - name: CCMSRAM_RST
+    description: 'CCM SRAM erase when system reset (0: erased, 1: not erased)'
     bit_offset: 25
     bit_size: 1
   - name: nSWBOOT0
-    description: nSWBOOT0
+    description: Software BOOT0
     bit_offset: 26
     bit_size: 1
   - name: nBOOT0
@@ -248,7 +237,7 @@ fieldset/OPTR:
     bit_offset: 27
     bit_size: 1
   - name: NRST_MODE
-    description: NRST_MODE
+    description: NRST pin mode
     bit_offset: 28
     bit_size: 2
     enum: NRST_MODE
@@ -278,9 +267,9 @@ fieldset/SEC1R:
   description: securable area bank1 register
   fields:
   - name: SEC_SIZE1
-    description: SEC_SIZE1
+    description: Number of pages in the bank 1 securable area
     bit_offset: 0
-    bit_size: 8
+    bit_size: 7
   - name: BOOT_LOCK
     description: used to force boot from user area
     bit_offset: 16
@@ -340,7 +329,7 @@ fieldset/WRP1AR:
   description: Flash Bank 1 WRP area A address register
   fields:
   - name: WRP1A_STRT
-    description: Bank 1 WRP first area start offset
+    description: Bank 1 WRP first area A start offset
     bit_offset: 0
     bit_size: 7
   - name: WRP1A_END
@@ -351,13 +340,31 @@ fieldset/WRP1BR:
   description: Flash Bank 1 WRP area B address register
   fields:
   - name: WRP1B_STRT
-    description: Bank 1 WRP second area B end offset
+    description: Bank 1 WRP second area B start offset
     bit_offset: 0
     bit_size: 7
   - name: WRP1B_END
-    description: Bank 1 WRP second area B start offset
+    description: Bank 1 WRP second area B end offset
     bit_offset: 16
     bit_size: 7
+enum/BOR_LEV:
+  bit_size: 3
+  variants:
+  - name: Level0
+    description: BOR level 0 (reset level threshold around 1.7 V)
+    value: 0
+  - name: Level1
+    description: BOR level 1 (reset level threshold around 2.0 V)
+    value: 1
+  - name: Level2
+    description: BOR level 2 (reset level threshold around 2.2 V)
+    value: 2
+  - name: Level3
+    description: BOR level 3 (reset level threshold around 2.5 V)
+    value: 3
+  - name: Level4
+    description: BOR level 4 (reset level threshold around 2.8 V)
+    value: 4
 enum/LATENCY:
   bit_size: 4
   variants:

@@ -17,6 +17,7 @@ block/QUADSPI:
   - name: FCR
     description: flag clear register
     byte_offset: 12
+    access: Write
     fieldset: FCR
   - name: DLR
     description: data length register
@@ -31,7 +32,7 @@ block/QUADSPI:
     byte_offset: 24
     fieldset: AR
   - name: ABR
-    description: ABR
+    description: alternate bytes register
     byte_offset: 28
     fieldset: ABR
   - name: DR
@@ -54,11 +55,31 @@ block/QUADSPI:
     description: low-power timeout register
     byte_offset: 48
     fieldset: LPTR
+  - name: HWCFGR
+    description: hardware configuration register (only on STM32MP1)
+    byte_offset: 1008
+    access: Read
+    fieldset: HWCFGR
+  - name: VERR
+    description: version register (only on STM32MP1)
+    byte_offset: 1012
+    access: Read
+    fieldset: VERR
+  - name: IPIDR
+    description: identification register (only on STM32MP1)
+    byte_offset: 1016
+    access: Read
+    fieldset: IPIDR
+  - name: SIDR
+    description: size identification register (only on STM32MP1)
+    byte_offset: 1020
+    access: Read
+    fieldset: SIDR
 fieldset/ABR:
-  description: ABR
+  description: alternate bytes register
   fields:
   - name: ALTERNATE
-    description: ALTERNATE
+    description: Alternate bytes. Optional data to be sent to the flash memory.
     bit_offset: 0
     bit_size: 32
 fieldset/AR:
@@ -79,22 +100,27 @@ fieldset/CCR:
     description: Instruction mode
     bit_offset: 8
     bit_size: 2
+    enum: PhaseMode
   - name: ADMODE
     description: Address mode
     bit_offset: 10
     bit_size: 2
+    enum: PhaseMode
   - name: ADSIZE
     description: Address size
     bit_offset: 12
     bit_size: 2
+    enum: SizeInBits
   - name: ABMODE
     description: Alternate bytes mode
     bit_offset: 14
     bit_size: 2
+    enum: PhaseMode
   - name: ABSIZE
     description: Alternate bytes size
     bit_offset: 16
     bit_size: 2
+    enum: SizeInBits
   - name: DCYC
     description: Number of dummy cycles
     bit_offset: 18
@@ -103,20 +129,22 @@ fieldset/CCR:
     description: Data mode
     bit_offset: 24
     bit_size: 2
+    enum: PhaseMode
   - name: FMODE
     description: Functional mode
     bit_offset: 26
     bit_size: 2
+    enum: FunctionalMode
   - name: SIOO
     description: Send instruction only once mode
     bit_offset: 28
     bit_size: 1
   - name: FRCM
-    description: Free-running clock mode (not available on all chips!)
+    description: Free-running clock mode. Only on STM32H7 and STM32MP1.
     bit_offset: 29
     bit_size: 1
   - name: DHHC
-    description: DDR hold half cycle
+    description: 'DDR hold. 0: data output delayed using analog delay, 1: data output delayed by 1/4 of a QUADSPI output clock cycle (DDR mode only). Not on STM32WB.'
     bit_offset: 30
     bit_size: 1
   - name: DDRM
@@ -135,7 +163,7 @@ fieldset/CR:
     bit_offset: 1
     bit_size: 1
   - name: DMAEN
-    description: DMA enable (not available on all chips!)
+    description: DMA enable. Reserved on STM32H7.
     bit_offset: 2
     bit_size: 1
   - name: TCEN
@@ -146,18 +174,20 @@ fieldset/CR:
     description: Sample shift
     bit_offset: 4
     bit_size: 1
+    enum: SampleShift
   - name: DFM
-    description: Dual-flash mode
+    description: Dual-flash mode. Not on STM32WB.
     bit_offset: 6
     bit_size: 1
   - name: FSEL
-    description: FLASH memory selection
+    description: FLASH memory selection. Not on STM32WB.
     bit_offset: 7
     bit_size: 1
+    enum: FlashSelect
   - name: FTHRES
-    description: IFO threshold level
+    description: FIFO threshold level. FTF is set when there are FTHRES+1 or more free bytes (indirect-write) or valid bytes (indirect-read) in the FIFO. Bit 12 (FTHRES[4]) is reserved on STM32L4 and STM32G4, which have a 16-byte FIFO (FTHRES[3:0]).
     bit_offset: 8
-    bit_size: 4
+    bit_size: 5
   - name: TEIE
     description: Transfer error interrupt enable
     bit_offset: 16
@@ -175,7 +205,7 @@ fieldset/CR:
     bit_offset: 19
     bit_size: 1
   - name: TOIE
-    description: TimeOut interrupt enable
+    description: Timeout interrupt enable
     bit_offset: 20
     bit_size: 1
   - name: APMS
@@ -186,6 +216,7 @@ fieldset/CR:
     description: Polling match mode
     bit_offset: 23
     bit_size: 1
+    enum: MatchMode
   - name: PRESCALER
     description: Clock prescaler
     bit_offset: 24
@@ -238,6 +269,32 @@ fieldset/FCR:
     description: Clear timeout flag
     bit_offset: 4
     bit_size: 1
+fieldset/HWCFGR:
+  description: hardware configuration register
+  fields:
+  - name: FIFOSIZE
+    description: FIFO size in words
+    bit_offset: 0
+    bit_size: 4
+  - name: FIFOPTR
+    description: FIFO pointer size in bits
+    bit_offset: 4
+    bit_size: 4
+  - name: PRESCVAL
+    description: Prescaler reset value
+    bit_offset: 8
+    bit_size: 4
+  - name: IDLENGTH
+    description: Length of the AXI IDs
+    bit_offset: 12
+    bit_size: 4
+fieldset/IPIDR:
+  description: identification register
+  fields:
+  - name: ID
+    description: Identification code
+    bit_offset: 0
+    bit_size: 32
 fieldset/LPTR:
   description: low-power timeout register
   fields:
@@ -264,6 +321,13 @@ fieldset/PSMKR:
   fields:
   - name: MASK
     description: Status mask
+    bit_offset: 0
+    bit_size: 32
+fieldset/SIDR:
+  description: size identification register
+  fields:
+  - name: SID
+    description: Size and identification code
     bit_offset: 0
     bit_size: 32
 fieldset/SR:
@@ -294,6 +358,89 @@ fieldset/SR:
     bit_offset: 5
     bit_size: 1
   - name: FLEVEL
-    description: FIFO level
+    description: FIFO level. Number of valid bytes held in the FIFO (0 when empty, 32 when full). Bit 13 is reserved on STM32L4 and STM32G4, which have a 16-byte FIFO (FLEVEL[4:0]).
     bit_offset: 8
-    bit_size: 7
+    bit_size: 6
+fieldset/VERR:
+  description: version register
+  fields:
+  - name: MINREV
+    description: Minor revision
+    bit_offset: 0
+    bit_size: 4
+  - name: MAJREV
+    description: Major revision
+    bit_offset: 4
+    bit_size: 4
+enum/FlashSelect:
+  bit_size: 1
+  variants:
+  - name: FlashOne
+    description: FLASH 1 selected
+    value: 0
+  - name: FlashTwo
+    description: FLASH 2 selected
+    value: 1
+enum/FunctionalMode:
+  bit_size: 2
+  variants:
+  - name: IndirectWrite
+    description: Indirect-write mode
+    value: 0
+  - name: IndirectRead
+    description: Indirect-read mode
+    value: 1
+  - name: AutoStatusPolling
+    description: Automatic status-polling mode
+    value: 2
+  - name: MemoryMapped
+    description: Memory-mapped mode
+    value: 3
+enum/MatchMode:
+  bit_size: 1
+  variants:
+  - name: MatchAnd
+    description: AND match mode, SMF is set if all the unmasked bits received from the flash memory match the corresponding bits in the match register
+    value: 0
+  - name: MatchOr
+    description: OR match mode, SMF is set if any of the unmasked bits received from the flash memory matches its corresponding bit in the match register
+    value: 1
+enum/PhaseMode:
+  bit_size: 2
+  variants:
+  - name: None
+    description: No phase (instruction/address/alternate bytes/data phase skipped)
+    value: 0
+  - name: OneLine
+    description: Single line
+    value: 1
+  - name: TwoLines
+    description: Two lines
+    value: 2
+  - name: FourLines
+    description: Four lines
+    value: 3
+enum/SampleShift:
+  bit_size: 1
+  variants:
+  - name: None
+    description: No shift
+    value: 0
+  - name: HalfCycle
+    description: 1/2 cycle shift
+    value: 1
+enum/SizeInBits:
+  bit_size: 2
+  variants:
+  - name: 8Bit
+    description: 8-bit
+    value: 0
+  - name: 16Bit
+    description: 16-bit
+    value: 1
+  - name: 24Bit
+    description: 24-bit
+    value: 2
+  - name: 32Bit
+    description: 32-bit
+    value: 3

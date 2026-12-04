@@ -146,7 +146,7 @@ block/ADC3:
       len: 3
       stride: 4
     byte_offset: 32
-    fieldset: ADC3_TR
+    fieldset: TR
   - name: SQR1
     description: Regular sequence register 1 (length and conversions 1 to 4)
     byte_offset: 48
@@ -245,7 +245,7 @@ fieldset/ADC3_CFGR:
     description: Direct memory access configuration
     bit_offset: 1
     bit_size: 1
-    enum: ADC3_DMACFG
+    enum: DMACFG
   - name: DFSDMCFG
     description: DFSDM mode configuration (effective only when DMAEN = 0)
     bit_offset: 2
@@ -280,7 +280,7 @@ fieldset/ADC3_CFGR:
     description: Data alignment
     bit_offset: 15
     bit_size: 1
-    enum: ADC3_ALIGN
+    enum: ALIGN
   - name: DISCEN
     description: Discontinuous mode for regular channels
     bit_offset: 16
@@ -336,7 +336,7 @@ fieldset/ADC3_CFGR2:
     description: Oversampling ratio
     bit_offset: 2
     bit_size: 3
-    enum: ADC3_OVSR
+    enum: OVSR
   - name: OVSS
     description: Oversampling shift (number of bits to right-shift the accumulated result, 0 to 8)
     bit_offset: 5
@@ -355,6 +355,7 @@ fieldset/ADC3_CFGR2:
     description: Software trigger bit for sampling time control trigger mode
     bit_offset: 25
     bit_size: 1
+    enum: SWTRIG
   - name: BULB
     description: Bulb sampling mode
     bit_offset: 26
@@ -499,7 +500,7 @@ fieldset/ADC3_SMPR:
   description: Sample time register
   fields:
   - name: SMP
-    description: Channel x sampling time selection
+    description: Channel x sampling time selection (SMPR[1] only has channels 10 to 18)
     bit_offset: 0
     bit_size: 3
     array:
@@ -510,21 +511,7 @@ fieldset/ADC3_SMPR:
     description: Addition of one clock cycle to the 2.5 cycle sampling time (SMPR[0] only)
     bit_offset: 31
     bit_size: 1
-fieldset/ADC3_TR:
-  description: Analog watchdog threshold register. Watchdog 1 has 12-bit thresholds, watchdogs 2 and 3 only the 8 low bits of each.
-  fields:
-  - name: LT
-    description: Analog watchdog lower threshold
-    bit_offset: 0
-    bit_size: 12
-  - name: AWDFILT
-    description: Analog watchdog filtering parameter (TR[0] only)
-    bit_offset: 12
-    bit_size: 3
-  - name: HT
-    description: Analog watchdog higher threshold
-    bit_offset: 16
-    bit_size: 12
+    enum: SMPPLUS
 fieldset/AWD2CR:
   description: Analog watchdog 2 configuration register
   fields:
@@ -705,7 +692,7 @@ fieldset/CR:
     bit_offset: 5
     bit_size: 1
   - name: BOOST
-    description: Boost mode control
+    description: Boost mode control. On STM32H742/743/750/753 revision Y only bit 8 exists (0 for ADC clock below 20 MHz, 1 above).
     bit_offset: 8
     bit_size: 2
     enum: BOOST
@@ -965,51 +952,21 @@ fieldset/SQR4:
     array:
       len: 2
       stride: 6
-enum/ADC3_ALIGN:
-  bit_size: 1
-  variants:
-  - name: Right
-    description: Right alignment
-    value: 0
-  - name: Left
-    description: Left alignment
-    value: 1
-enum/ADC3_DMACFG:
-  bit_size: 1
-  variants:
-  - name: OneShot
-    description: DMA one shot mode selected
-    value: 0
-  - name: Circular
-    description: DMA circular mode selected
-    value: 1
-enum/ADC3_OVSR:
-  bit_size: 3
-  variants:
-  - name: Mul2
-    description: 2x oversampling ratio
-    value: 0
-  - name: Mul4
-    description: 4x oversampling ratio
-    value: 1
-  - name: Mul8
-    description: 8x oversampling ratio
-    value: 2
-  - name: Mul16
-    description: 16x oversampling ratio
-    value: 3
-  - name: Mul32
-    description: 32x oversampling ratio
-    value: 4
-  - name: Mul64
-    description: 64x oversampling ratio
-    value: 5
-  - name: Mul128
-    description: 128x oversampling ratio
-    value: 6
-  - name: Mul256
-    description: 256x oversampling ratio
-    value: 7
+fieldset/TR:
+  description: Analog watchdog threshold register. Watchdog 1 has 12-bit thresholds. For TR[1] and TR[2] (watchdogs 2 and 3) only LT/HT bits 7:0 are implemented; they hold bits 11:4 of the 12-bit threshold (write threshold >> 4).
+  fields:
+  - name: LT
+    description: Analog watchdog lower threshold
+    bit_offset: 0
+    bit_size: 12
+  - name: AWDFILT
+    description: Analog watchdog filtering parameter (TR[0] only)
+    bit_offset: 12
+    bit_size: 3
+  - name: HT
+    description: Analog watchdog higher threshold
+    bit_offset: 16
+    bit_size: 12
 enum/ADC3_RES:
   bit_size: 2
   variants:
@@ -1052,6 +1009,15 @@ enum/ADC3_SAMPLE_TIME:
   - name: Cycles640_5
     description: 640.5 ADC clock cycles
     value: 7
+enum/ALIGN:
+  bit_size: 1
+  variants:
+  - name: Right
+    description: Right alignment
+    value: 0
+  - name: Left
+    description: Left alignment
+    value: 1
 enum/BOOST:
   bit_size: 2
   variants:
@@ -1067,6 +1033,15 @@ enum/BOOST:
   - name: Lt50
     description: 25 MHz < ADC clock <= 50 MHz
     value: 3
+enum/DMACFG:
+  bit_size: 1
+  variants:
+  - name: OneShot
+    description: DMA one shot mode selected
+    value: 0
+  - name: Circular
+    description: DMA circular mode selected
+    value: 1
 enum/DMNGT:
   bit_size: 2
   variants:
@@ -1097,29 +1072,59 @@ enum/EXTEN:
   - name: BothEdges
     description: Hardware trigger detection on both the rising and falling edges
     value: 3
+enum/OVSR:
+  bit_size: 3
+  variants:
+  - name: Mul2
+    description: 2x oversampling ratio
+    value: 0
+  - name: Mul4
+    description: 4x oversampling ratio
+    value: 1
+  - name: Mul8
+    description: 8x oversampling ratio
+    value: 2
+  - name: Mul16
+    description: 16x oversampling ratio
+    value: 3
+  - name: Mul32
+    description: 32x oversampling ratio
+    value: 4
+  - name: Mul64
+    description: 64x oversampling ratio
+    value: 5
+  - name: Mul128
+    description: 128x oversampling ratio
+    value: 6
+  - name: Mul256
+    description: 256x oversampling ratio
+    value: 7
 enum/RES:
   bit_size: 3
   variants:
   - name: Bits16
     description: 16-bit
     value: 0
-  - name: Bits14
-    description: 14-bit
+  - name: Bits14Legacy
+    description: 14-bit in legacy mode (not optimized power consumption). The only 14-bit code on STM32H742/743/750/753 revision Y.
     value: 1
-  - name: Bits12
-    description: 12-bit
+  - name: Bits12Legacy
+    description: 12-bit in legacy mode (not optimized power consumption). The only 12-bit code on STM32H742/743/750/753 revision Y.
     value: 2
   - name: Bits10
     description: 10-bit
     value: 3
-  - name: Bits14V
-    description: 14-bit (for revision V devices)
+  - name: Bits8RevY
+    description: 8-bit (STM32H742/743/750/753 revision Y only)
+    value: 4
+  - name: Bits14
+    description: 14-bit (not available on STM32H742/743/750/753 revision Y)
     value: 5
-  - name: Bits12V
-    description: 12-bit (for revision V devices)
+  - name: Bits12
+    description: 12-bit (not available on STM32H742/743/750/753 revision Y)
     value: 6
   - name: Bits8
-    description: 8-bit
+    description: 8-bit (not available on STM32H742/743/750/753 revision Y)
     value: 7
 enum/ROVSM:
   bit_size: 1
@@ -1157,6 +1162,24 @@ enum/SAMPLE_TIME:
   - name: Cycles810_5
     description: 810.5 ADC clock cycles
     value: 7
+enum/SMPPLUS:
+  bit_size: 1
+  variants:
+  - name: Cycles2_5
+    description: SMP = 000 selects 2.5 ADC clock cycles
+    value: 0
+  - name: Cycles3_5
+    description: SMP = 000 selects 3.5 ADC clock cycles
+    value: 1
+enum/SWTRIG:
+  bit_size: 1
+  variants:
+  - name: Conversion
+    description: Software trigger starts the conversion
+    value: 0
+  - name: Sampling
+    description: Software trigger starts the sampling phase (the conversion starts when the trigger is cleared)
+    value: 1
 enum/TROVS:
   bit_size: 1
   variants:

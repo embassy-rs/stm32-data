@@ -20,13 +20,15 @@ block/SDMMC:
   - name: RESPCMDR
     description: SDMMC command response register.
     byte_offset: 16
+    access: Read
     fieldset: RESPCMDR
   - name: RESPR
-    description: SDMMC response 1 register.
+    description: SDMMC response 1..4 registers.
     array:
       len: 4
       stride: 4
     byte_offset: 20
+    access: Read
     fieldset: RESPxR
   - name: DTIMER
     description: SDMMC data timer register.
@@ -43,10 +45,12 @@ block/SDMMC:
   - name: DCNTR
     description: SDMMC data counter register.
     byte_offset: 48
+    access: Read
     fieldset: DCNTR
   - name: STAR
     description: SDMMC status register.
     byte_offset: 52
+    access: Read
     fieldset: STAR
   - name: ICR
     description: SDMMC interrupt clear register.
@@ -85,7 +89,7 @@ block/SDMMC:
     byte_offset: 104
     fieldset: IDMABAR
   - name: FIFOR
-    description: SDMMC data FIFO registers 0.
+    description: SDMMC data FIFO registers.
     array:
       len: 16
       stride: 4
@@ -120,6 +124,7 @@ fieldset/CLKCR:
     description: Wide bus mode enable bit.
     bit_offset: 14
     bit_size: 2
+    enum: WIDBUS
   - name: NEGEDGE
     description: SDMMC_CK dephasing selection bit for data and command.
     bit_offset: 16
@@ -140,6 +145,7 @@ fieldset/CLKCR:
     description: Receive clock selection.
     bit_offset: 20
     bit_size: 2
+    enum: SELCLKRX
 fieldset/CMDR:
   description: SDMMC command register.
   fields:
@@ -159,6 +165,7 @@ fieldset/CMDR:
     description: Wait for response bits.
     bit_offset: 8
     bit_size: 2
+    enum: WAITRESP
   - name: WAITINT
     description: CPSM waits for interrupt request.
     bit_offset: 10
@@ -209,8 +216,9 @@ fieldset/DCTRL:
     description: Data transfer mode selection.
     bit_offset: 2
     bit_size: 2
+    enum: DTMODE
   - name: DBLOCKSIZE
-    description: Data block size.
+    description: Data block size, as log2 of the block length in bytes (0 = 1 byte ... 14 = 16384 bytes, 15 reserved). Can only be written when DPSM is inactive (DPSMACT = 0). When DDR = 1, 0 must not be used.
     bit_offset: 4
     bit_size: 4
   - name: RWSTART
@@ -377,7 +385,7 @@ fieldset/IDMACTRLR:
     bit_offset: 0
     bit_size: 1
   - name: IDMABMODE
-    description: Buffer mode selection.
+    description: Buffer mode selection (0 = single buffer mode, 1 = linked list mode). Can only be written when DPSM is inactive (DPSMACT = 0).
     bit_offset: 1
     bit_size: 1
 fieldset/IDMALAR:
@@ -498,9 +506,10 @@ fieldset/POWER:
   description: SDMMC power control register.
   fields:
   - name: PWRCTRL
-    description: SDMMC state control bits.
+    description: SDMMC state control bits. These bits can only be written when the SDMMC is not in the power-on state (PWRCTRL != 11).
     bit_offset: 0
     bit_size: 2
+    enum: PWRCTRL
   - name: VSWITCH
     description: Voltage switch sequence start.
     bit_offset: 2
@@ -521,10 +530,10 @@ fieldset/RESPCMDR:
     bit_offset: 0
     bit_size: 6
 fieldset/RESPxR:
-  description: SDMMC response 1 register.
+  description: SDMMC response 1..4 registers.
   fields:
   - name: CARDSTATUS
-    description: Card status according table below.
+    description: Card status (part of the received response)
     bit_offset: 0
     bit_size: 32
 fieldset/STAR:
@@ -646,3 +655,69 @@ fieldset/STAR:
     description: IDMA buffer transfer complete.
     bit_offset: 28
     bit_size: 1
+enum/DTMODE:
+  bit_size: 2
+  variants:
+  - name: BLOCK
+    description: Block data transfer ending on block count
+    value: 0
+  - name: SDIO_MULTIBYTE
+    description: SDIO multibyte data transfer
+    value: 1
+  - name: EMMC_STREAM
+    description: e-MMC stream data transfer (WIDBUS must select 1-bit wide bus mode)
+    value: 2
+  - name: BLOCK_STOP
+    description: Block data transfer ending with STOP_TRANSMISSION command (not to be used with DTEN initiated data transfers)
+    value: 3
+enum/PWRCTRL:
+  bit_size: 2
+  variants:
+  - name: POWER_OFF
+    description: After reset, reset state (SDMMC disabled, D[7:0] and CMD HiZ, CK driven low). When written, power-off (SDMMC disabled, D[7:0], CMD and CK driven high)
+    value: 0
+  - name: POWER_CYCLE
+    description: Power-cycle (SDMMC disabled, D[7:0], CMD and CK driven low)
+    value: 2
+  - name: POWER_ON
+    description: Power-on, the card is clocked
+    value: 3
+enum/SELCLKRX:
+  bit_size: 2
+  variants:
+  - name: IO_IN_CK
+    description: sdmmc_io_in_ck selected as receive clock
+    value: 0
+  - name: CKIN
+    description: SDMMC_CKIN feedback clock selected as receive clock
+    value: 1
+  - name: FB_CK
+    description: sdmmc_fb_ck tuned feedback clock selected as receive clock
+    value: 2
+enum/WAITRESP:
+  bit_size: 2
+  variants:
+  - name: NO_RESPONSE
+    description: No response, expect CMDSENT flag
+    value: 0
+  - name: SHORT_RESPONSE
+    description: Short response, expect CMDREND or CCRCFAIL flag
+    value: 1
+  - name: SHORT_RESPONSE_NO_CRC
+    description: Short response, expect CMDREND flag (no CRC)
+    value: 2
+  - name: LONG_RESPONSE
+    description: Long response, expect CMDREND or CCRCFAIL flag
+    value: 3
+enum/WIDBUS:
+  bit_size: 2
+  variants:
+  - name: BUS_WIDTH_1
+    description: Default 1-bit wide bus mode, D0 used (does not support DDR)
+    value: 0
+  - name: BUS_WIDTH_4
+    description: 4-bit wide bus mode, D[3:0] used
+    value: 1
+  - name: BUS_WIDTH_8
+    description: 8-bit wide bus mode, D[7:0] used
+    value: 2

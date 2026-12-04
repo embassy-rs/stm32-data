@@ -2,39 +2,39 @@ block/DMAMUX:
   description: DMAMUX
   items:
   - name: CCR
-    description: DMAMux - DMA request line multiplexer channel x control register
+    description: DMAMux - DMA request line multiplexer channel x control register (STM32WB0 has only CCR[0..7] with DMAREQ_ID[4:0])
     array:
       len: 16
       stride: 4
     byte_offset: 0
     fieldset: CCR
   - name: CSR
-    description: DMAMUX request line multiplexer interrupt channel status register
+    description: DMAMUX request line multiplexer interrupt channel status register (not on STM32WB0)
     byte_offset: 128
     access: Read
     fieldset: CSR
   - name: CFR
-    description: DMAMUX request line multiplexer interrupt clear flag register
+    description: DMAMUX request line multiplexer interrupt clear flag register (not on STM32WB0)
     byte_offset: 132
     access: Write
-    fieldset: CSR
+    fieldset: CFR
   - name: RGCR
-    description: DMAMux - DMA request generator channel x control register
+    description: DMAMux - DMA request generator channel x control register (not on STM32WB0)
     array:
       len: 8
       stride: 4
     byte_offset: 256
     fieldset: RGCR
   - name: RGSR
-    description: DMAMux - DMA request generator status register
+    description: DMAMux - DMA request generator status register (not on STM32WB0)
     byte_offset: 320
     access: Read
     fieldset: RGSR
   - name: RGCFR
-    description: DMAMux - DMA request generator clear flag register
+    description: DMAMux - DMA request generator clear flag register (not on STM32WB0)
     byte_offset: 324
     access: Write
-    fieldset: RGSR
+    fieldset: RGCFR
 fieldset/CCR:
   description: DMAMux - DMA request line multiplexer channel x control register
   fields:
@@ -43,30 +43,40 @@ fieldset/CCR:
     bit_offset: 0
     bit_size: 8
   - name: SOIE
-    description: Interrupt enable at synchronization event overrun
+    description: Interrupt enable at synchronization event overrun (not on STM32WB0)
     bit_offset: 8
     bit_size: 1
   - name: EGE
-    description: Event generation enable/disable
+    description: Event generation enable/disable (not on STM32WB0)
     bit_offset: 9
     bit_size: 1
   - name: SE
-    description: Synchronous operating mode enable/disable
+    description: Synchronous operating mode enable/disable (not on STM32WB0)
     bit_offset: 16
     bit_size: 1
   - name: SPOL
-    description: 'Synchronization event type selector Defines the synchronization event on the selected synchronization input:'
+    description: Synchronization event type selector. Defines the synchronization event on the selected synchronization input (not on STM32WB0).
     bit_offset: 17
     bit_size: 2
     enum: POL
   - name: NBREQ
-    description: 'Number of DMA requests to forward Defines the number of DMA requests forwarded before output event is generated. In synchronous mode, it also defines the number of DMA requests to forward after a synchronization event, then stop forwarding. The actual number of DMA requests forwarded is NBREQ+1. Note: This field can only be written when both SE and EGE bits are reset.'
+    description: 'Number of DMA requests to forward Defines the number of DMA requests forwarded before output event is generated. In synchronous mode, it also defines the number of DMA requests to forward after a synchronization event, then stop forwarding. The actual number of DMA requests forwarded is NBREQ+1. Note: This field can only be written when both SE and EGE bits are reset. Not on STM32WB0.'
     bit_offset: 19
     bit_size: 5
   - name: SYNC_ID
-    description: Synchronization input selected
+    description: Synchronization input selected (not on STM32WB0)
     bit_offset: 24
     bit_size: 5
+fieldset/CFR:
+  description: DMAMUX request line multiplexer interrupt clear flag register
+  fields:
+  - name: CSOF
+    description: Clear synchronization overrun event flag. Writing 1 clears the corresponding overrun flag SOFx in the DMAMUX_CSR register.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 16
+      stride: 1
 fieldset/CSR:
   description: DMAMUX request line multiplexer interrupt channel status register
   fields:
@@ -76,6 +86,16 @@ fieldset/CSR:
     bit_size: 1
     array:
       len: 16
+      stride: 1
+fieldset/RGCFR:
+  description: DMAMux - DMA request generator clear flag register
+  fields:
+  - name: COF
+    description: Clear trigger event overrun flag. Writing 1 clears the corresponding overrun flag OFx in the DMAMUX_RGSR register.
+    bit_offset: 0
+    bit_size: 1
+    array:
+      len: 8
       stride: 1
 fieldset/RGCR:
   description: DMAMux - DMA request generator channel x control register
