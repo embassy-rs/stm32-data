@@ -27,16 +27,8 @@ transforms:
     to: BGCLUT
 
   - !Rename
-    from: ^CR_ABORT$
-    to: ABORT
-    type: Enum
-  - !Rename
     from: ^CR_MODE$
     to: MODE
-    type: Enum
-  - !Rename
-    from: ^IFCR_CTCIF$
-    to: CTCIF
     type: Enum
   - !Rename
     from: ^SBCR_MODE$
@@ -44,8 +36,9 @@ transforms:
     type: Enum
 
   # Single-bit enums with no dma2d_v2 counterpart only have placeholder names.
+  # Start, abort and flag-clear bits are plain bits, as in dma2d_v2.
   - !DeleteEnums
-    from: ^(CR_SUSP|CLCR_.+|SUSPS|LCLRE|LCLIE|LCLMSE|GPF\d|GPF\dS|GPF\dSC|RGPF\d|SGPF\d|.+IE|TEIF|TCIF|TWIF|CAEIF|ISR_CTCIF|CEIF|RBCIF|RBEIF|CLSIF|CLEIF|GPF\dIF|CRBCIF|CRBEIF|CCLSIF|CCLEIF|CGPF\dIF|.+_APOS|SBCR_AI|XMEN|YMEN|XYSEN)$
+    from: ^(CR_START|CR_ABORT|(FG|BG)PFCCR_START|CTEIF|IFCR_CTCIF|CTWIF|CCAEIF|CCTCIF|CCEIF|CR_SUSP|CLCR_.+|SUSPS|LCLRE|LCLIE|LCLMSE|GPF\d|GPF\dS|GPF\dSC|RGPF\d|SGPF\d|.+IE|TEIF|TCIF|TWIF|CAEIF|ISR_CTCIF|CEIF|RBCIF|RBEIF|CLSIF|CLEIF|GPF\dIF|CRBCIF|CRBEIF|CCLSIF|CCLEIF|CGPF\dIF|.+_APOS|SBCR_AI|XMEN|YMEN|XYSEN)$
     bit_size: 1
 
   - !MergeEnums
@@ -57,21 +50,11 @@ transforms:
     to: GPFIC
     check: Layout
 
-  - !DeleteEnumVariants
-    enum: ^(CR_START|ABORT|(FG|BG)PFCCR_START|CTEIF|CTCIF|CTWIF|CCAEIF|CCTCIF|CCEIF)$
-    from: ^B_0x0$
-  - !MapEnumVariants
-    enum: ^(CR_START|(FG|BG)PFCCR_START)$
-    variants:
-      B_0x1: Start
-  - !MapEnumVariants
-    enum: ^ABORT$
-    variants:
-      B_0x1: AbortRequest
-  - !MapEnumVariants
-    enum: ^(CTEIF|CTCIF|CTWIF|CCAEIF|CCTCIF|CCEIF)$
-    variants:
-      B_0x1: Clear
+  # The CMSIS header and the RM0517 register map name it CAECIF, as on dma2d_v2.
+  - !RenameFields
+    fieldset: ^IFCR$
+    from: ^CCAEIF$
+    to: CAECIF
   - !MapEnumVariants
     enum: ^LOM$
     variants:
@@ -119,9 +102,9 @@ transforms:
   - !MapEnumVariants
     enum: ^(FG|BG)PFCCR_CSS$
     variants:
-      B_0x0: Cs444
-      B_0x1: Cs422
-      B_0x2: Cs420
+      B_0x0: NoSubsampling
+      B_0x1: Subsampling422
+      B_0x2: Subsampling420
   - !MapEnumVariants
     enum: ^MODE$
     variants:
@@ -152,3 +135,21 @@ transforms:
       B_0x1: RisingEdge
       B_0x2: FallingEdge
       B_0x3: BothEdges
+
+  # FG, BG and output share the AM/AI/RBS/CSS enums, as on dma2d_v2.
+  - !MergeEnums
+    from: ^(FG|BG)PFCCR_AM$
+    to: AM
+    check: Layout
+  - !MergeEnums
+    from: ^(FGPFCCR|BGPFCCR|OPFCCR)_AI$
+    to: AI
+    check: Layout
+  - !MergeEnums
+    from: ^(FGPFCCR|BGPFCCR|OPFCCR)_RBS$
+    to: RBS
+    check: Layout
+  - !MergeEnums
+    from: ^(FG|BG)PFCCR_CSS$
+    to: CSS
+    check: Layout
