@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use stm32_data_serde::chip::core::peripheral::Usb;
+use stm32_data_serde::chip::core::peripheral::{Pin, Usb, UsbPhy};
 
 use crate::config::load_yaml;
 use crate::util::new_regex_map;
@@ -38,14 +38,35 @@ impl ChipUsb {
         self.map
             .get(&key)
             .next()
-            .copied()
+            .cloned()
             .unwrap_or_else(|| panic!("no usb capability rule matched {key}"))
+    }
+}
+
+/// Fill transceiver capabilities from the peripheral's bonded pin signals.
+///
+/// `data/usb.yaml` records controller-level facts; the die and package decide
+/// which transceiver signals are bonded out. Deriving them from the pin list
+/// keeps package variants accurate without duplicating per-package YAML rules.
+pub fn apply_pin_capabilities(usb: &mut Usb, pins: &[Pin]) {
+    if pins.is_empty() {
+        return;
+    }
+
+    usb.vbus_sensing = pins.iter().any(|p| p.signal == "VBUS");
+    usb.id_pin = pins.iter().any(|p| p.signal == "ID");
+    usb.sof_output = pins.iter().any(|p| p.signal == "SOF");
+
+    usb.phys.clear();
+    usb.phys.push(UsbPhy::Internal);
+    if pins.iter().any(|p| p.signal.starts_with("ULPI_")) {
+        usb.phys.push(UsbPhy::Ulpi);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use stm32_data_serde::chip::core::peripheral::{UsbKind, UsbSpeed};
+    use stm32_data_serde::chip::core::peripheral::{UsbKind, UsbOtg, UsbPhy, UsbPma, UsbSpeed};
 
     use super::*;
 
@@ -56,22 +77,31 @@ mod tests {
 
         // Classic F4: two small OTG cores.
         let f407_fs = usb.peripheral_usb("STM32F407VG", "USB_OTG_FS").unwrap();
-        assert_eq!(f407_fs.kind, UsbKind::Otg);
+        assert_eq!(
+            f407_fs.kind,
+            UsbKind::Otg(UsbOtg {
+                ram_words: 320,
+                tx_fifo_count: 4,
+                tx_fifo_min_words: 16,
+                rx_fifo_margin_words: 30,
+                dedicated_tx_fifo: true,
+            })
+        );
         assert_eq!(f407_fs.speed, UsbSpeed::Full);
         assert_eq!(f407_fs.device_endpoints, 4);
         assert_eq!(f407_fs.host_channels, 8);
-        assert_eq!(f407_fs.ram_words, Some(320));
+        assert_eq!(f407_fs.phys, vec![UsbPhy::Internal]);
 
         let f407_hs = usb.peripheral_usb("STM32F407VG", "USB_OTG_HS").unwrap();
         assert_eq!(f407_hs.device_endpoints, 6);
         assert_eq!(f407_hs.host_channels, 12);
-        assert_eq!(f407_hs.ram_words, Some(1024));
+        assert!(matches!(f407_hs.kind, UsbKind::Otg(otg) if otg.ram_words == 1024));
 
         // F446 has the larger FS/HS pair.
         let f446_fs = usb.peripheral_usb("STM32F446ZE", "USB_OTG_FS").unwrap();
         assert_eq!(f446_fs.device_endpoints, 6);
         assert_eq!(f446_fs.host_channels, 12);
-        assert_eq!(f446_fs.ram_words, Some(320));
+        assert!(matches!(f446_fs.kind, UsbKind::Otg(otg) if otg.ram_words == 320));
         let f446_hs = usb.peripheral_usb("STM32F446ZE", "USB_OTG_HS").unwrap();
         assert_eq!(f446_hs.device_endpoints, 9);
         assert_eq!(f446_hs.host_channels, 16);
@@ -80,38 +110,70 @@ mod tests {
         let h743_fs = usb.peripheral_usb("STM32H743ZI", "USB_OTG_FS").unwrap();
         assert_eq!(h743_fs.speed, UsbSpeed::Full);
         assert_eq!(h743_fs.device_endpoints, 9);
-        assert_eq!(h743_fs.ram_words, Some(1024));
+        assert!(matches!(h743_fs.kind, UsbKind::Otg(otg) if otg.ram_words == 1024));
 
         // H7R/S has a real 1.25 KB FS core.
         let h7rs_fs = usb.peripheral_usb("STM32H7R3A8", "USB_OTG_FS").unwrap();
         assert_eq!(h7rs_fs.device_endpoints, 6);
         assert_eq!(h7rs_fs.host_channels, 12);
-        assert_eq!(h7rs_fs.ram_words, Some(320));
+        assert!(matches!(h7rs_fs.kind, UsbKind::Otg(otg) if otg.ram_words == 320));
 
         // N6 exposes two identical HS instances.
         let n6_hs1 = usb.peripheral_usb("STM32N657X0", "USB1_OTG_HS").unwrap();
         let n6_hs2 = usb.peripheral_usb("STM32N657X0", "USB2_OTG_HS").unwrap();
         assert_eq!(n6_hs1, n6_hs2);
-        assert_eq!(n6_hs1.ram_words, Some(1024));
+        assert!(matches!(n6_hs1.kind, UsbKind::Otg(otg) if otg.ram_words == 1024));
 
         // PMA cores: 8 endpoints/channels, size from the USBRAM block.
         let g0 = usb.peripheral_usb("STM32G0B1RE", "USB").unwrap();
-        assert_eq!(g0.kind, UsbKind::Pma);
-        assert_eq!(g0.ram_bytes, Some(2048));
-        assert_eq!(g0.pma_granularity, Some(4));
-        assert!(g0.double_buffer);
+        assert_eq!(
+            g0.kind,
+            UsbKind::Pma(UsbPma {
+                ram_bytes: 2048,
+                granularity: 4,
+                double_buffer: true,
+            })
+        );
         let u0 = usb.peripheral_usb("STM32U083RC", "USB").unwrap();
-        assert_eq!(u0.ram_bytes, Some(1024));
+        assert!(matches!(u0.kind, UsbKind::Pma(pma) if pma.ram_bytes == 1024));
         let f3_v2 = usb.peripheral_usb("STM32F303RE", "USB").unwrap();
-        assert_eq!(f3_v2.ram_bytes, Some(1024));
-        assert!(!f3_v2.double_buffer);
+        assert!(matches!(
+            f3_v2.kind,
+            UsbKind::Pma(UsbPma {
+                ram_bytes: 1024,
+                double_buffer: false,
+                ..
+            })
+        ));
         let f3_v1 = usb.peripheral_usb("STM32F303CC", "USB").unwrap();
-        assert_eq!(f3_v1.ram_bytes, Some(512));
+        assert!(matches!(f3_v1.kind, UsbKind::Pma(pma) if pma.ram_bytes == 512));
 
         // A USB peripheral with no matching rule must fail loudly.
         let no_rule = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             usb.peripheral_usb("STM32XXXXXX", "USB")
         }));
         assert!(no_rule.is_err());
+    }
+
+    #[test]
+    fn test_usb_pin_capabilities() {
+        crate::util::chdir_repo_root();
+        let mut usb = ChipUsb::new().peripheral_usb("STM32F407VG", "USB_OTG_HS").unwrap();
+        assert!(!usb.vbus_sensing);
+        assert!(!usb.id_pin);
+        assert!(!usb.sof_output);
+        assert_eq!(usb.phys, vec![UsbPhy::Internal]);
+
+        let pins = ["VBUS", "ID", "SOF", "ULPI_CK", "ULPI_D0"].map(|signal| Pin {
+            pin: "PA0".into(),
+            signal: signal.into(),
+            af: None,
+        });
+        apply_pin_capabilities(&mut usb, &pins);
+
+        assert!(usb.vbus_sensing);
+        assert!(usb.id_pin);
+        assert!(usb.sof_output);
+        assert_eq!(usb.phys, vec![UsbPhy::Internal, UsbPhy::Ulpi]);
     }
 }
