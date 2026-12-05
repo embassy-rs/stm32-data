@@ -193,6 +193,30 @@ mod tests {
             vec![ModeKind::Stop0, ModeKind::Stop1]
         );
 
+        // WBA2 is the only WBA part with Stop 3 (RM0521 §11.7.9).
+        let wba2 = lp.chip_power("STM32WBA25CE", false).unwrap();
+        assert_eq!(
+            wba2.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2, ModeKind::Stop3]
+        );
+        let wba6 = lp.chip_power("STM32WBA65RI", false).unwrap();
+        assert_eq!(
+            wba6.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2]
+        );
+        let wba5 = lp.chip_power("STM32WBA55CG", false).unwrap();
+        assert_eq!(
+            wba5.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1]
+        );
+
+        // U5/U3 have the full Stop 0-3 set.
+        let u5 = lp.chip_power("STM32U585AI", false).unwrap();
+        assert_eq!(
+            u5.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2, ModeKind::Stop3]
+        );
+
         let mp1 = lp.chip_power("STM32MP157C", false);
         assert!(mp1.is_none());
     }
