@@ -138,20 +138,8 @@ pub struct Metadata {
 
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub struct Power {
-    pub dialect: PowerDialect,
     pub stopwuck: bool,
     pub modes: &'static [PowerMode],
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Copy)]
-pub enum PowerDialect {
-    Classic,
-    LpmsScr,
-    LpmsSrWuscr,
-    PmcrSvos,
-    Extscr,
-    DomainPdds,
-    Wb0Deepstop,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
@@ -165,11 +153,6 @@ pub enum PowerModeKind {
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub struct PowerMode {
     pub kind: PowerModeKind,
-    pub selector: u8,
-    pub min_svos: Option<u8>,
-    pub surviving_clocks: &'static [&'static str],
-    pub min_residency_us: u32,
-    pub exit_latency_us: u32,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]

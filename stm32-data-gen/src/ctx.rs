@@ -18,7 +18,7 @@ pub struct GenCtx<'a> {
     pub af: &'a gpio_af::Af,
     /// `chip:peripheral:ip-version` -> register block.
     pub perimap: &'a perimap::Perimap,
-    /// Chip power dialects/modes and per-peripheral Stop capabilities.
+    /// Chip power modes and per-peripheral Stop capabilities.
     pub low_power: &'a low_power::ChipLowPower,
     /// Peripheral -> trigger signals it emits and consumes.
     pub triggers: &'a trigger::Triggers,

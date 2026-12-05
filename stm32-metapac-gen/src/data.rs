@@ -297,22 +297,10 @@ pub struct Chip {
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
 pub struct Power {
-    pub dialect: PowerDialect,
     #[serde(default)]
     pub stopwuck: bool,
     #[serde(default)]
     pub modes: Vec<PowerMode>,
-}
-
-#[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
-pub enum PowerDialect {
-    Classic,
-    LpmsScr,
-    LpmsSrWuscr,
-    PmcrSvos,
-    Extscr,
-    DomainPdds,
-    Wb0Deepstop,
 }
 
 #[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
@@ -326,15 +314,6 @@ pub enum PowerModeKind {
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
 pub struct PowerMode {
     pub kind: PowerModeKind,
-    pub selector: u8,
-    #[serde(default)]
-    pub min_svos: Option<u8>,
-    #[serde(default)]
-    pub surviving_clocks: Vec<String>,
-    #[serde(default)]
-    pub min_residency_us: u32,
-    #[serde(default)]
-    pub exit_latency_us: u32,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]

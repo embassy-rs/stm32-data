@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 use regex::{Regex, RegexSet};
 use serde::Deserialize;
 use stm32_data_serde::chip::core::peripheral::rcc::{LowPower, StopModes};
-use stm32_data_serde::chip::power::{Dialect, ModeKind};
+use stm32_data_serde::chip::power::ModeKind;
 
 use crate::util::{new_regex_map, new_regex_set};
 
@@ -141,23 +141,8 @@ pub static PERIMAP: LazyLock<Vec<PerimapEntry>> = LazyLock::new(|| load_yaml("da
 /// One chip-level power mode descriptor from `data/low_power.yaml`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ChipPowerSpec {
-    pub dialect: Dialect,
     #[serde(default)]
-    pub modes: Vec<ChipPowerModeSpec>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct ChipPowerModeSpec {
-    pub kind: ModeKind,
-    pub selector: u8,
-    #[serde(default)]
-    pub min_svos: Option<u8>,
-    #[serde(default)]
-    pub surviving_clocks: Vec<String>,
-    #[serde(default)]
-    pub min_residency_us: u32,
-    #[serde(default)]
-    pub exit_latency_us: u32,
+    pub modes: Vec<ModeKind>,
 }
 
 /// One chip power rule from `data/low_power.yaml`.

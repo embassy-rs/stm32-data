@@ -85,7 +85,6 @@ pub mod chip {
 
     #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
     pub struct Power {
-        pub dialect: power::Dialect,
         #[serde(default, skip_serializing_if = "crate::is_false")]
         pub stopwuck: bool,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -95,25 +94,6 @@ pub mod chip {
     pub mod power {
         use serde::{Deserialize, Serialize};
 
-        /// PWR register layout / Stop entry-exit dialect for a chip family.
-        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-        pub enum Dialect {
-            /// `PWR.CR`: `PDDS` + `LPDS`/`LPSDSR` (F0, F1, F2, F3, F4, F7, L0, L1).
-            Classic,
-            /// `PWR.CR1.LPMS` + `PWR.SCR.CWUF` (G0, G4, L4, L5, U0).
-            LpmsScr,
-            /// `PWR.CR1.LPMS` + `PWR.SR.STOPF/CSSF` + `PWR.WUSCR` (U3, U5, WBA).
-            LpmsSrWuscr,
-            /// `PWR.PMCR/LPMCR.LPMS` + `SVOS` + `PWR.PMSR.STOPF` (C5, G5, H5).
-            PmcrSvos,
-            /// `PWR.EXTSCR.C1/C2STOPF/CSSF` + `CR1.LPMS` (WB, WL5, WLE).
-            Extscr,
-            /// Per-domain `CPUCR/CSR3` `PDDS` + `STOPF` (H7, H7RS, H7P, N6).
-            DomainPdds,
-            /// `PWR.CR1.LPMS` + `EXTSRR.DEEPSTOPF` (WB0).
-            Wb0Deepstop,
-        }
-
         #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         pub enum ModeKind {
             Stop0,
@@ -122,23 +102,9 @@ pub mod chip {
             Stop3,
         }
 
-        #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         pub struct Mode {
             pub kind: ModeKind,
-            /// Raw selector value written to `LPMS` (or `PDDS`/`LPDS` encoding for `Classic`).
-            pub selector: u8,
-            /// Minimum `SVOS` scale (3..=5) required for peripherals/wakeups in this mode.
-            #[serde(default, skip_serializing_if = "Option::is_none")]
-            pub min_svos: Option<u8>,
-            /// Oscillator / clock names (matching `KernelClock` sources) that remain usable in this mode.
-            #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            pub surviving_clocks: Vec<String>,
-            /// Minimum idle residency in microseconds before this mode is worthwhile.
-            #[serde(default)]
-            pub min_residency_us: u32,
-            /// Hardware wake-up latency from this mode in microseconds (before RCC clock restoration).
-            #[serde(default)]
-            pub exit_latency_us: u32,
         }
     }
 

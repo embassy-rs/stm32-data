@@ -112,20 +112,8 @@ impl ChipLowPower {
             .as_ref()?;
 
         Some(Power {
-            dialect: spec.dialect,
             stopwuck,
-            modes: spec
-                .modes
-                .iter()
-                .map(|m| Mode {
-                    kind: m.kind,
-                    selector: m.selector,
-                    min_svos: m.min_svos,
-                    surviving_clocks: m.surviving_clocks.clone(),
-                    min_residency_us: m.min_residency_us,
-                    exit_latency_us: m.exit_latency_us,
-                })
-                .collect(),
+            modes: spec.modes.iter().map(|&kind| Mode { kind }).collect(),
         })
     }
 
@@ -149,7 +137,7 @@ impl ChipLowPower {
 
 #[cfg(test)]
 mod tests {
-    use stm32_data_serde::chip::power::{Dialect, ModeKind};
+    use stm32_data_serde::chip::power::ModeKind;
 
     use super::*;
 
@@ -200,7 +188,6 @@ mod tests {
 
         // Chip power descriptors
         let g4 = lp.chip_power("STM32G474RE", false).unwrap();
-        assert_eq!(g4.dialect, Dialect::LpmsScr);
         assert_eq!(
             g4.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
             vec![ModeKind::Stop0, ModeKind::Stop1]
