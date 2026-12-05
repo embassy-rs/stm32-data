@@ -225,6 +225,9 @@ pub mod chip {
             pub registers: Option<peripheral::Registers>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub rcc: Option<peripheral::Rcc>,
+            /// USB controller capabilities, for peripherals with a `usb`/`otg` register block.
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub usb: Option<peripheral::Usb>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             pub pins: Vec<peripheral::Pin>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -269,6 +272,60 @@ pub mod chip {
                 pub autonomous_enable: Option<rcc::Field>,
                 #[serde(default, skip_serializing_if = "crate::is_default")]
                 pub low_power: rcc::LowPower,
+            }
+
+            /// USB controller capabilities, read from `data/usb.yaml`.
+            ///
+            /// Only the immutable hardware facts live here. How the packet RAM
+            /// is divided between endpoints is the driver's policy.
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub struct Usb {
+                pub kind: UsbKind,
+                pub speed: UsbSpeed,
+                /// Number of device endpoints, including EP0.
+                pub device_endpoints: u8,
+                /// Number of host channels (pipes).
+                pub host_channels: u8,
+                /// OTG DFIFO size in 32-bit words.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_words: Option<u16>,
+                /// PMA size in bytes.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_bytes: Option<u16>,
+                /// Number of dedicated TX FIFOs (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_count: Option<u8>,
+                /// Minimum size of one TX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_min_words: Option<u16>,
+                /// Fixed safety margin added to the RX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub rx_fifo_margin_words: Option<u16>,
+                /// True if each IN endpoint has its own TX FIFO (OTG device mode).
+                #[serde(default)]
+                pub dedicated_tx_fifo: bool,
+                /// True if the controller can double-buffer bulk endpoints.
+                #[serde(default)]
+                pub double_buffer: bool,
+                /// PMA allocation granularity, in bytes (PMA only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub pma_granularity: Option<u8>,
+                /// Maximum packet size allowed by the controller at `speed`.
+                pub max_packet_size: u16,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbKind {
+                /// Synopsys OTG core with a DFIFO.
+                Otg,
+                /// Full-speed core with a packet memory area and BTABLE.
+                Pma,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbSpeed {
+                Full,
+                High,
             }
 
             pub mod rcc {

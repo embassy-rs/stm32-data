@@ -3,6 +3,7 @@ use std::hash::Hash;
 
 use stm32_data_serde::Chip;
 use stm32_data_serde::chip::TempCalibration;
+use stm32_data_serde::chip::core::peripheral::{Usb, UsbKind};
 
 pub fn check(chip: &Chip) {
     match &chip.power {
@@ -38,6 +39,36 @@ pub fn check(chip: &Chip) {
 
     for core in &chip.cores {
         let peris = mapify(&core.peripherals, |p| &p.name);
+
+        // Every peripheral with a USB register block must carry capabilities
+        // from `data/usb.yaml`. The generator already panics on a missing rule;
+        // this also catches `usb: null` on a real USB peripheral and rejects
+        // descriptors that contradict the register block or the USBRAM size.
+        let usbram = peris
+            .iter()
+            .find(|(name, _)| name.as_str() == "USBRAM")
+            .and_then(|(_, p)| p.registers.as_ref())
+            .map(|r| r.version.as_str());
+        for p in &core.peripherals {
+            let reg_kind = p.registers.as_ref().map(|r| r.kind.as_str());
+            let is_usb = matches!(reg_kind, Some("usb" | "otg"));
+            match &p.usb {
+                Some(u) => {
+                    assert!(
+                        is_usb,
+                        "{}: peripheral {} has usb capabilities but register kind is {:?}",
+                        chip.name, p.name, reg_kind
+                    );
+                    check_usb(&chip.name, p, u, usbram);
+                }
+                None => assert!(
+                    !is_usb || chip.name.starts_with("STM32MP1"),
+                    "{}: missing usb capabilities for {} (add it to data/usb.yaml, or `usb: null` if out of scope)",
+                    chip.name,
+                    p.name
+                ),
+            }
+        }
         // Each channel should have its own interrupt signal, except for MDMA, which uses one GLOBAL interrupt
         for ch in core.dma_channels.iter().filter(|ch| !ch.name.starts_with("MDMA")) {
             let dma = peris.get(&ch.dma).unwrap();
@@ -139,6 +170,133 @@ pub fn check(chip: &Chip) {
                 }
             }
         }
+    }
+}
+
+fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &Usb, usbram: Option<&str>) {
+    assert!(
+        u.device_endpoints >= 1,
+        "{}: {}: device_endpoints is 0",
+        chip_name,
+        p.name
+    );
+    assert!(u.host_channels >= 1, "{}: {}: host_channels is 0", chip_name, p.name);
+    assert!(u.max_packet_size > 0, "{}: {}: max_packet_size is 0", chip_name, p.name);
+
+    match u.kind {
+        UsbKind::Otg => {
+            let reg_kind = p.registers.as_ref().map(|r| r.kind.as_str());
+            assert_eq!(
+                reg_kind,
+                Some("otg"),
+                "{}: {}: Otg capabilities on a {:?} register block",
+                chip_name,
+                p.name,
+                reg_kind
+            );
+            let ram = u.ram_words.expect("OTG descriptor needs ram_words");
+            let tx = u.tx_fifo_count.expect("OTG descriptor needs tx_fifo_count");
+            let min = u.tx_fifo_min_words.expect("OTG descriptor needs tx_fifo_min_words");
+            assert!(
+                u.ram_bytes.is_none(),
+                "{}: {}: OTG descriptor must not set ram_bytes",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.pma_granularity.is_none(),
+                "{}: {}: OTG descriptor must not set pma_granularity",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.rx_fifo_margin_words.is_some(),
+                "{}: {}: OTG descriptor needs rx_fifo_margin_words",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.dedicated_tx_fifo,
+                "{}: {}: OTG device mode has dedicated TX FIFOs",
+                chip_name, p.name
+            );
+            assert!(
+                tx <= u.device_endpoints,
+                "{}: {}: tx_fifo_count > device_endpoints",
+                chip_name,
+                p.name
+            );
+            assert!(
+                ram >= u16::from(tx) * min,
+                "{}: {}: ram_words {} cannot hold {} TX FIFOs of {} words",
+                chip_name,
+                p.name,
+                ram,
+                tx,
+                min
+            );
+        }
+        UsbKind::Pma => {
+            let reg_kind = p.registers.as_ref().map(|r| r.kind.as_str());
+            assert_eq!(
+                reg_kind,
+                Some("usb"),
+                "{}: {}: Pma capabilities on a {:?} register block",
+                chip_name,
+                p.name,
+                reg_kind
+            );
+            let bytes = u.ram_bytes.expect("PMA descriptor needs ram_bytes");
+            let gran = u.pma_granularity.expect("PMA descriptor needs pma_granularity");
+            assert!(
+                u.ram_words.is_none(),
+                "{}: {}: PMA descriptor must not set ram_words",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.tx_fifo_count.is_none(),
+                "{}: {}: PMA descriptor must not set tx_fifo_count",
+                chip_name,
+                p.name
+            );
+            assert!(
+                !u.dedicated_tx_fifo,
+                "{}: {}: PMA core does not have dedicated TX FIFOs",
+                chip_name, p.name
+            );
+            assert!(
+                gran.is_power_of_two(),
+                "{}: {}: pma_granularity must be a power of two",
+                chip_name,
+                p.name
+            );
+            assert_eq!(
+                bytes % u16::from(gran),
+                0,
+                "{}: {}: ram_bytes is not a multiple of the granularity",
+                chip_name,
+                p.name
+            );
+            if let Some(version) = usbram
+                && let Some(expected) = usbram_bytes(version)
+            {
+                assert_eq!(
+                    bytes, expected,
+                    "{}: {}: ram_bytes does not match USBRAM version {version}",
+                    chip_name, p.name
+                );
+            }
+        }
+    }
+}
+
+fn usbram_bytes(version: &str) -> Option<u16> {
+    match version {
+        "16x1_512" | "16x2_512" => Some(512),
+        "16x2_1024" | "32_1024" => Some(1024),
+        "32_2048" => Some(2048),
+        _ => None,
     }
 }
 

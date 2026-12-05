@@ -460,6 +460,8 @@ pub struct Peripheral {
     #[serde(default)]
     pub rcc: Option<PeripheralRcc>,
     #[serde(default)]
+    pub usb: Option<PeripheralUsb>,
+    #[serde(default)]
     pub pins: Vec<PeripheralPin>,
     #[serde(default)]
     pub dma_channels: Vec<PeripheralDmaChannel>,
@@ -485,6 +487,7 @@ impl std::fmt::Debug for Peripheral {
             .field("address", &format_args!("{:#x}", self.address))
             .field("registers", &self.registers)
             .field("rcc", &self.rcc)
+            .field("usb", &self.usb)
             .field("pins", &self.pins)
             .field("dma_channels", &self.dma_channels)
             .field(
@@ -635,6 +638,57 @@ pub struct StopModes {
     pub stop2: bool,
     #[serde(default)]
     pub stop3: bool,
+}
+
+/// USB controller capabilities, mirrored from `stm32_data_serde::chip::core::peripheral::Usb`.
+#[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
+pub struct PeripheralUsb {
+    pub kind: UsbKind,
+    pub speed: UsbSpeed,
+    /// Number of device endpoints, including EP0.
+    pub device_endpoints: u8,
+    /// Number of host channels (pipes).
+    pub host_channels: u8,
+    /// OTG DFIFO size in 32-bit words.
+    #[serde(default)]
+    pub ram_words: Option<u16>,
+    /// PMA size in bytes.
+    #[serde(default)]
+    pub ram_bytes: Option<u16>,
+    /// Number of dedicated TX FIFOs (OTG only).
+    #[serde(default)]
+    pub tx_fifo_count: Option<u8>,
+    /// Minimum TX FIFO size, in words (OTG only).
+    #[serde(default)]
+    pub tx_fifo_min_words: Option<u16>,
+    /// Fixed RX FIFO safety margin, in words (OTG only).
+    #[serde(default)]
+    pub rx_fifo_margin_words: Option<u16>,
+    /// True if each IN endpoint has its own TX FIFO (OTG device mode).
+    #[serde(default)]
+    pub dedicated_tx_fifo: bool,
+    /// True if the controller can double-buffer bulk endpoints.
+    #[serde(default)]
+    pub double_buffer: bool,
+    /// PMA allocation granularity, in bytes (PMA only).
+    #[serde(default)]
+    pub pma_granularity: Option<u8>,
+    /// Maximum packet size allowed at `speed`.
+    pub max_packet_size: u16,
+}
+
+#[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
+pub enum UsbKind {
+    /// Synopsys OTG core with a DFIFO.
+    Otg,
+    /// Full-speed core with a packet memory area and BTABLE.
+    Pma,
+}
+
+#[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
+pub enum UsbSpeed {
+    Full,
+    High,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
