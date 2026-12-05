@@ -11,32 +11,35 @@ chips:
   # Cortex-A MPUs (out of scope for embassy-stm32 low-power)
   - { match: 'STM32MP1.*', power: null }
 
-  # F0, F1, F2, F3, F4, F7, L1
+  # Classic PWR (RM0008/RM0033/RM0090/RM0091/RM0313/RM0316/RM0360/RM0364/
+  # RM0365/RM0366/RM0368/RM0383/RM0385/RM0386/RM0390/RM0401/RM0402/RM0410/
+  # RM0430/RM0431/RM0038): one Stop mode with main-regulator (STOP MR) and
+  # low-power-regulator (STOP LP) variants, normalized to Stop0/Stop1.
   - match: 'STM32(F[012347]|L1).*'
     power:
       modes: [Stop0, Stop1]
 
-  # L0
+  # L0 (RM0367/RM0376/RM0377/RM0451): classic STOP MR / STOP LP split.
   - match: 'STM32L0.*'
     power:
       modes: [Stop0, Stop1]
 
-  # C0 (Stop 0 only)
+  # C0 (RM0490 §5.3.4): single Stop mode.
   - match: 'STM32C0.*'
     power:
       modes: [Stop0]
 
-  # G0 / G4
+  # G0 (RM0444/RM0454 §4.3.6-4.3.7) and G4 (RM0440 §6.3.6-6.3.7): Stop 0/1.
   - match: 'STM32G[04].*'
     power:
       modes: [Stop0, Stop1]
 
-  # L4 / L4+ / L5 / U0
+  # L4 (RM0351/RM0394), L4+ (RM0432), L5 (RM0438), U0 (RM0503): Stop 0/1/2.
   - match: 'STM32(L[45]|U0).*'
     power:
       modes: [Stop0, Stop1, Stop2]
 
-  # U5 / U3
+  # U5 (RM0456 §10.7.6-10.7.9) and U3 (RM0487): Stop 0/1/2/3.
   - match: 'STM32U[35].*'
     power:
       modes: [Stop0, Stop1, Stop2, Stop3]
@@ -56,37 +59,58 @@ chips:
     power:
       modes: [Stop0, Stop1]
 
-  # WB0
+  # WB55/WB35 (RM0434 §5.4.7-5.4.9) and WB50/WB30 (RM0471 §6.4.7-6.4.9):
+  # Stop 0/1/2.
+  - match: 'STM32WB[35].*'
+    power:
+      modes: [Stop0, Stop1, Stop2]
+
+  # WB15/WB10 (RM0473/RM0478 §6.4.7-6.4.8): Stop 0/1 only.
+  - match: 'STM32WB1.*'
+    power:
+      modes: [Stop0, Stop1]
+
+  # WB05/WB07/WB09 (RM0505/RM0529/RM0530): Deepstop only, normalized to Stop1.
   - match: 'STM32WB0.*'
     power:
       modes: [Stop1]
 
-  # WB / WL5 / WLE
-  - match: 'STM32W(B|L).*'
+  # WL54/WL55 (RM0453 §6.5.7-6.5.9) and WLE (RM0461 §5.4.7-5.4.9): Stop 0/1/2.
+  - match: 'STM32WL(5|E).*'
     power:
       modes: [Stop0, Stop1, Stop2]
 
-  # H5
+  # WL3R (RM0551 §5.4.2-5.4.3): Deepstop and Ultra Deepstop, normalized to
+  # Stop1/Stop2. WL30/31/33 (RM0511 §5.4.2) have Deepstop only.
+  - match: 'STM32WL3R.*'
+    power:
+      modes: [Stop1, Stop2]
+  - match: 'STM32WL3.*'
+    power:
+      modes: [Stop1]
+
+  # H5 (RM0481/RM0517 §10.8.5) and H503 (RM0492): a single Stop mode.
   - match: 'STM32H5.*'
     power:
       modes: [Stop0]
 
-  # C5
+  # C5 (RM0522 §8.7.5-8.7.6): Stop 0/1.
   - match: 'STM32C5.*'
     power:
       modes: [Stop0, Stop1]
 
-  # G5
+  # G5: no reference manual in this tree; kept at the single Stop mode.
   - match: 'STM32G5.*'
     power:
       modes: [Stop0]
 
-  # H7 / H7RS / H7P
+  # H7 (RM0399/RM0433/RM0455/RM0468), H7RS (RM0477) and H7P: one system Stop
+  # mode (CStop/DStop are domain variants of it).
   - match: 'STM32H7.*'
     power:
       modes: [Stop0]
 
-  # N6
+  # N6 (RM0486 §13.7.6): a single Stop mode.
   - match: 'STM32N6.*'
     power:
       modes: [Stop0]

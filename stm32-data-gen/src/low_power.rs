@@ -137,7 +137,7 @@ impl ChipLowPower {
 
 #[cfg(test)]
 mod tests {
-    use stm32_data_serde::chip::power::ModeKind;
+    use stm32_data_serde::chip::power::ModeKind::{self, *};
 
     use super::*;
 
@@ -146,6 +146,14 @@ mod tests {
         crate::util::chdir_repo_root();
 
         let lp = ChipLowPower::new();
+        let modes = |chip: &str| -> Vec<ModeKind> {
+            lp.chip_power(chip, false)
+                .unwrap()
+                .modes
+                .iter()
+                .map(|m| m.kind)
+                .collect()
+        };
 
         // MCU-independent rule for RTC
         let rtc = lp.peripheral_low_power("my-test-mcu", "DIE000", "RTC");
@@ -211,11 +219,24 @@ mod tests {
         );
 
         // U5/U3 have the full Stop 0-3 set.
-        let u5 = lp.chip_power("STM32U585AI", false).unwrap();
-        assert_eq!(
-            u5.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
-            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2, ModeKind::Stop3]
-        );
+        assert_eq!(modes("STM32U585AI"), vec![Stop0, Stop1, Stop2, Stop3]);
+
+        // WB55/WB35 and WB50/WB30 have Stop 0/1/2; WB15/WB10 only Stop 0/1.
+        assert_eq!(modes("STM32WB55RG"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WB50CG"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WB15CC"), vec![Stop0, Stop1]);
+        assert_eq!(modes("STM32WB10CC"), vec![Stop0, Stop1]);
+
+        // WB09/WB07/WB05 are Deepstop-only, normalized to Stop1.
+        assert_eq!(modes("STM32WB09KE"), vec![Stop1]);
+
+        // WL54/WL55 and WLE have Stop 0/1/2.
+        assert_eq!(modes("STM32WL55JC"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WLE5JC"), vec![Stop0, Stop1, Stop2]);
+
+        // WL3R has Deepstop + Ultra Deepstop; WL30/31/33 has Deepstop only.
+        assert_eq!(modes("STM32WL3R5"), vec![Stop1, Stop2]);
+        assert_eq!(modes("STM32WL30"), vec![Stop1]);
 
         let mp1 = lp.chip_power("STM32MP157C", false);
         assert!(mp1.is_none());
