@@ -112,20 +112,8 @@ impl ChipLowPower {
             .as_ref()?;
 
         Some(Power {
-            dialect: spec.dialect,
             stopwuck,
-            modes: spec
-                .modes
-                .iter()
-                .map(|m| Mode {
-                    kind: m.kind,
-                    selector: m.selector,
-                    min_svos: m.min_svos,
-                    surviving_clocks: m.surviving_clocks.clone(),
-                    min_residency_us: m.min_residency_us,
-                    exit_latency_us: m.exit_latency_us,
-                })
-                .collect(),
+            modes: spec.modes.iter().map(|&kind| Mode { kind }).collect(),
         })
     }
 
@@ -149,7 +137,7 @@ impl ChipLowPower {
 
 #[cfg(test)]
 mod tests {
-    use stm32_data_serde::chip::power::{Dialect, ModeKind};
+    use stm32_data_serde::chip::power::ModeKind::{self, *};
 
     use super::*;
 
@@ -158,6 +146,14 @@ mod tests {
         crate::util::chdir_repo_root();
 
         let lp = ChipLowPower::new();
+        let modes = |chip: &str| -> Vec<ModeKind> {
+            lp.chip_power(chip, false)
+                .unwrap()
+                .modes
+                .iter()
+                .map(|m| m.kind)
+                .collect()
+        };
 
         // MCU-independent rule for RTC
         let rtc = lp.peripheral_low_power("my-test-mcu", "DIE000", "RTC");
@@ -200,11 +196,56 @@ mod tests {
 
         // Chip power descriptors
         let g4 = lp.chip_power("STM32G474RE", false).unwrap();
-        assert_eq!(g4.dialect, Dialect::LpmsScr);
         assert_eq!(
             g4.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
             vec![ModeKind::Stop0, ModeKind::Stop1]
         );
+
+        // WBA2 is the only WBA part with Stop 3 (RM0521 §11.7.9).
+        let wba2 = lp.chip_power("STM32WBA25CE", false).unwrap();
+        assert_eq!(
+            wba2.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2, ModeKind::Stop3]
+        );
+        let wba6 = lp.chip_power("STM32WBA65RI", false).unwrap();
+        assert_eq!(
+            wba6.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1, ModeKind::Stop2]
+        );
+        let wba5 = lp.chip_power("STM32WBA55CG", false).unwrap();
+        assert_eq!(
+            wba5.modes.iter().map(|m| m.kind).collect::<Vec<_>>(),
+            vec![ModeKind::Stop0, ModeKind::Stop1]
+        );
+
+        // U5/U3 have the full Stop 0-3 set.
+        assert_eq!(modes("STM32U585AI"), vec![Stop0, Stop1, Stop2, Stop3]);
+
+        // WB55/WB35 and WB50/WB30 have Stop 0/1/2; WB15/WB10 only Stop 0/1.
+        assert_eq!(modes("STM32WB55RG"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WB50CG"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WB15CC"), vec![Stop0, Stop1]);
+        assert_eq!(modes("STM32WB10CC"), vec![Stop0, Stop1]);
+
+        // WB09/WB07/WB05 are Deepstop-only.
+        assert_eq!(modes("STM32WB09KE"), vec![Deepstop]);
+
+        // WL54/WL55 and WLE have Stop 0/1/2.
+        assert_eq!(modes("STM32WL55JC"), vec![Stop0, Stop1, Stop2]);
+        assert_eq!(modes("STM32WLE5JC"), vec![Stop0, Stop1, Stop2]);
+
+        // WL3R has Deepstop + Ultra Deepstop; WL30/31/33 has Deepstop only.
+        assert_eq!(modes("STM32WL3R5"), vec![Deepstop, UltraDeepstop]);
+        assert_eq!(modes("STM32WL30"), vec![Deepstop]);
+
+        // Classic PWR records the STOP MR / STOP LP variants by name.
+        assert_eq!(modes("STM32F407VG"), vec![StopMr, StopLp]);
+        assert_eq!(modes("STM32L052R8"), vec![StopMr, StopLp]);
+
+        // Families with a single unnumbered Stop mode.
+        assert_eq!(modes("STM32C031C6"), vec![Stop]);
+        assert_eq!(modes("STM32H743ZI"), vec![Stop]);
+        assert_eq!(modes("STM32N657X0"), vec![Stop]);
 
         let mp1 = lp.chip_power("STM32MP157C", false);
         assert!(mp1.is_none());

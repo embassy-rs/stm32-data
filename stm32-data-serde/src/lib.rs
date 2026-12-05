@@ -85,7 +85,6 @@ pub mod chip {
 
     #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
     pub struct Power {
-        pub dialect: power::Dialect,
         #[serde(default, skip_serializing_if = "crate::is_false")]
         pub stopwuck: bool,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -95,50 +94,28 @@ pub mod chip {
     pub mod power {
         use serde::{Deserialize, Serialize};
 
-        /// PWR register layout / Stop entry-exit dialect for a chip family.
-        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-        pub enum Dialect {
-            /// `PWR.CR`: `PDDS` + `LPDS`/`LPSDSR` (F0, F1, F2, F3, F4, F7, L0, L1).
-            Classic,
-            /// `PWR.CR1.LPMS` + `PWR.SCR.CWUF` (G0, G4, L4, L5, U0).
-            LpmsScr,
-            /// `PWR.CR1.LPMS` + `PWR.SR.STOPF/CSSF` + `PWR.WUSCR` (U3, U5, WBA).
-            LpmsSrWuscr,
-            /// `PWR.PMCR/LPMCR.LPMS` + `SVOS` + `PWR.PMSR.STOPF` (C5, G5, H5).
-            PmcrSvos,
-            /// `PWR.EXTSCR.C1/C2STOPF/CSSF` + `CR1.LPMS` (WB, WL5, WLE).
-            Extscr,
-            /// Per-domain `CPUCR/CSR3` `PDDS` + `STOPF` (H7, H7RS, H7P, N6).
-            DomainPdds,
-            /// `PWR.CR1.LPMS` + `EXTSRR.DEEPSTOPF` (WB0).
-            Wb0Deepstop,
-        }
-
         #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         pub enum ModeKind {
+            /// Numbered LPMS Stop mode.
             Stop0,
             Stop1,
             Stop2,
             Stop3,
+            /// Classic PWR Stop mode with the main regulator (STOP MR).
+            StopMr,
+            /// Classic PWR Stop mode with the low-power regulator (STOP LP).
+            StopLp,
+            /// The single Stop mode of families that do not number their modes.
+            Stop,
+            /// WB0/WL3 Deepstop mode.
+            Deepstop,
+            /// WL3R Ultra Deepstop mode.
+            UltraDeepstop,
         }
 
-        #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         pub struct Mode {
             pub kind: ModeKind,
-            /// Raw selector value written to `LPMS` (or `PDDS`/`LPDS` encoding for `Classic`).
-            pub selector: u8,
-            /// Minimum `SVOS` scale (3..=5) required for peripherals/wakeups in this mode.
-            #[serde(default, skip_serializing_if = "Option::is_none")]
-            pub min_svos: Option<u8>,
-            /// Oscillator / clock names (matching `KernelClock` sources) that remain usable in this mode.
-            #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            pub surviving_clocks: Vec<String>,
-            /// Minimum idle residency in microseconds before this mode is worthwhile.
-            #[serde(default)]
-            pub min_residency_us: u32,
-            /// Hardware wake-up latency from this mode in microseconds (before RCC clock restoration).
-            #[serde(default)]
-            pub exit_latency_us: u32,
         }
     }
 
@@ -225,6 +202,9 @@ pub mod chip {
             pub registers: Option<peripheral::Registers>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub rcc: Option<peripheral::Rcc>,
+            /// USB controller capabilities, for peripherals with a `usb`/`otg` register block.
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub usb: Option<peripheral::Usb>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             pub pins: Vec<peripheral::Pin>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -269,6 +249,60 @@ pub mod chip {
                 pub autonomous_enable: Option<rcc::Field>,
                 #[serde(default, skip_serializing_if = "crate::is_default")]
                 pub low_power: rcc::LowPower,
+            }
+
+            /// USB controller capabilities, read from `data/usb.yaml`.
+            ///
+            /// Only the immutable hardware facts live here. How the packet RAM
+            /// is divided between endpoints is the driver's policy.
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub struct Usb {
+                pub kind: UsbKind,
+                pub speed: UsbSpeed,
+                /// Number of device endpoints, including EP0.
+                pub device_endpoints: u8,
+                /// Number of host channels (pipes).
+                pub host_channels: u8,
+                /// OTG DFIFO size in 32-bit words.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_words: Option<u16>,
+                /// PMA size in bytes.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_bytes: Option<u16>,
+                /// Number of dedicated TX FIFOs (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_count: Option<u8>,
+                /// Minimum size of one TX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_min_words: Option<u16>,
+                /// Fixed safety margin added to the RX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub rx_fifo_margin_words: Option<u16>,
+                /// True if each IN endpoint has its own TX FIFO (OTG device mode).
+                #[serde(default)]
+                pub dedicated_tx_fifo: bool,
+                /// True if the controller can double-buffer bulk endpoints.
+                #[serde(default)]
+                pub double_buffer: bool,
+                /// PMA allocation granularity, in bytes (PMA only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub pma_granularity: Option<u8>,
+                /// Maximum packet size allowed by the controller at `speed`.
+                pub max_packet_size: u16,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbKind {
+                /// Synopsys OTG core with a DFIFO.
+                Otg,
+                /// Full-speed core with a packet memory area and BTABLE.
+                Pma,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbSpeed {
+                Full,
+                High,
             }
 
             pub mod rcc {
@@ -374,10 +408,18 @@ pub mod chip {
                     }
 
                     pub const fn contains(&self, kind: crate::chip::power::ModeKind) -> bool {
+                        // Peripheral capabilities use numbered depth classes; map the
+                        // family-specific mode names onto them.
                         match kind {
-                            crate::chip::power::ModeKind::Stop0 => self.stop0,
-                            crate::chip::power::ModeKind::Stop1 => self.stop1,
-                            crate::chip::power::ModeKind::Stop2 => self.stop2,
+                            crate::chip::power::ModeKind::Stop0
+                            | crate::chip::power::ModeKind::StopMr
+                            | crate::chip::power::ModeKind::Stop => self.stop0,
+                            crate::chip::power::ModeKind::Stop1
+                            | crate::chip::power::ModeKind::StopLp
+                            | crate::chip::power::ModeKind::Deepstop => self.stop1,
+                            crate::chip::power::ModeKind::Stop2 | crate::chip::power::ModeKind::UltraDeepstop => {
+                                self.stop2
+                            }
                             crate::chip::power::ModeKind::Stop3 => self.stop3,
                         }
                     }
@@ -584,6 +626,7 @@ mod tests {
             dma_memory_regions: None,
             triggers: Vec::new(),
             afio: None,
+            usb: None,
         };
 
         // default (all regions): not serialized, round-trips to None
