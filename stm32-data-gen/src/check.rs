@@ -3,7 +3,7 @@ use std::hash::Hash;
 
 use stm32_data_serde::Chip;
 use stm32_data_serde::chip::TempCalibration;
-use stm32_data_serde::chip::core::peripheral::{Usb, UsbKind};
+use stm32_data_serde::chip::core::peripheral::{Usb, UsbEndpointType, UsbKind, UsbPhy, UsbSpeed};
 
 pub fn check(chip: &Chip) {
     match &chip.power {
@@ -181,7 +181,85 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
         p.name
     );
     assert!(u.host_channels >= 1, "{}: {}: host_channels is 0", chip_name, p.name);
-    assert!(u.max_packet_size > 0, "{}: {}: max_packet_size is 0", chip_name, p.name);
+
+    let (bulk, interrupt, iso) = match u.speed {
+        UsbSpeed::Full => (64, 64, 1023),
+        UsbSpeed::High => (512, 1024, 1024),
+    };
+    assert_eq!(
+        u.ep0_max_packet_size, 64,
+        "{}: {}: EP0 max packet size must be 64",
+        chip_name, p.name
+    );
+    assert_eq!(
+        u.max_packet_size_control, 64,
+        "{}: {}: control max packet size must be 64",
+        chip_name, p.name
+    );
+    assert_eq!(
+        u.max_packet_size_bulk, bulk,
+        "{}: {}: bulk max packet size does not match {:?}",
+        chip_name, p.name, u.speed
+    );
+    assert_eq!(
+        u.max_packet_size_interrupt, interrupt,
+        "{}: {}: interrupt max packet size does not match {:?}",
+        chip_name, p.name, u.speed
+    );
+    assert_eq!(
+        u.max_packet_size_iso, iso,
+        "{}: {}: isochronous max packet size does not match {:?}",
+        chip_name, p.name, u.speed
+    );
+    assert_eq!(
+        u.in_endpoints, u.device_endpoints,
+        "{}: {}: in_endpoints must match device_endpoints",
+        chip_name, p.name
+    );
+    assert_eq!(
+        u.out_endpoints, u.device_endpoints,
+        "{}: {}: out_endpoints must match device_endpoints",
+        chip_name, p.name
+    );
+    assert!(!u.phys.is_empty(), "{}: {}: no PHY described", chip_name, p.name);
+
+    if u.double_buffer_types.is_empty() {
+        assert_eq!(
+            u.double_buffer_max_packet_size, 0,
+            "{}: {}: double_buffer_max_packet_size set without any double-buffered type",
+            chip_name, p.name
+        );
+    } else {
+        assert!(
+            matches!(u.kind, UsbKind::Pma),
+            "{}: {}: only PMA cores advertise double buffering",
+            chip_name,
+            p.name
+        );
+        assert!(
+            u.double_buffer_max_packet_size >= 64,
+            "{}: {}: double_buffer_max_packet_size is too small",
+            chip_name,
+            p.name
+        );
+        assert!(
+            u.double_buffer_types
+                .iter()
+                .all(|t| matches!(t, UsbEndpointType::Bulk | UsbEndpointType::Isochronous)),
+            "{}: {}: only bulk and isochronous endpoints can be double-buffered",
+            chip_name,
+            p.name
+        );
+    }
+
+    if u.phys.contains(&UsbPhy::Ulpi) {
+        assert!(
+            matches!(u.kind, UsbKind::Otg) && u.speed == UsbSpeed::High,
+            "{}: {}: ULPI is only available on high-speed OTG cores",
+            chip_name,
+            p.name
+        );
+    }
 
     match u.kind {
         UsbKind::Otg => {
@@ -219,6 +297,17 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
                 u.dedicated_tx_fifo,
                 "{}: {}: OTG device mode has dedicated TX FIFOs",
                 chip_name, p.name
+            );
+            assert!(
+                u.host_ptx_fifo,
+                "{}: {}: OTG host mode has a separate periodic TX FIFO",
+                chip_name, p.name
+            );
+            assert!(
+                u.host_rx_fifo_margin_words > 0,
+                "{}: {}: OTG host RX FIFO needs a non-zero margin",
+                chip_name,
+                p.name
             );
             assert!(
                 tx <= u.device_endpoints,
@@ -264,6 +353,21 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
                 !u.dedicated_tx_fifo,
                 "{}: {}: PMA core does not have dedicated TX FIFOs",
                 chip_name, p.name
+            );
+            assert!(
+                !u.host_ptx_fifo
+                    && u.host_rx_fifo_margin_words == 0
+                    && u.host_nptx_fifo_margin_words == 0
+                    && u.host_ptx_fifo_margin_words == 0,
+                "{}: {}: PMA core has no host FIFO partition",
+                chip_name,
+                p.name
+            );
+            assert!(
+                !u.vbus_sensing && !u.id_pin,
+                "{}: {}: PMA core has no VBUS/ID sensing",
+                chip_name,
+                p.name
             );
             assert!(
                 gran.is_power_of_two(),

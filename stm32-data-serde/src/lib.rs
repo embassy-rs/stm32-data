@@ -255,7 +255,7 @@ pub mod chip {
             ///
             /// Only the immutable hardware facts live here. How the packet RAM
             /// is divided between endpoints is the driver's policy.
-            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
             pub struct Usb {
                 pub kind: UsbKind,
                 pub speed: UsbSpeed,
@@ -281,14 +281,76 @@ pub mod chip {
                 /// True if each IN endpoint has its own TX FIFO (OTG device mode).
                 #[serde(default)]
                 pub dedicated_tx_fifo: bool,
-                /// True if the controller can double-buffer bulk endpoints.
-                #[serde(default)]
-                pub double_buffer: bool,
                 /// PMA allocation granularity, in bytes (PMA only).
                 #[serde(default, skip_serializing_if = "Option::is_none")]
                 pub pma_granularity: Option<u8>,
-                /// Maximum packet size allowed by the controller at `speed`.
-                pub max_packet_size: u16,
+                /// Control endpoint (EP0) maximum packet size.
+                #[serde(default)]
+                pub ep0_max_packet_size: u16,
+                /// Maximum control transfer packet size.
+                #[serde(default)]
+                pub max_packet_size_control: u16,
+                /// Maximum bulk transfer packet size.
+                #[serde(default)]
+                pub max_packet_size_bulk: u16,
+                /// Maximum interrupt transfer packet size.
+                #[serde(default)]
+                pub max_packet_size_interrupt: u16,
+                /// Maximum isochronous transfer packet size.
+                #[serde(default)]
+                pub max_packet_size_iso: u16,
+                /// Number of IN endpoints, including EP0.
+                #[serde(default)]
+                pub in_endpoints: u8,
+                /// Number of OUT endpoints, including EP0.
+                #[serde(default)]
+                pub out_endpoints: u8,
+                /// Transfer types that can use hardware double buffering.
+                #[serde(default, skip_serializing_if = "Vec::is_empty")]
+                pub double_buffer_types: Vec<UsbEndpointType>,
+                /// Largest packet size that can be double-buffered (0 if unsupported).
+                #[serde(default)]
+                pub double_buffer_max_packet_size: u16,
+                /// Host RX FIFO safety margin, in words (OTG only).
+                #[serde(default)]
+                pub host_rx_fifo_margin_words: u16,
+                /// Host non-periodic TX FIFO safety margin, in words (OTG only).
+                #[serde(default)]
+                pub host_nptx_fifo_margin_words: u16,
+                /// Host periodic TX FIFO safety margin, in words (OTG only).
+                #[serde(default)]
+                pub host_ptx_fifo_margin_words: u16,
+                /// True if host mode has a separate periodic TX FIFO (OTG only).
+                #[serde(default, skip_serializing_if = "crate::is_false")]
+                pub host_ptx_fifo: bool,
+                /// PHYs available to this instance.
+                #[serde(default, skip_serializing_if = "Vec::is_empty")]
+                pub phys: Vec<UsbPhy>,
+                /// True if VBUS sensing is available.
+                #[serde(default, skip_serializing_if = "crate::is_false")]
+                pub vbus_sensing: bool,
+                /// True if the OTG ID pin is available.
+                #[serde(default, skip_serializing_if = "crate::is_false")]
+                pub id_pin: bool,
+                /// True if a SOF output pin is available.
+                #[serde(default, skip_serializing_if = "crate::is_false")]
+                pub sof_output: bool,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbEndpointType {
+                Control,
+                Bulk,
+                Interrupt,
+                Isochronous,
+            }
+
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub enum UsbPhy {
+                /// PHY integrated in the STM32.
+                Internal,
+                /// External high-speed PHY behind the ULPI interface.
+                Ulpi,
             }
 
             #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

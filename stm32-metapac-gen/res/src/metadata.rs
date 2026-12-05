@@ -344,12 +344,58 @@ pub struct PeripheralUsb {
     pub rx_fifo_margin_words: Option<u16>,
     /// True if each IN endpoint has its own TX FIFO (OTG device mode).
     pub dedicated_tx_fifo: bool,
-    /// True if the controller can double-buffer bulk endpoints.
-    pub double_buffer: bool,
     /// PMA allocation granularity, in bytes (PMA only).
     pub pma_granularity: Option<u8>,
-    /// Maximum packet size allowed at `speed`.
-    pub max_packet_size: u16,
+    /// Control endpoint (EP0) maximum packet size.
+    pub ep0_max_packet_size: u16,
+    /// Maximum control transfer packet size.
+    pub max_packet_size_control: u16,
+    /// Maximum bulk transfer packet size.
+    pub max_packet_size_bulk: u16,
+    /// Maximum interrupt transfer packet size.
+    pub max_packet_size_interrupt: u16,
+    /// Maximum isochronous transfer packet size.
+    pub max_packet_size_iso: u16,
+    /// Number of IN endpoints, including EP0.
+    pub in_endpoints: u8,
+    /// Number of OUT endpoints, including EP0.
+    pub out_endpoints: u8,
+    /// Transfer types that can use hardware double buffering.
+    pub double_buffer_types: &'static [UsbEndpointType],
+    /// Largest packet size that can be double-buffered (0 if unsupported).
+    pub double_buffer_max_packet_size: u16,
+    /// Host RX FIFO safety margin, in words (OTG only).
+    pub host_rx_fifo_margin_words: u16,
+    /// Host non-periodic TX FIFO safety margin, in words (OTG only).
+    pub host_nptx_fifo_margin_words: u16,
+    /// Host periodic TX FIFO safety margin, in words (OTG only).
+    pub host_ptx_fifo_margin_words: u16,
+    /// True if host mode has a separate periodic TX FIFO (OTG only).
+    pub host_ptx_fifo: bool,
+    /// PHYs available to this instance.
+    pub phys: &'static [UsbPhy],
+    /// True if VBUS sensing is available.
+    pub vbus_sensing: bool,
+    /// True if the OTG ID pin is available.
+    pub id_pin: bool,
+    /// True if a SOF output pin is available.
+    pub sof_output: bool,
+}
+
+#[derive(Debug, Eq, PartialEq, Clone, Copy)]
+pub enum UsbEndpointType {
+    Control,
+    Bulk,
+    Interrupt,
+    Isochronous,
+}
+
+#[derive(Debug, Eq, PartialEq, Clone, Copy)]
+pub enum UsbPhy {
+    /// PHY integrated in the STM32.
+    Internal,
+    /// External high-speed PHY behind the ULPI interface.
+    Ulpi,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
