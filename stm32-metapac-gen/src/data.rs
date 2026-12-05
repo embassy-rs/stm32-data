@@ -627,46 +627,72 @@ pub struct StopModes {
 /// USB controller capabilities, mirrored from `stm32_data_serde::chip::core::peripheral::Usb`.
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
 pub struct PeripheralUsb {
+    #[serde(flatten)]
     pub kind: UsbKind,
     pub speed: UsbSpeed,
     /// Number of device endpoints, including EP0.
     pub device_endpoints: u8,
     /// Number of host channels (pipes).
     pub host_channels: u8,
-    /// OTG DFIFO size in 32-bit words.
+    /// PHYs available to this instance.
+    #[serde(default = "default_usb_phys")]
+    pub phys: Vec<UsbPhy>,
+    /// True if VBUS sensing is available.
     #[serde(default)]
-    pub ram_words: Option<u16>,
-    /// PMA size in bytes.
+    pub vbus_sensing: bool,
+    /// True if the OTG ID pin is available.
     #[serde(default)]
-    pub ram_bytes: Option<u16>,
-    /// Number of dedicated TX FIFOs (OTG only).
+    pub id_pin: bool,
+    /// True if a SOF output pin is available.
     #[serde(default)]
-    pub tx_fifo_count: Option<u8>,
-    /// Minimum TX FIFO size, in words (OTG only).
-    #[serde(default)]
-    pub tx_fifo_min_words: Option<u16>,
-    /// Fixed RX FIFO safety margin, in words (OTG only).
-    #[serde(default)]
-    pub rx_fifo_margin_words: Option<u16>,
-    /// True if each IN endpoint has its own TX FIFO (OTG device mode).
+    pub sof_output: bool,
+}
+
+fn default_usb_phys() -> Vec<UsbPhy> {
+    vec![UsbPhy::Internal]
+}
+
+#[derive(EnumDebug, Eq, PartialEq, Clone, Deserialize)]
+#[serde(tag = "kind")]
+pub enum UsbKind {
+    /// Synopsys OTG core with a DFIFO.
+    Otg(UsbOtg),
+    /// Full-speed core with a packet memory area and BTABLE.
+    Pma(UsbPma),
+}
+
+#[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]
+pub struct UsbOtg {
+    /// DFIFO size in 32-bit words.
+    pub ram_words: u16,
+    /// Number of dedicated TX FIFOs.
+    pub tx_fifo_count: u8,
+    /// Minimum TX FIFO size, in words.
+    pub tx_fifo_min_words: u16,
+    /// Fixed RX FIFO safety margin, in words.
+    pub rx_fifo_margin_words: u16,
+    /// True if each IN endpoint has its own TX FIFO (device mode).
     #[serde(default)]
     pub dedicated_tx_fifo: bool,
+}
+
+#[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]
+pub struct UsbPma {
+    /// PMA size in bytes.
+    pub ram_bytes: u16,
+    /// PMA allocation granularity, in bytes.
+    pub granularity: u8,
     /// True if the controller can double-buffer bulk endpoints.
     #[serde(default)]
     pub double_buffer: bool,
-    /// PMA allocation granularity, in bytes (PMA only).
-    #[serde(default)]
-    pub pma_granularity: Option<u8>,
-    /// Maximum packet size allowed at `speed`.
-    pub max_packet_size: u16,
 }
 
 #[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
-pub enum UsbKind {
-    /// Synopsys OTG core with a DFIFO.
-    Otg,
-    /// Full-speed core with a packet memory area and BTABLE.
-    Pma,
+pub enum UsbPhy {
+    /// PHY integrated in the STM32.
+    Internal,
+    /// External high-speed PHY behind the ULPI interface.
+    Ulpi,
 }
 
 #[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
