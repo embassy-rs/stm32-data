@@ -174,10 +174,11 @@ impl PeripheralLowPowerRule {
     pub fn to_low_power(&self) -> LowPower {
         let mut modes = StopModes::default();
         for kind in &self.modes {
+            // Peripheral capabilities still use numbered depth classes.
             match kind {
-                ModeKind::Stop0 => modes.stop0 = true,
-                ModeKind::Stop1 => modes.stop1 = true,
-                ModeKind::Stop2 => modes.stop2 = true,
+                ModeKind::Stop0 | ModeKind::StopMr | ModeKind::Stop => modes.stop0 = true,
+                ModeKind::Stop1 | ModeKind::StopLp | ModeKind::Deepstop => modes.stop1 = true,
+                ModeKind::Stop2 | ModeKind::UltraDeepstop => modes.stop2 = true,
                 ModeKind::Stop3 => modes.stop3 = true,
             }
         }

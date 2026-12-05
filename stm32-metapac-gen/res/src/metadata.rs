@@ -148,6 +148,11 @@ pub enum PowerModeKind {
     Stop1,
     Stop2,
     Stop3,
+    StopMr,
+    StopLp,
+    Stop,
+    Deepstop,
+    UltraDeepstop,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]

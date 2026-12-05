@@ -227,16 +227,25 @@ mod tests {
         assert_eq!(modes("STM32WB15CC"), vec![Stop0, Stop1]);
         assert_eq!(modes("STM32WB10CC"), vec![Stop0, Stop1]);
 
-        // WB09/WB07/WB05 are Deepstop-only, normalized to Stop1.
-        assert_eq!(modes("STM32WB09KE"), vec![Stop1]);
+        // WB09/WB07/WB05 are Deepstop-only.
+        assert_eq!(modes("STM32WB09KE"), vec![Deepstop]);
 
         // WL54/WL55 and WLE have Stop 0/1/2.
         assert_eq!(modes("STM32WL55JC"), vec![Stop0, Stop1, Stop2]);
         assert_eq!(modes("STM32WLE5JC"), vec![Stop0, Stop1, Stop2]);
 
         // WL3R has Deepstop + Ultra Deepstop; WL30/31/33 has Deepstop only.
-        assert_eq!(modes("STM32WL3R5"), vec![Stop1, Stop2]);
-        assert_eq!(modes("STM32WL30"), vec![Stop1]);
+        assert_eq!(modes("STM32WL3R5"), vec![Deepstop, UltraDeepstop]);
+        assert_eq!(modes("STM32WL30"), vec![Deepstop]);
+
+        // Classic PWR records the STOP MR / STOP LP variants by name.
+        assert_eq!(modes("STM32F407VG"), vec![StopMr, StopLp]);
+        assert_eq!(modes("STM32L052R8"), vec![StopMr, StopLp]);
+
+        // Families with a single unnumbered Stop mode.
+        assert_eq!(modes("STM32C031C6"), vec![Stop]);
+        assert_eq!(modes("STM32H743ZI"), vec![Stop]);
+        assert_eq!(modes("STM32N657X0"), vec![Stop]);
 
         let mp1 = lp.chip_power("STM32MP157C", false);
         assert!(mp1.is_none());

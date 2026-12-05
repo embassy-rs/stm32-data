@@ -96,10 +96,21 @@ pub mod chip {
 
         #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         pub enum ModeKind {
+            /// Numbered LPMS Stop mode.
             Stop0,
             Stop1,
             Stop2,
             Stop3,
+            /// Classic PWR Stop mode with the main regulator (STOP MR).
+            StopMr,
+            /// Classic PWR Stop mode with the low-power regulator (STOP LP).
+            StopLp,
+            /// The single Stop mode of families that do not number their modes.
+            Stop,
+            /// WB0/WL3 Deepstop mode.
+            Deepstop,
+            /// WL3R Ultra Deepstop mode.
+            UltraDeepstop,
         }
 
         #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -397,10 +408,18 @@ pub mod chip {
                     }
 
                     pub const fn contains(&self, kind: crate::chip::power::ModeKind) -> bool {
+                        // Peripheral capabilities use numbered depth classes; map the
+                        // family-specific mode names onto them.
                         match kind {
-                            crate::chip::power::ModeKind::Stop0 => self.stop0,
-                            crate::chip::power::ModeKind::Stop1 => self.stop1,
-                            crate::chip::power::ModeKind::Stop2 => self.stop2,
+                            crate::chip::power::ModeKind::Stop0
+                            | crate::chip::power::ModeKind::StopMr
+                            | crate::chip::power::ModeKind::Stop => self.stop0,
+                            crate::chip::power::ModeKind::Stop1
+                            | crate::chip::power::ModeKind::StopLp
+                            | crate::chip::power::ModeKind::Deepstop => self.stop1,
+                            crate::chip::power::ModeKind::Stop2 | crate::chip::power::ModeKind::UltraDeepstop => {
+                                self.stop2
+                            }
                             crate::chip::power::ModeKind::Stop3 => self.stop3,
                         }
                     }

@@ -8,6 +8,7 @@ use log::warn;
 use rayon::prelude::*;
 use regex::Regex;
 use stm32_data_serde::chip::core::peripheral::{Pin, Trigger};
+use stm32_data_serde::chip::power::ModeKind;
 
 use super::*;
 use crate::chips::ChipGroup;
@@ -975,13 +976,16 @@ fn process_chip(
         apply_dma_access(chip_name, access, &mut cores);
     }
     if let Some(power) = &power {
+        // The per-peripheral table still uses numbered depth classes, so map
+        // the real mode names onto them here. Family-specific handling belongs
+        // in embassy-stm32, not in the intersection with peripheral caps.
         let mut supported = stm32_data_serde::chip::core::peripheral::rcc::StopModes::default();
         for mode in &power.modes {
             match mode.kind {
-                stm32_data_serde::chip::power::ModeKind::Stop0 => supported.stop0 = true,
-                stm32_data_serde::chip::power::ModeKind::Stop1 => supported.stop1 = true,
-                stm32_data_serde::chip::power::ModeKind::Stop2 => supported.stop2 = true,
-                stm32_data_serde::chip::power::ModeKind::Stop3 => supported.stop3 = true,
+                ModeKind::Stop0 | ModeKind::StopMr | ModeKind::Stop => supported.stop0 = true,
+                ModeKind::Stop1 | ModeKind::StopLp | ModeKind::Deepstop => supported.stop1 = true,
+                ModeKind::Stop2 | ModeKind::UltraDeepstop => supported.stop2 = true,
+                ModeKind::Stop3 => supported.stop3 = true,
             }
         }
         for core in &mut cores {
