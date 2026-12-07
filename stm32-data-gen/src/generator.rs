@@ -157,11 +157,7 @@ fn process_core(
     // new chip cannot silently fall back to guessed values.
     for p in peripherals.values_mut() {
         if p.registers.as_ref().is_some_and(|r| r.kind == "usb" || r.kind == "otg") {
-            let mut caps = usb.peripheral_usb(chip_name, &p.name);
-            if let Some(caps) = &mut caps {
-                crate::usb::apply_pin_capabilities(caps, &p.pins);
-            }
-            p.usb = caps;
+            p.usb = usb.peripheral_usb(chip_name, &p.name);
         }
     }
 

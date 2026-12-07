@@ -3,7 +3,7 @@ use std::hash::Hash;
 
 use stm32_data_serde::Chip;
 use stm32_data_serde::chip::TempCalibration;
-use stm32_data_serde::chip::core::peripheral::{Usb, UsbKind, UsbPhy, UsbSpeed};
+use stm32_data_serde::chip::core::peripheral::{Usb, UsbKind};
 
 pub fn check(chip: &Chip) {
     match &chip.power {
@@ -181,19 +181,10 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
         p.name
     );
     assert!(u.host_channels >= 1, "{}: {}: host_channels is 0", chip_name, p.name);
-    assert!(!u.phys.is_empty(), "{}: {}: no PHY described", chip_name, p.name);
+    assert!(u.max_packet_size > 0, "{}: {}: max_packet_size is 0", chip_name, p.name);
 
-    if u.phys.contains(&UsbPhy::Ulpi) {
-        assert!(
-            matches!(u.kind, UsbKind::Otg(_)) && u.speed == UsbSpeed::High,
-            "{}: {}: ULPI is only available on high-speed OTG cores",
-            chip_name,
-            p.name
-        );
-    }
-
-    match &u.kind {
-        UsbKind::Otg(otg) => {
+    match u.kind {
+        UsbKind::Otg => {
             let reg_kind = p.registers.as_ref().map(|r| r.kind.as_str());
             assert_eq!(
                 reg_kind,
@@ -203,28 +194,49 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
                 p.name,
                 reg_kind
             );
+            let ram = u.ram_words.expect("OTG descriptor needs ram_words");
+            let tx = u.tx_fifo_count.expect("OTG descriptor needs tx_fifo_count");
+            let min = u.tx_fifo_min_words.expect("OTG descriptor needs tx_fifo_min_words");
             assert!(
-                otg.dedicated_tx_fifo,
+                u.ram_bytes.is_none(),
+                "{}: {}: OTG descriptor must not set ram_bytes",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.pma_granularity.is_none(),
+                "{}: {}: OTG descriptor must not set pma_granularity",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.rx_fifo_margin_words.is_some(),
+                "{}: {}: OTG descriptor needs rx_fifo_margin_words",
+                chip_name,
+                p.name
+            );
+            assert!(
+                u.dedicated_tx_fifo,
                 "{}: {}: OTG device mode has dedicated TX FIFOs",
                 chip_name, p.name
             );
             assert!(
-                otg.tx_fifo_count <= u.device_endpoints,
+                tx <= u.device_endpoints,
                 "{}: {}: tx_fifo_count > device_endpoints",
                 chip_name,
                 p.name
             );
             assert!(
-                otg.ram_words >= u16::from(otg.tx_fifo_count) * otg.tx_fifo_min_words,
+                ram >= u16::from(tx) * min,
                 "{}: {}: ram_words {} cannot hold {} TX FIFOs of {} words",
                 chip_name,
                 p.name,
-                otg.ram_words,
-                otg.tx_fifo_count,
-                otg.tx_fifo_min_words
+                ram,
+                tx,
+                min
             );
         }
-        UsbKind::Pma(pma) => {
+        UsbKind::Pma => {
             let reg_kind = p.registers.as_ref().map(|r| r.kind.as_str());
             assert_eq!(
                 reg_kind,
@@ -234,20 +246,33 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
                 p.name,
                 reg_kind
             );
+            let bytes = u.ram_bytes.expect("PMA descriptor needs ram_bytes");
+            let gran = u.pma_granularity.expect("PMA descriptor needs pma_granularity");
             assert!(
-                !u.vbus_sensing && !u.id_pin,
-                "{}: {}: PMA core has no VBUS/ID sensing",
+                u.ram_words.is_none(),
+                "{}: {}: PMA descriptor must not set ram_words",
                 chip_name,
                 p.name
             );
             assert!(
-                pma.granularity.is_power_of_two(),
-                "{}: {}: granularity must be a power of two",
+                u.tx_fifo_count.is_none(),
+                "{}: {}: PMA descriptor must not set tx_fifo_count",
+                chip_name,
+                p.name
+            );
+            assert!(
+                !u.dedicated_tx_fifo,
+                "{}: {}: PMA core does not have dedicated TX FIFOs",
+                chip_name, p.name
+            );
+            assert!(
+                gran.is_power_of_two(),
+                "{}: {}: pma_granularity must be a power of two",
                 chip_name,
                 p.name
             );
             assert_eq!(
-                pma.ram_bytes % u16::from(pma.granularity),
+                bytes % u16::from(gran),
                 0,
                 "{}: {}: ram_bytes is not a multiple of the granularity",
                 chip_name,
@@ -257,7 +282,7 @@ fn check_usb(chip_name: &str, p: &stm32_data_serde::chip::core::Peripheral, u: &
                 && let Some(expected) = usbram_bytes(version)
             {
                 assert_eq!(
-                    pma.ram_bytes, expected,
+                    bytes, expected,
                     "{}: {}: ram_bytes does not match USBRAM version {version}",
                     chip_name, p.name
                 );

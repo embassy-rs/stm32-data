@@ -251,83 +251,52 @@ pub mod chip {
                 pub low_power: rcc::LowPower,
             }
 
-            /// USB controller capabilities, read from `data/usb.yaml` and
-            /// augmented per package from the peripheral's pin signals.
+            /// USB controller capabilities, read from `data/usb.yaml`.
             ///
             /// Only the immutable hardware facts live here. How the packet RAM
             /// is divided between endpoints is the driver's policy.
-            #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
             pub struct Usb {
-                #[serde(flatten)]
                 pub kind: UsbKind,
                 pub speed: UsbSpeed,
                 /// Number of device endpoints, including EP0.
                 pub device_endpoints: u8,
                 /// Number of host channels (pipes).
                 pub host_channels: u8,
-                /// PHYs available to this instance (defaults to `[Internal]` in JSON).
-                #[serde(default = "default_usb_phys", skip_serializing_if = "is_default_usb_phys")]
-                pub phys: Vec<UsbPhy>,
-                /// True if VBUS sensing is available.
-                #[serde(default, skip_serializing_if = "crate::is_false")]
-                pub vbus_sensing: bool,
-                /// True if the OTG ID pin is available.
-                #[serde(default, skip_serializing_if = "crate::is_false")]
-                pub id_pin: bool,
-                /// True if a SOF output pin is available.
-                #[serde(default, skip_serializing_if = "crate::is_false")]
-                pub sof_output: bool,
+                /// OTG DFIFO size in 32-bit words.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_words: Option<u16>,
+                /// PMA size in bytes.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub ram_bytes: Option<u16>,
+                /// Number of dedicated TX FIFOs (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_count: Option<u8>,
+                /// Minimum size of one TX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub tx_fifo_min_words: Option<u16>,
+                /// Fixed safety margin added to the RX FIFO, in words (OTG only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub rx_fifo_margin_words: Option<u16>,
+                /// True if each IN endpoint has its own TX FIFO (OTG device mode).
+                #[serde(default)]
+                pub dedicated_tx_fifo: bool,
+                /// True if the controller can double-buffer bulk endpoints.
+                #[serde(default)]
+                pub double_buffer: bool,
+                /// PMA allocation granularity, in bytes (PMA only).
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub pma_granularity: Option<u8>,
+                /// Maximum packet size allowed by the controller at `speed`.
+                pub max_packet_size: u16,
             }
 
-            #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-            #[serde(tag = "kind")]
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
             pub enum UsbKind {
                 /// Synopsys OTG core with a DFIFO.
-                Otg(UsbOtg),
+                Otg,
                 /// Full-speed core with a packet memory area and BTABLE.
-                Pma(UsbPma),
-            }
-
-            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-            pub struct UsbOtg {
-                /// DFIFO size in 32-bit words.
-                pub ram_words: u16,
-                /// Number of dedicated TX FIFOs.
-                pub tx_fifo_count: u8,
-                /// Minimum size of one TX FIFO, in words.
-                pub tx_fifo_min_words: u16,
-                /// Fixed safety margin added to the RX FIFO, in words.
-                pub rx_fifo_margin_words: u16,
-                /// True if each IN endpoint has its own TX FIFO (device mode).
-                #[serde(default, skip_serializing_if = "crate::is_false")]
-                pub dedicated_tx_fifo: bool,
-            }
-
-            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-            pub struct UsbPma {
-                /// PMA size in bytes.
-                pub ram_bytes: u16,
-                /// PMA allocation granularity, in bytes.
-                pub granularity: u8,
-                /// True if the controller can double-buffer bulk endpoints.
-                #[serde(default, skip_serializing_if = "crate::is_false")]
-                pub double_buffer: bool,
-            }
-
-            fn default_usb_phys() -> Vec<UsbPhy> {
-                vec![UsbPhy::Internal]
-            }
-
-            fn is_default_usb_phys(phys: &[UsbPhy]) -> bool {
-                phys == [UsbPhy::Internal]
-            }
-
-            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-            pub enum UsbPhy {
-                /// PHY integrated in the STM32.
-                Internal,
-                /// External high-speed PHY behind the ULPI interface.
-                Ulpi,
+                Pma,
             }
 
             #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -672,44 +641,5 @@ mod tests {
         assert!(json.contains(r#""dma_memory_regions":["SRAM4","BKPSRAM"]"#), "{json}");
         let back: Peripheral = serde_json::from_str(&json).unwrap();
         assert_eq!(back.dma_memory_regions, p.dma_memory_regions);
-    }
-
-    /// Pin-derived USB fields omit their defaults (`[Internal]` and `false`)
-    /// from JSON while deserializing cleanly back to populated values.
-    #[test]
-    fn usb_pin_capabilities_shape() {
-        use crate::chip::core::peripheral::{Usb, UsbKind, UsbPhy, UsbPma, UsbSpeed};
-
-        let mut u = Usb {
-            kind: UsbKind::Pma(UsbPma {
-                ram_bytes: 2048,
-                granularity: 4,
-                double_buffer: true,
-            }),
-            speed: UsbSpeed::Full,
-            device_endpoints: 8,
-            host_channels: 8,
-            phys: vec![UsbPhy::Internal],
-            vbus_sensing: false,
-            id_pin: false,
-            sof_output: false,
-        };
-
-        let json = serde_json::to_string(&u).unwrap();
-        assert!(json.contains(r#""kind":"Pma""#), "{json}");
-        assert!(!json.contains("phys"), "{json}");
-        assert!(!json.contains("vbus_sensing"), "{json}");
-        assert!(!json.contains("id_pin"), "{json}");
-        assert!(!json.contains("sof_output"), "{json}");
-        let back: Usb = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, u);
-
-        u.phys.push(UsbPhy::Ulpi);
-        u.vbus_sensing = true;
-        let json = serde_json::to_string(&u).unwrap();
-        assert!(json.contains(r#""phys":["Internal","Ulpi"]"#), "{json}");
-        assert!(json.contains(r#""vbus_sensing":true"#), "{json}");
-        let back: Usb = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, u);
     }
 }

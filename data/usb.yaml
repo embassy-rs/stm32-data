@@ -19,10 +19,6 @@
 #   ram_words  DFIFO size in 32-bit words (OTG only).
 #   ram_bytes  PMA size in bytes (PMA only).
 #
-# Transceiver capabilities (`phys`, `vbus_sensing`, `id_pin`, `sof_output`) are
-# derived per chip/package from the peripheral's pin signals in stm32-data-gen
-# (`phys` defaults to `[Internal]`).
-#
 # Per-family provenance is in the comment above each group. When a datasheet
 # table and an RM disagree, the RM wins; note the discrepancy in the comment.
 #
@@ -48,72 +44,73 @@
     tx_fifo_min_words: 16
     rx_fifo_margin_words: 30
     dedicated_tx_fifo: true
+    max_packet_size: 64
 
 # F2: RM0033 §29 (OTG_FS) and §30 (OTG_HS).
 - match: 'STM32F2.*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 4, host_channels: 8, ram_words: 320, tx_fifo_count: 4, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 4, host_channels: 8, ram_words: 320, tx_fifo_count: 4, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32F2.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 6, host_channels: 12, ram_words: 1024, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 6, host_channels: 12, ram_words: 1024, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # F4 classic (F401/F405/F407/F411/F415/F417/F427/F429/F437/F439):
 # RM0090 §34 (1.25 KB, 3 IN + 3 OUT + EP0) and §35 (4 KB, 5 IN + 5 OUT + EP0).
 - match: 'STM32F4(01|05|07|11|15|17|27|29|37|39).*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 4, host_channels: 8, ram_words: 320, tx_fifo_count: 4, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 4, host_channels: 8, ram_words: 320, tx_fifo_count: 4, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32F4(01|05|07|11|15|17|27|29|37|39).*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 6, host_channels: 12, ram_words: 1024, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 6, host_channels: 12, ram_words: 1024, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # F4 with the larger OTG_FS (F412/F413/F423) and OTG_HS (F446/F469/F479):
 # RM0402/RM0430/RM0390/RM0386: 6 bidirectional EPs on FS, 9 on HS.
 - match: 'STM32F4(12|13|23|46|69|79).*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32F4(12|13|23|46|69|79).*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # F7: RM0385/RM0410/RM0431 - 6 bidirectional EPs on FS, 9 on HS.
 - match: 'STM32F7.*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32F7.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # L4 / L4+: RM0351/RM0432 - OTG_FS, 1.25 KB, 6 bidirectional EPs.
 - match: 'STM32L4.*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 
 # U5: RM0456 §72 (OTG_FS) / §73 (OTG_HS).
 - match: 'STM32U5.*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32U5.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # H5E/F: RM0517 §66 (OTG_FS) / §67 (OTG_HS).
 - match: 'STM32H5.*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32H5.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # H7R/H7S: RM0477 §61 - OTG_FS is a real 1.25 KB core with 6 EPs;
 # §62 - OTG_HS has 4 KB and 9 EPs.
 - match: 'STM32H7(R|S).*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 6, host_channels: 12, ram_words: 320, tx_fifo_count: 6, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32H7(R|S).*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # H74x/H75x: the peripheral CubeDB calls USB_OTG_FS is a second 4 KB OTG
 # core used in full-speed mode (RM0433 §57 documents both as OTG_HS).
 - match: 'STM32H7(42|43|45|47|50|53|55|57).*:USB_OTG_FS'
-  usb: { kind: Otg, speed: Full, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: Full, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 64 }
 - match: 'STM32H7.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # WBA: RM0515 §44 - 4 KB OTG_HS, 9 EPs.
 - match: 'STM32WBA.*:USB_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # N6: RM0486 §73 Table 736 - two identical 4 KB OTG_HS instances, 9 EPs.
 - match: 'STM32N6.*:USB1_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 - match: 'STM32N6.*:USB2_OTG_HS'
-  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true }
+  usb: { kind: Otg, speed: High, device_endpoints: 9, host_channels: 16, ram_words: 1024, tx_fifo_count: 9, tx_fifo_min_words: 16, rx_fifo_margin_words: 30, dedicated_tx_fifo: true, max_packet_size: 512 }
 
 # ---------------------------------------------------------------------------
 # USB (PMA) cores
@@ -126,29 +123,29 @@
 
 # F3: RM0313/RM0316/RM0365/RM0366 - 1 KB on the [68DE] parts, 512 B elsewhere.
 - match: 'STM32F30[23].[68DE].*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, granularity: 2, double_buffer: false }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, pma_granularity: 2, double_buffer: false, max_packet_size: 64 }
 - match: 'STM32F30[23].[BC].*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, granularity: 2, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, pma_granularity: 2, double_buffer: true, max_packet_size: 64 }
 - match: 'STM32F3.*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, granularity: 2, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, pma_granularity: 2, double_buffer: true, max_packet_size: 64 }
 
 # F1 / L1: RM0008/RM0038 - 512 B PMA.
 - match: 'STM32(F1|L1).*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, granularity: 2, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 512, pma_granularity: 2, double_buffer: true, max_packet_size: 64 }
 
 # WBA2: RM0521 - 2 KB PMA, 4-byte granularity (usbram_32_2048).
 - match: 'STM32WBA2.*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 2048, granularity: 4, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 2048, pma_granularity: 4, double_buffer: true, max_packet_size: 64 }
 
 # F0 / L0 / L4 / L5 / G4 / WB / WBA5/6: 1 KB PMA, 2-byte granularity.
 - match: 'STM32(F0|L0|L4|L5|G4|WB|WBA).*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, granularity: 2, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, pma_granularity: 2, double_buffer: true, max_packet_size: 64 }
 
 # C0 / C5 / G0 / G5 / H5 / U3 / U5: 2 KB PMA, 4-byte granularity.
 - match: 'STM32(C0|C5|G0|G5|H5|U3|U5).*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 2048, granularity: 4, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 2048, pma_granularity: 4, double_buffer: true, max_packet_size: 64 }
 
 # U0: RM0503 - 1 KB PMA, 4-byte granularity (the feature bullet's "2048 B" is
 # contradicted by the datasheet table and the usbram_32_1024 mapping).
 - match: 'STM32U0.*:USB'
-  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, granularity: 4, double_buffer: true }
+  usb: { kind: Pma, speed: Full, device_endpoints: 8, host_channels: 8, ram_bytes: 1024, pma_granularity: 4, double_buffer: true, max_packet_size: 64 }
