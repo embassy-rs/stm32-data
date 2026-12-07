@@ -2,29 +2,16 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 use stm32_data_serde::Chip;
-use stm32_data_serde::chip::TempCalibration;
+use stm32_data_serde::chip::core::peripheral::rcc::{KernelClock, Mux};
+use stm32_data_serde::chip::{PowerMode, TempCalibration};
 
 pub fn check(chip: &Chip) {
-    match &chip.power {
-        Some(power) => {
-            assert!(!power.modes.is_empty(), "{}: power.modes is empty", chip.name);
-            let mut seen = HashSet::new();
-            for mode in &power.modes {
-                assert!(
-                    seen.insert(mode.kind),
-                    "{}: duplicate power mode {:?}",
-                    chip.name,
-                    mode.kind
-                );
-            }
-        }
-        None => {
-            assert!(
-                chip.name.starts_with("STM32MP1"),
-                "{}: missing chip power descriptor in data/low_power.yaml",
-                chip.name
-            );
-        }
+    if chip.power.is_none() {
+        assert!(
+            chip.name.starts_with("STM32MP1"),
+            "{}: missing chip power descriptor in data/low_power.yaml",
+            chip.name
+        );
     }
 
     // DMA controllers that may only reach part of the chip's memory, collected
@@ -78,20 +65,44 @@ pub fn check(chip: &Chip) {
             }
         }
 
-        // Peripherals sharing an RCC enable bit must agree on their Stop-mode capability
-        // (historically flagged in embassy-stm32/build.rs as a refcount-leak hazard).
+        // A serial peripheral or timer only keeps working in Stop on a kernel clock that runs (or is
+        // started on demand) there, so it needs a kernel clock mux to select one.
+        for p in &core.peripherals {
+            let (Some(rcc), Some(regs)) = (&p.rcc, &p.registers) else {
+                continue;
+            };
+            let Some(lp) = &rcc.low_power else { continue };
+            let has_mux = matches!(&rcc.kernel_clock, KernelClock::Mux(Mux { register: Some(_), .. }));
+            assert!(
+                lp.active == PowerMode::Sleep
+                    || has_mux
+                    || !matches!(regs.kind.as_str(), "usart" | "lpuart" | "i2c" | "spi" | "lptim"),
+                "{}: {} works in {:?} per data/low_power.yaml, but has no kernel clock mux",
+                chip.name,
+                p.name,
+                lp.active
+            );
+        }
+
+        // Peripherals sharing an RCC enable bit must agree on their idle power-mode limit: embassy-stm32
+        // refcounts it per enable bit.
         let mut by_enable: HashMap<(&str, &str), (&str, _)> = HashMap::new();
         for p in &core.peripherals {
             let Some(rcc) = &p.rcc else { continue };
             let key = (rcc.enable.register.as_str(), rcc.enable.field.as_str());
-            if let Some((prev_name, prev_modes)) = by_enable.get(&key) {
+            if let Some((prev_name, prev)) = by_enable.get(&key) {
                 assert_eq!(
-                    *prev_modes, rcc.low_power.modes,
-                    "{}: peripherals {} and {} share RCC enable {}.{} with conflicting Stop modes ({:?} vs {:?})",
-                    chip.name, prev_name, p.name, key.0, key.1, prev_modes, rcc.low_power.modes
+                    *prev,
+                    rcc.low_power.map(|lp| lp.idle),
+                    "{}: peripherals {} and {} share RCC enable {}.{} with conflicting idle power modes",
+                    chip.name,
+                    prev_name,
+                    p.name,
+                    key.0,
+                    key.1
                 );
             } else {
-                by_enable.insert(key, (&p.name, rcc.low_power.modes));
+                by_enable.insert(key, (&p.name, rcc.low_power.map(|lp| lp.idle)));
             }
         }
 

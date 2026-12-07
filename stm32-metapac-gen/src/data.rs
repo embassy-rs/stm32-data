@@ -297,28 +297,20 @@ pub struct Chip {
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
 pub struct Power {
-    #[serde(default)]
-    pub stopwuck: bool,
-    #[serde(default)]
     pub modes: Vec<PowerMode>,
 }
 
 #[derive(EnumDebug, Eq, PartialEq, Clone, Copy, Deserialize)]
-pub enum PowerModeKind {
+pub enum PowerMode {
+    Sleep,
     Stop0,
     Stop1,
     Stop2,
-    Stop3,
     StopMr,
     StopLp,
     Stop,
     Deepstop,
     UltraDeepstop,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
-pub struct PowerMode {
-    pub kind: PowerModeKind,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]
@@ -539,9 +531,7 @@ pub struct PeripheralRcc {
     #[serde(default)]
     pub stop_enable: Option<PeripheralRccRegister>,
     #[serde(default)]
-    pub autonomous_enable: Option<PeripheralRccRegister>,
-    #[serde(default)]
-    pub low_power: PeripheralLowPower,
+    pub low_power: Option<PeripheralLowPower>,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
@@ -597,28 +587,10 @@ pub struct PeripheralRccRegister {
     pub field: String,
 }
 
-#[derive(Debug, Eq, PartialEq, Clone, Deserialize, Default)]
+#[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]
 pub struct PeripheralLowPower {
-    #[serde(default)]
-    pub modes: StopModes,
-    #[serde(default)]
-    pub autonomous: bool,
-    #[serde(default)]
-    pub wake_capable: bool,
-    #[serde(default)]
-    pub wake_exti: Option<u8>,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize, Default)]
-pub struct StopModes {
-    #[serde(default)]
-    pub stop0: bool,
-    #[serde(default)]
-    pub stop1: bool,
-    #[serde(default)]
-    pub stop2: bool,
-    #[serde(default)]
-    pub stop3: bool,
+    pub idle: PowerMode,
+    pub active: PowerMode,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]

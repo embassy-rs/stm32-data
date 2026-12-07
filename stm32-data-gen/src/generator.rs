@@ -8,7 +8,6 @@ use log::warn;
 use rayon::prelude::*;
 use regex::Regex;
 use stm32_data_serde::chip::core::peripheral::{Pin, Trigger};
-use stm32_data_serde::chip::power::ModeKind;
 
 use super::*;
 use crate::chips::ChipGroup;
@@ -120,7 +119,7 @@ fn process_group(ctx: &GenCtx<'_>, group: ChipGroup) -> Result<(), anyhow::Error
     let cores = cores?;
 
     for chip_name in &group.chip_names {
-        process_chip(ctx, chip_name, h, &group, &cores, &rcc_block.version)?;
+        process_chip(ctx, chip_name, h, &group, &cores)?;
     }
 
     Ok(())
@@ -136,7 +135,6 @@ fn process_core(
     chip_af: Option<&HashMap<String, Vec<stm32_data_serde::chip::core::peripheral::Pin>>>,
 ) -> anyhow::Result<stm32_data_serde::chip::Core> {
     let GenCtx {
-        low_power,
         chip_interrupts,
         peripheral_to_clock,
         dma_channels,
@@ -160,10 +158,7 @@ fn process_core(
     }
 
     for p in peripherals.values_mut().filter(|p| p.rcc.is_none()) {
-        if let Some(mut rcc_info) = peripheral_to_clock.match_peri_clock(&rcc_block.version, &p.name) {
-            rcc_info.low_power = low_power.peripheral_low_power(chip_name, &group.die, &p.name);
-            p.rcc = Some(rcc_info);
-        }
+        p.rcc = peripheral_to_clock.match_peri_clock(&rcc_block.version, &p.name);
     }
 
     for p in peripherals.values_mut() {
@@ -230,7 +225,6 @@ fn create_peripherals_for_chip(
 ) -> HashMap<String, stm32_data_serde::chip::core::Peripheral> {
     let GenCtx {
         perimap,
-        low_power,
         triggers,
         blocks,
         peripheral_to_clock,
@@ -291,15 +285,9 @@ fn create_peripherals_for_chip(
             }
         };
 
-        let rcc = if let Some(mut rcc_info) = peripheral_to_clock
+        let rcc = peripheral_to_clock
             .match_peri_clock(&rcc_block.version, &pname)
-            .or_else(syscfg_for_comp)
-        {
-            rcc_info.low_power = low_power.peripheral_low_power(chip_name, &group.die, &pname);
-            Some(rcc_info)
-        } else {
-            None
-        };
+            .or_else(syscfg_for_comp);
 
         let triggers = if let Some(triggers) = triggers.peripheral_trigger_info(chip_name, &pname) {
             triggers
@@ -944,7 +932,6 @@ fn process_chip(
     _h: &header::ParsedHeader,
     group: &ChipGroup,
     cores: &[stm32_data_serde::chip::Core],
-    rcc_version: &str,
 ) -> Result<(), anyhow::Error> {
     let GenCtx {
         chips,
@@ -952,38 +939,21 @@ fn process_chip(
         adc_calibrations,
         docs,
         low_power,
-        peripheral_to_clock,
         ..
     } = ctx;
 
     let chip = chips.get(chip_name).unwrap();
     let docs = docs.documents_for(chip_name);
-    let stopwuck = peripheral_to_clock.has_stopwuck(rcc_version);
-    let power = low_power.chip_power(chip_name, stopwuck);
+    let power = low_power.chip_power(chip_name);
     let mut cores = cores.to_vec();
     if let Some(access) = chip_memories.dma_access(chip_name) {
         apply_dma_access(chip_name, access, &mut cores);
     }
-    if let Some(power) = &power {
-        // The per-peripheral table still uses numbered depth classes, so map
-        // the real mode names onto them here. Family-specific handling belongs
-        // in embassy-stm32, not in the intersection with peripheral caps.
-        let mut supported = stm32_data_serde::chip::core::peripheral::rcc::StopModes::default();
-        for mode in &power.modes {
-            match mode.kind {
-                ModeKind::Stop0 | ModeKind::StopMr | ModeKind::Stop => supported.stop0 = true,
-                ModeKind::Stop1 | ModeKind::StopLp | ModeKind::Deepstop => supported.stop1 = true,
-                ModeKind::Stop2 | ModeKind::UltraDeepstop => supported.stop2 = true,
-                ModeKind::Stop3 => supported.stop3 = true,
-            }
-        }
+    if power.is_some() {
         for core in &mut cores {
             for p in &mut core.peripherals {
                 if let Some(rcc) = &mut p.rcc {
-                    rcc.low_power.modes.stop0 &= supported.stop0;
-                    rcc.low_power.modes.stop1 &= supported.stop1;
-                    rcc.low_power.modes.stop2 &= supported.stop2;
-                    rcc.low_power.modes.stop3 &= supported.stop3;
+                    rcc.low_power = Some(low_power.peripheral_low_power(chip_name, &p.name));
                 }
             }
         }

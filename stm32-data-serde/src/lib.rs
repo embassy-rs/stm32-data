@@ -10,14 +10,6 @@ macro_rules! regex {
     }};
 }
 
-fn is_default<T: Default + PartialEq>(variant: &T) -> bool {
-    *variant == T::default()
-}
-
-fn is_false(b: &bool) -> bool {
-    !*b
-}
-
 #[derive(Clone, Debug, Eq, PartialEq, Hash, Serialize, Deserialize)]
 pub struct Chip {
     pub name: String,
@@ -83,40 +75,33 @@ pub mod chip {
         pub avg_slope_uv_per_c: i32,
     }
 
+    /// Chip-level power modes.
     #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
     pub struct Power {
-        #[serde(default, skip_serializing_if = "crate::is_false")]
-        pub stopwuck: bool,
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        pub modes: Vec<power::Mode>,
+        /// The modes the CPU can sleep in and resume from with program, peripheral-register and I/O
+        /// state kept, ordered from shallowest (always `Sleep`) to deepest.
+        pub modes: Vec<PowerMode>,
     }
 
-    pub mod power {
-        use serde::{Deserialize, Serialize};
-
-        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-        pub enum ModeKind {
-            /// Numbered LPMS Stop mode.
-            Stop0,
-            Stop1,
-            Stop2,
-            Stop3,
-            /// Classic PWR Stop mode with the main regulator (STOP MR).
-            StopMr,
-            /// Classic PWR Stop mode with the low-power regulator (STOP LP).
-            StopLp,
-            /// The single Stop mode of families that do not number their modes.
-            Stop,
-            /// WB0/WL3 Deepstop mode.
-            Deepstop,
-            /// WL3R Ultra Deepstop mode.
-            UltraDeepstop,
-        }
-
-        #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-        pub struct Mode {
-            pub kind: ModeKind,
-        }
+    /// A power mode, named as in the reference manual.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+    pub enum PowerMode {
+        /// Sleep mode: the CPU clock is stopped, everything else keeps running.
+        Sleep,
+        /// Numbered Stop modes (`LPMS` field).
+        Stop0,
+        Stop1,
+        Stop2,
+        /// Classic PWR Stop mode with the main regulator (STOP MR).
+        StopMr,
+        /// Classic PWR Stop mode with the low-power regulator (STOP LP).
+        StopLp,
+        /// The single Stop mode of families that do not number their modes.
+        Stop,
+        /// WB0/WL3 Deepstop mode.
+        Deepstop,
+        /// WL3R Ultra Deepstop mode.
+        UltraDeepstop,
     }
 
     #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -243,9 +228,7 @@ pub mod chip {
                 #[serde(default, skip_serializing_if = "Option::is_none")]
                 pub stop_enable: Option<rcc::Field>,
                 #[serde(default, skip_serializing_if = "Option::is_none")]
-                pub autonomous_enable: Option<rcc::Field>,
-                #[serde(default, skip_serializing_if = "crate::is_default")]
-                pub low_power: rcc::LowPower,
+                pub low_power: Option<rcc::LowPower>,
             }
 
             pub mod rcc {
@@ -316,56 +299,14 @@ pub mod chip {
                     }
                 }
 
-                /// Per-peripheral Stop-mode capabilities and wake-up routing.
-                #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
+                /// The deepest power modes the peripheral tolerates. Both are one of the chip's `power.modes`.
+                #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
                 pub struct LowPower {
-                    /// Stop modes in which this peripheral remains functional (assuming its clock survives).
-                    #[serde(default, skip_serializing_if = "crate::is_default")]
-                    pub modes: StopModes,
-                    /// Can autonomously request its clock / operate in Stop without CPU intervention.
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub autonomous: bool,
-                    /// Can raise a wake-up IRQ/event from a Stop mode listed in `modes`.
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub wake_capable: bool,
-                    /// EXTI line associated with this peripheral's Stop wake-up when routed via EXTI.
-                    #[serde(default, skip_serializing_if = "Option::is_none")]
-                    pub wake_exti: Option<u8>,
-                }
-
-                #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
-                pub struct StopModes {
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub stop0: bool,
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub stop1: bool,
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub stop2: bool,
-                    #[serde(default, skip_serializing_if = "crate::is_false")]
-                    pub stop3: bool,
-                }
-
-                impl StopModes {
-                    pub const fn any(&self) -> bool {
-                        self.stop0 || self.stop1 || self.stop2 || self.stop3
-                    }
-
-                    pub const fn contains(&self, kind: crate::chip::power::ModeKind) -> bool {
-                        // Peripheral capabilities use numbered depth classes; map the
-                        // family-specific mode names onto them.
-                        match kind {
-                            crate::chip::power::ModeKind::Stop0
-                            | crate::chip::power::ModeKind::StopMr
-                            | crate::chip::power::ModeKind::Stop => self.stop0,
-                            crate::chip::power::ModeKind::Stop1
-                            | crate::chip::power::ModeKind::StopLp
-                            | crate::chip::power::ModeKind::Deepstop => self.stop1,
-                            crate::chip::power::ModeKind::Stop2 | crate::chip::power::ModeKind::UltraDeepstop => {
-                                self.stop2
-                            }
-                            crate::chip::power::ModeKind::Stop3 => self.stop3,
-                        }
-                    }
+                    /// While enabled and idle: its registers are kept, and it may stay enabled.
+                    pub idle: crate::chip::PowerMode,
+                    /// While operating: it keeps working, provided its kernel clock is one that runs (or is
+                    /// started on demand) in that mode.
+                    pub active: crate::chip::PowerMode,
                 }
             }
 

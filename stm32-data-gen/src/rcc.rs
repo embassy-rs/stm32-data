@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use anyhow::{Ok, anyhow, bail};
 use chiptool::ir::IR;
 use lazy_regex::regex;
-use stm32_data_serde::chip::core::peripheral::rcc::{Field, LowPower};
+use stm32_data_serde::chip::core::peripheral::rcc::Field;
 use stm32_data_serde::chip::core::peripheral::{self, rcc};
 
 use crate::registers::Registers;
@@ -20,15 +20,11 @@ struct ParsedRcc {
     en_rst: HashMap<String, EnRst>,
     /// name -> sleep/stop clock enable bit (*SMENR, *LPENR, *SLPENR)
     stop_enable: HashMap<String, Field>,
-    /// name -> autonomous stop clock enable bit (SRDAMR/*AMEN, *STPENR)
-    autonomous_enable: HashMap<String, Field>,
     /// name -> mux info
     mux: HashMap<String, MuxInfo>,
     /// name -> prescaler info for peripherals clocked through a bare divider field
     /// (no mux in front of it, e.g. F1 `CFGR/ADCPRE`)
     prescaler: HashMap<String, Field>,
-    /// Whether this RCC block has a `STOPWUCK` wake-up clock selector field.
-    stopwuck: bool,
 }
 
 #[derive(Debug)]
@@ -439,48 +435,12 @@ impl ParsedRccs {
             }
         }
 
-        // Parse autonomous Stop-mode clock enable bits (`SRDAMR/*AMEN`, `*STPENR/*STPEN`).
-        let mut autonomous_enable = HashMap::new();
-        for (reg, body) in &ir.fieldsets {
-            let suffix = if reg == "SRDAMR" {
-                "AMEN"
-            } else if regex!(r"^(?:A[PH]B\d?|GPIO)[LH]?STPENR\d?$").is_match(reg) {
-                "STPEN"
-            } else {
-                continue;
-            };
-            for field in &body.fields {
-                let Some(bit_name) = field.name.strip_suffix(suffix) else {
-                    continue;
-                };
-                let peri = normalize_lp_peri(bit_name);
-                autonomous_enable.insert(
-                    peri.to_string(),
-                    Field {
-                        register: reg.clone(),
-                        field: field.name.clone(),
-                    },
-                );
-            }
-        }
-
-        let stopwuck = ir
-            .fieldsets
-            .values()
-            .any(|body| body.fields.iter().any(|f| f.name == "STOPWUCK"));
-
         Ok(ParsedRcc {
             en_rst,
             stop_enable,
-            autonomous_enable,
             mux,
             prescaler,
-            stopwuck,
         })
-    }
-
-    pub fn has_stopwuck(&self, rcc_version: &str) -> bool {
-        self.rccs.get(rcc_version).is_some_and(|rcc| rcc.stopwuck)
     }
 
     pub fn match_peri_clock(
@@ -570,7 +530,6 @@ impl ParsedRccs {
 
         let en_rst = get_with_fallback(peri_name, &rcc.en_rst, FALLBACKS)?;
         let stop_enable = get_with_fallback(peri_name, &rcc.stop_enable, FALLBACKS).cloned();
-        let autonomous_enable = get_with_fallback(peri_name, &rcc.autonomous_enable, FALLBACKS).cloned();
         let mux = get_with_fallback(peri_name, &rcc.mux, FALLBACKS);
         let prescaler = get_with_fallback(peri_name, &rcc.prescaler, FALLBACKS);
 
@@ -667,8 +626,7 @@ impl ParsedRccs {
             enable: en_rst.enable.clone(),
             reset: en_rst.reset.clone(),
             stop_enable,
-            autonomous_enable,
-            low_power: LowPower::default(),
+            low_power: None,
         })
     }
 }

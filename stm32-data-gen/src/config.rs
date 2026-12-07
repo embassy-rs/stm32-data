@@ -15,8 +15,7 @@ use std::sync::LazyLock;
 
 use regex::{Regex, RegexSet};
 use serde::Deserialize;
-use stm32_data_serde::chip::core::peripheral::rcc::{LowPower, StopModes};
-use stm32_data_serde::chip::power::ModeKind;
+use stm32_data_serde::chip::PowerMode;
 
 use crate::util::{new_regex_map, new_regex_set};
 
@@ -138,11 +137,15 @@ pub struct PerimapEntry {
 /// `data/perimap.yaml`, in priority order (first match wins).
 pub static PERIMAP: LazyLock<Vec<PerimapEntry>> = LazyLock::new(|| load_yaml("data/perimap.yaml"));
 
-/// One chip-level power mode descriptor from `data/low_power.yaml`.
+/// One chip power descriptor from `data/low_power.yaml`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ChipPowerSpec {
+    /// The chip's Stop modes, shallowest first. `Sleep` is implied before them.
+    pub modes: Vec<PowerMode>,
+    /// The deepest mode an enabled, idle peripheral tolerates, unless its `active`
+    /// mode is deeper. Defaults to the deepest mode.
     #[serde(default)]
-    pub modes: Vec<ModeKind>,
+    pub idle: Option<PowerMode>,
 }
 
 /// One chip power rule from `data/low_power.yaml`.
@@ -154,41 +157,14 @@ pub struct ChipPowerRule {
     pub power: Option<ChipPowerSpec>,
 }
 
-/// One peripheral low-power capability rule from `data/low_power.yaml`.
+/// One peripheral rule from `data/low_power.yaml`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct PeripheralLowPowerRule {
-    /// Full-string regex matched against `{mcu}:{peripheral}`.
+    /// Full-string regex matched against `{chip}:{peripheral}`.
     #[serde(rename = "match")]
     pub pattern: String,
-    #[serde(default)]
-    pub modes: Vec<ModeKind>,
-    #[serde(default)]
-    pub autonomous: bool,
-    #[serde(default)]
-    pub wake_capable: bool,
-    #[serde(default)]
-    pub wake_exti: Option<u8>,
-}
-
-impl PeripheralLowPowerRule {
-    pub fn to_low_power(&self) -> LowPower {
-        let mut modes = StopModes::default();
-        for kind in &self.modes {
-            // Peripheral capabilities still use numbered depth classes.
-            match kind {
-                ModeKind::Stop0 | ModeKind::StopMr | ModeKind::Stop => modes.stop0 = true,
-                ModeKind::Stop1 | ModeKind::StopLp | ModeKind::Deepstop => modes.stop1 = true,
-                ModeKind::Stop2 | ModeKind::UltraDeepstop => modes.stop2 = true,
-                ModeKind::Stop3 => modes.stop3 = true,
-            }
-        }
-        LowPower {
-            modes,
-            autonomous: self.autonomous,
-            wake_capable: self.wake_capable,
-            wake_exti: self.wake_exti,
-        }
-    }
+    /// The deepest mode in which the peripheral keeps working.
+    pub active: PowerMode,
 }
 
 #[derive(Debug, Clone, Deserialize)]

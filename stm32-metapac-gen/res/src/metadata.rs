@@ -138,26 +138,23 @@ pub struct Metadata {
 
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub struct Power {
-    pub stopwuck: bool,
+    /// The modes the CPU can sleep in and resume from with program, peripheral-register and I/O
+    /// state kept, ordered from shallowest (always `Sleep`) to deepest.
     pub modes: &'static [PowerMode],
 }
 
+/// A power mode, named as in the reference manual.
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
-pub enum PowerModeKind {
+pub enum PowerMode {
+    Sleep,
     Stop0,
     Stop1,
     Stop2,
-    Stop3,
     StopMr,
     StopLp,
     Stop,
     Deepstop,
     UltraDeepstop,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone)]
-pub struct PowerMode {
-    pub kind: PowerModeKind,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
@@ -287,8 +284,7 @@ pub struct PeripheralRcc {
     pub enable: Option<PeripheralRccRegister>,
     pub reset: Option<PeripheralRccRegister>,
     pub stop_enable: Option<PeripheralRccRegister>,
-    pub autonomous_enable: Option<PeripheralRccRegister>,
-    pub low_power: PeripheralLowPower,
+    pub low_power: Option<PeripheralLowPower>,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]
@@ -314,20 +310,14 @@ pub struct PeripheralRccMux {
     pub prescaler: Option<PeripheralRccRegister>,
 }
 
-#[derive(Debug, Eq, PartialEq, Clone, Default)]
+/// The deepest power modes a peripheral tolerates. Both are one of the chip's `Power::modes`.
+#[derive(Debug, Eq, PartialEq, Clone, Copy)]
 pub struct PeripheralLowPower {
-    pub modes: StopModes,
-    pub autonomous: bool,
-    pub wake_capable: bool,
-    pub wake_exti: Option<u8>,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Copy, Default)]
-pub struct StopModes {
-    pub stop0: bool,
-    pub stop1: bool,
-    pub stop2: bool,
-    pub stop3: bool,
+    /// While enabled and idle: its registers are kept, and it may stay enabled.
+    pub idle: PowerMode,
+    /// While operating: it keeps working, provided its kernel clock is one that runs (or is
+    /// started on demand) in that mode.
+    pub active: PowerMode,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]
