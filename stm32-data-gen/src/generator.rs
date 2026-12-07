@@ -317,6 +317,7 @@ fn create_peripherals_for_chip(
             address,
             registers,
             rcc,
+            power: None,
             interrupts: Vec::new(),
             dma_channels: Vec::new(),
             dma_memory_regions: None,
@@ -952,8 +953,8 @@ fn process_chip(
     if power.is_some() {
         for core in &mut cores {
             for p in &mut core.peripherals {
-                if let Some(rcc) = &mut p.rcc {
-                    rcc.low_power = Some(low_power.peripheral_low_power(chip_name, &p.name));
+                if p.rcc.is_some() {
+                    p.power = Some(low_power.peripheral_power(chip_name, &p.name));
                 }
             }
         }

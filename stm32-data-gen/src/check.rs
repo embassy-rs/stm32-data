@@ -71,16 +71,16 @@ pub fn check(chip: &Chip) {
             let (Some(rcc), Some(regs)) = (&p.rcc, &p.registers) else {
                 continue;
             };
-            let Some(lp) = &rcc.low_power else { continue };
+            let Some(power) = &p.power else { continue };
             let has_mux = matches!(&rcc.kernel_clock, KernelClock::Mux(Mux { register: Some(_), .. }));
             assert!(
-                lp.active == PowerMode::Sleep
+                power.active_deepest_mode == PowerMode::Sleep
                     || has_mux
                     || !matches!(regs.kind.as_str(), "usart" | "lpuart" | "i2c" | "spi" | "lptim"),
                 "{}: {} works in {:?} per data/low_power.yaml, but has no kernel clock mux",
                 chip.name,
                 p.name,
-                lp.active
+                power.active_deepest_mode
             );
         }
 
@@ -93,7 +93,7 @@ pub fn check(chip: &Chip) {
             if let Some((prev_name, prev)) = by_enable.get(&key) {
                 assert_eq!(
                     *prev,
-                    rcc.low_power.map(|lp| lp.idle),
+                    p.power.map(|p| p.idle_deepest_mode),
                     "{}: peripherals {} and {} share RCC enable {}.{} with conflicting idle power modes",
                     chip.name,
                     prev_name,
@@ -102,7 +102,7 @@ pub fn check(chip: &Chip) {
                     key.1
                 );
             } else {
-                by_enable.insert(key, (&p.name, rcc.low_power.map(|lp| lp.idle)));
+                by_enable.insert(key, (&p.name, p.power.map(|p| p.idle_deepest_mode)));
             }
         }
 

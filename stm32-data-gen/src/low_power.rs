@@ -1,4 +1,4 @@
-use stm32_data_serde::chip::core::peripheral::rcc::LowPower;
+use stm32_data_serde::chip::core::peripheral;
 use stm32_data_serde::chip::{Power, PowerMode};
 
 use crate::config;
@@ -16,7 +16,7 @@ pub struct ChipLowPower {
 struct ChipSpec {
     /// `Sleep` followed by the chip's Stop modes, shallowest first.
     modes: Vec<PowerMode>,
-    /// Default `idle` mode for peripherals.
+    /// Default `idle_deepest_mode` for peripherals.
     idle: PowerMode,
 }
 
@@ -42,7 +42,7 @@ impl ChipLowPower {
                 config::LOW_POWER
                     .peripherals
                     .iter()
-                    .map(|rule| (rule.pattern.as_str(), rule.active)),
+                    .map(|rule| (rule.pattern.as_str(), rule.active_deepest_mode)),
             ),
         }
     }
@@ -64,7 +64,7 @@ impl ChipLowPower {
         modes.extend(&spec.modes);
 
         let res = ChipSpec {
-            idle: spec.idle.unwrap_or(*modes.last().unwrap()),
+            idle: spec.idle_deepest_mode.unwrap_or(*modes.last().unwrap()),
             modes,
         };
         res.depth(chip, res.idle);
@@ -76,7 +76,7 @@ impl ChipLowPower {
     }
 
     /// Only for chips that have a power descriptor.
-    pub(crate) fn peripheral_low_power(&self, chip: &str, peripheral: &str) -> LowPower {
+    pub(crate) fn peripheral_power(&self, chip: &str, peripheral: &str) -> peripheral::Power {
         let spec = self.chip_spec(chip).unwrap();
         let active = self
             .peripherals
@@ -92,7 +92,10 @@ impl ChipLowPower {
             spec.idle
         };
 
-        LowPower { idle, active }
+        peripheral::Power {
+            active_deepest_mode: active,
+            idle_deepest_mode: idle,
+        }
     }
 }
 
@@ -109,8 +112,8 @@ mod tests {
         let lp = ChipLowPower::new();
         let modes = |chip: &str| -> Vec<PowerMode> { lp.chip_power(chip).unwrap().modes };
         let peri = |chip: &str, peri: &str| -> (PowerMode, PowerMode) {
-            let lp = lp.peripheral_low_power(chip, peri);
-            (lp.idle, lp.active)
+            let p = lp.peripheral_power(chip, peri);
+            (p.idle_deepest_mode, p.active_deepest_mode)
         };
 
         assert_eq!(modes("STM32F407VG"), vec![Sleep, StopMr, StopLp]);

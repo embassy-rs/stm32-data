@@ -240,6 +240,8 @@ pub struct Peripheral {
     pub address: u64,
     pub registers: Option<PeripheralRegisters>,
     pub rcc: Option<PeripheralRcc>,
+    /// Set on every peripheral with `rcc` when the chip has `power`.
+    pub power: Option<PeripheralPower>,
     pub pins: &'static [PeripheralPin],
     pub dma_channels: &'static [PeripheralDmaChannel],
     /// Memory regions this DMA controller is allowed to access, by name
@@ -283,8 +285,13 @@ pub struct PeripheralRcc {
     pub kernel_clock: PeripheralRccKernelClock,
     pub enable: Option<PeripheralRccRegister>,
     pub reset: Option<PeripheralRccRegister>,
+    /// Keeps the clock on while the CPU sleeps: `xxSMEN`, `xxLPEN` or `xxSLPEN`,
+    /// depending on the family. On some families it also gates the clock in Stop.
+    pub sleep_enable: Option<PeripheralRccRegister>,
+    /// Keeps the clock on in Stop, separate from `sleep_enable`: `xxSTPEN` (U3).
     pub stop_enable: Option<PeripheralRccRegister>,
-    pub low_power: Option<PeripheralLowPower>,
+    /// Autonomous mode enable: `xxAMEN` in `SRDAMR` (U5, H7A3/B3) or `D3AMR` (H7).
+    pub autonomous_enable: Option<PeripheralRccRegister>,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]
@@ -312,12 +319,12 @@ pub struct PeripheralRccMux {
 
 /// The deepest power modes a peripheral tolerates. Both are one of the chip's `Power::modes`.
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
-pub struct PeripheralLowPower {
-    /// While enabled and idle: its registers are kept, and it may stay enabled.
-    pub idle: PowerMode,
+pub struct PeripheralPower {
     /// While operating: it keeps working, provided its kernel clock is one that runs (or is
     /// started on demand) in that mode.
-    pub active: PowerMode,
+    pub active_deepest_mode: PowerMode,
+    /// While enabled and idle: its registers are kept, and it may stay enabled.
+    pub idle_deepest_mode: PowerMode,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]

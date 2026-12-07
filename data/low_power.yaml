@@ -15,8 +15,8 @@
 #    never listed. Stop 3 (U5/U3/WBA2) is left out too: it lets the I/Os float
 #    (RM0456 §10.7.9) and only WKUP pins and RTC/TAMP can wake it.
 #
-#    `idle` is the deepest mode an enabled but idle peripheral tolerates, unless
-#    the peripheral's own `active` mode is deeper. It defaults to the deepest
+#    `idle_deepest_mode` is the deepest mode an enabled but idle peripheral
+#    tolerates, unless the peripheral's own `active_deepest_mode` is deeper. It defaults to the deepest
 #    mode: in Stop the chip keeps all register contents.
 chips:
   # Cortex-A MPUs (out of scope)
@@ -46,21 +46,21 @@ chips:
   - match: 'STM32(L[45]|U0).*'
     power:
       modes: [Stop0, Stop1, Stop2]
-      idle: Stop1
+      idle_deepest_mode: Stop1
 
   # U5 (RM0456 §10.7.6-10.7.8) and U3 (RM0487): Stop 0/1/2. In Stop 2 the
   # peripherals that can't run in it must be disabled or held in reset.
   - match: 'STM32U[35].*'
     power:
       modes: [Stop0, Stop1, Stop2]
-      idle: Stop1
+      idle_deepest_mode: Stop1
 
   # WBA2 (RM0521 §11.7.6-11.7.8) and WBA6 (RM0515 §11.7.6-11.7.8): Stop 0/1/2.
   # Stop 2 powers down the non-retained peripherals; they must be disabled first.
   - match: 'STM32WBA[26].*'
     power:
       modes: [Stop0, Stop1, Stop2]
-      idle: Stop1
+      idle_deepest_mode: Stop1
 
   # WBA5 (RM0493 §11.7.6-11.7.7): Stop 0/1.
   - match: 'STM32WBA.*'
@@ -72,7 +72,7 @@ chips:
   - match: 'STM32WB[35].*'
     power:
       modes: [Stop0, Stop1, Stop2]
-      idle: Stop1
+      idle_deepest_mode: Stop1
 
   # WB15/WB10 (RM0473/RM0478 §6.4.7-6.4.8): Stop 0/1.
   - match: 'STM32WB1.*'
@@ -84,25 +84,25 @@ chips:
   - match: 'STM32WB0.*'
     power:
       modes: [Deepstop]
-      idle: Sleep
+      idle_deepest_mode: Sleep
 
   # WL54/WL55 (RM0453 §6.5.7-6.5.9) and WLE (RM0461 §5.4.7-5.4.9): Stop 0/1/2.
   # "All non retained registers are reset after wake-up from Stop 2" (RM0453 §6.5.9).
   - match: 'STM32WL(5|E).*'
     power:
       modes: [Stop0, Stop1, Stop2]
-      idle: Stop1
+      idle_deepest_mode: Stop1
 
   # WL3R (RM0551 §5.4.2-5.4.3): Deepstop and Ultra Deepstop. WL30/31/33 (RM0511
   # §5.4.2): Deepstop. Peripheral retention not researched.
   - match: 'STM32WL3R.*'
     power:
       modes: [Deepstop, UltraDeepstop]
-      idle: Sleep
+      idle_deepest_mode: Sleep
   - match: 'STM32WL3.*'
     power:
       modes: [Deepstop]
-      idle: Sleep
+      idle_deepest_mode: Sleep
 
   # H5 (RM0481/RM0517 §10.8.5) and H503 (RM0492): a single Stop mode.
   - match: 'STM32H5.*'
@@ -133,7 +133,7 @@ chips:
 # 2) Peripherals.
 #    Matched as a full-string regex against `{chip}:{peripheral}` (e.g. `STM32WB55RG:USART1`).
 #
-#    `active` is the deepest mode in which the peripheral keeps working (receiving,
+#    `active_deepest_mode` is the deepest mode in which the peripheral keeps working (receiving,
 #    waking the CPU on address match, counting...), provided its kernel clock is
 #    one that runs or is started on demand in that mode. It defaults to `Sleep`.
 #
@@ -141,61 +141,61 @@ chips:
 #    the EXTI line routing, which works in every Stop mode.
 peripherals:
   # WB55/WB35 (RM0434)
-  - { match: 'STM32WB[35]5.*:(LPTIM1|LPUART1|I2C3|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32WB[35]5.*:(USART1|I2C1)', active: Stop1 }
+  - { match: 'STM32WB[35]5.*:(LPTIM1|LPUART1|I2C3|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32WB[35]5.*:(USART1|I2C1)', active_deepest_mode: Stop1 }
 
   # WLE5 (RM0461) and WL55 (RM0453)
-  - { match: 'STM32WL(E5|55).*:(LPUART1|I2C3|LPTIM1|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32WL(E5|55).*:(I2C1|I2C2|ADC1)', active: Stop1 }
-  - { match: 'STM32WL55.*:IPCC', active: Stop2 }
-  - { match: 'STM32WL55.*:HSEM', active: Stop1 }
+  - { match: 'STM32WL(E5|55).*:(LPUART1|I2C3|LPTIM1|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32WL(E5|55).*:(I2C1|I2C2|ADC1)', active_deepest_mode: Stop1 }
+  - { match: 'STM32WL55.*:IPCC', active_deepest_mode: Stop2 }
+  - { match: 'STM32WL55.*:HSEM', active_deepest_mode: Stop1 }
 
   # WBA6 (RM0515 Table 90). WBA2 is assumed to match.
-  - { match: 'STM32WBA[26].*:(LPUART1|LPTIM1|I2C3|SPI3|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32WBA.*:(LPUART1|LPTIM1|USART\d+|I2C\d+|SPI\d+|COMP\d+|ADC4|RTC)', active: Stop1 }
+  - { match: 'STM32WBA[26].*:(LPUART1|LPTIM1|I2C3|SPI3|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32WBA.*:(LPUART1|LPTIM1|USART\d+|I2C\d+|SPI\d+|COMP\d+|ADC4|RTC)', active_deepest_mode: Stop1 }
 
   # U5 (RM0456 Table 100): the SmartRun domain keeps working in Stop 2.
-  - { match: 'STM32U5.*:(LPUART1|I2C3|SPI3|LPTIM1|LPTIM3|LPTIM4|ADC4|DAC1|ADF1|COMP\d+|OPAMP\d+|LPGPIO1|VREFBUF|LPDMA.*|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32U5.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|LPTIM2|GPDMA.*)', active: Stop1 }
+  - { match: 'STM32U5.*:(LPUART1|I2C3|SPI3|LPTIM1|LPTIM3|LPTIM4|ADC4|DAC1|ADF1|COMP\d+|OPAMP\d+|LPGPIO1|VREFBUF|LPDMA.*|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32U5.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|LPTIM2|GPDMA.*)', active_deepest_mode: Stop1 }
 
   # U3 (RM0487 Table 87)
-  - { match: 'STM32U3.*:(LPUART1|I2C3|LPTIM1|LPTIM3|LPTIM4|COMP\d+|LCD|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32U3.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|LPTIM2|DAC1|ADF1|OPAMP\d+|VREFBUF|GPDMA.*)', active: Stop1 }
+  - { match: 'STM32U3.*:(LPUART1|I2C3|LPTIM1|LPTIM3|LPTIM4|COMP\d+|LCD|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32U3.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|LPTIM2|DAC1|ADF1|OPAMP\d+|VREFBUF|GPDMA.*)', active_deepest_mode: Stop1 }
 
   # U0 (RM0503 Table 22)
-  - { match: 'STM32U0.*:(LPTIM\d+|LPUART\d+|I2C3|COMP\d+|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32U0.*:(USART[12]|I2C1)', active: Stop1 }
+  - { match: 'STM32U0.*:(LPTIM\d+|LPUART\d+|I2C3|COMP\d+|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32U0.*:(USART[12]|I2C1)', active_deepest_mode: Stop1 }
 
   # L4, L4+ (RM0351, RM0432) and L5 (RM0438 §8.3)
-  - { match: 'STM32L[45].*:(LPUART\d+|LPTIM1|I2C3|LCD|COMP\d+|OPAMP\d+|RTC|SYSCFG)', active: Stop2 }
-  - { match: 'STM32L[45].*:(USART\d+|UART\d+|I2C\d+|LPTIM2)', active: Stop1 }
+  - { match: 'STM32L[45].*:(LPUART\d+|LPTIM1|I2C3|LCD|COMP\d+|OPAMP\d+|RTC|SYSCFG)', active_deepest_mode: Stop2 }
+  - { match: 'STM32L[45].*:(USART\d+|UART\d+|I2C\d+|LPTIM2)', active_deepest_mode: Stop1 }
 
   # G0, G4: Stop 0 and Stop 1 have the same peripherals and wake-up sources
   # (RM0444 §4.3, RM0440 Table 41). Only the instances with a kernel clock mux.
-  - { match: 'STM32G0.*:(LPUART\d+|LPTIM\d+|I2C1|USART[123]|COMP\d+)', active: Stop1 }
-  - { match: 'STM32G4.*:(LPUART\d+|LPTIM\d+|I2C\d+|USART\d+|COMP\d+)', active: Stop1 }
+  - { match: 'STM32G0.*:(LPUART\d+|LPTIM\d+|I2C1|USART[123]|COMP\d+)', active_deepest_mode: Stop1 }
+  - { match: 'STM32G4.*:(LPUART\d+|LPTIM\d+|I2C\d+|USART\d+|COMP\d+)', active_deepest_mode: Stop1 }
 
   # C0 (RM0490)
-  - { match: 'STM32C0.*:(I2C1|USART1)', active: Stop }
+  - { match: 'STM32C0.*:(I2C1|USART1)', active_deepest_mode: Stop }
 
   # L0 (RM0367/RM0376/RM0377). USART4/5 and I2C2 have no wake-up from Stop.
-  - { match: 'STM32L0.*:(LPUART1|LPTIM1|I2C[13]|USART[12]|COMP\d+)', active: StopLp }
+  - { match: 'STM32L0.*:(LPUART1|LPTIM1|I2C[13]|USART[12]|COMP\d+)', active_deepest_mode: StopLp }
 
   # F302/F303/F358/F398 (RM0316 §29.4, §28.4): the U(S)ARTs and I2Cs with a wake-up
   # from Stop. USART2/3 can't on the x6/x8 parts.
-  - { match: 'STM32F3(02|03|58|98).[BCDE].*:(USART\d+|UART\d+|I2C\d+)', active: StopLp }
-  - { match: 'STM32F3(02|03|58|98).*:(USART1|I2C1)', active: StopLp }
+  - { match: 'STM32F3(02|03|58|98).[BCDE].*:(USART\d+|UART\d+|I2C\d+)', active_deepest_mode: StopLp }
+  - { match: 'STM32F3(02|03|58|98).*:(USART1|I2C1)', active_deepest_mode: StopLp }
 
   # F0, F3: comparators wake the chip from Stop.
-  - { match: 'STM32F[03].*:COMP\d+', active: StopLp }
+  - { match: 'STM32F[03].*:COMP\d+', active_deepest_mode: StopLp }
 
   # H5 (RM0481 Table 108): U(S)ART, LPUART, I2C, SPI and LPTIM keep working in Stop
   # when clocked by HSI, CSI or LSE.
-  - { match: 'STM32H5.*:(USART\d+|UART\d+|LPUART\d+|I2C\d+|SPI\d+|LPTIM\d+)', active: Stop }
+  - { match: 'STM32H5.*:(USART\d+|UART\d+|LPUART\d+|I2C\d+|SPI\d+|LPTIM\d+)', active_deepest_mode: Stop }
 
   # F4, F7 LPTIM1 (RM0430, RM0410)
-  - { match: 'STM32F[47].*:LPTIM1', active: StopLp }
+  - { match: 'STM32F[47].*:LPTIM1', active_deepest_mode: StopLp }
 
   # C5 (RM0522 Table 54/58/59)
-  - { match: 'STM32C5.*:(LPUART1|LPTIM1|COMP\d+)', active: Stop1 }
-  - { match: 'STM32C5.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|I3C\d+|DTS)', active: Stop0 }
+  - { match: 'STM32C5.*:(LPUART1|LPTIM1|COMP\d+)', active_deepest_mode: Stop1 }
+  - { match: 'STM32C5.*:(USART\d+|UART\d+|I2C\d+|SPI\d+|I3C\d+|DTS)', active_deepest_mode: Stop0 }

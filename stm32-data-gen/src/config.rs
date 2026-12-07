@@ -142,10 +142,10 @@ pub static PERIMAP: LazyLock<Vec<PerimapEntry>> = LazyLock::new(|| load_yaml("da
 pub struct ChipPowerSpec {
     /// The chip's Stop modes, shallowest first. `Sleep` is implied before them.
     pub modes: Vec<PowerMode>,
-    /// The deepest mode an enabled, idle peripheral tolerates, unless its `active`
-    /// mode is deeper. Defaults to the deepest mode.
+    /// The deepest mode an enabled, idle peripheral tolerates, unless its
+    /// `active_deepest_mode` is deeper. Defaults to the deepest mode.
     #[serde(default)]
-    pub idle: Option<PowerMode>,
+    pub idle_deepest_mode: Option<PowerMode>,
 }
 
 /// One chip power rule from `data/low_power.yaml`.
@@ -164,7 +164,7 @@ pub struct PeripheralLowPowerRule {
     #[serde(rename = "match")]
     pub pattern: String,
     /// The deepest mode in which the peripheral keeps working.
-    pub active: PowerMode,
+    pub active_deepest_mode: PowerMode,
 }
 
 #[derive(Debug, Clone, Deserialize)]

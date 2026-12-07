@@ -436,6 +436,8 @@ pub struct Peripheral {
     #[serde(default)]
     pub rcc: Option<PeripheralRcc>,
     #[serde(default)]
+    pub power: Option<PeripheralPower>,
+    #[serde(default)]
     pub pins: Vec<PeripheralPin>,
     #[serde(default)]
     pub dma_channels: Vec<PeripheralDmaChannel>,
@@ -461,6 +463,7 @@ impl std::fmt::Debug for Peripheral {
             .field("address", &format_args!("{:#x}", self.address))
             .field("registers", &self.registers)
             .field("rcc", &self.rcc)
+            .field("power", &self.power)
             .field("pins", &self.pins)
             .field("dma_channels", &self.dma_channels)
             .field(
@@ -529,9 +532,11 @@ pub struct PeripheralRcc {
     #[serde(default)]
     pub reset: Option<PeripheralRccRegister>,
     #[serde(default)]
+    pub sleep_enable: Option<PeripheralRccRegister>,
+    #[serde(default)]
     pub stop_enable: Option<PeripheralRccRegister>,
     #[serde(default)]
-    pub low_power: Option<PeripheralLowPower>,
+    pub autonomous_enable: Option<PeripheralRccRegister>,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]
@@ -588,9 +593,9 @@ pub struct PeripheralRccRegister {
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy, Deserialize)]
-pub struct PeripheralLowPower {
-    pub idle: PowerMode,
-    pub active: PowerMode,
+pub struct PeripheralPower {
+    pub active_deepest_mode: PowerMode,
+    pub idle_deepest_mode: PowerMode,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize)]

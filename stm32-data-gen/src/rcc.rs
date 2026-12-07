@@ -18,8 +18,6 @@ pub struct ParsedRccs {
 struct ParsedRcc {
     /// name -> en/rst bit info
     en_rst: HashMap<String, EnRst>,
-    /// name -> sleep/stop clock enable bit (*SMENR, *LPENR, *SLPENR)
-    stop_enable: HashMap<String, Field>,
     /// name -> mux info
     mux: HashMap<String, MuxInfo>,
     /// name -> prescaler info for peripherals clocked through a bare divider field
@@ -39,6 +37,9 @@ struct MuxInfo {
 struct EnRst {
     enable: rcc::Field,
     reset: Option<rcc::Field>,
+    sleep_enable: Option<rcc::Field>,
+    stop_enable: Option<rcc::Field>,
+    autonomous_enable: Option<rcc::Field>,
     bus_clock: String,
 }
 
@@ -367,6 +368,30 @@ impl ParsedRccs {
                             });
                         }
 
+                        // The low-power gates of the same clock: same bit name with another suffix,
+                        // in the register named like the ENR (APB1ENR1 -> APB1SMENR1, APB1LENR ->
+                        // APB1LLPENR, AHB1ENR1 -> AHB1SLPENR1).
+                        let find = |reg: String, field: String| {
+                            ir.fieldsets
+                                .get(&reg)
+                                .is_some_and(|fs| fs.fields.iter().any(|f| f.name == field))
+                                .then_some(rcc::Field { register: reg, field })
+                        };
+                        let sleep_enable = ["SMEN", "LPEN", "SLPEN"].iter().find_map(|suffix| {
+                            find(
+                                reg.replacen("ENR", &format!("{suffix}R"), 1),
+                                format!("{bit_name}{suffix}"),
+                            )
+                        });
+                        let stop_enable = find(reg.replacen("ENR", "STPENR", 1), format!("{bit_name}STPEN"));
+                        // H7's D3AMR calls the RTC bit RTCAMEN, while its enable is RTCAPBEN (U5: RTCAPBAMEN).
+                        let amen_names = [bit_name, if bit_name == "RTCAPB" { "RTC" } else { bit_name }];
+                        let autonomous_enable = ["SRDAMR", "D3AMR"].iter().find_map(|amr| {
+                            amen_names
+                                .iter()
+                                .find_map(|name| find(amr.to_string(), format!("{name}AMEN")))
+                        });
+
                         let clock = clock.replace("AHB", "HCLK").replace("APB", "PCLK");
 
                         let val = EnRst {
@@ -375,6 +400,9 @@ impl ParsedRccs {
                                 field: field.name.clone(),
                             },
                             reset,
+                            sleep_enable,
+                            stop_enable,
+                            autonomous_enable,
                             bus_clock: clock,
                         };
 
@@ -386,61 +414,7 @@ impl ParsedRccs {
             }
         }
 
-        fn normalize_lp_peri(bit_name: &str) -> &str {
-            match bit_name {
-                "RTCAPB" => "RTC",
-                "DBG" => "DBGMCU",
-                "SP3" => "SPI3",
-                "SPDIF" => "SPDIFRX",
-                "CRSS" => "CRS",
-                "ADCFS" => "ADC",
-                "HASH1" => "HASH",
-                other => other,
-            }
-        }
-
-        // Parse xxSMEN / xxLPEN / xxSLPEN bits.
-        let mut stop_enable = HashMap::new();
-        for (reg, body) in &ir.fieldsets {
-            let Some(m) = regex!(r"^((?:A[PH]B\d?|GPIO)[LH]?(SMEN|SLPEN|LPEN)R\d?|GPIOSMEN)$").captures(reg) else {
-                continue;
-            };
-            let suffix = m.get(2).map_or("SMEN", |g| g.as_str());
-            for field in &body.fields {
-                if field.name == format!("RTC{suffix}")
-                    && body.fields.iter().any(|f| f.name == format!("RTCAPB{suffix}"))
-                {
-                    continue;
-                }
-                let bit_name = if suffix == "SMEN" {
-                    field
-                        .name
-                        .strip_suffix("SMEN")
-                        .or_else(|| field.name.strip_suffix("MEN"))
-                        .or_else(|| (rcc_version == "g4" && field.name == "RNGEN").then_some("RNG"))
-                } else {
-                    field.name.strip_suffix(suffix)
-                };
-                let Some(bit_name) = bit_name else {
-                    continue;
-                };
-                let peri = normalize_lp_peri(bit_name);
-                stop_enable.insert(
-                    peri.to_string(),
-                    Field {
-                        register: reg.clone(),
-                        field: field.name.clone(),
-                    },
-                );
-            }
-        }
-
-        Ok(ParsedRcc {
-            en_rst,
-            stop_enable,
-            mux,
-            prescaler,
-        })
+        Ok(ParsedRcc { en_rst, mux, prescaler })
     }
 
     pub fn match_peri_clock(
@@ -529,7 +503,6 @@ impl ParsedRccs {
         let rcc = self.rccs.get(rcc_version)?;
 
         let en_rst = get_with_fallback(peri_name, &rcc.en_rst, FALLBACKS)?;
-        let stop_enable = get_with_fallback(peri_name, &rcc.stop_enable, FALLBACKS).cloned();
         let mux = get_with_fallback(peri_name, &rcc.mux, FALLBACKS);
         let prescaler = get_with_fallback(peri_name, &rcc.prescaler, FALLBACKS);
 
@@ -625,8 +598,9 @@ impl ParsedRccs {
             kernel_clock,
             enable: en_rst.enable.clone(),
             reset: en_rst.reset.clone(),
-            stop_enable,
-            low_power: None,
+            sleep_enable: en_rst.sleep_enable.clone(),
+            stop_enable: en_rst.stop_enable.clone(),
+            autonomous_enable: en_rst.autonomous_enable.clone(),
         })
     }
 }

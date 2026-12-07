@@ -187,6 +187,9 @@ pub mod chip {
             pub registers: Option<peripheral::Registers>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub rcc: Option<peripheral::Rcc>,
+            /// Set on every peripheral with `rcc` when the chip has `power`.
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub power: Option<peripheral::Power>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             pub pins: Vec<peripheral::Pin>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -225,10 +228,26 @@ pub mod chip {
                 pub enable: rcc::Field,
                 #[serde(skip_serializing_if = "Option::is_none")]
                 pub reset: Option<rcc::Field>,
+                /// Keeps the clock on while the CPU sleeps: `xxSMEN`, `xxLPEN` or `xxSLPEN`,
+                /// depending on the family. On some families it also gates the clock in Stop.
+                #[serde(default, skip_serializing_if = "Option::is_none")]
+                pub sleep_enable: Option<rcc::Field>,
+                /// Keeps the clock on in Stop, separate from `sleep_enable`: `xxSTPEN` (U3).
                 #[serde(default, skip_serializing_if = "Option::is_none")]
                 pub stop_enable: Option<rcc::Field>,
+                /// Autonomous mode enable: `xxAMEN` in `SRDAMR` (U5, H7A3/B3) or `D3AMR` (H7).
                 #[serde(default, skip_serializing_if = "Option::is_none")]
-                pub low_power: Option<rcc::LowPower>,
+                pub autonomous_enable: Option<rcc::Field>,
+            }
+
+            /// The deepest power modes the peripheral tolerates. Both are one of the chip's `power.modes`.
+            #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+            pub struct Power {
+                /// While operating: it keeps working, provided its kernel clock is one that runs (or is
+                /// started on demand) in that mode.
+                pub active_deepest_mode: crate::chip::PowerMode,
+                /// While enabled and idle: its registers are kept, and it may stay enabled.
+                pub idle_deepest_mode: crate::chip::PowerMode,
             }
 
             pub mod rcc {
@@ -297,16 +316,6 @@ pub mod chip {
                         }
                         Ok(())
                     }
-                }
-
-                /// The deepest power modes the peripheral tolerates. Both are one of the chip's `power.modes`.
-                #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-                pub struct LowPower {
-                    /// While enabled and idle: its registers are kept, and it may stay enabled.
-                    pub idle: crate::chip::PowerMode,
-                    /// While operating: it keeps working, provided its kernel clock is one that runs (or is
-                    /// started on demand) in that mode.
-                    pub active: crate::chip::PowerMode,
                 }
             }
 
@@ -504,6 +513,7 @@ mod tests {
             address: 0x4002_0000,
             registers: None,
             rcc: None,
+            power: None,
             pins: Vec::new(),
             interrupts: Vec::new(),
             dma_channels: Vec::new(),
