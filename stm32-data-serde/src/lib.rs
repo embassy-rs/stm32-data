@@ -626,7 +626,6 @@ mod tests {
             dma_memory_regions: None,
             triggers: Vec::new(),
             afio: None,
-            usb: None,
         };
 
         // default (all regions): not serialized, round-trips to None
