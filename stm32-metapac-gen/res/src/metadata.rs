@@ -243,7 +243,6 @@ pub struct Peripheral {
     pub address: u64,
     pub registers: Option<PeripheralRegisters>,
     pub rcc: Option<PeripheralRcc>,
-    pub usb: Option<PeripheralUsb>,
     pub pins: &'static [PeripheralPin],
     pub dma_channels: &'static [PeripheralDmaChannel],
     /// Memory regions this DMA controller is allowed to access, by name
@@ -321,49 +320,6 @@ pub struct PeripheralLowPower {
     pub autonomous: bool,
     pub wake_capable: bool,
     pub wake_exti: Option<u8>,
-}
-
-/// USB controller capabilities, mirrored from `data/usb.yaml`.
-#[derive(Debug, Eq, PartialEq, Clone)]
-pub struct PeripheralUsb {
-    pub kind: UsbKind,
-    pub speed: UsbSpeed,
-    /// Number of device endpoints, including EP0.
-    pub device_endpoints: u8,
-    /// Number of host channels (pipes).
-    pub host_channels: u8,
-    /// OTG DFIFO size in 32-bit words.
-    pub ram_words: Option<u16>,
-    /// PMA size in bytes.
-    pub ram_bytes: Option<u16>,
-    /// Number of dedicated TX FIFOs (OTG only).
-    pub tx_fifo_count: Option<u8>,
-    /// Minimum TX FIFO size, in words (OTG only).
-    pub tx_fifo_min_words: Option<u16>,
-    /// Fixed RX FIFO safety margin, in words (OTG only).
-    pub rx_fifo_margin_words: Option<u16>,
-    /// True if each IN endpoint has its own TX FIFO (OTG device mode).
-    pub dedicated_tx_fifo: bool,
-    /// True if the controller can double-buffer bulk endpoints.
-    pub double_buffer: bool,
-    /// PMA allocation granularity, in bytes (PMA only).
-    pub pma_granularity: Option<u8>,
-    /// Maximum packet size allowed at `speed`.
-    pub max_packet_size: u16,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Copy)]
-pub enum UsbKind {
-    /// Synopsys OTG core with a DFIFO.
-    Otg,
-    /// Full-speed core with a packet memory area and BTABLE.
-    Pma,
-}
-
-#[derive(Debug, Eq, PartialEq, Clone, Copy)]
-pub enum UsbSpeed {
-    Full,
-    High,
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy, Default)]

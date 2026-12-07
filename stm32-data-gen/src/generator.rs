@@ -141,7 +141,6 @@ fn process_core(
         peripheral_to_clock,
         dma_channels,
         extras,
-        usb,
         ..
     } = ctx;
 
@@ -151,15 +150,6 @@ fn process_core(
     let mut peripherals = create_peripherals_for_chip(ctx, chip_name, group, rcc_block, chip_af, defines);
 
     apply_extras(chip_name, group, extras, &mut peripherals);
-
-    // Attach USB capabilities to every peripheral that has a USB register
-    // block. `peripheral_usb` panics if no `data/usb.yaml` rule matches, so a
-    // new chip cannot silently fall back to guessed values.
-    for p in peripherals.values_mut() {
-        if p.registers.as_ref().is_some_and(|r| r.kind == "usb" || r.kind == "otg") {
-            p.usb = usb.peripheral_usb(chip_name, &p.name);
-        }
-    }
 
     // Per-die trimming (data/triggers/CONVENTIONS.md): drop trigger sources
     // whose originating peripheral is absent from this die, so the generated
@@ -339,7 +329,6 @@ fn create_peripherals_for_chip(
             address,
             registers,
             rcc,
-            usb: None,
             interrupts: Vec::new(),
             dma_channels: Vec::new(),
             dma_memory_regions: None,

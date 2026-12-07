@@ -25,7 +25,6 @@ mod perimap;
 mod rcc;
 mod registers;
 mod trigger;
-mod usb;
 mod util;
 
 struct Stopwatch {
@@ -137,7 +136,6 @@ fn main() -> anyhow::Result<()> {
     let triggers = trigger::Triggers::new();
     let chip_memories = memory::ChipMemories::new();
     let adc_calibrations = adc_calibration::ChipAdcCalibration::new();
-    let usb = usb::ChipUsb::new();
 
     stopwatch.section("Removing build directory");
 
@@ -195,7 +193,6 @@ fn main() -> anyhow::Result<()> {
             triggers: &triggers,
             chip_memories: &chip_memories,
             adc_calibrations: &adc_calibrations,
-            usb: &usb,
             blocks: &registers.blocks,
             chip_interrupts: &chip_interrupts,
             peripheral_to_clock: &peripheral_to_clock,
