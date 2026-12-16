@@ -1,4 +1,5 @@
 block/HRTIM:
+  extends: HRTIM_CORE
   description: High Resolution Timer
   items:
   - name: MCR
@@ -19,28 +20,6 @@ block/HRTIM:
     description: Master Timer DMA / Interrupt Enable Register
     byte_offset: 12
     fieldset: MDIER
-  - name: MCNTR
-    description: Master Timer Counter Register
-    byte_offset: 16
-    fieldset: MCNTR
-  - name: MPER
-    description: Master Timer Period Register
-    byte_offset: 20
-    fieldset: MPER
-  - name: MREP
-    description: Master Timer Repetition Register
-    byte_offset: 24
-    fieldset: MREP
-  - name: MCMP
-    description: Master Timer Compare X Register
-    array:
-      offsets:
-      - 0
-      - 8
-      - 12
-      - 16
-    byte_offset: 28
-    fieldset: MCMP
   - name: TIM
     description: 'High Resolution Timer: Timing Unit'
     array:
@@ -213,27 +192,9 @@ block/HRTIM:
     description: 'High Resolution Timer: Option Register'
     byte_offset: 2044
     fieldset: HRTIM_OR
-block/HRTIM_TIM:
-  description: 'High Resolution Timer: Timing Unit'
+block/HRTIM_CORE:
+  description: Virtual timing unit for common part of master and slave timing units
   items:
-  - name: CR
-    description: Timer X Control Register
-    byte_offset: 0
-    fieldset: TIMXCR
-  - name: ISR
-    description: Timer X Interrupt Status Register
-    byte_offset: 4
-    access: Read
-    fieldset: TIMXISR
-  - name: ICR
-    description: Timer X Interrupt Clear Register
-    byte_offset: 8
-    access: Write
-    fieldset: TIMXICR
-  - name: DIER
-    description: Timer X DMA / Interrupt Enable Register
-    byte_offset: 12
-    fieldset: TIMXDIER
   - name: CNT
     description: Timer X Counter Register
     byte_offset: 16
@@ -256,6 +217,28 @@ block/HRTIM_TIM:
       - 12
       - 16
     fieldset: TIMXCMP
+block/HRTIM_TIM:
+  extends: HRTIM_CORE
+  description: 'High Resolution Timer: Timing Unit'
+  items:
+  - name: CR
+    description: Timer X Control Register
+    byte_offset: 0
+    fieldset: TIMXCR
+  - name: ISR
+    description: Timer X Interrupt Status Register
+    byte_offset: 4
+    access: Read
+    fieldset: TIMXISR
+  - name: ICR
+    description: Timer X Interrupt Clear Register
+    byte_offset: 8
+    access: Write
+    fieldset: TIMXICR
+  - name: DIER
+    description: Timer X DMA / Interrupt Enable Register
+    byte_offset: 12
+    fieldset: TIMXDIER
   - name: CMPC
     description: Timer X Compare 1 Compound Register
     array:
@@ -1702,20 +1685,6 @@ fieldset/HRTIM_OR:
     description: Synchronization input selection (STM32G5 only)
     bit_offset: 2
     bit_size: 1
-fieldset/MCMP:
-  description: Master Timer Compare X Register
-  fields:
-  - bit_offset: 0
-    bit_size: 16
-    description: Master timer compare X value.
-    name: MCMP
-fieldset/MCNTR:
-  description: Master Timer Counter Register
-  fields:
-  - bit_offset: 0
-    bit_size: 16
-    description: Counter value.
-    name: MCNT
 fieldset/MCR:
   description: Master Timer Control Register
   fields:
@@ -1877,20 +1846,6 @@ fieldset/MISR:
     bit_size: 1
     description: Master update interrupt flag.
     name: MUPD
-fieldset/MPER:
-  description: Master Timer Period Register
-  fields:
-  - bit_offset: 0
-    bit_size: 16
-    description: Master timer period value.
-    name: MPER
-fieldset/MREP:
-  description: Master Timer Repetition Register
-  fields:
-  - bit_offset: 0
-    bit_size: 8
-    description: Master timer repetition period value.
-    name: MREP
 fieldset/TIMXCCR:
   description: Timerx Capture X Control Register
   fields:
