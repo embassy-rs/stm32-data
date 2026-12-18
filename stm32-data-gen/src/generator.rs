@@ -839,17 +839,34 @@ fn extract_relevant_dma_channels(
     // so we have to filter it.
     let have_peris: HashSet<_> = peripherals.iter().map(|p| p.name.clone()).collect();
 
-    dmas.iter()
+    let chs: Vec<_> = dmas
+        .iter()
         .flat_map(|(_, _, dma)| &dma.channels)
         .filter(|ch| have_peris.contains(&ch.dma))
-        .filter(|ch| {
-            config::DMA_CHANNEL_COUNTS
-                .get(&format!("{}:{}", chip_name, ch.dma))
+        .collect();
+
+    // Cut or extend each DMA to its configured channel count, adding the channels CubeDB misses.
+    chs.chunk_by(|a, b| a.dma == b.dma)
+        .flat_map(|dma_chs| {
+            let last = *dma_chs.last().unwrap();
+            let count = config::DMA_CHANNEL_COUNTS
+                .get(&format!("{}:{}", chip_name, last.dma))
                 .next()
-                .map_or_else(|| true, |&v| usize::from(ch.channel) < v)
+                .map_or(last.channel + 1, |&v| v as u8);
+            let num: u8 = last.name.rsplit_once("_CH").unwrap().1.parse().unwrap();
+            let kept = dma_chs
+                .iter()
+                .filter(move |ch| ch.channel < count)
+                .map(|&ch| ch.clone());
+            let missing = (last.channel + 1..count).map(move |channel| stm32_data_serde::chip::core::DmaChannels {
+                name: format!("{}_CH{}", last.dma, num + channel - last.channel),
+                channel,
+                dmamux_channel: last.dmamux_channel.map(|c| c + channel - last.channel),
+                ..last.clone()
+            });
+            kept.chain(missing)
         })
-        .cloned()
-        .collect::<Vec<_>>()
+        .collect()
 }
 
 /// Associates each peripheral with its available DMA channels.
