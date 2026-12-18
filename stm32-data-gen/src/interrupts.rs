@@ -484,8 +484,11 @@ impl ChipInterrupts {
                         }
                         ch_from..=ch_to
                     };
+                    // Follow the DMA channel names if they start at 1 while the NVIC data numbers from 0.
+                    let has_ch = |n| core.dma_channels.iter().any(|c| c.name == format!("{dma}_CH{n}"));
+                    let offset = usize::from(*range.start() == 0 && has_ch(1) && !has_ch(0));
                     for ch in range {
-                        interrupt_signals.insert((dma.to_string(), format!("CH{ch}")));
+                        interrupt_signals.insert((dma.to_string(), format!("CH{}", ch + offset)));
                     }
                 }
                 if dmas_iter.next().is_some() || chans_iter.next().is_some() {
