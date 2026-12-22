@@ -845,7 +845,7 @@ fn build_pins(f: &pinout::File) -> BuiltPins {
             .entry(signal.instance.clone())
             .or_default()
             .push(stm32_data_serde::chip::core::peripheral::Pin {
-                pin: signal.die_pad.clone(),
+                pin: clean_pin(&signal.die_pad).unwrap_or_else(|| signal.die_pad.clone()),
                 signal: short_signal_name.to_string(),
                 af,
             });
