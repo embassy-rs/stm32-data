@@ -20,6 +20,7 @@ fieldset/CSR:
     description: Comparator signal selector for inverting input INM.
     bit_offset: 4
     bit_size: 4
+    enum: INM
   - name: INPSEL
     description: Comparator signal selector for non-inverting input INP.
     bit_offset: 8
@@ -43,6 +44,7 @@ fieldset/CSR:
     description: Comparator blanking source selector.
     bit_offset: 19
     bit_size: 4
+    enum: Blanking
   - name: BRGEN
     description: Vrefint resistor bridge enable.
     bit_offset: 23
@@ -76,6 +78,55 @@ fieldset/FLTR:
     bit_offset: 8
     bit_size: 4
     enum: Fsel
+enum/Blanking:
+  bit_size: 4
+  variants:
+  - name: NoBlanking
+    description: No blanking.
+    value: 0
+  - name: Blank1
+    description: 'TIM1_OC5 (all comparators).'
+    value: 1
+  - name: Blank2
+    description: 'COMP1/3/6/8: TIM1_OC7, COMP2/4/5/7: TIM1_OC6.'
+    value: 2
+  - name: Blank3
+    description: 'COMP1/2/5: TIM2_OC3, COMP3/6: TIM2_OC4, COMP4/7/8: TIM9_OC1.'
+    value: 3
+  - name: Blank4
+    description: 'COMP1/2/3/5/7/8: TIM3_OC3, COMP4: TIM3_OC4, COMP6: TIM9_OC1.'
+    value: 4
+  - name: Blank5
+    description: 'TIM4_OC3 (all comparators).'
+    value: 5
+  - name: Blank6
+    description: 'TIM8_OC5 (all comparators).'
+    value: 6
+  - name: Blank7
+    description: 'COMP1/3/6/8: TIM8_OC7, COMP2/4/5/7: TIM8_OC6.'
+    value: 7
+  - name: Blank8
+    description: 'TIM12_OC1 (all comparators).'
+    value: 8
+  - name: Blank9
+    description: 'TIM20_OC5 (all comparators).'
+    value: 9
+  - name: Blank10
+    description: 'COMP1/3/6/8: TIM20_OC7, COMP2/4/5/7: TIM20_OC6.'
+    value: 10
+  - name: Blank11
+    description: 'TIM15_OC1 (all comparators).'
+    value: 11
+  - name: Blank12
+    description: 'TIM15_OC2 (all comparators).'
+    value: 12
+  # Blank13 is reserved for all COMPs
+  - name: Blank14
+    description: 'COMP1: TIM9_OC1, reserved for all others.'
+    value: 14
+  - name: Blank15
+    description: 'COMP1-8: PLAY1_OUT6, PLAY1_OUT7, PLAY1_OUT8, PLAY1_OUT9, PLAY1_OUT10, PLAY1_OUT11, PLAY1_OUT12, PLAY1_OUT13.'
+    value: 15
 enum/Fpsc:
   bit_size: 2
   variants:
@@ -178,6 +229,39 @@ enum/Polarity:
   - name: Inverted
     description: Output is inverted.
     value: 1
+enum/INM:
+  bit_size: 4
+  variants:
+  - name: QuarterVRef
+    description: 1/4 VREFINT.
+    value: 0
+  - name: HalfVRef
+    description: 1/2 VREFINT.
+    value: 1
+  - name: ThreeQuarterVRef
+    description: 3/4 VREFINT.
+    value: 2
+  - name: VRef
+    description: VREFINT.
+    value: 3
+  - name: DACA
+    description: 'For COMP1-8: DAC1, DAC2, VSSA, VSSA, DAC5, DAC6, DAC7, DAC8'
+    value: 4
+  - name: DACB
+    description: 'For COMP1-8: DAC8, DAC9, DAC9, DAC10, DAC2, VSSA, VSSA, VSSA'
+    value: 5
+  - name: DACC
+    description: 'For COMP1-8: VSSA, VSSA, DAC1, DAC1, DAC10, DAC8, DAC6, DAC5'
+    value: 6
+  - name: Inm1
+    description: COMPx_INM1 GPIO.
+    value: 7
+  - name: Inm2
+    description: COMPx_INM2 GPIO.
+    value: 8
+  - name: OtherInm
+    description: Inm of the paired comparator COMP1-2, COMP3-4, COMP5-6, COMP7-8.
+    value: 9
 enum/WindowOut:
   bit_size: 1
   variants:
