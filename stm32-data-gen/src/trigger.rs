@@ -143,6 +143,8 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
     // Sources naming several alternative originating peripherals.
     match source {
         "COMP1_OUT_OR_COMP2_OUT" => return SourceOrigin::AnyOf(&["COMP1", "COMP2"]),
+        "TIM3_CC2_OR_TIM4_CC1" | "TIM3_TRGO_OR_TIM4_TRGO" => return SourceOrigin::AnyOf(&["TIM3", "TIM4"]),
+        "TIM8_CC2_OR_TIM4_CC3" | "TIM8_CC4_OR_TIM4_TRGO" => return SourceOrigin::AnyOf(&["TIM8", "TIM4"]),
         "USB_SOF_SYNC" => return SourceOrigin::AnyOf(&["USB", "USB_OTG_FS", "USB_OTG_HS"]),
         "LPTIMOUT" => return SourceOrigin::Prefix("LPTIM"),
         _ => {}
@@ -151,7 +153,7 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
     let head = source.split('_').next().unwrap_or(source);
 
     // Families whose sources name the instance: `TIM1_TRGO` -> `TIM1`.
-    for family in ["TIM", "LPTIM", "COMP", "DFSDM", "ADC"] {
+    for family in ["TIM", "LPTIM", "COMP", "DFSDM", "ADC", "PLAY"] {
         if let Some(rest) = head.strip_prefix(family)
             && !rest.is_empty()
             && rest.bytes().all(|b| b.is_ascii_digit())
