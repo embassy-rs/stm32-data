@@ -178,6 +178,14 @@ Python in a venv works too, and is often the easier option for one-off extractio
   - Check out the `MakeRegisterArray`, `MakeFieldArray` chiptool transforms.
 - Use `chiptool fmt` on each of the register yamls.
 
+### STM32N6 VENC registers
+
+The SVD has no fields for the STM32N6 video encoder (VENC), so `data/registers/venc_v1.yaml` is generated from the register tables of the VeriSilicon encoder in [STM32CubeN6](https://github.com/STMicroelectronics/STM32CubeN6) (in `sources/venc`) and the register list of `sources/svd/stm32n657.svd`. Edit `stm32-data-gen/src/bin/venc-regs.rs` instead of the YAML, and regenerate it with:
+
+```
+cargo run --release --bin venc-regs
+```
+
 ### Adding support for a new family (RCC)
 
 NOTE: At the time of writing all families are supported, so this is only useful in particular situations, for example if you want to regenerate an RCC register yaml from scratch.

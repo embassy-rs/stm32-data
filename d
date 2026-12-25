@@ -4,7 +4,7 @@ set -e
 cd $(dirname $0)
 
 CMD=$1
-REV=15c8e5d6cfcfac36e2fb91457db9e08877e55cc9
+REV=a34cf3b0eb173125654e304868e9b9963dc2b6cf
 shift
 
 case "$CMD" in

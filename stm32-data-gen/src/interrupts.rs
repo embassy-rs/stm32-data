@@ -343,6 +343,12 @@ impl ChipInterrupts {
             nvic_strings.extend(strings.iter().cloned());
         }
 
+        // STM32N6: the CMSIS header has VENC_IRQn, but the cube NVIC XML omits it. Use the
+        // entry of the STM32MP2 NVIC XML, which has the same encoder.
+        if chip_name.starts_with("STM32N6") {
+            nvic_strings.push("VENC_IRQn:Y:VENC::".to_string());
+        }
+
         nvic_strings.sort();
         nvic_strings.dedup();
 
