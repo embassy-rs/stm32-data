@@ -95,6 +95,7 @@ fn chip_name_from_package_name(x: &str) -> String {
         (regex!("^(STM32H5....).xQ$"), "$1"),
         (regex!("^(STM32WB0....).x$"), "$1"),
         (regex!("^(STM32WBA....).x$"), "$1"),
+        (regex!("^(STM32WL3...).xX$"), "$1"),
         (regex!("^(STM32MP15...).x$"), "$1"),
         (regex!("^(STM32......).x$"), "$1"),
         // Secure variants use an xQG package suffix (e.g. STM32N645A0HxQG).
