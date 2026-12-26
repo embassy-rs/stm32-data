@@ -1,0 +1,41 @@
+# RM0451 (L0x0) Table 54, RM0377 (L0x1) Table 58, RM0376 (L0x2) Table 60 and RM0367 (L0x3)
+# Table 60, "External triggers". The four tables are one table with footnotes:
+#   TRG4 is TIM22_TRGO, or TIM21_TRGO "in category 1 devices" (L010x4/L011/L021, which have
+#   no TIM22).
+#   TRG5 (TIM2_CC3) is "available on all categories except category 3" (L05x/L06x).
+# The RMs write TIM21_CH2, TIM2_CH4 and TIM2_CH3 for the compare events.
+
+# Category 1
+- match: '^STM32L0(10.4|11.*|21.*):ADC(\d+)?'
+  triggers:
+    EXT_TRG:
+      - { value: 1, source: TIM21_CC2 }
+      - { value: 2, source: TIM2_TRGO }
+      - { value: 3, source: TIM2_CC4 }
+      - { value: 4, source: TIM21_TRGO }
+      - { value: 5, source: TIM2_CC3 }
+      - { value: 7, source: EXTI11_TRG }
+
+- match: '^STM32L0(10.[^4]|[3478]..*):ADC(\d+)?'
+  triggers:
+    EXT_TRG:
+      - { value: 0, source: TIM6_TRGO }
+      - { value: 1, source: TIM21_CC2 }
+      - { value: 2, source: TIM2_TRGO }
+      - { value: 3, source: TIM2_CC4 }
+      - { value: 4, source: TIM22_TRGO }
+      - { value: 5, source: TIM2_CC3 }
+      - { value: 6, source: TIM3_TRGO }
+      - { value: 7, source: EXTI11_TRG }
+
+# Category 3
+- match: '^STM32L0[56].*:ADC(\d+)?'
+  triggers:
+    EXT_TRG:
+      - { value: 0, source: TIM6_TRGO }
+      - { value: 1, source: TIM21_CC2 }
+      - { value: 2, source: TIM2_TRGO }
+      - { value: 3, source: TIM2_CC4 }
+      - { value: 4, source: TIM22_TRGO }
+      - { value: 6, source: TIM3_TRGO }
+      - { value: 7, source: EXTI11_TRG }

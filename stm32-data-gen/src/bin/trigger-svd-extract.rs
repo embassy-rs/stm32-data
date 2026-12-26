@@ -3,13 +3,13 @@
 //! Dev tool: writes one diagnostic fragment per (svd, peripheral, register,
 //! field) to tmp/svd_fragments/, with each enumerated value normalized to the
 //! trigger `source` string convention used in data/triggers/. The fragments
-//! are the ground truth used to (re)write data/triggers/raw/ rule fragments;
+//! are the ground truth used to (re)write the data/triggers/ rules;
 //! they are not consumed by stm32-data-gen itself.
 //!
 //! Field mapping:
-//!   ADC EXTSEL   -> signal ADC_EXT_TRG{n}
-//!   ADC JEXTSEL  -> signal ADC_JEXT_TRG{n}
-//!   DAC TSELx    -> signal DAC_CHX_TRG{n}
+//!   ADC EXTSEL   -> input EXT_TRG
+//!   ADC JEXTSEL  -> input JEXT_TRG
+//!   DAC TSELx    -> input CHX_TRG
 
 use std::path::Path;
 
@@ -79,12 +79,10 @@ fn main() {
     println!("wrote {count} fragments to {}", out_dir.display());
 }
 
-fn field_signal_prefix(field: &str) -> Option<&'static str> {
-    match field {
-        "EXTSEL" => Some("ADC_EXT_TRG"),
-        "JEXTSEL" => Some("ADC_JEXT_TRG"),
-        f if f.starts_with("TSEL") && f[4..].chars().all(|c| c.is_ascii_digit()) => Some("DAC_CHX_TRG"),
-        _ => None,
+fn is_trigger_field(field: &str) -> bool {
+    match field.strip_prefix("TSEL") {
+        Some(n) => n.chars().all(|c| c.is_ascii_digit()),
+        None => field == "EXTSEL" || field == "JEXTSEL",
     }
 }
 
@@ -140,7 +138,7 @@ fn extract_svd(stem: &str, text: &str) -> Vec<Fragment> {
             continue;
         }
 
-        if t.starts_with("<enumeratedValues") && !t.ends_with("/>") && field_signal_prefix(&field).is_some() {
+        if t.starts_with("<enumeratedValues") && !t.ends_with("/>") && is_trigger_field(&field) {
             in_enums = true;
             values.clear();
             continue;
@@ -214,7 +212,7 @@ fn extract_svd(stem: &str, text: &str) -> Vec<Fragment> {
     // normalize
     for f in &mut frags {
         for v in &mut f.values {
-            v.sources = normalize(&v.desc, &v.name, cc_style(stem));
+            v.sources = normalize(&v.desc, &v.name);
         }
     }
     frags
@@ -233,34 +231,18 @@ fn parse_svd_int(s: &str) -> u32 {
     }
 }
 
-/// Per-family TIMx_CCy vs TIMx_CHy output convention, matching the historical
-/// hand rules.
-#[derive(Clone, Copy, PartialEq)]
-enum CcStyle {
-    Cc,
-    Ch,
-}
-
-fn cc_style(stem: &str) -> CcStyle {
-    if stem.starts_with("stm32f1") || stem.starts_with("stm32f4") {
-        CcStyle::Ch
-    } else {
-        CcStyle::Cc
-    }
-}
-
 /// Normalize an enumerated value (description preferred, enum name as
 /// fallback) to one or more trigger source strings.
-fn normalize(desc: &str, name: &str, style: CcStyle) -> Vec<String> {
-    let out = normalize_one(desc, style, true);
+fn normalize(desc: &str, name: &str) -> Vec<String> {
+    let out = normalize_one(desc, true);
     if out.is_empty() {
-        normalize_one(name, style, false)
+        normalize_one(name, false)
     } else {
         out
     }
 }
 
-fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
+fn normalize_one(text: &str, is_desc: bool) -> Vec<String> {
     let ws = Regex::new(r"\s+").unwrap();
     let mut s = ws.replace_all(text.trim(), " ").to_string();
 
@@ -272,7 +254,7 @@ fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
     // combined entries: "EXTI line 11/TIM8_TRGO event (...)" -> EXTI + TIM8_TRGO
     if let Some(caps) = Regex::new(r"(?i)^EXTI line\s?(\d+)\s*/\s*(.+)$").unwrap().captures(&s) {
         let mut out = vec![format!("EXTI{}_TRG", &caps[1])];
-        out.extend(normalize_one(&caps[2], style, is_desc));
+        out.extend(normalize_one(&caps[2], is_desc));
         return out;
     }
     // strip trailing parenthetical notes and trailing "event" / "event trigger..."
@@ -296,7 +278,7 @@ fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
     }
     if let Some(caps) = Regex::new(r"^TIM(\d+)_(CC|CH|OC)(\d+)$").unwrap().captures(&s) {
         let (n, kind, m) = (caps[1].to_string(), caps[2].to_string(), caps[3].to_string());
-        return vec![format_tim_cc(&n, &kind, &m, style)];
+        return vec![format_tim_name(&n, &format!("{kind}{m}"))];
     }
     if let Some(caps) = Regex::new(r"^EXTI_?LINE\s?(\d+)$").unwrap().captures(&s) {
         return vec![format!("EXTI{}_TRG", &caps[1])];
@@ -319,7 +301,7 @@ fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
 
     // "Timer N CCx" / "Timer N CHx" / "Timer N TRGO" / "Timer N TRGO(2)"
     if let Some(caps) = Regex::new(r"^Timer (\d+) (CC|CH)(\d+)$").unwrap().captures(&s) {
-        return vec![format_tim_cc(&caps[1], &caps[2], &caps[3], style)];
+        return vec![format_tim_name(&caps[1], &format!("{}{}", &caps[2], &caps[3]))];
     }
     if let Some(caps) = Regex::new(r"^Timer (\d+) TRGO\(?(\d)?\)?$").unwrap().captures(&s) {
         let two = caps.get(2).map(|m| m.as_str()).unwrap_or("");
@@ -331,13 +313,16 @@ fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
 
     // enum-name forms
     if let Some(caps) = Regex::new(r"^Tim(\d+)(Cc|Ch)(\d+)$").unwrap().captures(&s) {
-        return vec![format_tim_cc(&caps[1], &caps[2].to_uppercase(), &caps[3], style)];
+        return vec![format_tim_name(
+            &caps[1],
+            &format!("{}{}", caps[2].to_uppercase(), &caps[3]),
+        )];
     }
     if let Some(caps) = Regex::new(r"^TIM(\d+)(CC\d|CH\d|OC\d|TRGO2?)$").unwrap().captures(&s) {
-        return vec![format_tim_name(&caps[1], &caps[2], style)];
+        return vec![format_tim_name(&caps[1], &caps[2])];
     }
     if let Some(caps) = Regex::new(r"^Tim(\d+)(Trgo2?|Oc\d|Ch\d|Cc\d)$").unwrap().captures(&s) {
-        return vec![format_tim_name(&caps[1], &caps[2].to_uppercase(), style)];
+        return vec![format_tim_name(&caps[1], &caps[2].to_uppercase())];
     }
 
     // unknown but canonical-looking all-caps token
@@ -351,22 +336,10 @@ fn normalize_one(text: &str, style: CcStyle, is_desc: bool) -> Vec<String> {
     Vec::new()
 }
 
-fn format_tim_cc(n: &str, kind: &str, m: &str, style: CcStyle) -> String {
-    let kind = if style == CcStyle::Ch && kind == "CC" {
-        "CH"
-    } else if style == CcStyle::Cc && kind == "CH" {
-        "CC"
-    } else {
-        kind
-    };
-    format!("TIM{n}_{kind}{m}")
-}
-
-fn format_tim_name(n: &str, what: &str, style: CcStyle) -> String {
-    let what = if style == CcStyle::Ch {
-        Regex::new(r"^CC(\d)$").unwrap().replace(what, "CH$1").to_string()
-    } else {
-        Regex::new(r"^CH(\d)$").unwrap().replace(what, "CC$1").to_string()
-    };
-    format!("TIM{n}_{what}")
+/// Compare outputs are `TIMx_CCy`, even though some SVDs call them `TIMx_CHy`.
+fn format_tim_name(n: &str, what: &str) -> String {
+    match what.strip_prefix("CH") {
+        Some(m) if m.len() == 1 => format!("TIM{n}_CC{m}"),
+        _ => format!("TIM{n}_{what}"),
+    }
 }

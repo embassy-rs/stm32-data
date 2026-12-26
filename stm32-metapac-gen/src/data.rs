@@ -446,7 +446,7 @@ pub struct Peripheral {
     /// every region.
     #[serde(default)]
     pub dma_memory_regions: Option<Vec<String>>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_triggers")]
     pub triggers: Vec<PeripheralTrigger>,
     #[serde(default)]
     pub interrupts: Vec<PeripheralInterrupt>,
@@ -634,8 +634,23 @@ pub struct PeripheralDmaChannel {
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize, Hash)]
 pub struct PeripheralTrigger {
-    pub signal: String,
+    pub input: String,
+    pub sources: Vec<PeripheralTriggerSource>,
+}
+
+#[derive(Debug, Eq, PartialEq, Clone, Deserialize, Hash)]
+pub struct PeripheralTriggerSource {
+    pub value: u8,
     pub source: String,
+}
+
+/// The JSON has a map from input to list of sources.
+fn deserialize_triggers<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Vec<PeripheralTrigger>, D::Error> {
+    let triggers = std::collections::BTreeMap::<String, Vec<PeripheralTriggerSource>>::deserialize(deserializer)?;
+    Ok(triggers
+        .into_iter()
+        .map(|(input, sources)| PeripheralTrigger { input, sources })
+        .collect())
 }
 
 #[derive(Debug, Eq, PartialEq, Clone, Deserialize, Hash)]

@@ -176,6 +176,8 @@ pub mod chip {
     }
 
     pub mod core {
+        use std::collections::BTreeMap;
+
         use serde::{Deserialize, Serialize};
 
         #[derive(Clone, Debug, Eq, PartialEq, Hash, Serialize, Deserialize)]
@@ -205,8 +207,10 @@ pub mod chip {
             /// region of the chip.
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub dma_memory_regions: Option<Vec<String>>,
-            #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            pub triggers: Vec<peripheral::Trigger>,
+            /// The hardware trigger inputs of the peripheral, by name, each with
+            /// the sources it can select.
+            #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+            pub triggers: BTreeMap<String, Vec<peripheral::Trigger>>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub afio: Option<peripheral::Afio>,
         }
@@ -335,7 +339,8 @@ pub mod chip {
 
             #[derive(Clone, Debug, Eq, PartialEq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
             pub struct Trigger {
-                pub signal: String,
+                /// Value of the register field that selects this source.
+                pub value: u8,
                 pub source: String,
             }
 
@@ -518,7 +523,7 @@ mod tests {
             interrupts: Vec::new(),
             dma_channels: Vec::new(),
             dma_memory_regions: None,
-            triggers: Vec::new(),
+            triggers: Default::default(),
             afio: None,
         };
 

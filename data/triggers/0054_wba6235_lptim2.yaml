@@ -1,0 +1,31 @@
+# STM32WBA62/63/65 LPTIM2 inputs.
+# Provenance: RM0515 (STM32WBA6) ch.33 (LPTIM): Table 325 (LPTIM1/2 external
+# trigger connections), Table 326 (input 1), Table 327 (input 2), Table 328
+# (input capture 1), Table 329 (input capture 2). Verified against the RM;
+# identical to the old hand rule. LPTIM2 EXT_TRG values 4/5 = gpdma_ch0_tc /
+# gpdma_ch4_tc and IC2 value 1 = HSI16/256 (vs LSI on LPTIM1), per the tables.
+
+- match: '^STM32WBA6[235].*:LPTIM2'
+  triggers:
+    EXT_TRG:
+      - { value: 0, source: LPTIM2_ETR }
+      - { value: 1, source: RTC_ALRA_TRG }
+      - { value: 2, source: RTC_ALRB_TRG }
+      - { value: 3, source: TAMP_TRG1 }
+      - { value: 4, source: GPDMA1_CH0_TC }
+      - { value: 5, source: GPDMA1_CH1_TC }
+      - { value: 6, source: COMP1_OUT }
+      - { value: 7, source: COMP2_OUT }
+    IN1:
+      - { value: 0, source: LPTIM2_IN1 }
+      - { value: 1, source: COMP1_OUT }
+    IN2:
+      - { value: 0, source: LPTIM2_IN2 }
+      - { value: 1, source: COMP2_OUT }
+    IC1:
+      - { value: 0, source: LPTIM2_CH1 }
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }
+    IC2:
+      - { value: 0, source: LPTIM2_CH2 }
+      - { value: 1, source: HSI16_DIV256 }

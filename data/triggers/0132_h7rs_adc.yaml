@@ -1,0 +1,54 @@
+# ADC external trigger inputs, STM32H7R3/H7R7/H7S3/H7S7.
+# Provenance: RM0477 (STM32H7Rx/7Sx) chapter 27, Table 229 "ADC
+# interconnection" (EXTSEL[4:0] regular / JEXTSEL[4:0] injected; the index in
+# adc_ext_trg{n}/adc_jext_trg{n} is the field value). This line's table
+# DIFFERS from the other H7 lines: no TIM8 (these dies have no TIM8), so
+# index 7/8 regular are TIM12_TRGO/TIM9_TRGO and injected 7/9/10 are
+# TIM9_CC1/TIM12_TRGO/TIM9_TRGO; the LPTIM sources are CH1/CH2 outputs, not
+# TRGO. 16/17 Reserved (no HRTIM on this line) and 21..31 Reserved — omitted
+# per conventions. Cross-checked against the dies: H7R3 has TIM9/TIM12/TIM4/
+# LPTIM1-3 and no TIM8; the stm32h7r/stm32h7s SVDs carry no EXTSEL enum
+# values (B_0x placeholders), so the RM is the only source.
+
+- match: '^STM32H7(R|S).*:ADC(\d+)?'
+  triggers:
+    EXT_TRG:
+      - { value: 0, source: TIM1_CC1 }
+      - { value: 1, source: TIM1_CC2 }
+      - { value: 2, source: TIM1_CC3 }
+      - { value: 3, source: TIM2_CC2 }
+      - { value: 4, source: TIM3_TRGO }
+      - { value: 5, source: TIM4_CC4 }
+      - { value: 6, source: EXTI11_TRG }
+      - { value: 7, source: TIM12_TRGO }
+      - { value: 8, source: TIM9_TRGO }
+      - { value: 9, source: TIM1_TRGO }
+      - { value: 10, source: TIM1_TRGO2 }
+      - { value: 11, source: TIM2_TRGO }
+      - { value: 12, source: TIM4_TRGO }
+      - { value: 13, source: TIM6_TRGO }
+      - { value: 14, source: TIM15_TRGO }
+      - { value: 15, source: TIM3_CC4 }
+      - { value: 18, source: LPTIM1_CH1 }
+      - { value: 19, source: LPTIM2_CH1 }
+      - { value: 20, source: LPTIM3_CH1 }
+    JEXT_TRG:
+      - { value: 0, source: TIM1_TRGO }
+      - { value: 1, source: TIM1_CC4 }
+      - { value: 2, source: TIM2_TRGO }
+      - { value: 3, source: TIM2_CC1 }
+      - { value: 4, source: TIM3_CC4 }
+      - { value: 5, source: TIM4_TRGO }
+      - { value: 6, source: EXTI15_TRG }
+      - { value: 7, source: TIM9_CC1 }
+      - { value: 8, source: TIM1_TRGO2 }
+      - { value: 9, source: TIM12_TRGO }
+      - { value: 10, source: TIM9_TRGO }
+      - { value: 11, source: TIM3_CC3 }
+      - { value: 12, source: TIM3_TRGO }
+      - { value: 13, source: TIM3_CC1 }
+      - { value: 14, source: TIM6_TRGO }
+      - { value: 15, source: TIM15_TRGO }
+      - { value: 18, source: LPTIM1_CH2 }
+      - { value: 19, source: LPTIM2_CH2 }
+      - { value: 20, source: LPTIM3_CH1 }

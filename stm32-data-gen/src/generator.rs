@@ -7,7 +7,7 @@ use log::warn;
 #[cfg(feature = "rayon")]
 use rayon::prelude::*;
 use regex::Regex;
-use stm32_data_serde::chip::core::peripheral::{Pin, Trigger};
+use stm32_data_serde::chip::core::peripheral::Pin;
 
 use super::*;
 use crate::chips::ChipGroup;
@@ -149,12 +149,15 @@ fn process_core(
 
     apply_extras(chip_name, group, extras, &mut peripherals);
 
-    // Per-die trimming (data/triggers/CONVENTIONS.md): drop trigger sources
+    // Per-die trimming: drop trigger sources
     // whose originating peripheral is absent from this die, so the generated
     // JSON never advertises a trigger that cannot fire.
     let present: HashSet<String> = peripherals.keys().cloned().collect();
     for p in peripherals.values_mut() {
-        p.triggers.retain(|t| trigger::source_available(&t.source, &present));
+        for sources in p.triggers.values_mut() {
+            sources.retain(|t| trigger::source_available(&t.source, &present));
+        }
+        p.triggers.retain(|_, sources| !sources.is_empty());
     }
 
     for p in peripherals.values_mut().filter(|p| p.rcc.is_none()) {
@@ -289,17 +292,10 @@ fn create_peripherals_for_chip(
             .match_peri_clock(&rcc_block.version, &pname)
             .or_else(syscfg_for_comp);
 
-        let triggers = if let Some(triggers) = triggers.peripheral_trigger_info(chip_name, &pname) {
-            triggers
-                .iter()
-                .map(|trigger| Trigger {
-                    signal: trigger.signal.to_string(),
-                    source: trigger.source.to_string(),
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let triggers = triggers
+            .peripheral_trigger_info(chip_name, &pname)
+            .cloned()
+            .unwrap_or_default();
 
         let mut pins = merge_afs_into_core_pins(chip_name, chip_af, &periph_pins, &pname);
         pins.append(&mut merge_i2s_into_spi_pins(chip_name, chip_af, &periph_pins, &pname));

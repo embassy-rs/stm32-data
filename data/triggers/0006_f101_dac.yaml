@@ -1,0 +1,20 @@
+# Derived from CMSIS-SVD enumerated values (see provenance per rule).
+# Source: sources/svd/<file>.svd, extracted by `trigger-svd-extract`.
+# SVD: stm32f101.svd, field DAC_CR.TSEL2 (channel 2 table; identical to the
+# historical hand rule).
+# DIE PRUNING: the SVD TSEL2 enum also lists TIM8_TRGO, but F101 has no TIM8
+# on any density (RM0008 ch14 grants TIM8 only to high/XL-density F103;
+# stm32f101xb.h/stm32f101xe.h and cubedb agree), so that row is omitted per
+# CONVENTIONS ("only emit sources for peripherals that exist on the chips the
+# rule matches").
+
+- match: '^STM32F101.*:DAC\d'
+  triggers:
+    CHX_TRG:
+      - { value: 0, source: TIM6_TRGO }
+      - { value: 2, source: TIM7_TRGO }
+      - { value: 3, source: TIM5_TRGO }
+      - { value: 4, source: TIM2_TRGO }
+      - { value: 5, source: TIM4_TRGO }
+      - { value: 6, source: EXTI9_TRG }
+      - { value: 7, source: SOFTWARE }

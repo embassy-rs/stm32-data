@@ -1,0 +1,75 @@
+# TIM8 interconnection inputs for STM32G4.
+# Provenance: RM0440 (STM32G4) chapter 29 (TIM1/8/20): Tables 263-272
+# (tim_ti1..ti4 muxes, internal trigger, tim_etr mux, break, break2,
+# system break, ocref_clr mux) — the TIM8 column of each table. TIM8
+# differs from TIM1 at tim_itr0 (= tim1_trgo; TIM1's itr0 is Reserved)
+# and tim_itr5 (= Reserved; TIM1's itr5 is tim8_trgo). in0 rows are the
+# timer's own pins (skipped); Reserved rows skipped. ti1_in1..4 =
+# comp1_out..comp4_out, identical to TIM1/TIM20.
+# Cross-check ch. 11 Table 63/75: TIM8 column agrees (itr10 typo
+# "hrtim_out_scout2" -> hrtim_out_sync2, see 0047_g4_tim1.yaml header).
+# Device restrictions: see 0047_g4_tim1.yaml header (COMP5-7, ADC4, HRTIM
+# not on every G4 die; full TIM8 column emitted, restrictions noted).
+
+- match: '^STM32G4.*:TIM8'
+  triggers:
+    TI1:
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }
+      - { value: 3, source: COMP3_OUT }
+      - { value: 4, source: COMP4_OUT }
+    ITR:
+      - { value: 0, source: TIM1_TRGO }
+      - { value: 1, source: TIM2_TRGO }
+      - { value: 2, source: TIM3_TRGO }
+      - { value: 3, source: TIM4_TRGO }
+      - { value: 4, source: TIM5_TRGO }
+      - { value: 6, source: TIM15_TRGO }
+      - { value: 7, source: TIM16_OC1 }
+      - { value: 8, source: TIM17_OC1 }
+      - { value: 9, source: TIM20_TRGO }
+      - { value: 10, source: HRTIM_OUT_SYNC2 }
+    ETR:
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }
+      - { value: 3, source: COMP3_OUT }
+      - { value: 4, source: COMP4_OUT }
+      - { value: 5, source: COMP5_OUT }
+      - { value: 6, source: COMP6_OUT }
+      - { value: 7, source: COMP7_OUT }
+      - { value: 8, source: ADC2_AWD1 }
+      - { value: 9, source: ADC2_AWD2 }
+      - { value: 10, source: ADC2_AWD3 }
+      - { value: 11, source: ADC3_AWD1 }
+      - { value: 12, source: ADC3_AWD2 }
+      - { value: 13, source: ADC3_AWD3 }
+    BRK:
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }
+      - { value: 3, source: COMP3_OUT }
+      - { value: 4, source: COMP4_OUT }
+      - { value: 5, source: COMP5_OUT }
+      - { value: 6, source: COMP6_OUT }
+      - { value: 7, source: COMP7_OUT }
+    BRK2:
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }
+      - { value: 3, source: COMP3_OUT }
+      - { value: 4, source: COMP4_OUT }
+      - { value: 5, source: COMP5_OUT }
+      - { value: 6, source: COMP6_OUT }
+      - { value: 7, source: COMP7_OUT }
+    SYS_BRK:
+      - { value: 0, source: CORTEX_M4_LOCKUP }
+      - { value: 1, source: PVD }
+      - { value: 2, source: SRAM_PARITY_ERROR }
+      - { value: 3, source: FLASH_ECC_ERROR }
+      - { value: 4, source: CSS }
+    OCREF_CLR:
+      - { value: 0, source: COMP1_OUT }
+      - { value: 1, source: COMP2_OUT }
+      - { value: 2, source: COMP3_OUT }
+      - { value: 3, source: COMP4_OUT }
+      - { value: 4, source: COMP5_OUT }
+      - { value: 5, source: COMP6_OUT }
+      - { value: 6, source: COMP7_OUT }

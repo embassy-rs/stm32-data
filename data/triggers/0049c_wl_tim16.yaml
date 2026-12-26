@@ -1,0 +1,14 @@
+# TIM16 interconnection inputs for STM32WL (WL5x + WLE5).
+# Provenance: RM0461 (STM32WLEx) ch. 25 / RM0453 (STM32WL5x) ch. 27:
+# - TIM16_OR1 bits 1:0 "TI1_RMP" (01: LSI, 10: LSE, 11: RTC wakeup)
+# - TIM16_AF1 bit 1 "BKCMP1E", bit 2 "BKCMP2E" (COMP1_OUT, COMP2_OUT to BRK)
+
+- match: '^STM32WL[5E].*:TIM16'
+  triggers:
+    TI1:
+      - { value: 1, source: LSI }
+      - { value: 2, source: LSE }
+      - { value: 3, source: RTC_WAKEUP }
+    BRK:
+      - { value: 1, source: COMP1_OUT }
+      - { value: 2, source: COMP2_OUT }

@@ -203,6 +203,10 @@ fn main() -> anyhow::Result<()> {
         },
     )?;
 
+    if filter.is_none() {
+        triggers.check_unused();
+    }
+
     stopwatch.stop();
 
     Ok(())

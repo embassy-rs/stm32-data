@@ -1,96 +1,156 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use regex::Regex;
 use serde::Deserialize;
+use stm32_data_serde::chip::core::peripheral::Trigger;
 
-use crate::util::new_regex_map;
+use crate::util::new_regex_set;
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-pub struct Trigger {
-    pub signal: String,
-    pub source: String,
-}
+const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/triggers");
+
+/// The trigger inputs of a peripheral, each with the list of sources it can select.
+pub type TriggerInputs = BTreeMap<String, Vec<Trigger>>;
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct TriggerRule {
     /// Regex matched against "mcu_name:peripheral".
     #[serde(rename = "match")]
     match_: String,
-    triggers: Vec<Trigger>,
+    triggers: TriggerInputs,
+}
+
+struct Rule {
+    file: String,
+    rule: TriggerRule,
+    used: AtomicBool,
 }
 
 pub struct Triggers {
-    map: regex_map::RegexMap<Vec<Trigger>>,
+    set: regex::RegexSet,
+    rules: Vec<Rule>,
 }
 
 impl Triggers {
+    /// Load all the `data/triggers/*.yaml` files.
     pub fn new() -> Self {
-        // Regexmap where the key is mcu_name:peripheral and the value is the trigger list.
-        // The first matching rule wins, so the order of rules in the YAML file matters.
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/triggers/rules.yaml");
-        let data = std::fs::read(path).unwrap();
-        let rules: Vec<TriggerRule> =
-            serde_yaml::from_slice(&data).unwrap_or_else(|e| panic!("failed to parse data/triggers/rules.yaml: {e}"));
+        let mut paths: Vec<_> = std::fs::read_dir(DIR)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "yaml"))
+            .collect();
+        paths.sort();
 
-        // Group signals per mux table: strip a trailing input index ("ADC_EXT_TRG12" ->
-        // "ADC_EXT_TRG", "TIMX_TI1_IN2" -> "TIMX_TI1", "TIMX_ITR_IN2" -> "TIMX_ITR").
-        // A source may legitimately feed several different muxes of one peripheral
-        // (e.g. COMP2_OUT into both TI1 and TI2), so only duplicates within one
-        // table are rejected.
-        let trigger_expr = Regex::new(r"^(.+?)(?:_IN)?(\d+)$").unwrap();
-
-        for rule in &rules {
-            let mut trigger_sets: HashMap<String, HashSet<&str>> = HashMap::new();
-
-            for trigger in &rule.triggers {
-                let matches = trigger_expr.captures(&trigger.signal).unwrap();
-                let trigger_set = trigger_sets.entry(matches[1].to_string()).or_default();
-
-                if !trigger_set.insert(&trigger.source) || trigger.source != trigger.source.to_uppercase() {
-                    panic!(
-                        "trigger: failed to validate rules for expr {} (source: {})",
-                        rule.match_, trigger.source
-                    );
+        let mut rules = Vec::new();
+        for path in paths {
+            let file = Path::file_name(&path).unwrap().to_string_lossy().to_string();
+            let data = std::fs::read(&path).unwrap();
+            let parsed: Vec<TriggerRule> =
+                serde_yaml::from_slice(&data).unwrap_or_else(|e| panic!("failed to parse data/triggers/{file}: {e}"));
+            for mut rule in parsed {
+                validate(&file, &rule);
+                for sources in rule.triggers.values_mut() {
+                    sources.sort();
                 }
-
-                // Every source must be classified for per-die trimming, so a
-                // new fragment with a new source spelling fails loudly here
-                // instead of silently never being trimmed.
-                if matches!(source_origin(&trigger.source), SourceOrigin::Unknown) {
-                    panic!(
-                        "trigger: unclassified source {} in rule {} — add it to source_origin() in stm32-data-gen/src/trigger.rs",
-                        trigger.source, rule.match_
-                    );
-                }
+                rules.push(Rule {
+                    file: file.clone(),
+                    rule,
+                    used: AtomicBool::new(false),
+                });
             }
         }
 
         Self {
-            map: new_regex_map(rules.iter().map(|rule| (&rule.match_, rule.triggers.clone()))),
+            set: new_regex_set(rules.iter().map(|r| &r.rule.match_)),
+            rules,
         }
     }
 
-    /// Get the trigger info for a peripheral based on the MCU and peripheral name.
+    /// Get the trigger inputs of a peripheral, based on the MCU and peripheral name.
+    ///
+    /// At most one rule may match a peripheral: the order of the rules has no meaning.
     ///
     /// Parameters:
     /// - mcu_name: the full name of the MCU (e.g., "STM32WB55RG")
     /// - peripheral: the name of the peripheral (e.g., "USART1")
-    pub fn peripheral_trigger_info(&self, mcu_name: &str, peripheral: &str) -> Option<&[Trigger]> {
-        if let Some(trigger) = self.map.get(&format!("{mcu_name}:{peripheral}")).next().map(|v| &**v) {
+    pub fn peripheral_trigger_info(&self, mcu_name: &str, peripheral: &str) -> Option<&TriggerInputs> {
+        let key = format!("{mcu_name}:{peripheral}");
+        let matches: Vec<&Rule> = self.set.matches(&key).iter().map(|i| &self.rules[i]).collect();
+        match matches[..] {
+            [] => None,
+            [rule] => {
+                assert!(
+                    !peripheral.contains("COMMON"),
+                    "trigger: rule applied to common peripheral {key}"
+                );
+                rule.used.store(true, Ordering::Relaxed);
+                Some(&rule.rule.triggers)
+            }
+            _ => {
+                let matches: Vec<_> = matches.iter().map(|r| (&r.file, &r.rule.match_)).collect();
+                panic!("trigger: {key} is matched by more than one rule: {matches:?}")
+            }
+        }
+    }
+
+    /// Panic if some rule hasn't matched any peripheral. Only makes sense after
+    /// generating all chips.
+    pub fn check_unused(&self) {
+        let unused: Vec<_> = (self.rules.iter())
+            .filter(|r| !r.used.load(Ordering::Relaxed))
+            .map(|r| (&r.file, &r.rule.match_))
+            .collect();
+        assert!(
+            unused.is_empty(),
+            "trigger: rules that don't match any peripheral: {unused:?}"
+        );
+    }
+}
+
+fn validate(file: &str, rule: &TriggerRule) {
+    let ctx = format!("data/triggers/{file}: rule {}", rule.match_);
+    assert!(!rule.triggers.is_empty(), "{ctx}: no trigger inputs");
+
+    for (input, triggers) in &rule.triggers {
+        assert!(!triggers.is_empty(), "{ctx}: {input} is empty");
+
+        let mut values = HashSet::new();
+        let mut sources = HashSet::new();
+        for Trigger { value, source } in triggers {
+            assert!(values.insert(value), "{ctx}: {input} has value {value} twice");
+            assert!(sources.insert(source), "{ctx}: {input} has source {source} twice");
             assert!(
-                !peripheral.contains("COMMON"),
-                "rule applied trigger to a common peripheral"
+                !source.is_empty()
+                    && source
+                        .bytes()
+                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_'),
+                "{ctx}: {input} has a malformed source name {source:?}"
             );
 
-            Some(trigger)
-        } else {
-            None
+            // Every source must be classified for per-die trimming, so a new
+            // source spelling fails loudly here instead of silently never being
+            // trimmed.
+            for source in alternatives(source) {
+                assert!(
+                    source_origin(source) != SourceOrigin::Unknown,
+                    "{ctx}: unclassified source {source}, add it to source_origin() in stm32-data-gen/src/trigger.rs",
+                );
+            }
         }
     }
 }
 
+/// Split a `TIM3_OR_TIM8_TRGO` / `EXTI11_TRG_OR_TIM8_TRGO` source (one input, wired to either
+/// source by something outside of the peripheral) into its alternatives.
+///
+/// When all of them share the signal name, only the last one has it (`TIM3`, `TIM8_TRGO`).
+fn alternatives(source: &str) -> impl Iterator<Item = &str> {
+    source.split("_OR_")
+}
+
 /// Where a trigger `source` originates from, for per-die trimming
-/// (see `data/triggers/CONVENTIONS.md`: the rules keep the full RM column
+/// (the rules keep the full RM column
 /// for the whole line; the generator drops sources whose originating
 /// peripheral is absent from the chip being generated).
 #[derive(Debug, PartialEq, Eq)]
@@ -101,27 +161,27 @@ pub enum SourceOrigin<'a> {
     /// Requires a peripheral whose name equals this (e.g. `TIM1_TRGO` -> `TIM1`).
     Exact(&'a str),
     /// Requires a peripheral whose name starts with this prefix (e.g.
-    /// `HRTIM_ADC_TRG1` -> `HRTIM1`, `GPDMA_CH0_TC` -> `GPDMA1`).
+    /// `HRTIM_ADC_TRG1` -> `HRTIM1`).
     Prefix(&'a str),
-    /// Requires any one of these peripherals (`COMP1_OUT_OR_COMP2_OUT`).
+    /// Requires any one of these peripherals (`USB_SOF_SYNC`).
     AnyOf(&'a [&'a str]),
-    /// Not recognized: kept conservatively, but `Triggers::new` rejects
-    /// sources classified this way so every source in `rules.yaml` is
-    /// classified explicitly.
+    /// Not recognized: `Triggers::new` rejects these.
     Unknown,
 }
 
-/// Classify a trigger `source` for per-die trimming.
+/// Classify a trigger `source` (a single one, see `alternatives`) for per-die trimming.
 ///
 /// `head` is the token before the first `_` (or the whole source); the
 /// numbered families (`TIM1_TRGO`, `LPTIM2_IN1`, `COMP3_OUT`,
 /// `DFSDM1_BREAK0`, `ADC4_AWD1`) map to an exact peripheral name, families
-/// whose sources omit the instance number (`HRTIM*`, `TAMP*`, `GPDMA*`,
+/// whose sources omit the instance number (`HRTIM*`, `TAMP*`,
 /// `LPTIMOUT`) map to a name prefix, and system-level events are never
 /// tied to a peripheral.
 pub fn source_origin(source: &str) -> SourceOrigin<'_> {
     // System-level events: not produced by any peripheral instance.
     const SYSTEM: &[&str] = &[
+        "SOFTWARE",
+        "EVENTOUT",
         "PVD",
         "LSI",
         "LSE",
@@ -140,9 +200,7 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
         return SourceOrigin::System;
     }
 
-    // Sources naming several alternative originating peripherals.
     match source {
-        "COMP1_OUT_OR_COMP2_OUT" => return SourceOrigin::AnyOf(&["COMP1", "COMP2"]),
         "USB_SOF_SYNC" => return SourceOrigin::AnyOf(&["USB", "USB_OTG_FS", "USB_OTG_HS"]),
         "LPTIMOUT" => return SourceOrigin::Prefix("LPTIM"),
         _ => {}
@@ -151,7 +209,9 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
     let head = source.split('_').next().unwrap_or(source);
 
     // Families whose sources name the instance: `TIM1_TRGO` -> `TIM1`.
-    for family in ["TIM", "LPTIM", "COMP", "DFSDM", "ADC"] {
+    for family in [
+        "TIM", "LPTIM", "COMP", "DFSDM", "ADC", "SAI", "LPUART", "SPI", "GPDMA", "LPDMA", "HPDMA", "HSP", "PLAY",
+    ] {
         if let Some(rest) = head.strip_prefix(family)
             && !rest.is_empty()
             && rest.bytes().all(|b| b.is_ascii_digit())
@@ -167,14 +227,8 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
     if head.starts_with("TAMP") {
         return SourceOrigin::Prefix("TAMP");
     }
-    if head.starts_with("GPDMA") {
-        return SourceOrigin::Prefix("GPDMA");
-    }
-    if head.starts_with("LPDMA") {
-        return SourceOrigin::Prefix("LPDMA");
-    }
     // Single-instance peripherals named as they are in the chip data.
-    if ["LTDC", "DMA2D", "GPU2D", "GFXTIM", "JPEG"].contains(&head) {
+    if ["LTDC", "DMA2D", "GPU2D", "GFXTIM", "JPEG", "DCMIPP"].contains(&head) {
         return SourceOrigin::Exact(head);
     }
     if head == "DSI" {
@@ -193,69 +247,67 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
 
 /// Per-die trimming: whether a trigger `source` is usable on a die whose
 /// peripheral set is `peripherals` (the names in the generated chip JSON).
-///
-/// System-level and unrecognized sources are kept; see `source_origin`.
 pub fn source_available(source: &str, peripherals: &HashSet<String>) -> bool {
-    match source_origin(source) {
-        SourceOrigin::System | SourceOrigin::Unknown => true,
+    let mut available = alternatives(source).map(|source| match source_origin(source) {
+        SourceOrigin::System => true,
         SourceOrigin::Exact(name) => peripherals.contains(name),
         SourceOrigin::Prefix(prefix) => peripherals.iter().any(|p| p.starts_with(prefix)),
         SourceOrigin::AnyOf(names) => names.iter().any(|n| peripherals.contains(*n)),
-    }
+        SourceOrigin::Unknown => unreachable!("rejected by validate()"),
+    });
+
+    let first = available.next().unwrap();
+    assert!(
+        available.all(|a| a == first),
+        "trigger: only some of the alternatives of {source} exist, these chips need \
+         their own rule in data/triggers with the plain source name"
+    );
+    first
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn value(triggers: &Triggers, chip: &str, peripheral: &str, input: &str, source: &str) -> Option<u8> {
+        let inputs = triggers.peripheral_trigger_info(chip, peripheral)?;
+        inputs[input].iter().find(|t| t.source == source).map(|t| t.value)
+    }
+
     #[test]
     fn c5_dac_tim6_trigger_selection() {
         let triggers = Triggers::new();
         for chip in ["STM32C531RC", "STM32C5A3ZG"] {
-            let dac_triggers = triggers.peripheral_trigger_info(chip, "DAC1").unwrap();
-            let tim6 = dac_triggers.iter().find(|t| t.source == "TIM6_TRGO").unwrap();
-            assert_eq!(tim6.signal, "DAC_CHX_TRG6");
+            assert_eq!(value(&triggers, chip, "DAC1", "CHX_TRG", "TIM6_TRGO"), Some(6));
         }
     }
 
     #[test]
     fn u5_gpdma1_triggers() {
         let triggers = Triggers::new();
-        let signal = |chip, source| {
-            triggers
-                .peripheral_trigger_info(chip, "GPDMA1")
-                .unwrap()
-                .iter()
-                .find(|t| t.source == source)
-                .map(|t| t.signal.as_str())
-        };
+        let trg = |chip, source| value(&triggers, chip, "GPDMA1", "TRG", source);
 
         for chip in ["STM32U585CI", "STM32U5A5ZJ", "STM32U535CB"] {
-            assert_eq!(signal(chip, "EXTI6_TRG"), Some("GPDMA_TRG6"));
+            assert_eq!(trg(chip, "EXTI6_TRG"), Some(6));
         }
         // TIM3/4/5_TRGO only on the U59x/5Ax and U5Fx/5Gx (RM0456 Table 139).
-        assert_eq!(signal("STM32U585CI", "TIM3_TRGO"), None);
-        assert_eq!(signal("STM32U535CB", "TIM3_TRGO"), None);
-        assert_eq!(signal("STM32U5A5ZJ", "TIM3_TRGO"), Some("GPDMA_TRG44"));
-        assert_eq!(signal("STM32U585CI", "DMA2D_TC"), Some("GPDMA_TRG50"));
+        assert_eq!(trg("STM32U585CI", "TIM3_TRGO"), None);
+        assert_eq!(trg("STM32U535CB", "TIM3_TRGO"), None);
+        assert_eq!(trg("STM32U5A5ZJ", "TIM3_TRGO"), Some(44));
+        assert_eq!(trg("STM32U585CI", "DMA2D_TC"), Some(50));
     }
 
     #[test]
     fn test_wba_adc4_regular_triggers() {
         let triggers = Triggers::new();
 
-        let adc4_triggers = triggers
-            .peripheral_trigger_info("STM32WBA65RI", "ADC4")
-            .expect("STM32WBA65RI:ADC4 should have trigger info");
-
-        // ADC4 on WBA5/WBA6 has no injected channels, so its regular-trigger signal
-        // must be named ADC_EXT_TRG (not ADC_TRG) to match the embassy-stm32 build.rs
-        // mapping that generates `RegularTrigger<ADC4>` impls.
-        assert!(
-            adc4_triggers
-                .iter()
-                .any(|t| t.signal == "ADC_EXT_TRG0" && t.source == "TIM1_TRGO2")
+        assert_eq!(
+            value(&triggers, "STM32WBA65RI", "ADC4", "EXT_TRG", "TIM1_TRGO2"),
+            Some(0)
         );
+        // no injected channels
+        let inputs = triggers.peripheral_trigger_info("STM32WBA65RI", "ADC4").unwrap();
+        assert!(!inputs.contains_key("JEXT_TRG"));
     }
 
     #[test]
@@ -271,13 +323,8 @@ mod tests {
         assert_eq!(source_origin("RTC_WAKEUP"), SourceOrigin::Exact("RTC"));
         assert_eq!(source_origin("LPTIMOUT"), SourceOrigin::Prefix("LPTIM"));
         assert_eq!(source_origin("HRTIM_ADC_TRG1"), SourceOrigin::Prefix("HRTIM"));
-        assert_eq!(source_origin("HRTIM1_ADCTRG1"), SourceOrigin::Prefix("HRTIM"));
         assert_eq!(source_origin("TAMP_TRG1"), SourceOrigin::Prefix("TAMP"));
-        assert_eq!(source_origin("GPDMA_CH0_TC"), SourceOrigin::Prefix("GPDMA"));
-        assert_eq!(
-            source_origin("COMP1_OUT_OR_COMP2_OUT"),
-            SourceOrigin::AnyOf(&["COMP1", "COMP2"])
-        );
+        assert_eq!(source_origin("GPDMA2_CH0_TC"), SourceOrigin::Exact("GPDMA2"));
         assert_eq!(
             source_origin("USB_SOF_SYNC"),
             SourceOrigin::AnyOf(&["USB", "USB_OTG_FS", "USB_OTG_HS"])
@@ -300,9 +347,12 @@ mod tests {
         assert!(source_available("HRTIM_ADC_TRG1", &peris)); // prefix matches HRTIM1
         assert!(source_available("COMP1_OUT", &peris));
         assert!(!source_available("COMP2_OUT", &peris));
-        assert!(source_available("COMP1_OUT_OR_COMP2_OUT", &peris)); // either candidate
         assert!(source_available("EXTI11_TRG", &peris));
         assert!(source_available("PVD", &peris)); // system: always available
+
+        assert!(source_available("EXTI11_TRG_OR_TIM1_TRGO", &peris));
+        assert!(source_available("ADC1_OR_TIM1_TRGO", &peris));
+        assert!(!source_available("TIM5_OR_TIM15_TRGO", &peris));
 
         let empty = HashSet::new();
         assert!(!source_available("TIM1_TRGO", &empty));
@@ -310,110 +360,44 @@ mod tests {
     }
 
     #[test]
+    #[should_panic(expected = "only some of the alternatives")]
+    fn test_source_available_partial_alternatives() {
+        let peris: HashSet<String> = ["TIM3".to_string()].into();
+        source_available("TIM3_OR_TIM8_TRGO", &peris);
+    }
+
+    #[test]
     fn test_wl_triggers() {
         let triggers = Triggers::new();
-
-        // Check TIM1 on STM32WLE5
-        let tim1 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "TIM1")
-            .expect("TIM1 triggers on STM32WLE5CC");
-        assert!(
-            tim1.iter()
-                .any(|t| t.signal == "TIMX_ITR_IN1" && t.source == "TIM2_TRGO")
-        );
-        assert!(
-            tim1.iter()
-                .any(|t| t.signal == "TIMX_ITR_IN3" && t.source == "TIM17_OC1")
-        );
-        assert!(
-            tim1.iter()
-                .any(|t| t.signal == "TIMX_TI1_IN1" && t.source == "COMP1_OUT")
-        );
-        assert!(
-            tim1.iter()
-                .any(|t| t.signal == "TIMX_BRK_IN1" && t.source == "COMP1_OUT")
-        );
-        assert!(
-            tim1.iter()
-                .any(|t| t.signal == "TIMX_BRK_IN2" && t.source == "COMP2_OUT")
-        );
-
-        // Check TIM2 on STM32WLE5
-        let tim2 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "TIM2")
-            .expect("TIM2 triggers on STM32WLE5CC");
-        assert!(
-            tim2.iter()
-                .any(|t| t.signal == "TIMX_ITR_IN0" && t.source == "TIM1_TRGO")
-        );
-        assert!(
-            tim2.iter()
-                .any(|t| t.signal == "TIMX_TI4_IN1" && t.source == "COMP1_OUT")
-        );
-        assert!(
-            tim2.iter()
-                .any(|t| t.signal == "TIMX_TI4_IN2" && t.source == "COMP2_OUT")
-        );
-        assert!(
-            tim2.iter()
-                .any(|t| t.signal == "TIMX_TI4_IN3" && t.source == "COMP1_OUT_OR_COMP2_OUT")
-        );
-
-        // Check TIM16 and TIM17 on STM32WLE5
-        let tim16 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "TIM16")
-            .expect("TIM16 triggers on STM32WLE5CC");
-        assert!(tim16.iter().any(|t| t.signal == "TIMX_TI1_IN1" && t.source == "LSI"));
-        assert!(tim16.iter().any(|t| t.signal == "TIMX_TI1_IN2" && t.source == "LSE"));
-        assert!(
-            tim16
-                .iter()
-                .any(|t| t.signal == "TIMX_TI1_IN3" && t.source == "RTC_WAKEUP")
-        );
-
-        let tim17 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "TIM17")
-            .expect("TIM17 triggers on STM32WLE5CC");
-        assert!(tim17.iter().any(|t| t.signal == "TIMX_TI1_IN1" && t.source == "MSI"));
-        assert!(
-            tim17
-                .iter()
-                .any(|t| t.signal == "TIMX_TI1_IN2" && t.source == "HSE_DIV32")
-        );
-        assert!(tim17.iter().any(|t| t.signal == "TIMX_TI1_IN3" && t.source == "MCO"));
-
-        // Check LPTIM1, LPTIM2, LPTIM3
-        let lptim1 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "LPTIM1")
-            .expect("LPTIM1 triggers on STM32WLE5CC");
-        assert!(
-            lptim1
-                .iter()
-                .any(|t| t.signal == "LPTIM_EXT_TRG1" && t.source == "RTC_ALRA_TRG")
-        );
-        assert!(
-            lptim1
-                .iter()
-                .any(|t| t.signal == "LPTIM_EXT_TRG6" && t.source == "COMP1_OUT")
-        );
-        assert!(
-            lptim1
-                .iter()
-                .any(|t| t.signal == "LPTIM_IN1_MUX1" && t.source == "COMP1_OUT")
-        );
-
-        let lptim3 = triggers
-            .peripheral_trigger_info("STM32WLE5CC", "LPTIM3")
-            .expect("LPTIM3 triggers on STM32WLE5CC");
-        assert!(
-            lptim3
-                .iter()
-                .any(|t| t.signal == "LPTIM_EXT_TRG1" && t.source == "LPTIM1_TRGO")
-        );
-        assert!(
-            lptim3
-                .iter()
-                .any(|t| t.signal == "LPTIM_EXT_TRG2" && t.source == "LPTIM2_TRGO")
-        );
+        for (peripheral, input, source, expected) in [
+            ("TIM1", "ITR", "TIM2_TRGO", 1),
+            ("TIM1", "ITR", "TIM17_OC1", 3),
+            ("TIM1", "TI1", "COMP1_OUT", 1),
+            ("TIM1", "BRK", "COMP1_OUT", 1),
+            ("TIM1", "BRK", "COMP2_OUT", 2),
+            ("TIM2", "ITR", "TIM1_TRGO", 0),
+            ("TIM2", "TI4", "COMP1_OUT", 1),
+            ("TIM2", "TI4", "COMP2_OUT", 2),
+            ("TIM2", "TI4", "COMP1_OUT_OR_COMP2_OUT", 3),
+            ("TIM16", "TI1", "LSI", 1),
+            ("TIM16", "TI1", "LSE", 2),
+            ("TIM16", "TI1", "RTC_WAKEUP", 3),
+            ("TIM17", "TI1", "MSI", 1),
+            ("TIM17", "TI1", "HSE_DIV32", 2),
+            ("TIM17", "TI1", "MCO", 3),
+            ("LPTIM1", "EXT_TRG", "RTC_ALRA_TRG", 1),
+            ("LPTIM1", "EXT_TRG", "COMP1_OUT", 6),
+            ("LPTIM1", "IN1", "COMP1_OUT", 1),
+            ("LPTIM3", "EXT_TRG", "LPTIM1_TRGO", 1),
+            ("LPTIM3", "EXT_TRG", "LPTIM2_TRGO", 2),
+        ] {
+            assert_eq!(
+                value(&triggers, "STM32WLE5CC", peripheral, input, source),
+                Some(expected),
+                "{peripheral} {input} {source}"
+            );
+        }
+        // The WL3 line is unrelated.
+        assert!(triggers.peripheral_trigger_info("STM32WL33CC", "TIM2").is_none());
     }
 }

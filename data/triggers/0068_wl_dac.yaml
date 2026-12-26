@@ -1,0 +1,19 @@
+# DAC external triggers for STM32WL (WL5x + WLE5).
+# RM0453 (STM32WL5x) ch. 19 "Digital-to-analog converter", Table 114
+# "DAC interconnection" (split into a "(continued)" part — rows concatenated).
+# The RM names the LPTIM sources lptim1_out/lptim2_out/lptim3_out; per
+# CONVENTIONS.md and the L4/H7 DAC precedent (lptim{n}_out signal ->
+# LPTIM{n}_TRGO) they are reported as LPTIM{n}_TRGO. The SVD TSEL enums
+# (LPTIM1_OUT/2/3) match the RM signal names; no naming conflict remains.
+# 6 entries, unchanged from the original hand rule (indices verified).
+
+- match: '^STM32WL[5E].*:DAC\d'
+  triggers:
+    CHX_TRG:
+      - { value: 0, source: SOFTWARE }
+      - { value: 1, source: TIM1_TRGO }
+      - { value: 2, source: TIM2_TRGO }
+      - { value: 11, source: LPTIM1_TRGO }
+      - { value: 12, source: LPTIM2_TRGO }
+      - { value: 13, source: LPTIM3_TRGO }
+      - { value: 14, source: EXTI9_TRG }

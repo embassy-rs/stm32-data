@@ -361,7 +361,16 @@ pub struct PeripheralDmaChannel {
 
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub struct PeripheralTrigger {
-    pub signal: &'static str,
+    /// Name of the trigger input, for example `EXT_TRG`.
+    pub input: &'static str,
+    /// Sources that the input can select.
+    pub sources: &'static [PeripheralTriggerSource],
+}
+
+#[derive(Debug, Eq, PartialEq, Clone)]
+pub struct PeripheralTriggerSource {
+    /// Value of the register field that selects this source.
+    pub value: u8,
     pub source: &'static str,
 }
 
