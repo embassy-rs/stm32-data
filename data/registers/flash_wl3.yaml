@@ -1,0 +1,234 @@
+block/FLASH:
+  description: STM32WL30/WL31/WL33/WL3R flash controller. Same layout as WB0 except CONFIG adds SLEEP_SM, SIZE narrows FLASH_SIZE and adds PKG_SIZE, ADDRESS narrows XADDR by one bit, and PAGEPROT uses 7-bit SIZE/OFFSET fields (max 128 pages).
+  items:
+  - name: COMMAND
+    description: Command register.
+    byte_offset: 0
+    fieldset: COMMAND
+  - name: CONFIG
+    description: Configuration register.
+    byte_offset: 4
+    fieldset: CONFIG
+  - name: IRQSTAT
+    description: Interrupt status register (masked).
+    byte_offset: 8
+    fieldset: IRQSTAT
+  - name: IRQMASK
+    description: Interrupt mask register.
+    byte_offset: 12
+    fieldset: IRQMASK
+  - name: IRQRAW
+    description: Raw interrupt status register.
+    byte_offset: 16
+    fieldset: IRQRAW
+  - name: SIZE
+    description: Flash and RAM size register.
+    byte_offset: 20
+    access: Read
+    fieldset: SIZE
+  - name: ADDRESS
+    description: Address register.
+    byte_offset: 24
+    fieldset: ADDRESS
+  - name: LFSRVAL
+    description: Mass-read LFSR signature register.
+    byte_offset: 36
+    access: Read
+    fieldset: LFSRVAL
+  - name: PAGEPROT
+    description: Main flash page write protection register.
+    array:
+      len: 2
+      stride: 4
+    byte_offset: 52
+    fieldset: PAGEPROT
+  - name: DATA
+    description: Program data register.
+    array:
+      len: 4
+      stride: 4
+    byte_offset: 64
+fieldset/ADDRESS:
+  description: STM32WL3 address register — XADDR is 10 bits (page 7-bit + row 3-bit) covering up to 128 pages, versus 11 bits on STM32WB09 (RM0511 §9.3.7).
+  fields:
+  - name: YADDR
+    description: Flash column address offset, matching the row word count (RM0511 §9.3.7).
+    bit_offset: 0
+    bit_size: 6
+  - name: XADDR
+    description: Flash row address — XADDR[9:3] = page number (0..127), XADDR[2:0] = row number (0..7).
+    bit_offset: 6
+    bit_size: 10
+fieldset/COMMAND:
+  description: Command register.
+  fields:
+  - name: COMMAND
+    description: Command opcode to launch an operation on the flash memory (may require ADDRESS and DATA to be set).
+    bit_offset: 0
+    bit_size: 8
+    enum: COMMAND
+fieldset/CONFIG:
+  description: STM32WL3 configuration register — WB0 CONFIG plus SLEEP_SM to let the flash enter a reduced-power sleep.
+  fields:
+  - name: REMAP
+    description: Bit to redirect boot area on SRAM0.
+    bit_offset: 1
+    bit_size: 1
+  - name: DIS_GROUP_WRITE
+    description: 'Burst write control: 0 = allowed, 1 = forbidden.'
+    bit_offset: 2
+    bit_size: 1
+  - name: WAIT_STATES
+    description: Number of wait states to be inserted on flash read (AHB accesses).
+    bit_offset: 4
+    bit_size: 2
+  - name: SLEEP_SM
+    description: Flash Sleep mode enable.
+    bit_offset: 6
+    bit_size: 1
+fieldset/IRQMASK:
+  description: Interrupt mask register.
+  fields:
+  - name: CMDDONEM
+    description: Command done mask.
+    bit_offset: 0
+    bit_size: 1
+  - name: CMDSTARTM
+    description: Command started mask.
+    bit_offset: 1
+    bit_size: 1
+  - name: CMDERRM
+    description: Command error mask.
+    bit_offset: 2
+    bit_size: 1
+  - name: ILLCMDM
+    description: Illegal command mask.
+    bit_offset: 3
+    bit_size: 1
+  - name: READOKM
+    description: Mass read OK mask.
+    bit_offset: 4
+    bit_size: 1
+fieldset/IRQRAW:
+  description: Raw interrupt status register.
+  fields:
+  - name: CMDDONE_RIS
+    description: Command done raw/unmasked interrupt status. This it is set once the requested command execution is completed. Cleared by writing 1.
+    bit_offset: 0
+    bit_size: 1
+  - name: CMDSTART_RIS
+    description: Command started raw/unmasked interrupt status. This bit is set once the requested command execution has started.
+    bit_offset: 1
+    bit_size: 1
+  - name: CMDERR_RIS
+    description: Command error raw/unmasked interrupt status.
+    bit_offset: 2
+    bit_size: 1
+  - name: ILLCMD_RIS
+    description: Illegal command raw/unmasked interrupt status.
+    bit_offset: 3
+    bit_size: 1
+  - name: READOK_RIS
+    description: Mass read OK raw/unmasked interrupt status.
+    bit_offset: 4
+    bit_size: 1
+fieldset/IRQSTAT:
+  description: Interrupt status register (masked).
+  fields:
+  - name: CMDDONE_MIS
+    description: Command done masked interrupt status.
+    bit_offset: 0
+    bit_size: 1
+  - name: CMDSTART_MIS
+    description: Command started masked interrupt status.
+    bit_offset: 1
+    bit_size: 1
+  - name: CMDERR_MIS
+    description: Command error masked interrupt status.
+    bit_offset: 2
+    bit_size: 1
+  - name: ILLCMD_MIS
+    description: Illegal command masked interrupt status.
+    bit_offset: 3
+    bit_size: 1
+  - name: READOK_MIS
+    description: Mass read OK masked interrupt status.
+    bit_offset: 4
+    bit_size: 1
+fieldset/LFSRVAL:
+  description: Mass-read LFSR signature register.
+  fields:
+  - name: LFSRVAL
+    description: Flash read data CRC signature.
+    bit_offset: 0
+    bit_size: 32
+fieldset/PAGEPROT:
+  description: STM32WL3 main flash page write protection register — two 16-bit segments per register, each with a 7-bit SIZE (page count) and a 7-bit OFFSET (first page), matching the 128-page maximum of STM32WL30/31/33 flash (RM0511 §9.4).
+  fields:
+  - name: SIZE
+    description: 'Segment size: number of 2-Kbyte pages to protect, including the starting page.'
+    bit_offset: 0
+    bit_size: 7
+    array:
+      len: 2
+      stride: 16
+  - name: OFFSET
+    description: 'Segment offset: first page included in the protection range. Value between 0 and 0x7F'
+    bit_offset: 8
+    bit_size: 7
+    array:
+      len: 2
+      stride: 16
+fieldset/SIZE:
+  description: STM32WL3 flash and RAM size register — narrower than the WB0 variant (FLASH_SIZE 16 bits, RAM_SIZE 1 bit) because WL3 ships up to 256 KB flash (WL33xC) and up to 32 KB SRAM (RM0511 §9.3.6).
+  fields:
+  - name: FLASH_SIZE
+    description: Last usable flash address in 32-bit-word format. 0x7FFF = 128 Kbytes.
+    bit_offset: 0
+    bit_size: 16
+  - name: RAM_SIZE
+    description: 'RAM size selection: 0 = 16 KB (SRAM0 only), 1 = 32 KB (SRAM0 + SRAM1, STM32WL33xx only).'
+    bit_offset: 17
+    bit_size: 1
+  - name: FLASH_SECURE
+    description: 'Flash memory protection: 0 = no key present, 1 = key present.'
+    bit_offset: 19
+    bit_size: 1
+  - name: SWD_DISABLE
+    description: 'SWD availability: 0 = SWD available, 1 = SWD disabled on the device.'
+    bit_offset: 20
+    bit_size: 1
+  - name: PKG_SIZE
+    description: 'Package size: 0b10 = 32-pin (QFN32), 0b11 = 48-pin (QFN48). WL3-only.'
+    bit_offset: 21
+    bit_size: 2
+enum/COMMAND:
+  bit_size: 8
+  variants:
+  - name: ERASE
+    description: Erase the page defined by ADDRESS.
+    value: 17
+  - name: MASSERASE
+    description: Mass erase of the main flash memory.
+    value: 34
+  - name: WRITE
+    description: Program one location (defined by DATA0 and ADDRESS).
+    value: 51
+  - name: MASSREAD
+    description: Read all locations and compare with DATA0 or produce the LFSR signature.
+    value: 85
+  - name: SLEEP
+    description: Put the flash in sleep mode.
+    value: 170
+  - name: WAKEUP
+    description: Get the flash out of sleep mode.
+    value: 187
+  - name: BURSTWRITE
+    description: Program 4 locations (ADDRESS to ADDRESS+3) with DATA0 to DATA3.
+    value: 204
+  - name: OTPWRITE
+    description: Program the user OTP area.
+    value: 238
+  - name: KEYWRITE
+    description: Write the customer key used to protect the main flash.
+    value: 255

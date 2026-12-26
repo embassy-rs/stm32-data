@@ -4,7 +4,7 @@ set -e
 cd $(dirname $0)
 
 CMD=$1
-REV=15c8e5d6cfcfac36e2fb91457db9e08877e55cc9
+REV=bb53808eba6b35b12a07a8b6d6e1009f461423c0
 shift
 
 case "$CMD" in
@@ -178,6 +178,8 @@ case "$CMD" in
             --- check --manifest-path build/stm32-metapac/Cargo.toml --target thumbv7em-none-eabi --features pac,metadata,stm32wl55jc-cm4 \
             --- check --manifest-path build/stm32-metapac/Cargo.toml --target thumbv7em-none-eabi --features pac,metadata,stm32wl55jc-cm0p \
             --- check --manifest-path build/stm32-metapac/Cargo.toml --target thumbv7em-none-eabi --features pac,metadata,stm32wle5jb \
+            --- check --manifest-path build/stm32-metapac/Cargo.toml --target thumbv7em-none-eabi --features pac,metadata,stm32wl33cc \
+            --- check --manifest-path build/stm32-metapac/Cargo.toml --target thumbv7em-none-eabi --features pac,metadata,stm32wl3rkb \
 
     ;;
     *)
