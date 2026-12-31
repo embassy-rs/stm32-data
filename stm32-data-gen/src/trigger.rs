@@ -187,6 +187,9 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
         "LSE",
         "MSI",
         "MCO",
+        "MCO1",
+        "MCO2",
+        "NMI",
         "CSS",
         "HSE32_HSECSS",
         "HSE_DIV32",
@@ -210,7 +213,8 @@ pub fn source_origin(source: &str) -> SourceOrigin<'_> {
 
     // Families whose sources name the instance: `TIM1_TRGO` -> `TIM1`.
     for family in [
-        "TIM", "LPTIM", "COMP", "DFSDM", "ADC", "SAI", "LPUART", "SPI", "GPDMA", "LPDMA", "HPDMA", "HSP", "PLAY",
+        "TIM", "LPTIM", "COMP", "DFSDM", "ADC", "SAI", "USART", "LPUART", "SPI", "GPDMA", "LPDMA", "HPDMA", "HSP",
+        "PLAY",
     ] {
         if let Some(rest) = head.strip_prefix(family)
             && !rest.is_empty()
@@ -319,6 +323,7 @@ mod tests {
         assert_eq!(source_origin("COMP7_OUT"), SourceOrigin::Exact("COMP7"));
         assert_eq!(source_origin("DFSDM2_BREAK2"), SourceOrigin::Exact("DFSDM2"));
         assert_eq!(source_origin("ADC4_AWD1"), SourceOrigin::Exact("ADC4"));
+        assert_eq!(source_origin("USART1_TX"), SourceOrigin::Exact("USART1"));
         assert_eq!(source_origin("EXTI11_TRG"), SourceOrigin::Exact("EXTI"));
         assert_eq!(source_origin("RTC_WAKEUP"), SourceOrigin::Exact("RTC"));
         assert_eq!(source_origin("LPTIMOUT"), SourceOrigin::Prefix("LPTIM"));
